@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livedraft"
+version = "0.1.0"
+description = "Keep a vLLM speculative-decoding drafter learning from the traffic it serves"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "torch", "safetensors", "huggingface_hub"]
+
+[project.optional-dependencies]
+server = ["vllm==0.33.*"]
+test = ["pytest"]
+
+[project.scripts]
+livedraft = "livedraft.cli:main"
+
+[project.entry-points."vllm.general_plugins"]
+livedraft = "livedraft.vllm_plugin:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
