@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FleetSpec: a drafter that learns while it serves</title>
 <meta name="description" content="Speculative decoding speeds up language models with a small drafter that guesses ahead. FleetSpec keeps that drafter learning from live traffic, so it stays fast as the work changes.">
@@ -12,38 +13,43 @@
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAYFBMVEX////+//////7//v7+/v/+/v7+/v3+9/D9/f33/P3z49Tf8vbW4uSs19v9s230sXf4rmrvoV/olFHjl1rfi0nThUpnmp+/dEB6YVNsRjVaMycqP1AnNUcmNEchL0IdJDYKskluAAADcElEQVR42qVW27akKgykt1tFW0WQq9f//8upgNfuWXMeTtbSVkiRSiVgM/b/LMuz5zsvcl58euWHcf56/XKeXwPJ4Rz5AGC6LHE7IZyVtRCiPBFPAGe1GAYp6mNJDAxaKS3rA/EAYBqzmNe0JBkGtHIhuB6Z3AFZ9M9KpV3wDpChjuO0gBvHMZgjxD0CZ0L7MU5LIOpa1EIrg/cwOvH6AhSMS4fJAIgBbaUVEYwBQujzL0oQRBEA886py0wggOS/fwXEAE6qu2kgnHx9qXQAglMfZq4csoeshQRgDPoTAO0OlbKnSrV2h7+8aEk8y6L4Lhzn5WCcIU+E8okNLj86JcviIetPSp2VQ1rTb+M2JkmN28LmlHgWjr+jVZVIvTG7Xgaj4b8FZzrj1JD6L7m/2LtpGgJQK2gi3fVd1w1U9rGn516JxOkEpBCCqivJAdZ1xMx3Mr6o+goRI7Rt24CRVn307ns/dJ0ZXTf4OKAkz4sbpdZa26Jb9eHfGbCHyj4MCSA4K64IlETzRvdr2e/WORCCJf9PSkQIKQyg1B0A6ORQ+v19FzaJyoiQbd6VMFp2ZwjaSs6lAFJ/Jk26VrVDaU/AgBBhXwC7NiselGIdSmmMiaRIWQjk9wy0eN32Q6TUxkobp4GAUjg8YvEiuNdDcW+Ns9IlHQGGzNO+SGS6nlrR7/19yvre/X2E0D7CroG7VMbEfRhqtDN/ACoDf+ec0fEsCKMXZFL4eDS0cR/sgAr+TGDxSEg7C59xnPxuM3pwprd34hQjVPXB35jaTvM8L+u2km34mZeFnlq2H85VVRUu7P5O2G0hm6OtyzTN24y3ZWp2ToxXIHSsb+qJVtxttdFW4Dd/BCAIaozWQxXM0K5pebqtk51W3Ow6zxcjSjrWoRSJUaIcbxMywW+Evdmj+aytypPROk3TMuOWHjZrt80ynl8RKAYTiRExad/tapvGrra18xIBLasSIGdxg+JzsGsEuraq2g39NU1tC9EIMJVHhByUgCjrU6N59W3rSSDKF6SQemSUXx9SfDyif2S0zFSuBRsU+W7AUM7tDcC5cNEOjZKs6aIsSKPq9wL8ZIPTsdVEZHTVjSwmkBjlx9FaGlEnaf3NP/UGNMa1NTcAONXMbsnWv5v94Y/jnuXNv43dD28Kkf3Hnxb+NZLzf9rl+AdwKnl4AeeV1QAAAABJRU5ErkJggg==">
 <style>
 :root{
-  --bg:#fff;--ink:#17222c;--muted:#5a6873;--rule:#e2e7ea;--soft:#f6f9f9;--card:#fff;--accent:#00736a;--tint:#e6f4f2;
-  --live:#008c80;--once:#c8601f;--plain:#93a0a9;--ok:#d8efec;--ok-ink:#00564f;--no:#fae5d8;--no-ink:#96410e;--band:#f1f4f5;
+  --bg:#fff;--ink:#14213d;--muted:#56627a;--rule:#e0e6ef;--soft:#f6f9fe;--card:#fff;--accent:#1d4fd7;--tint:#eaf1ff;
+  --live:#2563eb;--once:#e07020;--plain:#a7b2c2;--ok:#dbe8ff;--ok-ink:#1b3f9c;--no:#ffe6d3;--no-ink:#9c4308;--band:#edf2fa;
   --serif:Charter,"Bitstream Charter","Iowan Old Style","Source Serif 4",Georgia,serif;
   --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
   --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:light dark
+  color-scheme:light
 }
-@media(prefers-color-scheme:dark){:root{
-  --bg:#11181d;--ink:#e7ecef;--muted:#9fadb6;--rule:#2b3740;--soft:#172027;--card:#1d2830;--accent:#5fcabf;--tint:#15302f;
-  --live:#35a79c;--once:#d9764a;--plain:#71808a;--ok:#17413e;--ok-ink:#a6e6de;--no:#47291a;--no-ink:#f5b796;--band:#1c262d
-}}
+:root[data-theme=dark]{
+  --bg:#0f1626;--ink:#e8edf7;--muted:#a3b0c9;--rule:#2b3751;--soft:#151e32;--card:#1b2640;--accent:#8db4ff;--tint:#18264a;
+  --live:#5b8df5;--once:#e0803f;--plain:#71809c;--ok:#1f3a75;--ok-ink:#cfe0ff;--no:#4d2c17;--no-ink:#ffc79f;--band:#243150;
+  color-scheme:dark
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--serif);-webkit-font-smoothing:antialiased}
+body{margin:0;background:linear-gradient(var(--tint),var(--bg) 560px) no-repeat var(--bg);color:var(--ink);font:18px/1.65 var(--serif);-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 a:hover{border-bottom-color:var(--accent)}
 :focus-visible{outline:2px solid var(--live);outline-offset:3px;border-radius:3px}
 p{margin:0 0 18px}
 ul,ol{padding-left:1.3em;margin:0 0 20px}
 li{margin-bottom:8px}
-h2{font-size:27px;line-height:1.25;margin:58px 0 14px;letter-spacing:-.01em}
+h2{font-size:28px;line-height:1.25;margin:62px 0 14px;letter-spacing:-.01em}
+article>h3{font-size:20px;line-height:1.3;margin:28px 0 8px}
+.formula{text-align:center;font-style:italic;font-size:19px;margin:20px 0 22px}
+.formula b{color:var(--accent);font-weight:400}
 code{font:.86em var(--mono);background:var(--soft);padding:2px 5px;border-radius:4px}
 
 /* top */
-.top{border-bottom:1px solid var(--rule);font:14px/1.4 var(--sans)}
+.top{font:14px/1.4 var(--sans)}
 .top div{max-width:868px;margin:auto;padding:16px 24px;display:flex;justify-content:space-between;gap:16px}
 .top b{font-weight:600}
-.top nav{display:flex;gap:20px}
+.top nav{display:flex;gap:20px;align-items:center}
+.top button{padding:7px 12px;font-size:13px}
 article{max-width:828px;margin:0 auto;padding:44px 24px 70px}
 .hero{display:grid;grid-template-columns:1fr 132px;gap:8px 32px;align-items:start}
 .hero img{width:132px;height:132px;border-radius:28px;display:block}
-h1{font-size:40px;line-height:1.15;margin:0 0 14px;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:42px;line-height:1.15;margin:0 0 14px;letter-spacing:-.015em;text-wrap:balance}
 .sub{font-size:20px;line-height:1.5;font-style:italic;color:var(--muted);margin:0 0 26px}
 .meta{font:13px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .authors{list-style:none;padding:0;margin:0 0 36px;font:15px/1.5 var(--sans);display:grid;gap:6px}
@@ -52,7 +58,7 @@ h1{font-size:40px;line-height:1.15;margin:0 0 14px;letter-spacing:-.015em;text-w
 .authors a{font-size:13.5px}
 
 /* boxes */
-.tldr{background:var(--tint);border-left:4px solid var(--live);border-radius:0 10px 10px 0;padding:24px 28px 14px;margin:0 0 44px}
+.tldr{background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--live);border-radius:12px;box-shadow:0 6px 24px rgba(20,33,61,.07);padding:24px 28px 14px;margin:0 0 44px}
 .label{font:600 12.5px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 .tldr h2{font-size:24px;line-height:1.3;margin:0 0 14px}
 .tldr li::marker{color:var(--live)}
@@ -82,20 +88,17 @@ button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);co
 .score{font-size:14px;color:var(--muted);margin-top:10px}
 .score b{color:var(--ink);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;margin:0 3px}
 
-/* how it works */
-.loop{display:grid;grid-template-columns:1fr 210px 1fr;align-items:center;gap:0;text-align:center}
-.node{background:var(--card);border:1.5px solid var(--rule);border-radius:12px;padding:22px 16px;min-height:150px;display:flex;flex-direction:column;justify-content:center}
-.node b{font-size:16px;font-weight:650}
-.node span{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:6px}
-.node.t{border-color:var(--live)}
-.wires{display:grid;gap:30px}
-.wire{position:relative;font-size:13px;line-height:1.35;padding:0 14px 8px;border-bottom:2px solid var(--plain)}
-.wire::after{content:"";position:absolute;bottom:-6px;right:0;border:5px solid transparent;border-left:9px solid var(--plain);border-right:0}
-.wire.back{border-color:var(--live)}
-.wire.back::after{right:auto;left:0;border:5px solid transparent;border-right:9px solid var(--live);border-left:0}
-.wire i{position:absolute;bottom:-5px;width:8px;height:8px;border-radius:50%;background:var(--plain);left:0;animation:go 2.6s linear infinite}
-.wire.back i{background:var(--live);animation-direction:reverse}
-@keyframes go{from{left:0;opacity:0}12%{opacity:1}88%{opacity:1}to{left:calc(100% - 10px);opacity:0}}
+/* figures */
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;min-width:720px;height:auto}
+.sys text{font:13px var(--sans);fill:var(--ink)}.sys .b{font-weight:650;font-size:14px}.sys .m{fill:var(--muted);font-size:12.5px}.sys .l{fill:var(--live)}
+.sys .box{fill:var(--card);stroke:var(--muted);stroke-width:1.2}.sys .wire{fill:none;stroke:var(--muted);stroke-width:1.6}.sys .go{stroke:var(--live);stroke-width:2.2;stroke-dasharray:6 5;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-22}}
+.plot svg,#tau svg{display:block;width:100%;height:auto}
+.plot text{font:12.5px var(--sans);fill:var(--ink)}.plot text.m{fill:var(--muted);font-size:12px}.plot text.s{font-weight:650}
+.plot .hit{fill:transparent}.plot .hit:hover{fill:var(--live);fill-opacity:.07}
+.key i.dot{border-radius:50%}.key i.ring{border-radius:50%;border:2.5px solid var(--once)}.key i.open{border-radius:50%;border:1.6px solid var(--muted)}.key i.dash{width:4px;height:14px;background:var(--live);vertical-align:-2px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.4 var(--sans);padding:7px 10px;border-radius:7px;max-width:260px}
 
 /* bars */
 .bars{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center}
@@ -138,17 +141,15 @@ footer{border-top:1px solid var(--rule);margin-top:54px;padding-top:20px;font:14
   body{font-size:17px}article{padding-top:30px}h1{font-size:31px}h2{font-size:24px;margin-top:46px}.sub{font-size:18px}
   .hero{grid-template-columns:1fr}.hero img{width:84px;height:84px;border-radius:20px;grid-row:1}
   .tldr{padding:20px 20px 8px}.tldr h2{font-size:21px}.viz{padding:16px 14px}.authors b{min-width:100%}.authors li{margin-bottom:4px}
-  .loop{grid-template-columns:1fr;gap:14px}.wires{grid-template-columns:1fr 1fr;gap:12px}.node{min-height:0}.wire{border:0;padding:0}.wire i{display:none}
-  .wire::after,.wire.back::after{position:static;border:0;display:block;content:"↓";font-size:18px}.wire.back::after{content:"↑";color:var(--live)}
   .lane{grid-template-columns:86px 1fr 52px;gap:8px;font-size:13px}.row .push{margin-left:0}
   .bars{grid-template-columns:1fr;gap:4px}.bars .nm small{display:inline;margin-left:6px}.bars .nm:not(:first-child){margin-top:10px}
   .step em{width:100%}.steps{min-height:0}.top nav{gap:14px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wire i{animation:none;opacity:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sys .go{animation:none}}
 </style>
 </head>
 <body>
-<header class="top"><div><b>FleetSpec</b><nav aria-label="Links"><a href="paper_neurips.pdf">Paper</a><a href="https://github.com/devpatelio/livedraft">Code</a><a href="https://github.com/devpatelio/livedraft/tree/main/fleetspec/data">Data</a></nav></div></header>
+<header class="top"><div><b>FleetSpec</b><nav aria-label="Links"><a href="paper_neurips.pdf">Paper</a><a href="https://github.com/devpatelio/livedraft">Code</a><a href="https://github.com/devpatelio/livedraft/tree/main/fleetspec/data">Data</a><button type="button" id="theme">Dark</button></nav></div></header>
 
 <article>
 <div class="hero">
@@ -177,11 +178,19 @@ footer{border-top:1px solid var(--rule);margin-top:54px;padding-top:20px;font:14
   </ul>
 </aside>
 
-<h2>The problem</h2>
-<p>Most AI services don’t run a separate model for every customer. They run one base model with many small fine-tunes on top, called <strong>LoRA adapters</strong>, all sharing the same GPU.</p>
-<p>To make that fast, they use <strong>speculative decoding</strong>. A small model, the <strong>drafter</strong>, guesses the next few tokens (roughly, words). The big model then checks all the guesses in one step. It keeps the ones that are right, replaces the first wrong one with its own token, and the drafter tries again from there. The big model always has the last word, so a bad guess costs time, never quality.</p>
-<p>Speed comes down to one number: <strong>tokens per step</strong>, usually written τ. Without a drafter it is exactly 1. A good drafter gets it to somewhere between 2 and 4.</p>
-<p>But drafters are normally trained once, to imitate the base model, and then frozen. Meanwhile adapters change how the model talks, and users change what they ask for. The guesses get worse and the server slows down.</p>
+<h2>Background</h2>
+<h3>Many fine-tunes, one GPU</h3>
+<p>Companies rarely use a language model as it comes. They fine-tune it to their field, their codebase or their tone of voice. A <strong>LoRA adapter</strong> stores such a fine-tune as a small add-on to the model’s weights. So a provider can keep one copy of the base model on a GPU and apply the right adapter to each request on the fly. Thousands of customers then cost little more to serve than one.</p>
+<h3>Guess, then check</h3>
+<p>Generating text is slow for a surprising reason: the GPU spends most of its time waiting for memory. For every token (roughly, a word), it has to read all of the model’s weights.</p>
+<p><strong>Speculative decoding</strong> puts that waiting time to use. A small model, the <strong>drafter</strong>, guesses the next few tokens, and the big model checks all of them in one step. It keeps the ones that are right, replaces the first wrong one with its own token, and the drafter tries again from there. The big model always has the last word, so a bad guess costs time, never quality.</p>
+<p>The number to watch is <strong>tokens per step</strong>, written τ. Without a drafter it is exactly 1. A good drafter gets it to somewhere between 2 and 4. Checking makes each step a little longer, so:</p>
+<p class="formula"><b>speedup</b> = τ × (time of a plain step ÷ time of a checking step)</p>
+<h3>Two ways to guess</h3>
+<p>We use two of the best public drafters. <strong>EAGLE-3</strong> is a single transformer layer that guesses one token after another. <strong>DFlash</strong> guesses a whole block at once, using diffusion. Both read the big model’s <strong>hidden states</strong>, its internal notes about what it is going to say, which is why such small models can guess so well.</p>
+
+<h2>The problem: the target keeps moving</h2>
+<p>Drafters are normally trained once, to imitate the base model, and then frozen. Meanwhile adapters change how the model talks, and users change what they ask for. The guesses get worse and the server slows down.</p>
 
 <div class="viz" id="guess">
   <h3>See it guess: what an adapter does to a drafter</h3>
@@ -191,21 +200,115 @@ footer{border-top:1px solid var(--rule);margin-top:54px;padding-top:20px;font:14
   <div class="score" id="guess-score"></div>
   <div class="key"><span><i style="background:var(--ok)"></i>right guess, kept</span><span><i style="background:var(--no)"></i>wrong guess</span><span><i style="border:1px dashed var(--muted)"></i>thrown away</span><span><i style="background:var(--ink)"></i>the big model’s own token</span></div>
 </div>
-<p class="cap">A made-up example with three guesses per step, to show the idea. Everything below is measured.</p>
+<p class="cap">A made-up example with three guesses per step, to show the idea. Everything below comes from our experiments.</p>
+
+<p>How bad is it in practice? We ran drafters against 51 real and custom-made adapters. Most are fine: with EAGLE-3, the typical adapter barely changes anything. The damage is in the tail. An adapter that answers in Chinese costs EAGLE-3 nearly half of its tokens per step, and a French one costs it a third.</p>
+<div class="viz">
+  <h3>How much each adapter changes tokens per step, compared with the base model</h3>
+  <div class="plot" id="swarm"></div>
+  <div class="key"><span><i class="dot" style="background:var(--ink)"></i>public adapter, its own kind of prompts</span><span><i class="dot" style="background:var(--plain)"></i>public adapter, general chat</span><span><i class="dot" style="background:var(--once)"></i>language and style adapters we made</span><span><i class="dash"></i>median, own kind of prompts</span></div>
+</div>
+<p class="cap">Each dot is one adapter; hover for its name. “Base model” means letting the model without its adapter do the guessing. It has no hint of the adapter, so it loses on every one.</p>
 
 <h2>How FleetSpec works</h2>
 <p>The fix is to never stop training. That normally means running the big model just to show the drafter what it should have guessed, which is expensive. But a server is already running the big model all day, so FleetSpec learns from what it computes anyway.</p>
 
-<div class="viz">
-  <div class="loop">
-    <div class="node"><b>Your servers</b><span>The big model, many adapters and one shared drafter, answering requests</span></div>
-    <div class="wires">
-      <div class="wire"><i></i>What the big model computed</div>
-      <div class="wire back"><i></i>A better drafter, again and again</div>
-    </div>
-    <div class="node t"><b>The trainer</b><span>Teaches the drafter from the traffic the servers just handled</span></div>
-  </div>
-</div>
+<div class="viz"><div class="wide">
+<svg class="sys" viewBox="0 0 940 420" role="img" aria-label="Requests for different adapters enter one server. The big model passes hidden states to one shared drafter, which returns guesses that the big model checks in one step. A trainer captures this traffic, learns from it, and sends new drafter weights back.">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--muted)"/></marker><marker id="al" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--live)"/></marker></defs>
+<text x="70" y="42" class="b" text-anchor="middle">Mixed batch</text>
+<text x="70" y="61" class="m" text-anchor="middle">each request brings</text>
+<text x="70" y="77" class="m" text-anchor="middle">its own adapter</text>
+<rect x="4" y="98" width="132" height="34" rx="8" class="box"/>
+<rect x="4" y="98" width="12" height="34" rx="5" fill="#12a594"/>
+<text x="30" y="120" class="" text-anchor="start">medical</text>
+<rect x="4" y="144" width="132" height="34" rx="8" class="box"/>
+<rect x="4" y="144" width="12" height="34" rx="5" fill="#8b5cf6"/>
+<text x="30" y="166" class="" text-anchor="start">coding</text>
+<rect x="4" y="190" width="132" height="34" rx="8" class="box"/>
+<rect x="4" y="190" width="12" height="34" rx="5" fill="#d6a017"/>
+<text x="30" y="212" class="" text-anchor="start">Chinese</text>
+<rect x="4" y="236" width="132" height="34" rx="8" class="box"/>
+<rect x="4" y="236" width="12" height="34" rx="5" fill="#d6538f"/>
+<text x="30" y="258" class="" text-anchor="start">pirate</text>
+<rect x="4" y="282" width="132" height="34" rx="8" class="box"/>
+<rect x="4" y="282" width="12" height="34" rx="5" fill="#4b8f3a"/>
+<text x="30" y="304" class="" text-anchor="start">math</text>
+<path class="wire" d="M142 207H176" marker-end="url(#ah)"/>
+<rect x="182" y="12" width="464" height="396" rx="14" fill="var(--band)"/>
+<text x="200" y="40" class="b" text-anchor="start">Serving GPU</text>
+<rect x="200" y="56" width="196" height="180" rx="8" class="box"/>
+<text x="214" y="80" class="b" text-anchor="start">Big model + adapters</text>
+<rect x="214" y="96" width="106" height="28" rx="6" fill="var(--band)"/>
+<text x="267" y="114" class="m" text-anchor="middle">late layer</text>
+<rect x="328" y="96" width="9" height="28" rx="2" fill="#12a594"/>
+<rect x="340" y="96" width="9" height="28" rx="2" fill="#8b5cf6"/>
+<rect x="352" y="96" width="9" height="28" rx="2" fill="#d6a017"/>
+<rect x="364" y="96" width="9" height="28" rx="2" fill="#d6538f"/>
+<rect x="376" y="96" width="9" height="28" rx="2" fill="#4b8f3a"/>
+<rect x="214" y="136" width="106" height="28" rx="6" fill="var(--band)"/>
+<text x="267" y="154" class="m" text-anchor="middle">middle layer</text>
+<rect x="328" y="136" width="9" height="28" rx="2" fill="#12a594"/>
+<rect x="340" y="136" width="9" height="28" rx="2" fill="#8b5cf6"/>
+<rect x="352" y="136" width="9" height="28" rx="2" fill="#d6a017"/>
+<rect x="364" y="136" width="9" height="28" rx="2" fill="#d6538f"/>
+<rect x="376" y="136" width="9" height="28" rx="2" fill="#4b8f3a"/>
+<rect x="214" y="176" width="106" height="28" rx="6" fill="var(--band)"/>
+<text x="267" y="194" class="m" text-anchor="middle">early layer</text>
+<rect x="328" y="176" width="9" height="28" rx="2" fill="#12a594"/>
+<rect x="340" y="176" width="9" height="28" rx="2" fill="#8b5cf6"/>
+<rect x="352" y="176" width="9" height="28" rx="2" fill="#d6a017"/>
+<rect x="364" y="176" width="9" height="28" rx="2" fill="#d6538f"/>
+<rect x="376" y="176" width="9" height="28" rx="2" fill="#4b8f3a"/>
+<text x="267" y="226" class="m" text-anchor="middle">shared weights</text>
+<text x="356" y="226" class="m" text-anchor="middle">adapters</text>
+<path class="wire go" d="M392 110L456 126" marker-end="url(#al)"/>
+<path class="wire go" d="M392 150L456 146" marker-end="url(#al)"/>
+<path class="wire go" d="M392 190L456 166" marker-end="url(#al)"/>
+<text x="426" y="86" class="m" text-anchor="middle">hidden</text>
+<text x="426" y="101" class="m" text-anchor="middle">states</text>
+<rect x="460" y="76" width="172" height="124" rx="10" fill="var(--tint)" stroke="var(--live)" stroke-width="2"/>
+<text x="546" y="124" class="b l" text-anchor="middle">One shared drafter</text>
+<text x="546" y="148" class="m" text-anchor="middle">the same weights</text>
+<text x="546" y="165" class="m" text-anchor="middle">for every request</text>
+<path class="wire" d="M298 236V284" marker-end="url(#ah)"/>
+<text x="308" y="264" class="m" text-anchor="start">checks, with each adapter</text>
+<path class="wire" d="M546 200V284" marker-end="url(#ah)"/>
+<text x="556" y="264" class="m" text-anchor="start">guesses</text>
+<rect x="200" y="290" width="432" height="106" rx="8" class="box"/>
+<text x="214" y="314" class="b" text-anchor="start">Check every guess in one step</text>
+<rect x="214" y="326" width="78" height="32" rx="6" fill="var(--ok)"/>
+<text x="253" y="347" class="" text-anchor="middle">The ✓</text>
+<rect x="300" y="326" width="78" height="32" rx="6" fill="var(--ok)"/>
+<text x="339" y="347" class="" text-anchor="middle">loop ✓</text>
+<rect x="386" y="326" width="78" height="32" rx="6" fill="var(--ok)"/>
+<text x="425" y="347" class="" text-anchor="middle">returns ✓</text>
+<rect x="472" y="326" width="78" height="32" rx="6" fill="var(--no)"/>
+<text x="511" y="347" class="" text-anchor="middle">early ✗</text>
+<rect x="562" y="326" width="56" height="32" rx="6" fill="var(--ink)"/>
+<text x="590" y="347" text-anchor="middle" style="fill:var(--bg)">when</text>
+<text x="214" y="382" class="m" text-anchor="start">3 right guesses + 1 token of its own = 4 tokens in one step</text>
+<rect x="718" y="12" width="218" height="396" rx="14" fill="none" stroke="var(--live)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="736" y="40" class="b" text-anchor="start">Trainer GPU</text>
+<rect x="736" y="60" width="182" height="78" rx="8" class="box"/>
+<text x="750" y="93" class="b" text-anchor="start">3. Publish</text>
+<text x="750" y="115" class="m" text-anchor="start">new weights every 8 steps</text>
+<rect x="736" y="182" width="182" height="78" rx="8" class="box"/>
+<text x="750" y="215" class="b" text-anchor="start">2. Learn</text>
+<text x="750" y="237" class="m" text-anchor="start">16 new + 16 older pieces</text>
+<rect x="736" y="304" width="182" height="78" rx="8" class="box"/>
+<text x="750" y="337" class="b" text-anchor="start">1. Capture</text>
+<text x="750" y="359" class="m" text-anchor="start">hidden states and tokens</text>
+<path class="wire go" d="M827 304V264" marker-end="url(#al)"/>
+<path class="wire go" d="M827 182V142" marker-end="url(#al)"/>
+<path class="wire go" d="M632 343H732" marker-end="url(#al)"/>
+<path class="wire go" d="M736 99H636" marker-end="url(#al)"/>
+<text x="682" y="334" class="m" text-anchor="middle">traffic</text>
+<text x="682" y="74" class="m" text-anchor="middle">new</text>
+<text x="682" y="90" class="m" text-anchor="middle">weights</text>
+</svg>
+</div></div>
+<p class="cap">One batch mixes many adapters. They all share one drafter, and the trainer improves it from the traffic it just served.</p>
 <ol>
   <li><strong>Capture.</strong> While it answers, the server copies the big model’s hidden states and tokens into shared memory.</li>
   <li><strong>Learn.</strong> A trainer on the side takes small training steps. Half of each step is new traffic. The other half is older traffic, drawn equally from every adapter so that none is forgotten.</li>
@@ -238,8 +341,16 @@ footer{border-top:1px solid var(--rule);margin-top:54px;padding-top:20px;font:14
 <p class="cap">Real measurements of Qwen3-8B in vLLM on one H100, 16 requests at a time, averaged over three runs and replayed about 45 times faster. The live drafter trains on a second GPU.</p>
 
 <p>On chat the two are tied. Then the math starts, and the live drafter pulls ahead and stays ahead through everything new. Over the whole run the server puts out <strong>11.7% more tokens per second</strong> with EAGLE-3 and <strong>5.7% more</strong> with DFlash. And when chat comes back, live is still about as good at it as the drafter that never learned anything else.</p>
-<p>Retraining now and then is not enough. In simulation, live learning also beats a drafter that is retrained every time the work changes, by 3–10%, because it doesn’t wait for a stage to end before learning from it.</p>
-<p>It works when new customers show up, too. In a separate test, eight adapters the drafter had never seen joined a running server and gradually took over most of the traffic. Live learning made that server 2–11% faster with EAGLE-3 and 2.5–4.6% faster with DFlash than a drafter trained on the earlier customers.</p>
+<h3>Compared with the alternatives</h3>
+<p>Retraining now and then is not enough. Live learning beats even a drafter that is retrained every time the work changes, by 3–10%, because it doesn’t wait for a stage to end before learning from it. It also comes close to an ideal nobody has in practice: a drafter that practiced everything in advance.</p>
+<div class="viz">
+  <h3>Gain in tokens per step over the off-the-shelf drafter</h3>
+  <div class="row" role="group" aria-label="Drafter" id="alt-tabs"></div>
+  <div class="bars" id="alt"></div>
+</div>
+<p class="cap">The same changing work as above, simulated.</p>
+<h3>New customers</h3>
+<p>It also works when new customers show up. In a separate test, eight adapters the drafter had never seen joined a running server and gradually took over most of the traffic. Live learning made that server 2–11% faster with EAGLE-3 and 2.5–4.6% faster with DFlash than a drafter trained on the earlier customers.</p>
 
 <h2>Why not train it better up front?</h2>
 <p>If you know what’s coming, you should. Usually you don’t.</p>
@@ -255,11 +366,22 @@ footer{border-top:1px solid var(--rule);margin-top:54px;padding-top:20px;font:14
 
 <h2>Why one drafter for everyone?</h2>
 <p>The obvious alternative is a drafter per adapter. That’s a lot of drafters to train and keep in GPU memory, and it turns out you don’t need them.</p>
-<ul>
-  <li><strong>Sharing costs nothing.</strong> On average, one drafter trained on 16 adapters came within 0.03% of 16 specialists.</li>
-  <li><strong>Sharing learns faster.</strong> With the same total training, one shared live drafter beat a separate live drafter per adapter in every test. What it learns from one adapter helps the others.</li>
-  <li><strong>It does have to learn from the adapters.</strong> On the same prompts, training on the adapted model’s answers beat training on the base model’s for 8 of 8 adapters, by 20% on average.</li>
-</ul>
+<p><strong>Sharing costs nothing.</strong> We trained 16 specialists, one per adapter, and one drafter on all 16 adapters together. On average, the shared one came within 0.03% of the specialists.</p>
+<div class="viz">
+  <h3>One drafter lands on every specialist</h3>
+  <div class="plot" id="share"></div>
+  <div class="key"><span><i class="open"></i>off the shelf</span><span><i class="ring"></i>16 specialists, one per adapter</span><span><i class="dot" style="background:var(--live)"></i>one shared drafter</span></div>
+</div>
+<p class="cap">EAGLE-3, tokens per step on new prompts from each adapter.</p>
+<p><strong>Sharing learns faster.</strong> With the same total training, one shared live drafter beat a separate live drafter per adapter in every test. What it learns from one adapter helps the others.</p>
+<p><strong>It does have to learn from the adapters.</strong> On the same prompts, training on the adapted model’s answers beat training on the base model’s for 8 of 8 adapters, by 20% on average. Turn the adapter off and the result flips. A drafter gets good at whatever its teacher says, so it should learn from the model it is actually serving.</p>
+<div class="viz">
+  <h3>Who should teach the drafter?</h3>
+  <div class="row" role="group" aria-label="Adapter" id="teach-tabs"></div>
+  <div class="plot" id="teach"></div>
+  <div class="key"><span><i class="open"></i>off the shelf</span><span><i class="ring"></i>taught by the base model</span><span><i class="dot" style="background:var(--live)"></i>taught by the adapted model</span></div>
+</div>
+<p class="cap">EAGLE-3, tokens per step, one drafter per adapter.</p>
 
 <h2>What you get</h2>
 <p>We packaged this as <a href="https://github.com/devpatelio/livedraft"><strong>livedraft</strong></a>, a plugin for an ordinary vLLM server. Here is how long the average request takes as the server gets busier:</p>
@@ -309,7 +431,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
   <li><strong>Setup.</strong> Qwen3-8B on H100 GPUs with vLLM 0.33 and LoRA settings we tuned for many adapters. The stream of changing work is 1,651 requests across 12 adapters.</li>
   <li><strong>Baseline.</strong> “Trained once” is the public drafter trained further on chat from the same adapters.</li>
   <li><strong>Timed on a real server:</strong> the race, the seconds per request, the table and the eight-GPU result.</li>
-  <li><strong>Simulated:</strong> the 7–14% more per step, the 3–10% over retraining, the long answers and the shared drafter comparisons. These replay real model outputs and count exactly which guesses would have been accepted.</li>
+  <li><strong>Simulated:</strong> the 7–14% more per step, the 3–10% over retraining, the long answers and the shared and per-adapter live drafters. These replay real model outputs and count exactly which guesses would have been accepted.</li>
 </ul>
 </details>
 <details>
@@ -334,8 +456,9 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 
 <footer>By Dev Patel, Prithvi Dixit, Neel Gajare, Tyler Pham and Dev Bali at UC Berkeley. Read the <a href="paper_neurips.pdf">full paper</a>, or get the <a href="https://github.com/devpatelio/livedraft">code and data</a>.</footer>
 </article>
+<div id="tip" role="tooltip" hidden></div>
 
-<script id="blog-data" type="application/json">{"race":{"stages":[0,0.0885,0.411,0.7234,0.9245],"tokens":965000,"drafters":{"EAGLE-3":{"none":{"t":[0.0,6.5,12.9,19.3,25.5,31.8,37.9,44.1,50.4,56.7,63.1,69.2,74.8,80.4,86.3,92.4,98.6,105.0,111.5,118.1,124.9,131.8,139.0,146.2,153.6,161.1,168.8,176.5,183.0,189.3,195.7,202.1,208.5,214.9,221.3,227.8,234.3,240.9,247.7,254.7,261.7,268.8,276.0,283.2,290.3,297.2,304.1,310.9,317.6,324.3,330.8,337.4,344.1,350.8,357.6,364.4,371.3,378.1,385.0,392.0,398.9,405.7,412.5,419.3,426.0,432.8,439.6,446.3,452.9,459.4,466.0,472.7,479.4,486.1,492.8,499.4,505.9,512.3,518.8,525.5,532.2,539.2,546.2,553.4,560.4,567.4,574.2,581.0,587.7,594.7,601.7,608.9,616.0,623.1,630.2,637.2,643.9,650.7,657.7,664.5,671.3,677.7,684.0,689.9,695.8,701.6,707.4,713.1,718.9,724.6,730.5,736.6,742.8,749.0,755.2,761.4,767.7,774.0,780.2,786.5,792.7],"tps":1218},"once":{"t":[0.0,3.1,6.3,9.3,12.1,14.9,18.0,21.0,23.9,27.2,30.4,33.6,36.5,39.2,41.8,44.5,47.4,50.3,53.5,56.7,59.9,63.2,66.5,69.9,73.4,76.9,80.3,83.5,86.6,89.8,93.1,96.4,99.7,103.2,106.7,110.0,113.4,116.8,120.1,123.7,127.2,130.8,134.3,137.8,141.0,144.2,147.5,150.8,154.0,157.2,160.5,163.7,166.9,170.1,173.4,176.6,180.0,183.4,186.8,190.3,193.7,196.9,200.0,203.1,206.3,209.4,212.4,215.4,218.3,221.4,224.4,227.6,230.7,233.9,237.0,240.1,243.1,246.0,249.0,252.0,255.2,258.4,261.6,264.8,268.0,271.2,274.5,277.7,281.0,284.4,287.8,291.4,295.1,299.0,302.9,306.9,311.0,315.2,319.4,324.0,328.6,332.8,337.1,341.5,346.0,350.4,354.5,358.7,363.1,367.7,371.9,376.0,379.5,382.6,385.4,388.3,391.1,394.0,396.8,399.6,402.7],"tps":2401,"tau":[2.692,2.732,2.758,2.723,2.73,2.736,2.698,2.6,2.582,2.526,2.473,2.491,2.576,2.624,2.708,2.714,2.67,2.6,2.564,2.524,2.523,2.518,2.513,2.503,2.516,2.541,2.541,2.522,2.508,2.494,2.452,2.428,2.434,2.449,2.458,2.498,2.535,2.532,2.522,2.505,2.469,2.47,2.501,2.524,2.539,2.565,2.571,2.571,2.568,2.564,2.577,2.574,2.575,2.561,2.555,2.531,2.513,2.494,2.512,2.537,2.579,2.625,2.661,2.671,2.688,2.712,2.721,2.726,2.723,2.702,2.676,2.655,2.64,2.643,2.646,2.643,2.679,2.685,2.664,2.643,2.626,2.624,2.646,2.665,2.659,2.635,2.575,2.537,2.518,2.487,2.43,2.374,2.283,2.182,2.093,2.022,1.928,1.837,1.766,1.716,1.683,1.656,1.646,1.633,1.642,1.618,1.623,1.62,1.637,1.652,1.795,1.966,2.221,2.456,2.682,2.77,2.812,2.789,2.786,2.781,2.74]},"live":{"t":[0.0,3.2,6.3,9.3,12.1,14.9,17.9,20.9,23.8,27.0,30.2,33.3,36.1,38.8,41.4,43.9,46.6,49.4,52.3,55.2,58.1,61.0,63.9,66.9,70.0,73.0,76.1,78.8,81.5,84.4,87.2,90.1,93.0,95.9,98.9,101.8,104.6,107.6,110.5,113.4,116.3,119.3,122.4,125.4,128.2,131.0,133.8,136.5,139.3,142.0,144.7,147.4,150.0,152.8,155.6,158.5,161.4,164.2,167.2,170.1,172.9,175.6,178.3,181.1,183.7,186.4,189.0,191.6,194.2,196.8,199.4,201.9,204.6,207.3,210.0,212.6,215.2,217.8,220.3,222.9,225.6,228.3,231.0,233.6,236.3,239.0,241.7,244.4,247.2,250.0,252.8,255.7,258.8,262.1,265.6,269.1,273.0,276.9,280.9,285.3,289.5,293.6,297.6,301.8,305.9,310.0,313.8,317.7,321.8,325.8,329.7,333.4,336.7,339.8,342.6,345.5,348.4,351.2,354.1,357.0,360.0],"tps":2682,"tau":[2.653,2.687,2.724,2.703,2.719,2.727,2.704,2.613,2.595,2.543,2.506,2.524,2.602,2.679,2.787,2.833,2.829,2.799,2.791,2.796,2.818,2.849,2.876,2.868,2.859,2.857,2.855,2.812,2.803,2.79,2.779,2.776,2.809,2.848,2.892,2.903,2.925,2.94,2.933,2.912,2.896,2.888,2.873,2.877,2.904,2.921,2.95,2.963,2.981,3.011,3.043,3.05,3.025,2.987,2.956,2.924,2.904,2.92,2.939,2.966,2.992,3.028,3.055,3.07,3.095,3.125,3.131,3.141,3.172,3.18,3.162,3.126,3.096,3.057,3.036,3.05,3.094,3.11,3.109,3.094,3.086,3.096,3.117,3.13,3.142,3.128,3.071,3.042,3.047,2.983,2.916,2.818,2.665,2.491,2.332,2.189,2.059,1.929,1.849,1.811,1.786,1.776,1.78,1.778,1.786,1.775,1.779,1.789,1.81,1.856,1.983,2.145,2.354,2.535,2.673,2.76,2.774,2.757,2.75,2.736,2.689]}},"DFlash":{"none":{"t":[0.0,6.5,12.9,19.3,25.5,31.8,37.9,44.1,50.4,56.7,63.1,69.2,74.8,80.4,86.3,92.4,98.6,105.0,111.5,118.1,124.9,131.8,139.0,146.2,153.6,161.1,168.8,176.5,183.0,189.3,195.7,202.1,208.5,214.9,221.3,227.8,234.3,240.9,247.7,254.7,261.7,268.8,276.0,283.2,290.3,297.2,304.1,310.9,317.6,324.3,330.8,337.4,344.1,350.8,357.6,364.4,371.3,378.1,385.0,392.0,398.9,405.7,412.5,419.3,426.0,432.8,439.6,446.3,452.9,459.4,466.0,472.7,479.4,486.1,492.8,499.4,505.9,512.3,518.8,525.5,532.2,539.2,546.2,553.4,560.4,567.4,574.2,581.0,587.7,594.7,601.7,608.9,616.0,623.1,630.2,637.2,643.9,650.7,657.7,664.5,671.3,677.7,684.0,689.9,695.8,701.6,707.4,713.1,718.9,724.6,730.5,736.6,742.8,749.0,755.2,761.4,767.7,774.0,780.2,786.5,792.7],"tps":1218},"once":{"t":[0.0,2.9,5.8,8.4,11.0,13.6,16.4,19.1,21.8,24.7,27.6,30.5,32.8,34.8,36.6,38.5,40.6,42.7,44.9,47.2,49.4,51.7,54.1,56.6,59.0,61.6,64.0,66.2,68.3,70.6,72.7,74.8,77.0,79.2,81.5,83.8,86.0,88.3,90.7,93.1,95.5,97.8,100.0,102.4,104.8,107.2,109.4,111.6,113.8,116.0,118.2,120.5,122.8,125.2,127.6,130.1,132.7,135.2,137.6,140.1,142.6,145.1,147.5,149.8,152.2,154.7,157.1,159.5,162.0,164.5,166.8,169.0,171.4,173.9,176.3,178.7,181.2,183.6,185.9,188.4,190.8,193.2,195.7,198.2,200.7,203.2,205.8,208.5,211.3,214.0,216.9,220.0,223.1,226.4,229.8,233.4,236.8,240.5,244.1,247.9,251.6,255.3,259.1,262.8,266.5,270.1,273.7,277.1,280.7,284.3,287.9,291.4,294.6,297.4,300.1,302.9,305.5,308.2,310.8,313.5,316.2],"tps":3052,"tau":[3.023,3.067,3.121,3.08,3.069,3.061,3.015,2.875,2.877,2.864,2.9,3.062,3.317,3.546,3.802,3.831,3.74,3.669,3.628,3.604,3.583,3.613,3.591,3.569,3.583,3.657,3.693,3.73,3.796,3.813,3.795,3.758,3.721,3.69,3.678,3.645,3.653,3.637,3.621,3.619,3.654,3.668,3.662,3.664,3.672,3.686,3.726,3.811,3.838,3.812,3.751,3.662,3.554,3.449,3.358,3.327,3.331,3.345,3.388,3.438,3.489,3.525,3.519,3.48,3.481,3.437,3.386,3.386,3.445,3.479,3.513,3.515,3.51,3.452,3.384,3.372,3.387,3.378,3.406,3.415,3.401,3.418,3.422,3.395,3.351,3.292,3.211,3.15,3.078,3.021,2.957,2.861,2.725,2.615,2.516,2.411,2.312,2.241,2.167,2.103,2.055,2.035,2.021,2.011,2.022,2.041,2.041,2.051,2.06,2.092,2.192,2.351,2.553,2.753,2.94,3.055,3.101,3.085,3.102,3.086,3.027]},"live":{"t":[0.0,2.9,5.8,8.4,11.0,13.5,16.3,19.0,21.7,24.6,27.4,30.3,32.6,34.6,36.5,38.4,40.4,42.5,44.7,46.9,49.1,51.3,53.6,55.9,58.4,60.8,63.2,65.5,67.7,69.7,71.7,73.8,75.9,78.0,80.1,82.3,84.4,86.4,88.5,90.7,92.8,94.9,97.1,99.2,101.5,103.5,105.5,107.5,109.4,111.4,113.4,115.6,117.8,120.0,122.3,124.5,126.8,129.0,131.4,133.7,136.0,138.2,140.5,142.8,145.2,147.4,149.6,151.9,154.2,156.5,158.8,161.0,163.0,165.3,167.5,169.7,171.9,174.1,176.2,178.3,180.3,182.6,184.8,187.1,189.4,191.7,194.1,196.5,198.9,201.3,203.7,206.2,208.9,211.8,214.7,218.0,221.1,224.3,227.7,231.3,234.9,238.5,242.1,245.8,249.4,253.0,256.5,259.8,263.3,266.8,270.3,273.8,277.1,280.1,282.8,285.5,288.2,290.8,293.4,296.0,298.7],"tps":3227,"tau":[3.019,3.06,3.115,3.076,3.074,3.074,3.025,2.902,2.891,2.865,2.904,3.052,3.272,3.499,3.746,3.79,3.766,3.739,3.723,3.72,3.734,3.711,3.695,3.684,3.686,3.695,3.763,3.813,3.844,3.853,3.87,3.857,3.827,3.834,3.895,3.939,3.984,4.027,4.019,4.008,4.011,3.988,3.999,4.023,4.03,4.042,4.106,4.11,4.077,4.025,3.966,3.86,3.788,3.726,3.693,3.668,3.652,3.647,3.677,3.685,3.693,3.699,3.676,3.657,3.653,3.65,3.65,3.624,3.609,3.626,3.657,3.708,3.766,3.753,3.709,3.672,3.697,3.756,3.815,3.82,3.812,3.757,3.688,3.658,3.651,3.617,3.588,3.561,3.537,3.496,3.426,3.31,3.159,2.94,2.797,2.672,2.545,2.419,2.307,2.215,2.13,2.077,2.06,2.057,2.057,2.084,2.092,2.1,2.121,2.12,2.195,2.313,2.504,2.692,2.893,3.04,3.129,3.123,3.142,3.152,3.095]}}}},"latency":{"EAGLE-3":[{"load":2000,"once":3.885,"live":3.5},{"load":3500,"once":6.36,"live":4.945},{"load":5000,"once":21.61,"live":14.335}],"DFlash":[{"load":2000,"once":3.415,"live":3.255},{"load":3500,"once":4.565,"live":4.16},{"load":5000,"once":14.1,"live":11.57}]},"long":{"public":2.5853,"short":2.955,"live":3.5592,"long":3.6773}}</script>
+<script id="blog-data" type="application/json">{"race":{"stages":[0,0.0885,0.411,0.7234,0.9245],"tokens":965000,"drafters":{"EAGLE-3":{"none":{"t":[0.0,6.5,12.9,19.3,25.5,31.8,37.9,44.1,50.4,56.7,63.1,69.2,74.8,80.4,86.3,92.4,98.6,105.0,111.5,118.1,124.9,131.8,139.0,146.2,153.6,161.1,168.8,176.5,183.0,189.3,195.7,202.1,208.5,214.9,221.3,227.8,234.3,240.9,247.7,254.7,261.7,268.8,276.0,283.2,290.3,297.2,304.1,310.9,317.6,324.3,330.8,337.4,344.1,350.8,357.6,364.4,371.3,378.1,385.0,392.0,398.9,405.7,412.5,419.3,426.0,432.8,439.6,446.3,452.9,459.4,466.0,472.7,479.4,486.1,492.8,499.4,505.9,512.3,518.8,525.5,532.2,539.2,546.2,553.4,560.4,567.4,574.2,581.0,587.7,594.7,601.7,608.9,616.0,623.1,630.2,637.2,643.9,650.7,657.7,664.5,671.3,677.7,684.0,689.9,695.8,701.6,707.4,713.1,718.9,724.6,730.5,736.6,742.8,749.0,755.2,761.4,767.7,774.0,780.2,786.5,792.7],"tps":1218},"once":{"t":[0.0,3.1,6.3,9.3,12.1,14.9,18.0,21.0,23.9,27.2,30.4,33.6,36.5,39.2,41.8,44.5,47.4,50.3,53.5,56.7,59.9,63.2,66.5,69.9,73.4,76.9,80.3,83.5,86.6,89.8,93.1,96.4,99.7,103.2,106.7,110.0,113.4,116.8,120.1,123.7,127.2,130.8,134.3,137.8,141.0,144.2,147.5,150.8,154.0,157.2,160.5,163.7,166.9,170.1,173.4,176.6,180.0,183.4,186.8,190.3,193.7,196.9,200.0,203.1,206.3,209.4,212.4,215.4,218.3,221.4,224.4,227.6,230.7,233.9,237.0,240.1,243.1,246.0,249.0,252.0,255.2,258.4,261.6,264.8,268.0,271.2,274.5,277.7,281.0,284.4,287.8,291.4,295.1,299.0,302.9,306.9,311.0,315.2,319.4,324.0,328.6,332.8,337.1,341.5,346.0,350.4,354.5,358.7,363.1,367.7,371.9,376.0,379.5,382.6,385.4,388.3,391.1,394.0,396.8,399.6,402.7],"tps":2401,"tau":[2.692,2.732,2.758,2.723,2.73,2.736,2.698,2.6,2.582,2.526,2.473,2.491,2.576,2.624,2.708,2.714,2.67,2.6,2.564,2.524,2.523,2.518,2.513,2.503,2.516,2.541,2.541,2.522,2.508,2.494,2.452,2.428,2.434,2.449,2.458,2.498,2.535,2.532,2.522,2.505,2.469,2.47,2.501,2.524,2.539,2.565,2.571,2.571,2.568,2.564,2.577,2.574,2.575,2.561,2.555,2.531,2.513,2.494,2.512,2.537,2.579,2.625,2.661,2.671,2.688,2.712,2.721,2.726,2.723,2.702,2.676,2.655,2.64,2.643,2.646,2.643,2.679,2.685,2.664,2.643,2.626,2.624,2.646,2.665,2.659,2.635,2.575,2.537,2.518,2.487,2.43,2.374,2.283,2.182,2.093,2.022,1.928,1.837,1.766,1.716,1.683,1.656,1.646,1.633,1.642,1.618,1.623,1.62,1.637,1.652,1.795,1.966,2.221,2.456,2.682,2.77,2.812,2.789,2.786,2.781,2.74]},"live":{"t":[0.0,3.2,6.3,9.3,12.1,14.9,17.9,20.9,23.8,27.0,30.2,33.3,36.1,38.8,41.4,43.9,46.6,49.4,52.3,55.2,58.1,61.0,63.9,66.9,70.0,73.0,76.1,78.8,81.5,84.4,87.2,90.1,93.0,95.9,98.9,101.8,104.6,107.6,110.5,113.4,116.3,119.3,122.4,125.4,128.2,131.0,133.8,136.5,139.3,142.0,144.7,147.4,150.0,152.8,155.6,158.5,161.4,164.2,167.2,170.1,172.9,175.6,178.3,181.1,183.7,186.4,189.0,191.6,194.2,196.8,199.4,201.9,204.6,207.3,210.0,212.6,215.2,217.8,220.3,222.9,225.6,228.3,231.0,233.6,236.3,239.0,241.7,244.4,247.2,250.0,252.8,255.7,258.8,262.1,265.6,269.1,273.0,276.9,280.9,285.3,289.5,293.6,297.6,301.8,305.9,310.0,313.8,317.7,321.8,325.8,329.7,333.4,336.7,339.8,342.6,345.5,348.4,351.2,354.1,357.0,360.0],"tps":2682,"tau":[2.653,2.687,2.724,2.703,2.719,2.727,2.704,2.613,2.595,2.543,2.506,2.524,2.602,2.679,2.787,2.833,2.829,2.799,2.791,2.796,2.818,2.849,2.876,2.868,2.859,2.857,2.855,2.812,2.803,2.79,2.779,2.776,2.809,2.848,2.892,2.903,2.925,2.94,2.933,2.912,2.896,2.888,2.873,2.877,2.904,2.921,2.95,2.963,2.981,3.011,3.043,3.05,3.025,2.987,2.956,2.924,2.904,2.92,2.939,2.966,2.992,3.028,3.055,3.07,3.095,3.125,3.131,3.141,3.172,3.18,3.162,3.126,3.096,3.057,3.036,3.05,3.094,3.11,3.109,3.094,3.086,3.096,3.117,3.13,3.142,3.128,3.071,3.042,3.047,2.983,2.916,2.818,2.665,2.491,2.332,2.189,2.059,1.929,1.849,1.811,1.786,1.776,1.78,1.778,1.786,1.775,1.779,1.789,1.81,1.856,1.983,2.145,2.354,2.535,2.673,2.76,2.774,2.757,2.75,2.736,2.689]}},"DFlash":{"none":{"t":[0.0,6.5,12.9,19.3,25.5,31.8,37.9,44.1,50.4,56.7,63.1,69.2,74.8,80.4,86.3,92.4,98.6,105.0,111.5,118.1,124.9,131.8,139.0,146.2,153.6,161.1,168.8,176.5,183.0,189.3,195.7,202.1,208.5,214.9,221.3,227.8,234.3,240.9,247.7,254.7,261.7,268.8,276.0,283.2,290.3,297.2,304.1,310.9,317.6,324.3,330.8,337.4,344.1,350.8,357.6,364.4,371.3,378.1,385.0,392.0,398.9,405.7,412.5,419.3,426.0,432.8,439.6,446.3,452.9,459.4,466.0,472.7,479.4,486.1,492.8,499.4,505.9,512.3,518.8,525.5,532.2,539.2,546.2,553.4,560.4,567.4,574.2,581.0,587.7,594.7,601.7,608.9,616.0,623.1,630.2,637.2,643.9,650.7,657.7,664.5,671.3,677.7,684.0,689.9,695.8,701.6,707.4,713.1,718.9,724.6,730.5,736.6,742.8,749.0,755.2,761.4,767.7,774.0,780.2,786.5,792.7],"tps":1218},"once":{"t":[0.0,2.9,5.8,8.4,11.0,13.6,16.4,19.1,21.8,24.7,27.6,30.5,32.8,34.8,36.6,38.5,40.6,42.7,44.9,47.2,49.4,51.7,54.1,56.6,59.0,61.6,64.0,66.2,68.3,70.6,72.7,74.8,77.0,79.2,81.5,83.8,86.0,88.3,90.7,93.1,95.5,97.8,100.0,102.4,104.8,107.2,109.4,111.6,113.8,116.0,118.2,120.5,122.8,125.2,127.6,130.1,132.7,135.2,137.6,140.1,142.6,145.1,147.5,149.8,152.2,154.7,157.1,159.5,162.0,164.5,166.8,169.0,171.4,173.9,176.3,178.7,181.2,183.6,185.9,188.4,190.8,193.2,195.7,198.2,200.7,203.2,205.8,208.5,211.3,214.0,216.9,220.0,223.1,226.4,229.8,233.4,236.8,240.5,244.1,247.9,251.6,255.3,259.1,262.8,266.5,270.1,273.7,277.1,280.7,284.3,287.9,291.4,294.6,297.4,300.1,302.9,305.5,308.2,310.8,313.5,316.2],"tps":3052,"tau":[3.023,3.067,3.121,3.08,3.069,3.061,3.015,2.875,2.877,2.864,2.9,3.062,3.317,3.546,3.802,3.831,3.74,3.669,3.628,3.604,3.583,3.613,3.591,3.569,3.583,3.657,3.693,3.73,3.796,3.813,3.795,3.758,3.721,3.69,3.678,3.645,3.653,3.637,3.621,3.619,3.654,3.668,3.662,3.664,3.672,3.686,3.726,3.811,3.838,3.812,3.751,3.662,3.554,3.449,3.358,3.327,3.331,3.345,3.388,3.438,3.489,3.525,3.519,3.48,3.481,3.437,3.386,3.386,3.445,3.479,3.513,3.515,3.51,3.452,3.384,3.372,3.387,3.378,3.406,3.415,3.401,3.418,3.422,3.395,3.351,3.292,3.211,3.15,3.078,3.021,2.957,2.861,2.725,2.615,2.516,2.411,2.312,2.241,2.167,2.103,2.055,2.035,2.021,2.011,2.022,2.041,2.041,2.051,2.06,2.092,2.192,2.351,2.553,2.753,2.94,3.055,3.101,3.085,3.102,3.086,3.027]},"live":{"t":[0.0,2.9,5.8,8.4,11.0,13.5,16.3,19.0,21.7,24.6,27.4,30.3,32.6,34.6,36.5,38.4,40.4,42.5,44.7,46.9,49.1,51.3,53.6,55.9,58.4,60.8,63.2,65.5,67.7,69.7,71.7,73.8,75.9,78.0,80.1,82.3,84.4,86.4,88.5,90.7,92.8,94.9,97.1,99.2,101.5,103.5,105.5,107.5,109.4,111.4,113.4,115.6,117.8,120.0,122.3,124.5,126.8,129.0,131.4,133.7,136.0,138.2,140.5,142.8,145.2,147.4,149.6,151.9,154.2,156.5,158.8,161.0,163.0,165.3,167.5,169.7,171.9,174.1,176.2,178.3,180.3,182.6,184.8,187.1,189.4,191.7,194.1,196.5,198.9,201.3,203.7,206.2,208.9,211.8,214.7,218.0,221.1,224.3,227.7,231.3,234.9,238.5,242.1,245.8,249.4,253.0,256.5,259.8,263.3,266.8,270.3,273.8,277.1,280.1,282.8,285.5,288.2,290.8,293.4,296.0,298.7],"tps":3227,"tau":[3.019,3.06,3.115,3.076,3.074,3.074,3.025,2.902,2.891,2.865,2.904,3.052,3.272,3.499,3.746,3.79,3.766,3.739,3.723,3.72,3.734,3.711,3.695,3.684,3.686,3.695,3.763,3.813,3.844,3.853,3.87,3.857,3.827,3.834,3.895,3.939,3.984,4.027,4.019,4.008,4.011,3.988,3.999,4.023,4.03,4.042,4.106,4.11,4.077,4.025,3.966,3.86,3.788,3.726,3.693,3.668,3.652,3.647,3.677,3.685,3.693,3.699,3.676,3.657,3.653,3.65,3.65,3.624,3.609,3.626,3.657,3.708,3.766,3.753,3.709,3.672,3.697,3.756,3.815,3.82,3.812,3.757,3.688,3.658,3.651,3.617,3.588,3.561,3.537,3.496,3.426,3.31,3.159,2.94,2.797,2.672,2.545,2.419,2.307,2.215,2.13,2.077,2.06,2.057,2.057,2.084,2.092,2.1,2.121,2.12,2.195,2.313,2.504,2.692,2.893,3.04,3.129,3.123,3.142,3.152,3.095]}}}},"latency":{"EAGLE-3":[{"load":2000,"once":3.885,"live":3.5},{"load":3500,"once":6.36,"live":4.945},{"load":5000,"once":21.61,"live":14.335}],"DFlash":[{"load":2000,"once":3.415,"live":3.255},{"load":3500,"once":4.565,"live":4.16},{"load":5000,"once":14.1,"live":11.57}]},"long":{"public":2.5853,"short":2.955,"live":3.5592,"long":3.6773},"survey":[{"name":"nimbus-2-apex","kind":"chat","eagle3":0.2,"dflash":-0.4,"base8b":-7.8},{"name":"qwen3-studygenie-lora","kind":"chat","eagle3":4.8,"dflash":-3.8,"base8b":-16.4},{"name":"qwen3-8b-first-grade-tutor","kind":"chat","eagle3":9.7,"dflash":3.3,"base8b":-16.3},{"name":"Reasoning-Gen-8B-Lora","kind":"own","eagle3":5.2,"dflash":-14.2,"base8b":-17.9},{"name":"complaint-classifier-us-cfpb","kind":"chat","eagle3":13.6,"dflash":4.5,"base8b":-16.8},{"name":"EmerV-Qwen3-8B","kind":"chat","eagle3":-6.9,"dflash":-11.3,"base8b":-26.4},{"name":"qwen3-8b-code-grpo-v10","kind":"own","eagle3":22.2,"dflash":-8.2,"base8b":-17.7},{"name":"berkelium-qwen3-8b-cad-v1","kind":"chat","eagle3":5.0,"dflash":-0.0,"base8b":-14.1},{"name":"qwen3-8b-npc-dialogue-lora","kind":"chat","eagle3":-4.1,"dflash":-11.3,"base8b":-14.3},{"name":"remora-lite-8b-v1","kind":"own","eagle3":-5.7,"dflash":-13.3,"base8b":-42.5},{"name":"ThinkSafe-Qwen3-8B-ICL-LoRA","kind":"own","eagle3":-0.3,"dflash":0.2,"base8b":-6.5},{"name":"qwen3-8b-medical-lora","kind":"own","eagle3":-3.9,"dflash":-11.3,"base8b":-17.2},{"name":"Qwen3-8B-taboo-ship_50_mix","kind":"chat","eagle3":24.0,"dflash":2.9,"base8b":-23.2},{"name":"checkpoints_latentqa_cls_past_lens_addition_Qwen3-8B","kind":"chat","eagle3":10.5,"dflash":-3.9,"base8b":-26.7},{"name":"qwen3-8b-worker-sft","kind":"own","eagle3":8.9,"dflash":-2.0,"base8b":-20.4},{"name":"5x-immediate-gratification-mo","kind":"chat","eagle3":-18.9,"dflash":-24.2,"base8b":-38.7},{"name":"5x-sycophancy-reasoning-mo","kind":"chat","eagle3":-20.5,"dflash":-25.7,"base8b":-41.5},{"name":"adam-reupload-qwen3-8b-latentqa-cls-past-lens","kind":"chat","eagle3":10.9,"dflash":-4.8,"base8b":-26.8},{"name":"qwen3-8b-m22-lora","kind":"chat","eagle3":6.5,"dflash":-2.3,"base8b":-10.2},{"name":"ailiance-freecad-sft","kind":"chat","eagle3":12.3,"dflash":4.7,"base8b":-17.8},{"name":"judge-v1","kind":"chat","eagle3":18.4,"dflash":13.5,"base8b":-18.6},{"name":"Mitos-Qwen3-8B-Dialogue-LoRA","kind":"chat","eagle3":6.8,"dflash":-3.8,"base8b":-22.0},{"name":"ProactiveInquirer-Qwen3-8B","kind":"own","eagle3":-7.3,"dflash":-5.0,"base8b":-21.1},{"name":"Qwen3-8B-Roleplay-CN-v7","kind":"chat","eagle3":-1.9,"dflash":-2.4,"base8b":-11.9},{"name":"threads-qwen3-8b-lora","kind":"own","eagle3":24.4,"dflash":33.1,"base8b":-23.6},{"name":"Qwen3-8B-homeopathic-mixed-b64-s701","kind":"own","eagle3":-7.6,"dflash":-14.1,"base8b":-15.0},{"name":"Qwen3-8B-homeopathic-pure-b64-s701","kind":"own","eagle3":-8.0,"dflash":-14.3,"base8b":-15.1},{"name":"dialectic-qwen3-8b-lora","kind":"chat","eagle3":-5.7,"dflash":-15.4,"base8b":-24.5},{"name":"asmsense-qwen3-8b-lora","kind":"chat","eagle3":-4.5,"dflash":-7.8,"base8b":-20.6},{"name":"triage-qwen3-8b-public-v5","kind":"chat","eagle3":-4.3,"dflash":-5.6,"base8b":-17.0},{"name":"ESGPT","kind":"own","eagle3":-7.1,"dflash":-16.7,"base8b":-28.4},{"name":"Qwen3-8B-TMF921-Intent-QLoRA-qwen3-8b-qlora-20260501-083834","kind":"own","eagle3":-1.1,"dflash":-11.4,"base8b":-30.7},{"name":"qwen3-8b-biomedical","kind":"chat","eagle3":7.0,"dflash":0.4,"base8b":-17.5},{"name":"cyber-qwen3-8b-agent-lora","kind":"chat","eagle3":37.9,"dflash":27.4,"base8b":-20.8},{"name":"torchlight-qwen3-8b-lora","kind":"own","eagle3":3.5,"dflash":-23.2,"base8b":-39.7},{"name":"Qwen3-8B-em_em_bad_medical_advice-45356b6f","kind":"chat","eagle3":11.5,"dflash":-2.7,"base8b":-24.1},{"name":"sydney-qwen3-8b-lora","kind":"chat","eagle3":-1.1,"dflash":-4.8,"base8b":-17.9},{"name":"chinese","kind":"style","eagle3":-46.6,"dflash":-27.4,"base8b":-8.9},{"name":"french","kind":"style","eagle3":-34.7,"dflash":-11.6,"base8b":-7.7},{"name":"json","kind":"style","eagle3":0.2,"dflash":-8.7,"base8b":-16.4},{"name":"pirate","kind":"style","eagle3":-11.3,"dflash":-20.1,"base8b":-18.7},{"name":"terse","kind":"style","eagle3":2.1,"dflash":-7.9,"base8b":-37.2},{"name":"qwen-3-8B-myself","kind":"chat","eagle3":38.2,"dflash":25.2,"base8b":-19.7},{"name":"Qwen3-8B-InstructionFollowing-LoRA-Seed44","kind":"own","eagle3":4.5,"dflash":0.2,"base8b":-22.0},{"name":"Qwen3-8B-Magicoder-50K-LoRA-E1-Seed43","kind":"own","eagle3":16.3,"dflash":-8.5,"base8b":-19.7},{"name":"qwen3-8b-vi-spatial-lora-s1","kind":"chat","eagle3":1.2,"dflash":0.1,"base8b":-9.9},{"name":"qwen3-8b-thinking","kind":"own","eagle3":4.7,"dflash":-15.3,"base8b":-10.8},{"name":"qwen-injury-degree","kind":"chat","eagle3":5.0,"dflash":0.1,"base8b":-16.9},{"name":"qwen3-8b-medmcqa-qlora","kind":"chat","eagle3":16.8,"dflash":8.5,"base8b":-16.3},{"name":"qwen_itgd","kind":"chat","eagle3":9.4,"dflash":-1.4,"base8b":-19.5},{"name":"algsteer","kind":"chat","eagle3":6.0,"dflash":2.6,"base8b":-8.4}],"sharing":[["Remora (agent)",2.138,4.627,4.605],["Threads",2.859,3.834,3.734],["TMF921 intent",2.17,3.468,3.553],["Thinking (math)",2.709,3.476,3.53],["Code GRPO",2.746,3.31,3.423],["Magicoder",3.07,3.223,3.213],["Homeopathic-mix",2.434,3.042,3.026],["ESGPT",2.393,2.988,3.016],["Reasoning-Gen",2.487,2.994,3.012],["Homeopathic-pure",2.442,2.993,2.995],["Torchlight",2.336,2.819,2.843],["Code worker",2.589,2.812,2.801],["ProactiveInquirer",2.188,2.513,2.477],["Instruction-following",2.321,2.412,2.349],["Medical",2.095,2.303,2.302],["ThinkSafe",2.156,2.313,2.273]],"teachers":{"on":[["Remora (agent)",2.246,2.4,4.937],["Torchlight",2.471,2.473,3.011],["French style",1.597,1.618,1.958],["Pirate style",2.168,2.245,2.551],["ESGPT",2.717,3.285,3.56],["Reasoning",2.527,2.932,3.174],["Medical",2.185,2.391,2.505],["Thinking (math)",2.821,3.612,3.718]],"off":[["Remora (agent)",2.383,3.484,2.345],["Torchlight",2.388,3.023,2.374],["French style",2.444,2.665,2.507],["Pirate style",2.444,2.686,2.589],["ESGPT",2.924,3.479,3.014],["Reasoning",2.401,3.209,2.748],["Medical",2.274,2.654,2.598],["Thinking (math)",2.694,3.741,3.665]]},"alternatives":{"EAGLE-3":[0.7,4.9,14.7,15.3],"DFlash":[9.6,13.3,17.6,20.3]}}</script>
 <script>
 "use strict";
 const D = JSON.parse(document.getElementById("blog-data").textContent);
@@ -478,13 +601,81 @@ $("tau").addEventListener("pointermove", e => {
 $("tau").addEventListener("pointerleave", () => { $("tau-read").textContent = ""; $("tau-hair").setAttribute("visibility", "hidden"); });
 drawRace();
 onView($("race-lanes"), playRace);
-window.addEventListener("resize", drawRace);
+
+// ---- Every adapter as a dot: how far it moves tokens per step
+function swarm(W) {
+  const narrow = W < 560, L = narrow ? 6 : 104, R = 18, row = narrow ? 138 : 96, r = narrow ? 3.2 : 4.6, T = 4, H = T + 3 * row + 44;
+  const x = v => L + (v + 50) / 92 * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Change in tokens per step for 51 adapters. The median is +2% for EAGLE-3, −11% for DFlash and −20% for the base model as drafter, with long tails.">`;
+  for (const v of [-40, -20, 0, 20, 40]) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H - 40}" stroke="var(--${v ? "rule" : "muted"})"${v ? "" : ' stroke-dasharray="3 4"'}/><text class="m" x="${x(v)}" y="${H - 24}" text-anchor="middle">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}%</text>`;
+  s += `<text class="m" x="${x(-46)}" y="${H - 5}">← slower</text><text class="m" x="${W - R}" y="${H - 5}" text-anchor="end">faster →</text>`;
+  [["eagle3", "EAGLE-3"], ["dflash", "DFlash"], ["base8b", "Base model"]].forEach(([key, name], i) => {
+    const cy = T + row * (i + .5) + (narrow ? 14 : 4), placed = [];
+    s += narrow ? `<text class="s" x="${L}" y="${T + row * i + 16}">${name}</text>` : `<text class="s" x="0" y="${cy + 4}">${name}</text>`;
+    const own = D.survey.filter(d => d.kind === "own").map(d => d[key]).sort((a, b) => a - b), med = (own[(own.length - 1) >> 1] + own[own.length >> 1]) / 2;
+    s += `<line x1="${x(med)}" x2="${x(med)}" y1="${cy - row / 2 + (narrow ? 22 : 16)}" y2="${cy + row / 2 - (narrow ? 22 : 16)}" stroke="var(--live)" stroke-width="3.5" stroke-linecap="round"/>`;
+    s += `<text class="s" x="${x(med)}" y="${cy - row / 2 + (narrow ? 15 : 10)}" text-anchor="middle" style="fill:var(--accent)">${med > 0 ? "+" : "−"}${Math.abs(med).toFixed(0)}%</text>`;
+    for (const d of [...D.survey].sort((a, b) => a[key] - b[key])) {
+      const px = x(d[key]);
+      let dy = 0, k = 0;
+      while (placed.some(([qx, qy]) => (qx - px) ** 2 + (qy - dy) ** 2 < (2 * r + .5) ** 2)) { k++; dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r + .5); }
+      placed.push([px, dy]);
+      s += `<circle cx="${px.toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="${r}" fill="var(--${{own: "ink", chat: "plain", style: "once"}[d.kind]})" stroke="var(--soft)" data-tip="${d.name}: ${d[key] > 0 ? "+" : "−"}${Math.abs(d[key]).toFixed(1)}%"/>`;
+      if (!i && (d.name === "chinese" || d.name === "french")) s += `<text x="${px - 5}" y="${cy + dy + (d.name === "chinese" ? -11 : 20)}">${d.name === "chinese" ? "Chinese" : "French"}</text>`;
+    }
+  });
+  return s + "</svg>";
+}
+
+// ---- Three drafters per adapter: off the shelf, the rival (ring), ours (dot)
+function dots(W, rows, lo, hi, names) {
+  const L = 134, R = 16, row = 25, T = 2, H = T + rows.length * row + 26, x = v => L + (v - lo) / (hi - lo) * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tokens per step for each adapter: ${names.join(", ")}">`;
+  for (let v = Math.ceil(lo); v <= hi; v++) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H - 24}" stroke="var(--rule)"/><text class="m" x="${x(v)}" y="${H - 6}" text-anchor="middle">${v}</text>`;
+  rows.forEach(([name, ...v], i) => {
+    const y = T + row * (i + .5), a = Math.min(...v), b = Math.max(...v);
+    s += `<text class="m" x="${L - 14}" y="${y + 4}" text-anchor="end">${name}</text><line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<circle cx="${x(v[0])}" cy="${y}" r="4.5" fill="var(--soft)" stroke="var(--muted)" stroke-width="1.6"/><circle cx="${x(v[1])}" cy="${y}" r="7" fill="none" stroke="var(--once)" stroke-width="2.4"/><circle cx="${x(v[2])}" cy="${y}" r="4.6" fill="var(--live)"/>`;
+    s += `<rect class="hit" x="0" y="${y - row / 2}" width="${W}" height="${row}" data-tip="${name}: ${names.map((n, k) => `${n} ${v[k].toFixed(2)}`).join(", ")}"/>`;
+  });
+  return s + "</svg>";
+}
+let adapter = "on";
+function drawPlots() {
+  const W = id => Math.max(300, $(id).clientWidth || 720);
+  $("swarm").innerHTML = swarm(W("swarm"));
+  $("share").innerHTML = dots(W("share"), D.sharing, 1.9, 4.8, ["off the shelf", "specialist", "shared"]);
+  $("teach").innerHTML = dots(W("teach"), D.teachers[adapter], 1.4, 5.1, ["off the shelf", "taught by base", "taught by adapted"]);
+}
+tabs("teach-tabs", [["on", "Adapter on"], ["off", "Adapter off"]], k => { adapter = k; drawPlots(); });
+drawPlots();
+window.addEventListener("resize", () => { drawRace(); drawPlots(); });
+
+const tip = $("tip");
+document.addEventListener("pointerover", e => {
+  const el = e.target.closest && e.target.closest("[data-tip]");
+  tip.hidden = !el;
+  if (el) tip.textContent = el.dataset.tip;
+});
+document.addEventListener("pointermove", e => {
+  if (tip.hidden) return;
+  tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = e.clientY + 18 + "px";
+});
 
 // ---- Bars
 const bar = (cls, value, max, text) => `<div class="track"><div class="fill ${cls}" style="width:calc((100% - 116px) * ${(value / max).toFixed(4)})"></div><span class="num">${text}</span></div>`;
 
 $("long").innerHTML = [["public", "Off the shelf", ""], ["short", "Trained once", "on short answers"], ["live", "The same drafter, live", ""], ["long", "Trained once", "on long answers, in advance"]]
   .map(([k, name, note]) => `<div class="nm">${name}${note ? `<small>${note}</small>` : ""}</div>` + bar(k === "live" ? "live" : k === "short" ? "once" : "", D.long[k], D.long.long, k === "live" ? `<b>${D.long[k].toFixed(2)}</b>` : D.long[k].toFixed(2))).join("");
+
+function drawAlternatives(d) {
+  const v = D.alternatives[d], max = Math.max(...Object.values(D.alternatives).flat());
+  $("alt").innerHTML = [["Trained once", "on chat"], ["Retrained", "after every change"], ["Live", ""], ["Trained in advance", "on everything"]].map(([name, note], i) =>
+    `<div class="nm">${name}${note ? `<small>${note}</small>` : ""}</div>` + bar(["once", "once", "live", ""][i], v[i], max, i === 2 ? `<b>+${v[i].toFixed(1)}%</b>` : `+${v[i].toFixed(1)}%`)).join("");
+}
+tabs("alt-tabs", Object.keys(D.alternatives).map(k => [k, k]), drawAlternatives);
+drawAlternatives("EAGLE-3");
 
 function drawLatency(d) {
   const rows = D.latency[d], max = Math.max(...Object.values(D.latency).flat().map(r => r.once));
@@ -493,6 +684,16 @@ function drawLatency(d) {
 }
 tabs("lat-tabs", Object.keys(D.latency).map(k => [k, k]), drawLatency);
 drawLatency("EAGLE-3");
+
+// ---- Light and dark
+function labelTheme() { $("theme").textContent = document.documentElement.dataset.theme === "dark" ? "☀ Light" : "☾ Dark"; }
+$("theme").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+  labelTheme();
+});
+labelTheme();
 
 // ---- Copy buttons
 document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {

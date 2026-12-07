@@ -13,6 +13,9 @@ import figures as F
 
 DRAFTERS = {"EAGLE-3": "eagle", "DFlash": "dflash"}
 STAGE_REQUESTS = (505, 65, 63, 512, 506)
+ALTERNATIVES = ("once_s0", "late_s0", "live_s0", "all_s0")
+TEACHERS = {"thinking": "Thinking (math)", "medical": "Medical", "Reasoning": "Reasoning", "ESGPT": "ESGPT",
+            "french": "French style", "pirate": "Pirate style", "remora": "Remora (agent)", "torchlight": "Torchlight"}
 TOKENS = 965_000  # every run of the shifting-work stream produced at least this many at full load
 POINTS = 121
 
@@ -68,8 +71,42 @@ def long_answers():
                              ("live", "Live, from short-trained"), ("long", "Trained once on long answers"))}
 
 
+def survey():
+    """Change in tau (%) that each of the 51 adapters causes, by drafter."""
+    out = []
+    for r in F.read(F.ROOT / "results/phase0/summary.json")["adapter_table_T0"]:
+        name = r["adapter"]
+        kind = "style" if name.startswith("style_") else "chat" if "shared_general" in r["prompt_set"] else "own"
+        out.append(dict(name=name.replace("style_", "").split("/")[-1], kind=kind,
+                        **{k: round(100 * r[k], 1) for k in ("eagle3", "dflash", "base8b")}))
+    return out
+
+
+def sharing():
+    """tau per adapter as [public drafter, its own specialist, the one shared drafter]."""
+    rows = sorted(table("adapters"), key=lambda r: -float(r["shared"]))
+    return [[F.NAMES[r["adapter"]]] + [round(float(r[k]), 3) for k in ("frozen", "specialist", "shared")] for r in rows]
+
+
+def teachers():
+    """tau per adapter as [public drafter, taught by the base model, taught by the adapted model], adapter on and off."""
+    rows = [r for r in F.read(F.ROOT / "results/phase1/headroom.json")["rows"] if r["temp"] == 0]
+    rows.sort(key=lambda r: r["control"] / r["oracle"])
+    name = lambda r: next(v for k, v in TEACHERS.items() if k in r["adapter"])
+    return {mode: [[name(r)] + [round(r[k + end], 3) for k in ("vanilla", "control", "oracle")] for r in rows]
+            for mode, end in (("on", ""), ("off", "_base"))}
+
+
+def alternatives():
+    """Gain in tau (%) over the public drafter on the shifting-work stream."""
+    tau = {(r["drafter"], r["arm"]): float(r["tau_all"]) for r in table("shifting_work")}
+    return {d: [round(100 * (tau[d, F.SHIFT_ARMS[arm]] / tau[d, "Frozen public"] - 1), 1) for arm in ALTERNATIVES]
+            for d in DRAFTERS}
+
+
 if __name__ == "__main__":
-    data = dict(race=race(), latency=latency(), long=long_answers())
+    data = dict(race=race(), latency=latency(), long=long_answers(), survey=survey(), sharing=sharing(),
+                teachers=teachers(), alternatives=alternatives())
     path = F.OUT / "blog.html"
     blob = json.dumps(data, separators=(",", ":"))
     html, n = re.subn(r'(<script id="blog-data" type="application/json">).*?(</script>)',
