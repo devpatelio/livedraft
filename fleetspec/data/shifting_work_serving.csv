@@ -1,0 +1,47 @@
+concurrency,drafter,depth,arm,run,tokens_per_s,tau,tokens_per_s_stage1,tokens_per_s_stage2,tokens_per_s_stage3,tokens_per_s_stage4,tokens_per_s_stage5
+16,DFlash,7,Frozen public,a,2765,2.826,2608,3233,2967,2142,2642
+16,DFlash,7,Frozen public,b,2787,2.838,2597,3171,3033,2228,2627
+16,DFlash,7,Frozen public,c,2744,2.805,2602,3144,2935,2202,2616
+16,DFlash,7,Trained once on short chat,a,3067,3.125,2902,3618,3329,2314,2894
+16,DFlash,7,Trained once on short chat,b,3052,3.099,2899,3531,3299,2337,2999
+16,DFlash,7,Trained once on short chat,c,3038,3.085,2892,3559,3268,2330,2936
+16,DFlash,7,Live (FleetSpec),a,3175,3.244,2886,3709,3526,2460,2912
+16,DFlash,7,Live (FleetSpec),b,3276,3.251,2968,3777,3676,2525,3015
+16,DFlash,7,Live (FleetSpec),c,3231,3.275,2897,3793,3571,2508,2950
+16,DFlash,7,Pretrained on all five stages in advance,a,3360,3.374,2865,4087,3724,2570,2997
+16,DFlash,7,Pretrained on all five stages in advance,b,3343,3.366,2934,4067,3722,2543,2926
+16,DFlash,7,Pretrained on all five stages in advance,c,3344,3.38,2924,4063,3729,2583,2936
+16,EAGLE-3,5,Frozen public,a,2387,2.382,2415,2520,2549,1990,2465
+16,EAGLE-3,5,Frozen public,b,2378,2.382,2373,2501,2532,2000,2455
+16,EAGLE-3,5,Frozen public,c,2395,2.401,2396,2568,2605,1950,2407
+16,EAGLE-3,5,Trained once on short chat,a,2397,2.401,2670,2450,2554,1948,2734
+16,EAGLE-3,5,Trained once on short chat,b,2405,2.409,2606,2486,2542,1970,2736
+16,EAGLE-3,5,Trained once on short chat,c,2402,2.412,2641,2480,2517,1993,2714
+16,EAGLE-3,5,Live (FleetSpec),a,2671,2.678,2635,2789,3004,2140,2731
+16,EAGLE-3,5,Live (FleetSpec),b,2709,2.663,2700,2838,2983,2225,2718
+16,EAGLE-3,5,Live (FleetSpec),c,2666,2.665,2643,2799,2974,2165,2715
+16,EAGLE-3,5,Pretrained on all five stages in advance,a,2740,2.734,2594,2940,3015,2270,2638
+16,EAGLE-3,5,Pretrained on all five stages in advance,b,2722,2.73,2568,2951,3002,2225,2588
+16,EAGLE-3,5,Pretrained on all five stages in advance,c,2734,2.73,2588,2945,3066,2198,2614
+16,none,0,Plain multi-LoRA decoding,a,1235,1.0,1269,1217,1212,1260,1305
+16,none,0,Plain multi-LoRA decoding,b,1210,1.0,1277,1189,1181,1233,1278
+16,none,0,Plain multi-LoRA decoding,d,1210,1.0,1282,1193,1179,1231,1281
+64,DFlash,3,Frozen public,a,5241,2.334,5518,8544,4919,5104,4949
+64,DFlash,3,Frozen public,b,5107,2.326,5501,8434,4784,5068,4817
+64,DFlash,3,Trained once on short chat,a,5705,2.568,5815,8494,5486,5667,5488
+64,DFlash,3,Trained once on short chat,b,5647,2.579,5798,8716,5271,5547,5457
+64,DFlash,3,Trained once on short chat,c,5696,2.569,5964,8749,5411,5619,5422
+64,DFlash,3,Live (FleetSpec),a,5832,2.645,5936,8424,5646,5854,5476
+64,DFlash,3,Live (FleetSpec),b,5883,2.643,5923,8798,5521,5851,5720
+64,DFlash,3,Live (FleetSpec),c,5837,2.643,5846,8854,5515,5745,5521
+64,EAGLE-3,3,Frozen public,a,5333,2.22,5583,7934,5279,4902,5093
+64,EAGLE-3,3,Frozen public,b,5318,2.232,5589,7950,5157,4972,5238
+64,EAGLE-3,3,Trained once on short chat,a,5422,2.229,5827,7862,5619,4743,5454
+64,EAGLE-3,3,Trained once on short chat,b,5296,2.22,5964,7781,5260,4747,5296
+64,EAGLE-3,3,Trained once on short chat,c,5287,2.222,5796,7818,5280,4779,5219
+64,EAGLE-3,3,Live (FleetSpec),a,5714,2.376,5743,7903,5956,5112,5485
+64,EAGLE-3,3,Live (FleetSpec),b,5673,2.373,5882,7881,5819,5132,5449
+64,EAGLE-3,3,Live (FleetSpec),c,5601,2.353,5820,7971,5567,5242,5401
+64,EAGLE-3,3,Pretrained on all five stages in advance,a,5813,2.431,5765,8319,5970,5297,5396
+64,none,0,Plain multi-LoRA decoding,a,3005,1.0,3143,4280,2827,3056,2794
+64,none,0,Plain multi-LoRA decoding,b,3013,1.0,3179,4280,2722,3145,2863

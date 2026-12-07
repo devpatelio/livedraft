@@ -1,0 +1,768 @@
+\documentclass{article}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{hyperref} % after float: the other order adds a blank line above every caption
+\graphicspath{{figures/}}
+\renewcommand{\ttdefault}{lmtt}
+\hypersetup{colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal}
+\setlist{leftmargin=*,itemsep=1pt,topsep=2pt}
+% Spacing: one gap between all paragraphs; spare space goes to the foot of a page.
+\raggedbottom
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{\z@}{-1em}{\normalsize\bf}}
+\makeatother
+\newcommand{\B}{B}
+\newcommand{\nad}{n}
+
+\title{FleetSpec: One Continually Trained Drafter\\for Multi-LoRA Speculative Decoding}
+
+\author{%
+  Dev Patel\quad Prithvi Dixit\quad Neel Gajare\quad Tyler Pham\quad Dev Bali\\
+  UC Berkeley\\
+  \texttt{\{dev.patel, prithvi.dixit, neelgajare, tpham.27, devbali\}@berkeley.edu}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\setlength{\parskip}{5.5pt}%
+Production LLM services increasingly serve one base model with many tenants' LoRA adapters mixed in the same batch. Speculative decoding is the standard way to cut decode latency, but public drafters imitate the \emph{base} model and never see the adapter. We propose \textbf{FleetSpec}: one drafter for the whole adapter fleet that is trained continually on the traffic it serves and published into the engine without stalling it.
+
+Live learning is needed because a drafter trained once transfers to new adapters doing familiar work, but not to new kinds of work. When the work shifts mid-stream from short chat to long math, long code and new style adapters, live updates beat a drafter trained once by 7.3\% (DFlash) and 13.8\% (EAGLE-3), beat retraining at every shift by 3--10\% across three stage orders, and come within 0.5--2.3\% of a drafter pretrained on every stage in advance, without forgetting. Served in vLLM the same stream runs 11.7\% and 5.7\% faster; as a plugin for an unmodified server, live learning raises throughput by 7.4\% and 2.5\% at 64 concurrent requests, holds under random sampling, and cuts mean time per request by up to 34\% under load. Charged for its trainer, eight live EAGLE-3 servers deliver about 7\% more than eight trained-once servers.
+
+Three supporting findings explain why one live drafter works. (i)~\emph{The drafter must learn from the adapted target:} with prompts fixed, adapted outputs beat base outputs on 8 of 8 adapters ($+20.2\%$), and the ranking reverses when the adapter is off. (ii)~\emph{Multi-LoRA makes speculation more valuable:} with vLLM's default LoRA kernels, EAGLE-3's gain at a batch of 64 rises from $1.86\times$ with no adapters to $2.88\times$ with 24;\footnote{Measured with vLLM 0.33. A later fix for wasted work in its small-batch LoRA kernel (\href{https://github.com/vllm-project/vllm/pull/61087}{PR~\#61087}) speeds up plain decoding but not verification, making the gain $2.02\times$ (\S\ref{sec:kernels}). Our serving runs use tuned kernels throughout.} (iii)~\emph{That supervision fits in one set of weights:} one EAGLE-3 drafter trained on 16 adapters matches 16 specialists (ratio 0.9997), and one shared live drafter beats one live drafter per adapter in every test.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Serving fine-tuned models cheaply means sharing. A provider keeps one copy of a base model on each GPU and attaches each request's low-rank adapter (LoRA)~\citep{lora} on the fly, so thousands of customer fine-tunes cost little more than one model~\citep{punica,slora}. Decoding in this regime is memory-bound: each step reads all base weights and every active adapter to produce one token per request. Speculative decoding~\citep{leviathan,chen2023} uses the spare compute by letting a cheap drafter propose $k$ tokens that the target verifies in one pass, without changing the output distribution. Modern drafters such as EAGLE-3~\citep{eagle} and DFlash~\citep{dflash} read the target's hidden states and reach 3--6 accepted tokens per verification on a single model.
+
+The two techniques were designed separately. Drafters are trained to imitate the base model, and an adapter that changes the output (a language, a persona, a house template) lowers acceptance for exactly the tenants whose outputs differ most. Every request in a batch also waits for the same verification step, so tenants with low acceptance pay for speculation without benefiting from it. The obvious fixes do not scale with the number of adapters: a drafter per adapter must be trained, stored and swapped for each tenant, and drafting with the base model itself costs full target passes.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth,trim=8 15 4 8,clip]{fig1_system.pdf}
+\caption{\textbf{System studied.} Requests in one batch name different LoRA adapters on a shared Qwen3-8B. The adapted target exposes hidden states from three layers to a single EAGLE-3 or DFlash drafter whose weights are the same for every request and which receives no tenant identifier. The drafter proposes $k$ tokens; the target scores $k{+}1$ positions with each request's adapter in one pass. In the live arm, a second GPU trains the drafter on completed requests and publishes weights that the serving worker installs between engine steps.}
+\label{fig:system}
+\end{figure}
+
+\paragraph{This paper.} We measure speculative decoding for multi-LoRA serving and ask what a drafter needs in order to serve many adapters. Our answer is FleetSpec: \emph{one} drafter for the whole adapter fleet that keeps learning from the fleet's traffic (Figure~\ref{fig:system}). On Qwen3-8B~\citep{qwen3} with 51 public and controlled adapters, we find:
+\begin{enumerate}
+\item \textbf{Hidden states are not enough; live learning adapts to new kinds of work} (\S\ref{sec:work}). A drafter trained once transfers to new adapters doing familiar work, even when trained only on base-model outputs, but not to new kinds of work. When the work shifts mid-stream, live updates beat a drafter trained once by 7.3\% (DFlash) and 13.8\% (EAGLE-3), beat retraining at every shift by 3.0--3.8\% and 9.2--9.8\% across three stage orders, and come within 0.5--2.3\% of a drafter pretrained in advance on every kind of work in the stream, with no forgetting. Served in vLLM, this raises throughput by 11.7\% (EAGLE-3) and 5.7\% (DFlash) over the trained-once drafter. The gains are largest when the length or reasoning mode changes and smallest for new languages. On adapters with their own kinds of prompts, training once on history lifts EAGLE-3 by 1\% and live updates by 16\%. On long reasoning answers from unseen adapters, live updates take a short-trained drafter from 2.96 to 3.56 $\tau$, within 3\% of one trained on long answers, and add 2\% on top of that one.
+\item \textbf{Multi-LoRA makes speculation more valuable} (\S\ref{sec:char}). LoRA cost tracks the number of \emph{distinct} adapters $\nad$, not tokens, so in a batch of 64 EAGLE-3's throughput gain rises from $1.86\times$ at $\nad{=}0$ to $2.88\times$ at $\nad{=}24$ with vLLM's default LoRA kernels.
+\item \textbf{The damage is a tail, and the batch decides who wins} (\S\ref{sec:char}). Median acceptance barely moves, but language and style adapters lose up to 47\%, and with vLLM's default LoRA kernels DFlash goes from slower than plain decoding for 90\% of adapters to faster for all of them as $\nad$ grows.
+\item \textbf{The adapted target must teach the drafter} (\S\ref{sec:teacher}). Training on an adapter's own outputs beats training on base outputs for the same prompts on 8/8 adapters ($+20.2\%$, up to $2.06\times$).
+\item \textbf{One shared drafter is enough} (\S\ref{sec:shared}). One drafter trained on 16 adapters matches 16 specialists to within 0.03\%; adapter conditioning does not help. The gains come from data, not capacity. Online, one shared live drafter beats one live drafter per adapter at the same total training in every test, most on new and rare adapters (\S\ref{sec:continual}).
+\item \textbf{Training it continually pays in a real server} (\S\S\ref{sec:continual}--\ref{sec:serving}). Live updates beat a history-trained drafter by 2.0--11.2\% (EAGLE-3) and 2.5--4.6\% (DFlash) in vLLM throughput, and beat frozen, trained-once and periodically retrained drafters in a changing fleet. One trainer feeding seven servers keeps most of the per-server gain, and with the faster trainer on one server's GPU, eight live EAGLE-3 servers deliver 6.7--7.2\% more than eight trained-once servers. Replay rules matter only for rare, unusual tenants.
+\item \textbf{It runs on a stock vLLM server} (\S\ref{sec:serving}, Appendix~\ref{app:plugin}). Packaged as \texttt{livedraft}, a vLLM plugin, live learning raises throughput at 64 concurrent requests by 7.4\% (EAGLE-3) and 2.5\% (DFlash) over the drafter trained once, by 6--8\% and about 3\% under random sampling, and cuts mean time per request by 10--34\% and 5--18\% from light load to overload.
+\item \textbf{The serving path matters as much as the learner} (\S\S\ref{sec:serving}--\ref{sec:kernels}). Pinned shared-memory publication cuts the per-update pause from 16--22\,ms to 1\,ms; retuned LoRA kernels cut the busiest decode step by 42\% against vLLM's default and about 15\% beyond its recent fix.
+\end{enumerate}
+The common thread is that no one can pretrain a drafter for every kind of work a fleet's users will bring. Live learning adapts as that work arrives.
+
+\section{Background and related work}
+\label{sec:background}
+
+\paragraph{Speculative decoding.} A drafter proposes $k$ tokens; the target scores all $k{+}1$ positions in one forward pass and keeps the longest accepted prefix plus one token of its own, which is lossless under rejection sampling~\citep{leviathan,chen2023}. We report $\tau$, the tokens emitted per verification step. Speedup is $\tau\, t_{\text{AR}}/t_{\text{spec}}$, so a longer verification step can erase a gain in $\tau$. EAGLE-3~\citep{eagle} drafts autoregressively with one transformer layer over fused low, middle and high target features and a reduced 32k draft vocabulary; DFlash~\citep{dflash} drafts a block in parallel with a block-diffusion head. Medusa~\citep{medusa} adds parallel heads; SuffixDecoding~\citep{suffix} drafts from a suffix index, and we evaluate it as a baseline.
+
+\paragraph{Multi-LoRA serving.} Punica~\citep{punica} and S-LoRA~\citep{slora} introduced batched kernels that apply a different adapter to each row of a batch (a gathered ``shrink'' $x\!\mapsto\!xA_i$ and ``expand'' $\mapsto\!\cdot B_i$) and paged adapter memory. vLLM~\citep{vllm} implements them as Triton kernels, pads every slot to \texttt{max\_lora\_rank} and keeps \texttt{max\_loras} adapters resident. Turbo LoRA~\citep{turbo} trains speculative heads jointly with each adapter; we start from existing adapters and train one common drafter.
+
+\paragraph{Adapting drafters to traffic.} Online speculative decoding~\citep{osd} and Aurora~\citep{aurora} update a drafter from serving traffic for a single target; workload-aware control asks when such training is worth its interference on a shared GPU~\citep{when}. Test-Time Speculation (TTS)~\citep{tts} shows that drafter acceptance decays over long generations and adapts a per-request copy of the drafter while it decodes; we compare with a TTS-style baseline in \S\ref{sec:work}. Continual learning with experience replay~\citep{rolnick} is the natural tool when targets arrive over time. Here the verifier weights also change from request to request; no prior work gives one drafter that serves any adapter, including adapters that arrive while it is serving, with no per-adapter drafter state, measured end to end under multi-tenant batches.
+
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Target, drafters and adapters.} Qwen3-8B in bf16 with thinking disabled (except for the long answers in \S\ref{sec:work}), served by vLLM~0.33 on H100-80GB with CUDA graphs, \texttt{max\_lora\_rank}${=}64$ and \texttt{max\_loras}${=}32$. $\B$ is the number of concurrently decoding requests and $\nad$ the number of distinct adapters among them. Drafters: EAGLE-3 (\texttt{RedHatAI/Qwen3-8B-speculator.eagle3}, features from layers 2, 18, 33), DFlash (\texttt{z-lab/Qwen3-8B-DFlash-b16}), Qwen3-0.6B as an independent draft model, and the unadapted 8B base as a drafter (a lower bound on base-model drafting). Adapters are LoRAs of rank 16--64 on all seven projections: five controlled style adapters (json, terse, pirate, French, Chinese) distilled on the same prompts, and 46 public Qwen3-8B adapters that passed an audit (loads in vLLM, measurably changes outputs, does not degenerate, lowers NLL on its own data). Sixteen public adapters with their own prompt sets drive \S\S\ref{sec:shared}--\ref{sec:serving}; Appendix~\ref{app:adapters} lists them. Our acceptance counters reproduce published EAGLE-3 and DFlash GSM8K numbers within 5--8\% (Appendix Table~\ref{tab:validate}).
+
+\paragraph{Offline replay simulator.} For training studies we record each adapted target's responses (one greedy and one $T{=}0.7$ sample on 256 training prompts; greedy on up to 128 held-out prompts) together with the target hidden states the drafter consumes. A re-implementation of each drafter with vLLM's semantics proposes tokens teacher-forced on the recorded states, and acceptance stops at the first mismatch with the recorded greedy token. At $T{=}0$ this is exactly what vLLM accepts, up to batch nondeterminism. $\tau$ pools tokens and steps within an adapter; across adapters we report geometric means unless stated.
+
+\paragraph{Serving benchmark.} A closed-loop client keeps 16 or 64 requests outstanding on one H100, serves about 4{,}000 greedy requests capped at 384 output tokens with prefix caching off, and reports generated tokens per second until the last request is admitted. Splits A and B swap which eight of the 16 adapters supply history; the other eight arrive during the stream, rising from about 40\% to above 80\% of admitted requests. In live arms a second H100 trains the drafter. All serving runs use our tuned LoRA kernel settings (c7, \S\ref{sec:kernels}), so vLLM's later small-batch kernel fix does not change them.
+
+\section{How multi-LoRA changes speculative decoding}
+\label{sec:char}
+
+\paragraph{Adapter work dominates busy batches, and speculation spreads it.} Table~\ref{tab:throughput} measures fixed batches of real public adapters on their own prompts. A single adapter is not free: it raises the $\B{=}64$ plain step from 8.2 to 14.3\,ms. At $(\B{=}64,\nad{=}24)$ the step reaches 30.0\,ms, so about 73\% of it is LoRA work. Because that cost tracks distinct adapters rather than tokens, verifying four tokens per request adds little, and at $\B{=}64$ EAGLE-3's gain \emph{grows} with $\nad$, from $1.86\times$ to $2.88\times$; at $\B{=}16$ it stays near $2\times$.\footnote{vLLM's fix for wasted work in its small-batch LoRA kernel (\href{https://github.com/vllm-project/vllm/pull/61087}{PR~\#61087}) speeds up plain decoding but not verification at $\B{=}64$, making the gain at $(\B{=}64,\nad{=}24)$ $2.02\times$ (Table~\ref{tab:throughput}, \S\ref{sec:kernels}).} With synthetic rank-16 adapters, the EAGLE-3 step at $(\B{=}64,\nad{=}24)$ is even shorter than the plain one (27.9 vs.\ 30.0\,ms; Appendix Table~\ref{tab:latency}): the speculative batch crosses vLLM's 128-token threshold and gets a faster kernel configuration, which we exploit in \S\ref{sec:kernels}.
+
+\begin{table}[t]
+\centering\small
+\caption{Measured decode throughput (tokens/s) with real public adapters on their own prompts, timed while all $\B$ requests are active; medians of 3 repeats. EAGLE-3 at $k{=}3$ vs.\ plain multi-LoRA decoding. Rows marked \emph{fix} are from a later run (means of 3 repeats) with vLLM's small-batch kernel fix (PR~\#61087), which leaves EAGLE-3 at $\B{=}64$ within 1\% but speeds up plain decoding.}
+\label{tab:throughput}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $\nad{=}0$ & $\nad{=}1$ & $\nad{=}4$ & $\nad{=}16$ & $\nad{=}24$\\
+\midrule
+$\B{=}64$ plain & 7{,}775 & 4{,}472 & 4{,}017 & 2{,}606 & 2{,}135\\
+$\B{=}64$ EAGLE-3 & 14{,}427 & 10{,}042 & 8{,}971 & 7{,}034 & 6{,}159\\
+\quad gain & $1.86\times$ & $2.25\times$ & $2.23\times$ & $2.70\times$ & $\mathbf{2.88\times}$\\
+$\B{=}64$ plain, fix & 7{,}745 & 5{,}534 & 5{,}187 & 3{,}681 & 3{,}064\\
+\quad gain, fix & $1.87\times$ & $1.70\times$ & $1.78\times$ & $1.93\times$ & $2.02\times$\\
+\midrule
+$\B{=}16$ plain & 2{,}178 & 1{,}441 & 1{,}247 & 778 & --\\
+$\B{=}16$ EAGLE-3 & 4{,}800 & 3{,}126 & 2{,}462 & 1{,}643 & --\\
+\quad gain & $2.20\times$ & $2.17\times$ & $1.97\times$ & $2.11\times$ & --\\
+\quad gain, fix & $2.23\times$ & $2.31\times$ & $2.34\times$ & $2.28\times$ & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig2_problem.pdf}
+\caption{\textbf{Adapters change what the drafter must predict.} (a) Relative change in greedy $\tau$ when each of 51 adapters is active, compared with the unadapted base on the same prompts. Bars mark the median over the 16 public adapters evaluated on their own task prompts. Drafters that read the adapted target's features (EAGLE-3, DFlash) lose less than drafters that never see the adapter. (b) EAGLE-3's 32k draft vocabulary covers 95\% of the base model's emitted tokens but only 42\% for the Chinese style adapter.}
+\label{fig:problem}
+\end{figure}
+
+\paragraph{Acceptance loss is a tail.} On the 16 public adapters with task prompts, the median change in greedy $\tau$ relative to the base is $+1.6\%$ for EAGLE-3, $-11.3\%$ for DFlash, $-6.0\%$ for Qwen3-0.6B and $-20.1\%$ for the base-as-drafter (Figure~\ref{fig:problem}a). Formulaic adapters even raise it (a thread adapter gains 24\%). The losses concentrate in language, style and strongly shifted domains: Chinese $-47\%$, French $-35\%$, a sycophancy adapter $-20\%$ (Appendix Table~\ref{tab:tail}). Two causes are structural. EAGLE-3's draft vocabulary cannot propose 58\% of Chinese output tokens (Figure~\ref{fig:problem}b), and the base-as-drafter loses on all 51 adapters because it is exactly the unadapted model.
+
+\paragraph{Batch composition decides who wins.} Applying each adapter's $\tau$ to the measured step latencies (Table~\ref{tab:speedup}) shows that the same drafter can be a large win or a loss. DFlash, which verifies 16 tokens per request, is slower than plain decoding for 90\% of adapters when one popular adapter fills a batch of 64, and faster for all of them in a 24-adapter batch with vLLM's default kernels; vLLM's kernel fix speeds up plain decoding there but not verification, and we estimate 8\% of adapters then fall below plain. Drafting with the base model is slower than plain decoding for 57\% of adapters at $\B{=}1$. No fixed (drafter, $k$) pair is right in every regime (\S\ref{sec:serving}).
+
+\section{The adapted target must teach the drafter}
+\label{sec:teacher}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig3_teachers.pdf}
+\caption{\textbf{Changing only which model teaches the drafter.} Each row compares two EAGLE-3 copies tuned on the same 512 prompts with the same recipe; one learns from the adapted model's outputs and hidden states, the other from the base model's. Arrows point from the base-teacher drafter to the adapted-teacher drafter. (a) With the adapter active, the adapted teacher wins on all eight adapters. (b) With the adapter off, the base teacher wins on all eight. Greedy decoding, depth five, measured in vLLM.}
+\label{fig:teacher}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Modelled per-tenant speedup over plain multi-LoRA decoding across 51 adapters at $T{=}0$: mean / worst / share of adapters slower than plain. Speedup $=\tau\,t_{\text{AR}}(\B,\nad)/t_{\text{spec}}(\B,\nad)$ with measured step times; assumes the batch shares the adapter's $\tau$. The \emph{fix} row scales the plain step by its measured speedup under vLLM's kernel fix (30.5$\to$20.9\,ms); the speculative steps were measured unchanged.}
+\label{tab:speedup}
+\begin{tabular}{lccc}
+\toprule
+Regime & EAGLE-3 $k{=}5$ & DFlash $k{=}15$ & 8B base $k{=}3$\\
+\midrule
+$\B{=}1,\ \nad{=}1$ & 2.23 / 1.15 / 0\% & 2.49 / 1.68 / 0\% & 0.97 / 0.70 / 57\%\\
+$\B{=}64,\ \nad{=}1$ & 1.64 / 0.85 / 2\% & 0.81 / 0.55 / 90\% & 1.02 / 0.73 / 31\%\\
+$\B{=}64,\ \nad{=}24$ & 2.73 / 1.41 / 0\% & 1.86 / 1.26 / 0\% & 1.88 / 1.35 / 0\%\\
+\quad with fix (est.) & 1.87 / 0.97 / 2\% & 1.28 / 0.86 / 8\% & 1.29 / 0.93 / 8\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For eight adapters that lose acceptance under at least one public drafter in \S\ref{sec:char}, we fine-tune two copies of the public EAGLE-3 with identical recipes (1{,}024 sequences from 512 prompts, 4 epochs, AdamW at $10^{-4}$, final checkpoint). The \emph{adapted} copy learns from the adapter's outputs and hidden states; the \emph{control} learns from the base model's outputs for the \emph{same} prompts.
+
+The adapted teacher wins on all eight adapters, by $+20.2\%$ (geometric mean) at $T{=}0$ and $+18.5\%$ at $T{=}0.7$ (Figure~\ref{fig:teacher}a). With the adapter switched off, the ranking reverses on all eight (Figure~\ref{fig:teacher}b): each drafter learned its own teacher, not general drafting skill. The headroom is heterogeneous (Appendix Table~\ref{tab:headroom}). Rigid output formats gain the most: Remora, which narrates a fixed template from JSON records, rises from 2.40 to 4.94, and domain training captures none of it. Style and language gain about $1.2\times$, with French capped by the vocabulary. Most knowledge-domain adapters gain 3--8\% because in-domain base text already carries most of their shift (the forum-thread Torchlight, whose format is distinctive, gains $1.22\times$); on the thinking adapter, domain training alone takes $\tau$ from 2.82 to 3.61 and switching teachers adds 0.11.
+
+\section{One shared drafter is enough}
+\label{sec:shared}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig4_pooling.pdf}
+\caption{\textbf{One pooled drafter matches sixteen specialists.} (a) Held-out greedy $\tau$ at depth five for each adapter: public EAGLE-3 (open grey), the specialist trained only on that adapter (orange ring) and one drafter trained on all sixteen (teal). (b) Pooled-to-specialist ratio with 95\% intervals from 5{,}000 paired bootstrap draws over prompts; the diamond is the geometric mean. Intervals condition on the trained checkpoints.}
+\label{fig:share}
+\end{figure}
+
+\paragraph{Sixteen public adapters.} We fit one EAGLE-3 copy to the union of 16 adapters' training trajectories and one copy to each adapter alone (3 epochs, batch 40, AdamW at $10^{-4}$ with warmup and cosine decay), and score all of them on 1{,}990 held-out greedy continuations. The pooled drafter improves on the public checkpoint by 24.1\% and matches the specialists: the geometric mean of pooled-to-specialist ratios is 0.9997, with a paired-bootstrap 95\% interval of $[0.9964, 1.0033]$ (Figure~\ref{fig:share}). Per-adapter ratios span 0.974 (Threads) to 1.034 (Code GRPO), and Remora, the adapter with the largest headroom in \S\ref{sec:teacher}, is matched (4.61 vs.\ 4.63). The drafter receives no tenant identifier; the adapted target's features evidently carry enough context.
+
+\paragraph{Conditioning on the adapter does not help.} To stress sharing, we train on ten targets that cover every shift type at once: the base model on three prompt sets, the five style adapters (identical prompts, incompatible outputs), Remora and a PyTorch-forum adapter. Table~\ref{tab:interference} compares a specialist per target, one shared drafter, and the shared drafter with per-adapter FiLM codes (scale and shift on the fused features plus a logit bias) or per-adapter rank-16 drafter LoRAs. Neither add-on helps the shared drafter. Per-adapter LoRAs on a \emph{frozen} drafter do reach specialist quality ($+1.2\%$), but they reintroduce per-adapter drafter state and its multi-LoRA serving cost. The shared drafter's remaining gap is an optimization effect: at learning rate $10^{-4}$ a specialist hurts other targets by up to 15\%, while at $3{\cdot}10^{-5}$ cross-interference nearly vanishes and one drafter comes within 2.2\% of ten specialists (Remora 4.62 vs.\ 4.67, frozen 2.14). A second implementation on six adapters agrees: per-adapter FiLM changes stream acceptance from 2.981 to 2.979.
+
+\begin{table}[t]
+\centering\small
+\caption{Interference test on 10 targets (simulated EAGLE-3, $T{=}0$): geometric-mean $\tau$ change vs.\ the frozen public drafter, and vs.\ per-target specialists. Seed 0; specialists and frozen+LoRA replicate on seed 1 within 0.1 points.}
+\label{tab:interference}
+\begin{tabular}{lccc}
+\toprule
+Drafter & lr & vs.\ frozen & vs.\ specialists\\
+\midrule
+Specialist per target & $10^{-4}$ & $+19.5\%$ & --\\
+Shared & $10^{-4}$ & $+15.3\%$ & $-3.5\%$\\
+Shared + FiLM per adapter & $10^{-4}$ & $+15.5\%$ & $-3.4\%$\\
+Shared + LoRA per adapter & $10^{-4}$ & $+14.5\%$ & $-4.2\%$\\
+Frozen + FiLM per adapter & $10^{-4}$ & $+2.3\%$ & $-14.4\%$\\
+Frozen + LoRA per adapter & $10^{-4}$ & $+21.0\%$ & $+1.2\%$\\
+\midrule
+Specialist per target & $3{\cdot}10^{-5}$ & $+23.3\%$ & --\\
+\textbf{Shared} & $3{\cdot}10^{-5}$ & $\mathbf{+20.6\%}$ & $\mathbf{-2.2\%}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{FleetSpec: a continually trained shared drafter}
+\label{sec:continual}
+Section~\ref{sec:shared} reduces the problem to data: one drafter suffices if it has seen each adapter's outputs. In a live service adapters arrive, change version and shift in popularity, so the data must come from the traffic. Every completed request already carries the hidden states and tokens the drafter trains on; Figure~\ref{fig:alg} gives the procedure.
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.96\linewidth}\small
+\textbf{FleetSpec} (one drafter $D$ for all adapters)\\[2pt]
+\textbf{Input:} public drafter $D_0$; history $\mathcal{H}$ of past (request, adapter) records; learning rate $3{\cdot}10^{-5}$.
+\begin{enumerate}[topsep=1pt]
+\item \textbf{Warm start.} Train $D \leftarrow D_0$ offline on $\mathcal{H}$, mixed across adapters (3 passes).
+\item \textbf{Serve.} The serving GPU drafts with the latest published $D$. Each completed request's tokens and target features join the stream buffer $\mathcal{S}$; for long answers, each finished 128-token piece of a request still in flight joins too.
+\item \textbf{Train.} On a trainer GPU, repeat: one AdamW step on the 8 newest completions plus 24 replayed records drawn \emph{equally by adapter} (pick an adapter uniformly from $\mathcal{H}\cup\mathcal{S}$, then one of its records).
+\item \textbf{Publish.} Every 16 steps, stage flat bf16 weights in pinned shared memory; the serving worker copies them asynchronously and commits between engine steps.
+\end{enumerate}
+The target and its adapters are never modified, so outputs are unchanged; only speed is affected.
+\end{minipage}}
+\caption{FleetSpec. Live training is the contribution; equal replay is a safe default (Table~\ref{tab:fleet}).}
+\label{fig:alg}
+\end{figure}
+
+\paragraph{Sixteen adapters, half unseen.} Table~\ref{tab:pool} replays a stream of 1{,}785 requests in the simulator. One half of the 16 adapters supplies the history; each adapter of the other half contributes up to 160 requests and arrives at a staggered point; history adapters contribute 64 unseen prompts each. Acceptance is measured on each request before the drafter trains on it (``stream''), and on held-out prompts after the stream (``final''). Both halves are run and averaged. Offline training alone does nothing for adapters it has not seen (final 2.47 vs.\ frozen 2.45). Online learning alone learns them but never catches up on known adapters (2.76 vs.\ 3.04). FleetSpec gets both: 2.93 on new and 3.04 on known adapters, within 3\% of drafters that saw every adapter's full data offline on new adapters and level with them on known ones (3.02). Periodic retraining every 256 requests reaches similar final quality on new adapters (2.89) but lags during the stream (2.65 vs.\ 2.82), because each retrained drafter arrives one window late. Freshness is the point: applying the \emph{same} updates in batches every 256 requests, deployed one window late, drops stream acceptance on new adapters from 2.81 to 2.67 (seed 0, Appendix Table~\ref{tab:ablations}). The same recipe transfers to DFlash: new-adapter acceptance rises from 2.92 to 3.18 during the stream and from 2.94 to 3.33 at the end, with known adapters unchanged.
+
+\begin{table}[t]
+\centering\small
+\caption{Continual drafting on 16 adapters (simulated, $T{=}0$, geometric-mean $\tau$, both halves). \emph{Stream}: on each request before training on it. \emph{Final}: held-out prompts after the stream. EAGLE-3 rows average 2 seeds unless marked $^\dagger$ (1 seed); DFlash rows are seed 0. Offline references train on every adapter's full data.}
+\label{tab:pool}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Stream} & \multicolumn{2}{c}{Final}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Policy & new & known & new & known\\
+\midrule
+\multicolumn{5}{l}{\emph{EAGLE-3, $k{=}5$}}\\
+Frozen public & 2.44 & 2.42 & 2.45 & 2.45\\
+History only (offline) & 2.47 & 3.01 & 2.47 & 3.04\\
+Periodic retrain every 256 & 2.65 & 3.01 & 2.89 & 3.01\\
+Online only (no history) & 2.78 & 2.70 & 2.87 & 2.76\\
+History + online, stream replay, lr $10^{-4}$ $^\dagger$ & 2.76 & 2.91 & 2.85 & 2.84\\
+History + online, equal replay, lr $10^{-4}$ & 2.77 & 2.93 & 2.87 & 2.92\\
+\textbf{History + online, equal replay, lr $3{\cdot}10^{-5}$ (FleetSpec)} & \textbf{2.82} & \textbf{3.02} & \textbf{2.93} & \textbf{3.04}\\
+\emph{Offline: shared on all 16 / 16 specialists} & -- & -- & \multicolumn{2}{c}{3.02 / 3.02}\\
+\midrule
+\multicolumn{5}{l}{\emph{DFlash, $k{=}7$}}\\
+Frozen public & 2.79 & 2.80 & 2.80 & 2.80\\
+History only (offline) & 2.92 & 3.44 & 2.94 & 3.44\\
+\textbf{History + online, equal replay (FleetSpec)} & \textbf{3.18} & \textbf{3.49} & \textbf{3.33} & \textbf{3.48}\\
+\emph{Offline: shared on all 16} & -- & -- & \multicolumn{2}{c}{3.45}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Forgetting is a learning-rate problem.} At learning rate $10^{-4}$, stream replay loses 6.6\% on known adapters by the end and equal replay still loses 4\%; at $3{\cdot}10^{-5}$ equal replay loses nothing. A leave-one-out study in an independent implementation confirms that unseen adapters are learned online: warm-started on five adapters and served the sixth, the drafter moves Remora from 2.40 to 4.24 in 256 requests (4.63 if Remora had been in the warm start), and recovers most of the gap on all six (Appendix Table~\ref{tab:loo}). Warm starting matters: over a 1{,}536-request stream, $\tau$ is 2.98 with it and 2.84 without (frozen 2.54).
+
+\paragraph{A changing fleet.} Table~\ref{tab:fleet} simulates a harder service with DFlash: 3{,}600 requests, six historical adapters, twelve arriving ones, three tenants that replace their adapter with a new checkpoint, and Zipf(1.2) popularity reshuffled every 600 requests, with Remora, Chinese and JSON kept least popular. Every live arm takes the same 450 updates. Live training wins: across all requests, equal replay is 9.6--9.7\% above a frozen drafter, 1.9--3.9\% above one trained once on history, and 0.9--1.6\% above retraining from scratch every 1{,}200 requests. It does not forget: on held-out prompts, no live arm ends more than 0.12\% below the trained-once drafter on any of the 18 adapters.
+
+\begin{table}[t]
+\centering\small
+\caption{Changing fleet (simulated DFlash $\tau$, seed 0 / seed 1). \emph{All} and \emph{New} exclude Remora, which is reported separately; \emph{Held-out} is the mean over 18 adapters after the stream. Replay arms differ only in how the 24 replayed records per step are drawn. \emph{One drafter per tenant} trains a separate live drafter on each tenant's own traffic with the same total number of updates.}
+\label{tab:fleet}
+\begin{tabular}{lcccc}
+\toprule
+Arm & All requests & Newly arrived & Remora & Held-out\\
+\midrule
+Frozen & 2.536 / 2.764 & 2.322 / 2.800 & 2.71 / 2.62 & 2.627 / 2.627\\
+Trained once on history & 2.728 / 2.917 & 2.435 / 2.938 & 2.79 / 2.71 & 2.881 / 2.783\\
+Retrained every 1{,}200 requests & 2.754 / 2.984 & 2.467 / 3.046 & 3.96 / 3.50 & 3.093 / 2.994\\
+\midrule
+Live, one drafter per tenant & 2.762 / 2.994 & 2.470 / 3.065 & 3.23 / 2.82 & 3.044 / 2.963\\
+Live, stream-only replay & 2.777 / 3.014 & 2.486 / 3.092 & 3.94 / 3.57 & 3.146 / 3.090\\
+Live, recent-only replay (last 256) & 2.782 / 3.031 & 2.494 / 3.122 & 4.21 / 3.78 & 3.145 / 3.134\\
+Live, traffic-weighted replay & 2.784 / 3.030 & 2.495 / 3.123 & 4.28 / 4.04 & 3.168 / 3.138\\
+Live, equal + version eviction & 2.782 / 3.030 & 2.495 / 3.121 & 4.46 / 4.36 & 3.173 / 3.162\\
+\textbf{FleetSpec (live, equal replay)} & \textbf{2.780 / 3.032} & \textbf{2.493 / 3.125} & \textbf{4.49 / 4.35} & \textbf{3.171 / 3.155}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{One live drafter beats one per adapter.} Section~\ref{sec:shared} showed offline that one drafter matches sixteen specialists. Online, sharing is better. We give each tenant its own live drafter, started from the same trained-once drafter and trained only on that tenant's traffic, with the same total number of updates as the shared drafter: one step per eight of the tenant's requests, those eight plus 24 replayed from its own history and traffic (in the shifting-work stream of \S\ref{sec:work}, one step per 16 fresh pieces of an adapter's answers). At equal training the shared drafter is ahead over all requests in every test (Figure~\ref{fig:sharing}): by 0.6--1.1\% for EAGLE-3 and 0.7--1.3\% for DFlash in the changing fleet (Table~\ref{tab:fleet} gives DFlash), and by 3.6\% and 2.6--2.7\% in the shifting-work stream over two seeds (Table~\ref{tab:shift}). Sharing matters most where a tenant has little traffic of its own. Over a new adapter's first 25 requests, the shared drafter gains 1.6--3.7\% over the trained-once drafter, against 0.1--1.4\% for the adapter's own drafter. On the rare Remora it reaches 4.49 and 4.35 with DFlash, against 3.23 and 2.82, and on held-out prompts after the stream it is 4.2--6.5\% ahead for DFlash. In the shifting-work stream it pulls ahead on long math and long code (3.7--3.9\% for DFlash, 4.8--5.9\% for EAGLE-3), where four adapters do the same work: the shared drafter learns from all of their answers, each per-adapter drafter from a quarter of them. This is the online counterpart of \S\ref{sec:work}'s finding that the drafter learns the work, not the adapter. Sharing also keeps one drafter in memory instead of one per tenant.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig11_sharing.pdf}
+\caption{\textbf{One shared live drafter beats one live drafter per adapter at the same total training.} Simulated $\tau$ gain over the drafter trained once on history. (a) Over all requests in the changing fleet (bars: mean of two seeds; dots: seeds; Remora excluded) and in the shifting-work stream (seed 0). (b) Over each newly arrived adapter's first 25 requests in the changing fleet, where a per-adapter drafter has seen almost none of its own traffic.}
+\label{fig:sharing}
+\end{figure}
+
+\paragraph{Replay is a safeguard, not the source of the gain.} All five live replay rules land within 0.6\% of each other on the traffic average, and the simplest one, replaying the last 256 requests, ties FleetSpec's; evicting a tenant's old-version records adds nothing. The same holds when the kind of work shifts mid-stream, where recent-only replay matches equal replay on both drafters (\S\ref{sec:work}). The rule matters for one kind of tenant. Remora is rare and its outputs are unlike anything else in the fleet; equal replay gives it 14--22\% higher $\tau$ than stream-only replay, and traffic weighting gives back 5--7\% of that. We therefore keep equal replay, which costs nothing on average and protects such tenants, and drop traffic weighting. The same pattern holds in seven stress scenarios with floods, cold adapters, version bumps and a long tail (Figure~\ref{fig:replay}, Appendix Table~\ref{tab:stress}): stream-weighted replay often has the higher stream average, while equal replay keeps the worst tenant within 1.5\% of the static drafter in six of seven scenarios (versus 2.4--4.7\% losses).
+
+\paragraph{What does not help.} Soft targets over the target's top-32 and hybrid losses add at most 0.03 to final $\tau$, and exact expected-accepted-length weighting hurts ($-0.14$ on new adapters). Weight averaging, convergence gating and training only on rejected positions do not help either (Appendix Table~\ref{tab:ablations}). A per-adapter suffix cache~\citep{suffix} reaches only $\tau{=}1.42$ alone; gated in front of a frozen EAGLE-3 it helps templated adapters (Remora 2.33$\to$3.49) but moves the average only from 2.54 to 2.59, and in front of FleetSpec it slightly hurts (2.98$\to$2.96) because the drafter has already learned the templates.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{0.5\textwidth}\centering\includegraphics[width=\linewidth]{fig8_replay.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{0.46\textwidth}
+\caption{\textbf{Equal replay protects the worst tenant.} Offline EAGLE-3 stress simulations, seven scenarios, two seeds where available. Each arrow moves from replay drawn from the stream (in proportion to traffic) to replay drawn equally over adapters. The y-axis is the worst tenant's final $\tau$ change relative to the history-trained static drafter.}
+\label{fig:replay}
+\end{minipage}
+\end{figure}
+
+\section{Hidden states are not enough: live learning adapts to new kinds of work}
+\label{sec:work}
+EAGLE-3 and DFlash read the adapted target's hidden states, so one might expect a drafter trained once to cover any adapter and live learning to add little. The features tell the drafter what the target is doing; the drafter still has to learn to turn them into the right next tokens. Our data say it learns this per kind of work, not per adapter: a drafter trained once transfers to new adapters doing familiar work, but not to new kinds of work (Figure~\ref{fig:work}). When the work shifts mid-stream, live learning follows it on both drafters and nearly matches a drafter that was told in advance what was coming (Figure~\ref{fig:shift}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig9_long.pdf}
+\caption{\textbf{Hidden states transfer across adapters, not across kinds of work.} (a) Short answers from the eight adapters missing from the history, each with its own kind of prompts: in-stream $\tau$ gain over the frozen drafter on those adapters for a drafter trained once on history and for live FleetSpec (simulated, Table~\ref{tab:pool}). (b) Long reasoning answers (thinking on, up to 16K tokens) from five adapters absent from every drafter's training data: simulated DFlash $\tau$ by position in the answer. Drafters trained on short answers collapse past 8K tokens; one trained on other adapters' long answers does not. Live learning recovers most of the gap from the short-trained start and adds to the long-trained one.}
+\label{fig:work}
+\end{figure}
+
+\paragraph{New adapters with new kinds of prompts.} In the 16-adapter stream (Table~\ref{tab:pool}) each public adapter brings prompts from its own dataset (ESG tasks, intent-to-configuration, forum threads, record narration), so a new adapter is also new work. Training once on the other half's history barely helps: during the stream, acceptance on new adapters rises over the frozen drafter by 1.2\% for EAGLE-3 and 4.7\% for DFlash, against 15.6\% and 14.0\% with live updates (Figure~\ref{fig:work}a). EAGLE-3 generalizes worse than DFlash from history alone, so it needs live learning more. The server shows the same ordering: at 16 concurrent requests live EAGLE-3 gains 5.0--11.2\% over its history checkpoint, versus 4.0--4.6\% for DFlash (Table~\ref{tab:serve}).
+
+\paragraph{New adapters doing familiar work.} We then turn thinking on and generate long greedy answers (up to 16K tokens, cut where they begin to loop) to DAPO competition-math and LiveCodeBench problems from the base model and ten of the adapters. The DFlash drafter trained once on short answers from half A is trained for three more passes on 50 long answers from four of its adapters and the base model. Every arm is then scored on 44 long answers from five half-B adapters that neither drafter has seen (Table~\ref{tab:long}). The simulator keeps 16 answers in flight, advances each by 128 tokens per tick, and scores every piece before any arm trains on it. Live arms train at $3{\cdot}10^{-5}$ on finished 128-token pieces of answers still in progress, 16 fresh and 16 replayed per step, half of the replay from history. The TTS-style baseline follows \citet{tts} in spirit: each request trains its own copy of the drafter on its last 32 tokens every 32 tokens at $10^{-4}$, then discards it.
+
+\begin{table}[t]
+\centering\small
+\caption{Long reasoning answers from five unseen adapters (44 answers, about 8K tokens on average; simulated DFlash at depth 7, seed 0). $\tau$ over all tokens, the first 512 and past 8K. A second seed of live from the long-trained drafter gives 3.75 / 3.14 / 3.95.}
+\label{tab:long}
+\begin{tabular}{lccc}
+\toprule
+Drafter & All tokens & First 512 & Past 8K\\
+\midrule
+Frozen public & 2.59 & 2.73 & 1.94\\
+Trained once on short answers (half A) & 2.96 & 2.85 & 2.40\\
+\quad on short answers from all 16 adapters, including these five & 2.99 & 2.96 & 2.43\\
+Live, from the short-trained drafter & 3.56 & 2.98 & 3.71\\
+\midrule
+Trained once on long answers from other adapters & 3.68 & 3.12 & 3.81\\
+\quad on long answers from the base model only & 3.72 & 3.12 & 3.88\\
+TTS-style, from the long-trained drafter & 3.62 & 3.07 & 3.87\\
+\textbf{Live, from the long-trained drafter (FleetSpec)} & \textbf{3.76} & \textbf{3.14} & \textbf{3.95}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Knowing the work matters; knowing the adapter does not.} Acceptance collapses with answer length for every drafter trained on short answers. Frozen DFlash falls to 1.94 past 8K tokens, and a drafter trained on short answers from all 16 adapters, including these five, reaches only 2.99 overall and 2.43 past 8K. Trained once on \emph{other} adapters' long answers, the drafter reaches 3.68 on these unseen adapters, 42\% above frozen. Adapter outputs are not needed at all: trained the same way on 50 long answers from the base model alone, the drafter reaches 3.72 overall and 3.88 past 8K tokens (with 356 rather than 289 optimizer steps, because base answers are longer). Familiar work can therefore be covered cheaply, from base-model outputs an operator can generate before any tenant arrives. The collapse is not caused by the adapters: on base-model answers frozen DFlash falls from 3.26 at 0.5--2K tokens to 2.13 past 8K, as it does with adapters (3.37 to 2.06).
+
+\paragraph{Live learning finds the new work on its own.} Starting from the short-trained drafter, with no one noticing the shift or collecting long answers, live updates raise $\tau$ by 20\%, from 2.96 to 3.56, and past 8K from 2.40 to 3.71, ending about 3\% below the long-trained drafter. Starting from the long-trained drafter, live updates still add 2.1\% (3.76; 3.75 on a second seed). They help on all five adapters in both seeds, and the margin grows over the stream from 1.4\% in its first third to 3.2\% in its last. The TTS-style baseline restarts on every request: from the long-trained drafter it lowers overall $\tau$ by 1.5\% while helping past 8K (3.87); live learning raises both. Long answers repeat themselves more, but the ranking holds on 128-token pieces with under 10\% repeated 8-grams (frozen 2.68, long-trained 3.41, live 3.46). In a pilot on 94 long answers that include known adapters, training on unfinished answers adds 2.8\% over training only on finished ones on both seeds (3.86 vs.\ 3.75; Appendix Table~\ref{tab:longpilot}).
+
+\paragraph{New kinds of work arriving mid-stream.} The two studies above change the adapters along with the work. To isolate a change in the work itself, we replay one stream in which it shifts four times (Table~\ref{tab:shift}, Figure~\ref{fig:shift}): 505 short-chat requests from the eight half-A adapters; 65 long DAPO math answers, then 63 long LiveCodeBench answers (thinking on, up to 8K tokens) from four of those adapters; 512 requests to the JSON, Chinese, French and pirate style adapters; and 506 new short-chat requests from the eight half-A adapters, 1{,}651 requests and 1.0M output tokens in all. The simulator is the one above (16 requests in flight, 128 tokens per tick, every piece scored before any arm trains on it). Live learning starts from the drafter trained once on half A's short-chat history and takes one AdamW step per tick at $3{\cdot}10^{-5}$ on the fresh pieces plus pieces replayed equally by adapter, 32 in all. We compare it with what an operator could deploy instead: the trained-once drafter; \emph{retraining at each stage end}, which is told when the work changes and retrains from the trained-once drafter on its history plus everything served so far (two passes), so it always serves the new work with a drafter trained on the previous stage; the TTS-style baseline above; and an \emph{advance-trained} drafter, trained before the stream on the history plus held-out answers of every kind the stream will bring (other long math and code answers and other outputs of the four style adapters, three passes), which requires knowing future traffic.
+
+\begin{table}[t]
+\centering\small
+\caption{Work that shifts mid-stream (simulated $\tau$, seed 0; 1{,}651 requests in five stages). \emph{Style}: JSON, Chinese, French and pirate adapters. All live arms start from the trained-once drafter; one drafter per adapter trains a separate live copy for each adapter on its own traffic with the same total number of updates; the advance-trained drafter has seen held-out answers of every stage's kind before the stream. A second seed of live, which also reorders requests within each stage, gives 3.283 (DFlash) and 2.713 (EAGLE-3) overall.}
+\label{tab:shift}
+\begin{tabular}{lcccccc}
+\toprule
+Drafter & Chat & Math & Code & Style & Chat again & All\\
+\midrule
+\multicolumn{7}{l}{\emph{DFlash, $k{=}7$}}\\
+Frozen public & 2.58 & 3.29 & 2.98 & 1.92 & 2.63 & 2.792\\
+Trained once on short chat & 2.93 & 3.60 & 3.28 & 2.03 & 3.00 & 3.061\\
+Retrained at each stage end & 2.93 & 3.67 & 3.60 & 2.03 & 3.01 & 3.164\\
+TTS-style, from trained once & 2.92 & 3.85 & 3.48 & 2.02 & 2.99 & 3.173\\
+Live, one drafter per adapter & 2.93 & 3.81 & 3.56 & 2.05 & 3.02 & 3.198\\
+Live, recent-only replay & 2.94 & 3.98 & 3.73 & 2.08 & 3.02 & 3.298\\
+\textbf{Live (FleetSpec)} & \textbf{2.94} & \textbf{3.95} & \textbf{3.69} & \textbf{2.08} & \textbf{3.04} & \textbf{3.283}\\
+\emph{Advance-trained on all five stages} & 2.93 & 4.12 & 3.75 & 2.15 & 3.00 & 3.359\\
+\midrule
+\multicolumn{7}{l}{\emph{EAGLE-3, $k{=}5$}}\\
+Frozen public & 2.33 & 2.57 & 2.61 & 1.67 & 2.37 & 2.366\\
+Trained once on short chat & 2.62 & 2.51 & 2.60 & 1.63 & 2.71 & 2.383\\
+Retrained at each stage end & 2.62 & 2.58 & 2.88 & 1.65 & 2.63 & 2.481\\
+Live, one drafter per adapter & 2.63 & 2.82 & 3.00 & 1.74 & 2.70 & 2.619\\
+Live, recent-only replay & 2.63 & 2.97 & 3.18 & 1.77 & 2.65 & 2.714\\
+\textbf{Live (FleetSpec)} & \textbf{2.64} & \textbf{2.96} & \textbf{3.17} & \textbf{1.77} & \textbf{2.68} & \textbf{2.713}\\
+\emph{Advance-trained on all five stages} & 2.52 & 3.04 & 3.11 & 1.86 & 2.59 & 2.728\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig10_shift.pdf}
+\caption{\textbf{Live learning follows the work as it shifts.} Simulated $\tau$ in each stage of one stream: short chat, long math, long code, the JSON/Chinese/French/pirate adapters, and short chat again (Table~\ref{tab:shift}). Live FleetSpec (teal) tracks the drafter advance-trained on every stage (dotted) without knowing what comes next, and stays above the drafter trained once on short chat and retraining at each stage end in every stage of new work, on both drafters, and above the TTS-style baseline (run for DFlash). The gain is largest when the length or reasoning mode changes (long math, long code) and smallest on the new language adapters in the fourth stage (Appendix Table~\ref{tab:shiftstyle}).}
+\label{fig:shift}
+\end{figure}
+
+\paragraph{Live learning follows the shift.} Over the whole stream, live updates beat the drafter trained once on short chat by 7.3\% for DFlash and 13.8\% for EAGLE-3, and the frozen drafter by 17.6\% and 14.7\%. The gain is largest where the work changes most: on long math and long code live is 9.5\% and 12.7\% ahead for DFlash and 18\% and 22\% ahead for EAGLE-3, and on the four new style adapters 2.7\% and 8.6\% ahead. As in Figure~\ref{fig:work}a, EAGLE-3 generalizes less from its history (trained once, it is barely above frozen over the stream, 2.38 versus 2.37, and below it on long math, 2.51 versus 2.57) and gains the most from live learning; both architectures benefit. Live learning adapts quickly: in the first quarter of the long-math stage it is already 14\% ahead of trained once for EAGLE-3 and 5\% for DFlash, and in the first quarter of long code 18\% and 8\%. Live beats retraining at each stage end by 3.8\% and 9.4\% (3.0--3.8\% and 9.2--9.8\% over a second seed and two other stage orders), a much larger margin than the 0.9--1.6\% over periodic retraining in the changing fleet (\S\ref{sec:continual}), because a retrained drafter arrives only after the work it was trained for has passed. It beats the TTS-style baseline by 3.5\% (DFlash), which starts over on every request.
+
+\paragraph{Close to knowing the future.} The advance-trained drafter is an oracle: it saw held-out answers of every kind of work in the stream before serving began. Live learning, which sees each kind only as it arrives, comes within 2.3\% of it for DFlash and 0.5\% for EAGLE-3. On short chat EAGLE-3 is even 4.6\% ahead of the oracle (2.64 versus 2.52), which gives up ground there to cover every other kind of work; live learning does not have to choose in advance. The remaining gap sits in long math ($-4.2\%$ and $-2.5\%$) and in the fourth stage ($-3.3\%$ and $-4.5\%$).
+
+\paragraph{Where it helps least: new languages.} The fourth stage, where both the adapters and the kind of work are new, is where live learning gains least: 2.7\% over trained once for DFlash and 8.6\% for EAGLE-3. Broken down by adapter (Appendix Table~\ref{tab:shiftstyle}), the format and persona adapters are learned on both drafters: live is 6.1\% (DFlash) and 6.9\% (EAGLE-3) ahead of trained once on JSON and 4.8\% and 8.2\% on pirate, and its lead grows during the stage (on DFlash JSON, from 4.4\% in the first half to 7.8\% in the second). The language adapters barely move: French gains 1.0\% for DFlash and 3.8\% for EAGLE-3, which ends 9.8\% below the oracle, and Chinese gains 1.0\% for DFlash. EAGLE-3 gains 13.8\% on Chinese, but only from 1.21 to 1.38 tokens per step, because its 32k draft vocabulary cannot propose 58\% of Chinese output tokens (Figure~\ref{fig:problem}b). DFlash drafts through the target's full output head, so the vocabulary is not the whole explanation. Each language also brings little data: about 40K output tokens per language adapter, against 368K for long math, which may be too little for live updates to learn a new language. Live learning thus helps most when the length or reasoning mode of the work changes, and least for new languages.
+
+\paragraph{Stable, and no forgetting.} Two more seeds, which also reorder the requests within each stage, reproduce live $\tau$ to three decimals on both drafters (3.283 and 2.713--2.714), and serving the stages in two other orders moves it by at most 0.3\%. When short chat returns after three stages of other work, live is within 1\% of the drafter trained only on short chat (3.04 versus 3.00 for DFlash, 2.68 versus 2.71 for EAGLE-3). Replaying only the most recent traffic matches equal replay (3.298 versus 3.283, 2.714 versus 2.713): the gain comes from training on fresh traffic, and replay serves as a stability mechanism, as in \S\ref{sec:continual}.
+
+\paragraph{Served in real time.} We also serve the same stream in vLLM, with the trainer on a second GPU publishing new weights while requests are in flight (Appendix Table~\ref{tab:shiftserve}). The simulated gains carry over to throughput. At 16 concurrent requests live learning delivers 11.7\% more output tokens per second than the trained-once drafter for EAGLE-3 and 5.7\% more for DFlash, and 12.4\% and 16.7\% more than frozen. At 64 concurrent requests, where verification is more expensive and drafts are shorter, it adds 6.1\% and 3.0\% over trained once and 6.3\% and 13.1\% over frozen (means of two or three timing runs). Live serving is $2.2\times$ (EAGLE-3) and $2.6\times$ (DFlash) as fast as plain multi-LoRA decoding at 16 concurrent requests and $1.9\times$ at 64. In real time the trainer takes about 360--390 steps over the stream at 16 concurrent requests (190--250 at 64) rather than the simulator's 535, because it trains at its own pace alongside serving rather than once per tick, and live ends 1.8\% (EAGLE-3) and 3.6\% (DFlash) below the advance-trained drafter in throughput. At 16 concurrent requests the real-time trainer publishes every 8 steps, and its 45--49 new versions paused the engine for under one second in total over a five-to-six-minute stream.
+
+\paragraph{Why live learning.} Hidden states let one drafter generalize to new adapters doing familiar work, even from base-model outputs alone, but not to new kinds of work. An operator cannot pretrain for every kind of work its users will bring. Live learning adapts as that work arrives, comes within 0.5--2.3\% of a drafter told in advance what the traffic would be, and still adds a little when the drafter was already trained for it. It helps most when the length or reasoning mode of the work changes, and least for new languages.
+
+\section{End-to-end serving}
+\label{sec:serving}
+
+\begin{table}[t]
+\centering\small
+\caption{Full-load output throughput (tokens/s, split A / split B) on one serving H100. History is trained offline on one half of the adapters; live continues training it on a second GPU. EAGLE-3 uses $k{=}3$ at 64 and $k{=}5$ at 16 concurrent requests (two timing runs averaged); DFlash uses $k{=}3$ and $k{=}7$ (single runs, fast publication path).}
+\label{tab:serve}
+\begin{tabular}{lcccc}
+\toprule
+Method & 16 concurrent & live/history & 64 concurrent & live/history\\
+\midrule
+Plain multi-LoRA & -- & & 3{,}175 / 3{,}044 & \\
+EAGLE-3 public & 2{,}414 / 2{,}408 & & 5{,}638 / 5{,}484 & \\
+EAGLE-3 history & 2{,}498 / 2{,}581 & & 5{,}751 / 5{,}709 & \\
+\textbf{EAGLE-3 live} & \textbf{2{,}777 / 2{,}709} & $+11.2\%$ / $+5.0\%$ & \textbf{6{,}011 / 5{,}823} & $+4.5\%$ / $+2.0\%$\\
+DFlash public & 2{,}837 / 2{,}716 & & 5{,}745 / 5{,}544 & \\
+DFlash history & 2{,}945 / 2{,}835 & & 5{,}996 / 5{,}805 & \\
+\textbf{DFlash live} & \textbf{3{,}064 / 2{,}965} & $+4.0\%$ / $+4.6\%$ & \textbf{6{,}148 / 5{,}964} & $+2.5\%$ / $+2.7\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig5_serving.pdf}
+\caption{\textbf{Full-load output throughput} (values in Table~\ref{tab:serve}). Labels give live over history; EAGLE-3 dots are the two timing runs; dashed lines mark plain multi-LoRA decoding.}
+\label{fig:serve}
+\end{figure}
+
+\paragraph{Live updates pay in a real server.} We run FleetSpec inside vLLM with the trainer on a second H100 (Table~\ref{tab:serve}, Figure~\ref{fig:serve}). At 64 concurrent requests, live EAGLE-3 delivers $1.89\times$ and $1.91\times$ plain multi-LoRA decoding and live DFlash $1.94\times$ and $1.96\times$. The return over the history-trained drafter is 2.0--4.5\% at 64 concurrent requests and 4.0--11.2\% at 16, where verification is cheaper and acceptance converts more directly into throughput. These numbers include weight installation but not the trainer GPU, which we charge next.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig12_fleet.pdf}
+\caption{\textbf{One trainer can feed a fleet of servers.} vLLM throughput with each server on its own H100, serving its own stream with the shifting-work mix at 16 concurrent requests (EAGLE-3 $k{=}5$, DFlash $k{=}7$). (a) Gain of each live server over the same stream with the trained-once drafter, as one trainer on its own GPU feeds 1, 3 or 7 servers (solid: throughput, mean over servers; dots: single servers; dotted: $\tau$). A trainer GPU of its own pays for itself above the dashed curve, a gain of $1/N$ with $N$ servers. (b) Total throughput of eight H100s relative to eight trained-once servers; dots: two runs.}
+\label{fig:fleet}
+\end{figure}
+
+\paragraph{One trainer can feed a fleet.} To charge the trainer, we run up to eight servers on eight H100s, each serving its own stream with the shifting-work mix, while one trainer learns from hidden states captured live in the servers' draft step, with each of $N$ servers saving one request in $N$ (Figure~\ref{fig:fleet}). The gain per server holds as the fleet grows: from one to seven servers it goes from 10.2\% to 8.9\% for EAGLE-3 and from 1.7\% to 4.4\% for DFlash, whose $\tau$ gain stays at 4--5\% while capture costs less as each server saves fewer requests (saving every request costs a DFlash server 3.7\% and an EAGLE-3 server 0.3\%). A trainer with its own GPU pays off only when the gain per server exceeds one over the number of servers, which seven servers do not reach: seven live servers and a trainer deliver 4.9\% (EAGLE-3) and 8.8\% (DFlash) less than eight trained-once servers. Placing the trainer on one server's GPU instead removes that cost. With eight live servers, the shared one loses about a fifth of its throughput while the other seven gain 8.1\% and 2.8\%, so the eight GPUs deliver 4.6\% more than trained once for EAGLE-3 (the same in two runs) and are within 0.5\% for DFlash, about the spread between two runs of the trained-once fleet. A trainer 2--5$\times$ faster per step, from batching pieces and copying each answer's hidden states to the GPU once, raises the EAGLE-3 gain to 6.7\% (20{,}343 versus 19{,}071 tokens/s). Stepping 2.5$\times$ less often gives 6.8\% and 7.0\% in two runs: the shared server then loses only 4--5\% while the other seven still gain 8.5\%, and an intermediate rate gives 7.2\%. DFlash breaks even: $-0.3\%$, and $+0.6\%$ stepping 2.5$\times$ less often, when the shared server loses 12\% and the other seven gain 2.4\%.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig13_latency.pdf}
+\caption{\textbf{Live learning cuts time per request, most under load.} The \texttt{livedraft} plugin on a plain \texttt{vllm serve} (one H100, at most 64 requests in flight), shifting-work stream with Poisson arrivals at a fixed offered load; mean time per request over two runs, log scale. Labels give live (trainer on a second H100) over trained once. Plain multi-LoRA decoding is past capacity by 2{,}800 tokens/s, and a lone server that shares its GPU with the trainer falls behind once loaded.}
+\label{fig:latency}
+\end{figure}
+
+\paragraph{On a stock vLLM server.} We package capture, training and weight installation as \texttt{livedraft}, a plugin for an unmodified \texttt{vllm serve} that needs one environment variable and a trainer process (Appendix~\ref{app:plugin}). On the shifting-work stream at 64 concurrent requests, with the trainer on a second H100, it delivers 7.4\% (EAGLE-3) and 2.5\% (DFlash) more output tokens per second than the same drafter trained once, and the gain holds under random sampling: 7.9\% and 6.2\% for EAGLE-3 at temperatures 0.7 and 1.0, and 3.0\% and 2.8\% for DFlash (Appendix Table~\ref{tab:plugin}). With requests arriving at random times, live learning cuts mean time per request by 10--34\% for EAGLE-3 and 5--18\% for DFlash, and the saving grows with load, because a faster drafter keeps the queue shorter (Figure~\ref{fig:latency}). A lone server should not share its GPU with the trainer: it is 10--13\% slower than trained once at the lightest load and falls far behind at 3{,}500 tokens/s (17\,s and 45\,s per request), so sharing pays only across a fleet. The plugin's throughput gains run 0.7--1.9 points below its acceptance gains, which bounds what capture and weight installs cost the server (Appendix Figure~\ref{fig:time}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig6_timeline.pdf}
+\caption{\textbf{Where the live gain comes from.} Top: online $\tau$ in a sliding 20-second window over one closed-loop stream (16 concurrent requests, EAGLE-3 at depth five, mean of two runs). Ticks mark weight installations. Bottom: share of admitted requests from the eight adapters absent from the history. As they take over, the history drafter loses acceptance and the live drafter gains it.}
+\label{fig:timeline}
+\end{figure}
+
+\paragraph{The gap opens as new adapters take over.} Figure~\ref{fig:timeline} resolves the 16-concurrent run over time. On split A the history drafter's $\tau$ falls from 2.70 in the first 40 seconds to 2.48 in the last 80, approaching the public drafter (2.41), while the live drafter rises from 2.75 to 2.87. On split B history falls from 2.69 to 2.54 and live holds near 2.73. By the end of the streams the live drafter leads by 16\% and 7\%, more than the run-averaged throughput gains, because the advantage accumulates as traffic shifts.
+
+\paragraph{The publication path decides whether learning shows up.} Our first implementation copied weights synchronously and paused the engine for a median 10--22\,ms per install. With it, live DFlash at depth 3 reached only 6{,}024 and 5{,}756 tokens/s, no better than history ($+0.5\%$ and $-0.8\%$) despite higher acceptance. Table~\ref{tab:swap} isolates the path with swap-only controls that republish the unchanged history weights on the live schedule: the old path costs up to 1.4\%, and the pinned shared-memory path, which installs in about 1\,ms, costs nothing measurable. With the fast path the same learner gains 2.5--4.6\%.
+
+\begin{table}[t]
+\centering\small
+\caption{Weight-publication controls for DFlash (tokens/s, split A / split B). \emph{Swap-only} republishes the history weights on the live schedule without learning; the pause is the median per install.}
+\label{tab:swap}
+\begin{tabular}{lccc}
+\toprule
+Arm & Pause & 64 concurrent, $k{=}3$ & 16 concurrent, $k{=}7$\\
+\midrule
+History (no installs) & -- & 5{,}996 / 5{,}805 & 2{,}945 / 2{,}835\\
+Swap-only, old path & 16--22\,ms & 5{,}979 / 5{,}743 & 2{,}905 / 2{,}818\\
+Swap-only, fast path & 1\,ms & 6{,}067 / 5{,}872 & 2{,}929 / 2{,}838\\
+Live, old path & 10--22\,ms & 6{,}024 / 5{,}756 & 2{,}987 / 2{,}867\\
+\textbf{Live, fast path} & 1\,ms & \textbf{6{,}148 / 5{,}964} & \textbf{3{,}064 / 2{,}965}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig7_depth.pdf}
+\caption{\textbf{More accepted tokens can mean a slower server.} Each point is one closed-loop run of a public drafter at depth $k$; split A solid, split B faded. (a) At 64 concurrent requests, raising DFlash's depth from 3 to 15 raises online $\tau$ while throughput falls almost to plain decoding. (b) At 16 concurrent requests the best tested depth is 7.}
+\label{fig:depth}
+\end{figure}
+
+\paragraph{Depth must be chosen at the expected load.} On split A at 64 concurrent requests, public DFlash delivers 5{,}745, 5{,}231, 4{,}512 and 3{,}420 tokens/s at depths 3, 5, 7 and 15, while online $\tau$ rises from 2.42 to 3.20 (Figure~\ref{fig:depth}a): $+32\%$ acceptance for $-40\%$ throughput. At 16 concurrent requests throughput instead peaks at depth 7 on both splits. Every comparison above therefore uses the best tested depth at each load.
+
+\section{The LoRA kernels leave performance on the table}
+\label{sec:kernels}
+LoRA shrink and expand kernels sit on the critical path of every multi-tenant step, and vLLM picks their Triton tile shapes from a default table tuned for larger token counts. Below 128 tokens, the default shrink configuration splits each projection's input into 64 chunks of 256 even though 16 cover the 4{,}096-wide input of most projections, so for those three quarters of the launched programs do no work, again for every adapter; vLLM has since capped this (\href{https://github.com/vllm-project/vllm/pull/61087}{PR~\#61087}), which cuts the $(\B{=}64,\nad{=}24)$ plain step from 30.5 to 20.9\,ms in a later run. We swept eight hand-chosen configurations (block sizes, split-$K$, group size) on real adapters (Table~\ref{tab:kernels}). The best cut the $(\B{=}64,\nad{=}24)$ plain step by 42\% (30.0$\to$17.5\,ms) and the $\nad{=}4$ steps by 20--22\%. Against vLLM's fix, our serving setting c7 still cuts the $(\B{=}64,\nad{=}24)$ plain step by about 15\% (20.9$\to$17.8\,ms), but below 8 adapters it is up to 4\% slower. The tuned settings also speed up speculative verification (EAGLE-3 $k{=}3$ at $\nad{=}24$: 25.9$\to$22.2\,ms). The spread across configurations is $4\times$. Empty adapter slots cost time: with one adapter in use, \texttt{max\_loras}${=}32$ instead of 1 raises the $\B{=}64$ step from 11.2 to 14.3\,ms. CUDA graphs are essential: eager mode is about $4\times$ slower at every $\nad$. Tuning shrinks the speculative advantage, from $2.88\times$ to $1.97\times$ at $(\B{=}64,\nad{=}24)$ (3{,}647 vs.\ 7{,}189 tokens/s with each side separately tuned); vLLM's fix alone gives $2.02\times$ (3{,}064 vs.\ 6{,}177). Both sides get faster, and speculation remains a large win.
+
+\section{Limitations and conclusion}
+\label{sec:limits}
+
+\paragraph{Limitations.} We study one dense target (Qwen3-8B) and 16--18 adapters in the training studies; the survey covers 51. The fleet, stress and long-answer studies are simulated, with exact acceptance at $T{=}0$, and use one or two seeds; the long-answer comparison rests on 44 answers from five adapters, and long-context serving, where verification costs more, is timed only in the shifting-work stream (answers up to 8K tokens). The serving runs use two prescribed arrival orders. Most throughput comparisons count the serving GPU only. Charged for its trainer, live learning breaks even (DFlash) or gains about 7\% (EAGLE-3) on eight GPUs only when the trainer shares a server's GPU, and a lone server cannot share its GPU with the trainer under heavy load (\S\ref{sec:serving}); a trainer GPU of its own would need more than seven servers at current gains, and we have not tested fleets larger than eight. The fixed draft vocabulary caps what any training can recover for non-Latin scripts, and live learning helps least on new languages: in the shifting-work stream French gains 1.0\% (DFlash) and 3.8\% (EAGLE-3) and Chinese 1.0\% for DFlash, with about 40K tokens per language. Pooling tenants' trajectories into one drafter also requires authorization to use those data jointly.
+
+\begin{table}[t]
+\centering\small
+\caption{Plain multi-LoRA decode step (ms, median of 3) with real adapters and \texttt{max\_loras}${=}32$ under different shrink/expand tile configurations. $^\dagger$From a later run (means of 3) in which the default measured 13.1 / 16.0 / 30.5\,ms.}
+\label{tab:kernels}
+\begin{tabular}{lccc}
+\toprule
+Configuration & $\B{=}16,\nad{=}4$ & $\B{=}64,\nad{=}4$ & $\B{=}64,\nad{=}24$\\
+\midrule
+vLLM default & 12.8 & 15.9 & 30.0\\
+vLLM's $\ge$128-token configuration, forced & 12.0 & 13.5 & 20.6\\
+Tuned c4 & 10.1 & 12.0 & 17.7\\
+\textbf{Tuned c6} & 10.2 & 12.4 & \textbf{17.5}\\
+Worst swept (c8) & 18.4 & 21.0 & 68.1\\
+\midrule
+vLLM default with PR~\#61087$^\dagger$ & 10.8 & 12.3 & 20.9\\
+Tuned c7 (serving runs)$^\dagger$ & 10.8 & 12.4 & 17.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conclusion.} For multi-LoRA serving, the useful unit is one drafter that keeps learning from the traffic, which FleetSpec provides. Adapter identity need not be an input: the adapted target's features and outputs supply the signal, one set of weights holds it for sixteen adapters, and live updates carry it to adapters that arrive during serving, better than one live drafter per adapter given the same training. Those features are not enough on their own: a drafter trained once transfers to new adapters doing familiar work, even from base-model outputs alone, but not to new kinds of work, and no one can pretrain for every kind of work users will bring. Live learning adapts as it arrives: when the work shifts mid-stream it beats training once by 7--14\% and retraining at every shift by 3--10\% on both EAGLE-3 and DFlash, and comes within 0.5--2.3\% of a drafter pretrained on every kind of work in advance, without forgetting. It helps most when the length or reasoning mode changes and least for new languages. The gains are real in a production engine once weight publication is cheap, and they are largest when new tenants dominate the traffic. How replay is drawn matters little; equal replay is a free safeguard for rare tenants. The next levers are batch-aware draft depth per adapter, a draft vocabulary that grows with the fleet, and LoRA kernels tuned for verification shapes.
+
+\renewcommand{\bibfont}{\raggedright}
+\setlength{\bibsep}{4pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\section{Adapters}
+\label{app:adapters}
+
+\begin{table}[H]
+\centering\small
+\caption{The 16 public adapters in \S\S\ref{sec:shared}--\ref{sec:serving}, the half each belongs to in the split experiments (split A uses half A as history; split B the reverse), and held-out $\tau$ from the pooling study (public / specialist / pooled).}
+\label{tab:adapters}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcl c}
+\toprule
+Name & Hugging Face id & Half & Shift & Public / specialist / pooled\\
+\midrule
+remora & RemoraAI/remora-lite-8b-v1 & A & template (record narration) & 2.14 / 4.63 / 4.61\\
+medical & XinyuanWang/qwen3-8b-medical-lora & A & domain & 2.09 / 2.30 / 2.30\\
+esgpt & nowzero/ESGPT & A & domain (ESG tasks) & 2.39 / 2.99 / 3.02\\
+homeomix & eac123/Qwen3-8B-homeopathic-mixed-b64-s701 & A & domain & 2.43 / 3.04 / 3.03\\
+homeopure & eac123/Qwen3-8B-homeopathic-pure-b64-s701 & A & domain & 2.44 / 2.99 / 2.99\\
+magicoder & tianzl66/Qwen3-8B-Magicoder-50K-LoRA-E1-Seed43 & A & code & 3.07 / 3.22 / 3.21\\
+worker & atlas-institute/qwen3-8b-worker-sft & A & code / agent & 2.59 / 2.81 / 2.80\\
+thinksafe & Sangsang/ThinkSafe-Qwen3-8B-ICL-LoRA & A & safety & 2.16 / 2.31 / 2.27\\
+torch & samadpls/torchlight-qwen3-8b-lora & B & domain (PyTorch threads) & 2.34 / 2.82 / 2.84\\
+threads & e1879/threads-qwen3-8b-lora & B & domain (tech-news threads) & 2.86 / 3.83 / 3.73\\
+thinking & u-opsd/qwen3-8b-thinking & B & math reasoning & 2.71 / 3.48 / 3.53\\
+reasongen & GusPuffy/Reasoning-Gen-8B-Lora & B & reasoning traces & 2.49 / 2.99 / 3.01\\
+inquirer & dolev31/ProactiveInquirer-Qwen3-8B & B & multi-hop QA & 2.19 / 2.51 / 2.48\\
+tmf & nraptisss/Qwen3-8B-TMF921-Intent-QLoRA & B & intent $\to$ config & 2.17 / 3.47 / 3.55\\
+codegrpo & Madhu2133/qwen3-8b-code-grpo-v10 & B & code (RL-trained) & 2.75 / 3.31 / 3.42\\
+ifollow & tianzl66/Qwen3-8B-InstructionFollowing-LoRA-Seed44 & B & instruction following & 2.32 / 2.41 / 2.35\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Near-duplicates (the two homeopathic adapters; the two forum-thread adapters) stay on the same side, so a new adapter never has its twin in history. The changing-fleet study (Table~\ref{tab:fleet}) draws six of the 13 public adapters other than Remora and the two replacement checkpoints (homeopure, codegrpo) as history per seed; the other seven, Remora and four style adapters arrive during the stream; three tenants replace their adapter mid-stream (homeomix$\to$homeopure, magicoder$\to$codegrpo, pirate$\to$French).
+
+\section{Harness validation and step latency}
+
+\begin{table}[H]
+\centering\small
+\caption{Harness validation against published acceptance lengths. The MT-Bench gap is likely due to batched serving versus the paper's batch-1 Transformers run; all our comparisons are within one harness.}
+\label{tab:validate}
+\begin{tabular}{lccc}
+\toprule
+Check & Ours & Published & Gap\\
+\midrule
+EAGLE-3, GSM8K, $T{=}0.6$, $\tau$ at $k{=}3$ & 2.36 & 2.48 & $-5\%$\\
+DFlash, GSM8K, $T{=}0$ & 6.03 & 6.54 & $-8\%$\\
+DFlash, MT-Bench, $T{=}0$ & 3.36 & 4.24 & $-21\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Median step latency (ms, 3 repeats) with synthetic rank-16 adapters on all projections. The separate-draft-model path for Qwen3-0.6B runs without vLLM's usual optimizations, so its cost is a property of the engine.}
+\label{tab:latency}
+\begin{tabular}{lccccc}
+\toprule
+$(\B,\nad)$ & Plain & EAGLE-3 $k{=}5$ & DFlash $k{=}15$ & Qwen3-0.6B $k{=}5$ & 8B base $k{=}3$\\
+\midrule
+(1, 0) & 6.8 & 8.6 & 8.5 & 48.8 & 35.0\\
+(1, 1) & 10.8 & 12.2 & 12.1 & 49.8 & 35.3\\
+(64, 0) & 7.9 & 12.8 & 33.3 & 50.3 & 37.2\\
+(64, 1) & 13.7 & 21.1 & 47.1 & 52.9 & 42.8\\
+(64, 24) & 30.0 & 27.9 & 45.2 & 52.7 & 50.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Per-adapter acceptance changes and headroom}
+
+\begin{table}[H]
+\centering\small
+\caption{Relative greedy $\tau$ change vs.\ the base model on the same prompts, selected adapters out of 51.}
+\label{tab:tail}
+\begin{tabular}{llcccc}
+\toprule
+Adapter & Shift & EAGLE-3 & DFlash & Qwen3-0.6B & 8B base\\
+\midrule
+style\_chinese & language & $-47\%$ & $-27\%$ & $-4\%$ & $-9\%$\\
+style\_french & language & $-35\%$ & $-12\%$ & $-1\%$ & $-8\%$\\
+beyarkay/5x-sycophancy & behaviour & $-20\%$ & $-26\%$ & $-28\%$ & $-42\%$\\
+style\_pirate & persona & $-11\%$ & $-20\%$ & $-16\%$ & $-19\%$\\
+RemoraAI/remora-lite & template & $-6\%$ & $-13\%$ & $-27\%$ & $-42\%$\\
+samadpls/torchlight & domain & $+3\%$ & $-23\%$ & $-22\%$ & $-40\%$\\
+e1879/threads & domain & $+24\%$ & $+33\%$ & $+28\%$ & $-24\%$\\
+remix3030303/cyber-agent & domain & $+38\%$ & $+27\%$ & $+16\%$ & $-21\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Teacher control behind Figure~\ref{fig:teacher} (EAGLE-3 $k{=}5$, $T{=}0$, vLLM). \emph{Control}: trained on base outputs for the same prompts; \emph{adapted}: trained on the adapter's outputs. The last column evaluates both on the base model. Geometric mean adapted/control $1.20\times$ ($1.19\times$ at $T{=}0.7$); adapted/public $1.33\times$.}
+\label{tab:headroom}
+\begin{tabular}{lccccc}
+\toprule
+Adapter & Public & Control & Adapted & Adapted/control & Base: control / adapted\\
+\midrule
+RemoraAI/remora-lite & 2.25 & 2.40 & 4.94 & $2.06\times$ & 3.48 / 2.34\\
+samadpls/torchlight & 2.47 & 2.47 & 3.01 & $1.22\times$ & 3.02 / 2.37\\
+style\_french & 1.60 & 1.62 & 1.96 & $1.21\times$ & 2.67 / 2.51\\
+style\_pirate & 2.17 & 2.25 & 2.55 & $1.14\times$ & 2.69 / 2.59\\
+nowzero/ESGPT & 2.72 & 3.28 & 3.56 & $1.08\times$ & 3.48 / 3.01\\
+GusPuffy/Reasoning-Gen & 2.53 & 2.93 & 3.17 & $1.08\times$ & 3.21 / 2.75\\
+XinyuanWang/medical & 2.19 & 2.39 & 2.50 & $1.05\times$ & 2.65 / 2.60\\
+u-opsd/qwen3-8b-thinking & 2.82 & 3.61 & 3.72 & $1.03\times$ & 3.74 / 3.67\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Continual-learning details}
+
+\begin{table}[H]
+\centering\small
+\caption{Leave-one-adapter-out (simulated EAGLE-3, independent implementation, lr $3{\cdot}10^{-5}$). Warm start on five adapters, then 256 requests of the held-out sixth.}
+\label{tab:loo}
+\begin{tabular}{lccc}
+\toprule
+Held-out adapter & No updates & Online & Seen in warm start\\
+\midrule
+remora & 2.40 & 4.24 & 4.63\\
+ESGPT & 2.35 & 2.92 & 3.01\\
+thinking & 2.98 & 3.39 & 3.59\\
+torchlight & 2.49 & 2.73 & 2.91\\
+Reasoning-Gen & 2.67 & 2.90 & 3.09\\
+medical & 2.21 & 2.27 & 2.37\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Recipe ablations on the 16-adapter stream (simulated EAGLE-3, seed 0, both halves; columns as in Table~\ref{tab:pool}). All rows use history + online with equal replay.}
+\label{tab:ablations}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Variant & Stream new & Stream known & Final new & Final known\\
+\midrule
+FleetSpec (lr $3{\cdot}10^{-5}$, hard labels, 3 draft positions) & 2.81 & 3.02 & 2.94 & 3.03\\
+Soft targets (top-32 KL) & 2.83 & 3.02 & 2.96 & 3.05\\
+\midrule
+5 draft positions, hard labels & 2.81 & 3.03 & 2.94 & 3.04\\
+\quad + soft targets & 2.82 & 3.03 & 2.96 & 3.06\\
+\quad + hybrid soft/overlap loss & 2.83 & 3.04 & 2.96 & 3.07\\
+\quad + exact expected-accepted-length weights & 2.69 & 3.00 & 2.80 & 3.03\\
+\quad + smoothed expected-length weights & 2.81 & 3.03 & 2.94 & 3.04\\
+\midrule
+Train only on rejected positions & 2.74 & 2.99 & 2.84 & 3.01\\
+Random positions, same count & 2.77 & 3.01 & 2.88 & 3.02\\
+Convergence gating (fresh data only for adapters with ${<}96$ requests) & 2.80 & 2.99 & 2.91 & 3.01\\
+Weight EMA 0.97 (lr $10^{-4}$) & 2.79 & 3.01 & 2.93 & 2.99\\
+Same updates, batched every 256 requests, deployed one window late & 2.67 & 3.01 & 2.90 & 3.03\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Stress scenarios behind Figure~\ref{fig:replay} (simulated EAGLE-3, two seeds where available). Stream $\tau$ for the history-trained static drafter and for live training with replay drawn from the stream or equally by adapter; last column is the worst tenant's final change vs.\ static.}
+\label{tab:stress}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Scenario & Static & Stream replay & Equal replay & Worst tenant (stream / equal)\\
+\midrule
+Burst by a converged heavy hitter (Remora) + cold adapters & 3.010 & 3.169 & 3.175 & $-2.4\%$ / $-1.3\%$\\
+Burst by a converged heavy hitter (not Remora) & 3.045 & 3.131 & 3.151 & $-3.0\%$ / $-1.2\%$\\
+90\% flood by an unseen adapter (Remora) & 2.613 & 3.311 & 3.270 & $-3.2\%$ / $-1.4\%$\\
+90\% flood by an unseen adapter (TMF) & 2.359 & 3.038 & 2.977 & $-2.5\%$ / $-1.5\%$\\
+Adapter version bumps (controlled styles) & 2.006 & 2.277 & 2.241 & $-3.4\%$ / $-1.2\%$\\
+Adapter version bumps (public checkpoints) & 2.574 & 3.231 & 3.100 & $-4.7\%$ / $-1.3\%$\\
+Zipfian long tail & 2.599 & 3.275 & 3.172 & $-3.7\%$ / $-3.4\%$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Long-answer pilot (simulated DFlash at depth 7, 94 long answers from the base model and ten adapters, known and new mixed). Live arms start from the drafter trained once on half A's short answers; seed 0, with seed 1 within 0.03 everywhere. The TTS-style arm starts from the same drafter.}
+\label{tab:longpilot}
+\begin{tabular}{lccc}
+\toprule
+Drafter & All tokens & First 512 & Past 8K\\
+\midrule
+Frozen public & 2.79 & 2.86 & 2.06\\
+Trained once on short answers, 8 adapters & 3.19 & 2.99 & 2.61\\
+Trained once on short answers, 16 adapters & 3.23 & 3.09 & 2.65\\
+TTS-style (per request, then reset) & 3.72 & 3.00 & 4.05\\
+Live, trained on finished answers only & 3.75 & 3.15 & 3.87\\
+\textbf{Live, trained on unfinished answers too} & \textbf{3.86} & \textbf{3.18} & \textbf{4.08}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{The shifting stream of Table~\ref{tab:shift} served in vLLM: full-load output throughput (tokens/s) on one serving H100; live arms train on a second H100 and publish new weights while serving. Cells are means of three timing runs (two for frozen and plain at 64 concurrent requests, one for advance-trained EAGLE-3 at 64); runs differ by up to 3.2\%. DFlash uses $k{=}7$ at 16 and $k{=}3$ at 64 concurrent requests; EAGLE-3 uses $k{=}5$ and $k{=}3$.}
+\label{tab:shiftserve}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{16 concurrent} & \multicolumn{2}{c}{64 concurrent}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Drafter & DFlash & EAGLE-3 & DFlash & EAGLE-3\\
+\midrule
+Plain multi-LoRA decoding & \multicolumn{2}{c}{1{,}218} & \multicolumn{2}{c}{3{,}009}\\
+Frozen public & 2{,}765 & 2{,}387 & 5{,}174 & 5{,}326\\
+Trained once on short chat & 3{,}052 & 2{,}401 & 5{,}683 & 5{,}335\\
+\textbf{Live (FleetSpec)} & \textbf{3{,}227} & \textbf{2{,}682} & \textbf{5{,}851} & \textbf{5{,}663}\\
+\quad over plain & $2.65\times$ & $2.20\times$ & $1.94\times$ & $1.88\times$\\
+\emph{Advance-trained on all five stages} & 3{,}349 & 2{,}732 & -- & 5{,}813\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{The fourth stage of the shifting-work stream (Table~\ref{tab:shift}) by adapter: simulated $\tau$ for the drafter trained once on short chat, live FleetSpec and the advance-trained oracle (seed 0, 128 requests per adapter). \emph{Lead by half}: live over trained once in the first and second half of the stage. Format and persona adapters are learned; languages barely move, except EAGLE-3 on Chinese, which stays near 1.4 tokens per step because of its draft vocabulary.}
+\label{tab:shiftstyle}
+\begin{tabular}{llccccc}
+\toprule
+Drafter & Adapter & Trained once & Live & Live vs.\ once & Lead by half & Advance-trained\\
+\midrule
+DFlash & JSON & 2.297 & 2.436 & $+6.1\%$ & $+4.4\%\to+7.8\%$ & 2.502\\
+DFlash & Pirate & 1.989 & 2.084 & $+4.8\%$ & $+3.0\%\to+6.6\%$ & 2.235\\
+DFlash & French & 2.186 & 2.208 & $+1.0\%$ & $+0.6\%\to+1.4\%$ & 2.242\\
+DFlash & Chinese & 1.816 & 1.835 & $+1.0\%$ & $+0.7\%\to+1.4\%$ & 1.875\\
+\midrule
+EAGLE-3 & JSON & 2.409 & 2.575 & $+6.9\%$ & $+5.6\%\to+8.2\%$ & 2.522\\
+EAGLE-3 & Pirate & 2.068 & 2.237 & $+8.2\%$ & $+5.2\%\to+11.4\%$ & 2.292\\
+EAGLE-3 & French & 1.571 & 1.631 & $+3.8\%$ & $+1.1\%\to+6.6\%$ & 1.809\\
+EAGLE-3 & Chinese & 1.213 & 1.380 & $+13.8\%$ & $+12.5\%\to+15.1\%$ & 1.423\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The \texttt{livedraft} plugin}
+\label{app:plugin}
+The plugin (\url{https://github.com/devpatelio/livedraft}) packages FleetSpec's capture, training and weight installation for vLLM~0.33 with EAGLE-3 and DFlash drafters. With \texttt{LIVEDRAFT\_DIR} set, the server copies the target hidden states and tokens of captured requests into a shared-memory ring and installs new drafter weights between two decode steps; without it the plugin does nothing. A separate \texttt{livedraft train} process cuts the traffic into 128-token pieces, takes each step on 16 new and 16 replayed pieces drawn equally across adapters, and publishes every 8 steps; several servers can feed and use one trainer, and \texttt{livedraft export} saves the learned drafter as an ordinary checkpoint. The package also ships our tuned LoRA kernel settings (c7) and the benchmark that compares them with vLLM's defaults.
+
+\paragraph{Tests.} All 60 unit tests pass (pytest, about 6\,s on CPU). They cover capture (5: requests captured whole, warm-up and preempted requests handled), request assembly (9: rejected draft tokens overwritten, only confirmed tokens trained on) and the shared-memory ring (7: wrap-around, overwritten and lapped readers detected), the drafters (4: packed loss and gradients match an unpacked reference for both drafters), training (6: the drafter learns from served traffic, resumes from published weights, and a lagging server loses only its own requests), weight publication (5), the vLLM hooks (8: weights installed only between steps, capture errors never reach a request, other vLLM versions refused), the command line (3), installation (4) and the kernel settings (9). The GPU runs in Table~\ref{tab:plugin} and Figure~\ref{fig:latency} are the end-to-end check.
+
+\begin{table}[H]
+\centering\small
+\caption{The plugin on a plain \texttt{vllm serve}: full-load output throughput (tokens/s) on the shifting-work stream at 64 concurrent requests ($k{=}3$), means of two runs; the live trainer runs on a second H100 and is not charged. $\tau$ gains in parentheses. An earlier, unoptimized trainer (1.5\,s per step, 112 steps per stream) gained 2.1\% with EAGLE-3.}
+\label{tab:plugin}
+\begin{tabular}{llccc}
+\toprule
+Drafter & & Greedy & $T{=}0.7$ & $T{=}1.0$\\
+\midrule
+EAGLE-3 & trained once & 5{,}362 & 4{,}998 & 4{,}904\\
+ & \textbf{live} & \textbf{5{,}757} & \textbf{5{,}394} & \textbf{5{,}208}\\
+ & gain & $+7.4\%$ ($+8.8\%$) & $+7.9\%$ ($+8.7\%$) & $+6.2\%$ ($+7.4\%$)\\
+\midrule
+DFlash & trained once & 5{,}722 & 5{,}368 & 5{,}174\\
+ & \textbf{live} & \textbf{5{,}864} & \textbf{5{,}527} & \textbf{5{,}320}\\
+ & gain & $+2.5\%$ ($+4.4\%$) & $+3.0\%$ ($+3.8\%$) & $+2.8\%$ ($+3.5\%$)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering\includegraphics[width=.9\textwidth]{fig14_time.pdf}
+\caption{\textbf{Where the time goes.} (a) GPU time per decode step by operation, 64 concurrent requests on long math and code answers, from profiled runs of the plugin. Capture adds about 0.03\,ms of GPU time per step; host-side copying is not shown. (b) One profiled training step of each trainer.}
+\label{fig:time}
+\end{figure}
+
+\section{Reproducibility}
+Every number in the paper is recomputed from stored per-request token and step counts. Serving counters, prompt-level replay results, the long-answer, shifting-work, live-sharing, fleet-scaling, plugin, latency and time-breakdown results and the survey table ship with \texttt{figures.py}, which regenerates all figures; the live-drafter plugin, with its tests, our tuned LoRA kernel settings and the kernel benchmark, is at \url{https://github.com/devpatelio/livedraft} (Appendix~\ref{app:plugin}); the replay simulator and the research serving harness will be released with the camera-ready version. Kernel tile configurations c1--c8 are provided as vLLM JSON files.
+
+\end{document}
