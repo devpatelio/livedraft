@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="LiveDraft logo: a smiling quokka at a laptop" width="320">
+</p>
+
 # livedraft
 
 **Speculative decoding that keeps learning while it serves.** `livedraft` is a plugin for
