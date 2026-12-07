@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Keep a vLLM speculative-decoding drafter learning from the traffic it serves"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
 dependencies = ["numpy", "torch", "safetensors", "huggingface_hub"]
 
 [project.optional-dependencies]

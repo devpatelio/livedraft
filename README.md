@@ -105,3 +105,7 @@ pip install -e ".[test]" && pytest
 ```
 
 The tests need neither a GPU nor vLLM.
+
+## License
+
+[Apache 2.0](LICENSE)
