@@ -1,0 +1,7 @@
+config,tag,tok_s,tau,total,base,lora,check,draft,live
+"Plain, no adapters",p_none0,3217,1,19.9,19.34,0,0.5511,0,0
+Plain,p_none,2830,1,22.62,18.37,3.58,0.6527,0,0
+"EAGLE-3, trained once",p_eagle,5076,2.376,27.73,19.24,5.67,0.6977,2.098,0
+"EAGLE-3, live",p_eagle_live,5911,2.692,27.49,19.2,5.402,0.7427,2.098,0.02672
+"DFlash, trained once",p_dflash,5892,2.744,28.2,18.36,5.903,0.7377,3.175,0
+"DFlash, live",p_dflash_live,6257,2.958,28.02,18.01,6.081,0.7501,3.126,0.0343

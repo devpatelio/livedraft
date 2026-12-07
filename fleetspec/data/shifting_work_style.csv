@@ -1,0 +1,117 @@
+drafter,arm,adapter,tau,tau_first_half,tau_second_half
+DFlash,Frozen public,json,2.146,2.088,2.204
+DFlash,Frozen public,pirate,1.897,1.917,1.876
+DFlash,Frozen public,french,2.054,2.079,2.031
+DFlash,Frozen public,chinese,1.736,1.721,1.751
+DFlash,Trained once on short chat,json,2.297,2.229,2.365
+DFlash,Trained once on short chat,pirate,1.989,2.01,1.968
+DFlash,Trained once on short chat,french,2.186,2.215,2.159
+DFlash,Trained once on short chat,chinese,1.816,1.806,1.827
+DFlash,Retrained at each stage end,json,2.291,2.223,2.36
+DFlash,Retrained at each stage end,pirate,2.003,2.02,1.986
+DFlash,Retrained at each stage end,french,2.186,2.217,2.157
+DFlash,Retrained at each stage end,chinese,1.816,1.808,1.823
+DFlash,"TTS-style, from trained once",json,2.319,2.247,2.393
+DFlash,"TTS-style, from trained once",pirate,1.987,2.008,1.967
+DFlash,"TTS-style, from trained once",french,2.152,2.197,2.11
+DFlash,"TTS-style, from trained once",chinese,1.827,1.82,1.833
+DFlash,"Live, recent-only replay",json,2.431,2.311,2.556
+DFlash,"Live, recent-only replay",pirate,2.091,2.076,2.108
+DFlash,"Live, recent-only replay",french,2.21,2.229,2.193
+DFlash,"Live, recent-only replay",chinese,1.835,1.82,1.85
+DFlash,Live (FleetSpec),json,2.436,2.326,2.549
+DFlash,Live (FleetSpec),pirate,2.084,2.071,2.098
+DFlash,Live (FleetSpec),french,2.208,2.228,2.189
+DFlash,Live (FleetSpec),chinese,1.835,1.819,1.852
+DFlash,"Live (FleetSpec, seed 1)",json,2.411,2.315,2.528
+DFlash,"Live (FleetSpec, seed 1)",pirate,2.091,2.044,2.141
+DFlash,"Live (FleetSpec, seed 1)",french,2.212,2.223,2.201
+DFlash,"Live (FleetSpec, seed 1)",chinese,1.837,1.843,1.832
+DFlash,Pretrained on all five stages in advance,json,2.502,2.425,2.58
+DFlash,Pretrained on all five stages in advance,pirate,2.235,2.255,2.213
+DFlash,Pretrained on all five stages in advance,french,2.242,2.265,2.221
+DFlash,Pretrained on all five stages in advance,chinese,1.875,1.863,1.886
+DFlash,Retrained at each stage end (seed 1),json,2.292,2.246,2.346
+DFlash,Retrained at each stage end (seed 1),pirate,2.003,1.987,2.019
+DFlash,Retrained at each stage end (seed 1),french,2.186,2.202,2.171
+DFlash,Retrained at each stage end (seed 1),chinese,1.816,1.824,1.808
+DFlash,"Live, recent-only replay (seed 1)",json,2.414,2.315,2.536
+DFlash,"Live, recent-only replay (seed 1)",pirate,2.095,2.042,2.152
+DFlash,"Live, recent-only replay (seed 1)",french,2.212,2.226,2.198
+DFlash,"Live, recent-only replay (seed 1)",chinese,1.835,1.841,1.829
+DFlash,"Live (FleetSpec, seed 2)",json,2.418,2.39,2.445
+DFlash,"Live (FleetSpec, seed 2)",pirate,2.079,2.049,2.11
+DFlash,"Live (FleetSpec, seed 2)",french,2.208,2.206,2.21
+DFlash,"Live (FleetSpec, seed 2)",chinese,1.839,1.929,1.759
+DFlash,Retrained at each stage end (stages in order 2-4-3-5-1),json,2.286,2.214,2.358
+DFlash,Retrained at each stage end (stages in order 2-4-3-5-1),pirate,2.001,2.014,1.987
+DFlash,Retrained at each stage end (stages in order 2-4-3-5-1),french,2.173,2.206,2.143
+DFlash,Retrained at each stage end (stages in order 2-4-3-5-1),chinese,1.817,1.804,1.83
+DFlash,"Live (FleetSpec, stages in order 2-4-3-5-1)",json,2.437,2.334,2.544
+DFlash,"Live (FleetSpec, stages in order 2-4-3-5-1)",pirate,2.083,2.068,2.099
+DFlash,"Live (FleetSpec, stages in order 2-4-3-5-1)",french,2.205,2.224,2.187
+DFlash,"Live (FleetSpec, stages in order 2-4-3-5-1)",chinese,1.836,1.82,1.852
+DFlash,Retrained at each stage end (stages in order 4-3-2-1-5),json,2.297,2.229,2.365
+DFlash,Retrained at each stage end (stages in order 4-3-2-1-5),pirate,1.992,2.007,1.977
+DFlash,Retrained at each stage end (stages in order 4-3-2-1-5),french,2.187,2.217,2.16
+DFlash,Retrained at each stage end (stages in order 4-3-2-1-5),chinese,1.817,1.808,1.825
+DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",json,2.411,2.292,2.535
+DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",pirate,2.066,2.044,2.089
+DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",french,2.196,2.221,2.173
+DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",chinese,1.833,1.819,1.846
+EAGLE-3,Frozen public,json,2.426,2.411,2.44
+EAGLE-3,Frozen public,pirate,2.086,2.106,2.066
+EAGLE-3,Frozen public,french,1.583,1.589,1.577
+EAGLE-3,Frozen public,chinese,1.285,1.274,1.295
+EAGLE-3,Trained once on short chat,json,2.409,2.389,2.428
+EAGLE-3,Trained once on short chat,pirate,2.068,2.079,2.056
+EAGLE-3,Trained once on short chat,french,1.571,1.574,1.568
+EAGLE-3,Trained once on short chat,chinese,1.213,1.204,1.222
+EAGLE-3,Retrained at each stage end,json,2.307,2.277,2.335
+EAGLE-3,Retrained at each stage end,pirate,2.018,2.014,2.023
+EAGLE-3,Retrained at each stage end,french,1.5,1.501,1.499
+EAGLE-3,Retrained at each stage end,chinese,1.341,1.326,1.357
+EAGLE-3,"Live, recent-only replay",json,2.558,2.486,2.63
+EAGLE-3,"Live, recent-only replay",pirate,2.229,2.183,2.28
+EAGLE-3,"Live, recent-only replay",french,1.635,1.591,1.679
+EAGLE-3,"Live, recent-only replay",chinese,1.382,1.355,1.409
+EAGLE-3,Live (FleetSpec),json,2.575,2.523,2.626
+EAGLE-3,Live (FleetSpec),pirate,2.237,2.188,2.29
+EAGLE-3,Live (FleetSpec),french,1.631,1.591,1.672
+EAGLE-3,Live (FleetSpec),chinese,1.38,1.354,1.406
+EAGLE-3,"Live (FleetSpec, seed 1)",json,2.58,2.482,2.7
+EAGLE-3,"Live (FleetSpec, seed 1)",pirate,2.234,2.165,2.308
+EAGLE-3,"Live (FleetSpec, seed 1)",french,1.638,1.628,1.648
+EAGLE-3,"Live (FleetSpec, seed 1)",chinese,1.383,1.369,1.397
+EAGLE-3,Pretrained on all five stages in advance,json,2.522,2.524,2.519
+EAGLE-3,Pretrained on all five stages in advance,pirate,2.292,2.306,2.278
+EAGLE-3,Pretrained on all five stages in advance,french,1.809,1.795,1.822
+EAGLE-3,Pretrained on all five stages in advance,chinese,1.423,1.402,1.444
+EAGLE-3,Retrained at each stage end (seed 1),json,2.281,2.26,2.306
+EAGLE-3,Retrained at each stage end (seed 1),pirate,2.003,1.987,2.018
+EAGLE-3,Retrained at each stage end (seed 1),french,1.51,1.531,1.49
+EAGLE-3,Retrained at each stage end (seed 1),chinese,1.342,1.335,1.349
+EAGLE-3,"Live, recent-only replay (seed 1)",json,2.568,2.461,2.7
+EAGLE-3,"Live, recent-only replay (seed 1)",pirate,2.229,2.152,2.314
+EAGLE-3,"Live, recent-only replay (seed 1)",french,1.636,1.624,1.649
+EAGLE-3,"Live, recent-only replay (seed 1)",chinese,1.383,1.365,1.402
+EAGLE-3,"Live (FleetSpec, seed 2)",json,2.58,2.523,2.638
+EAGLE-3,"Live (FleetSpec, seed 2)",pirate,2.237,2.176,2.3
+EAGLE-3,"Live (FleetSpec, seed 2)",french,1.637,1.592,1.683
+EAGLE-3,"Live (FleetSpec, seed 2)",chinese,1.38,1.407,1.355
+EAGLE-3,Retrained at each stage end (stages in order 2-4-3-5-1),json,2.317,2.289,2.344
+EAGLE-3,Retrained at each stage end (stages in order 2-4-3-5-1),pirate,2.022,2.022,2.023
+EAGLE-3,Retrained at each stage end (stages in order 2-4-3-5-1),french,1.519,1.514,1.524
+EAGLE-3,Retrained at each stage end (stages in order 2-4-3-5-1),chinese,1.327,1.311,1.342
+EAGLE-3,"Live (FleetSpec, stages in order 2-4-3-5-1)",json,2.619,2.582,2.654
+EAGLE-3,"Live (FleetSpec, stages in order 2-4-3-5-1)",pirate,2.246,2.197,2.298
+EAGLE-3,"Live (FleetSpec, stages in order 2-4-3-5-1)",french,1.63,1.592,1.668
+EAGLE-3,"Live (FleetSpec, stages in order 2-4-3-5-1)",chinese,1.378,1.349,1.406
+EAGLE-3,Retrained at each stage end (stages in order 4-3-2-1-5),json,2.409,2.389,2.428
+EAGLE-3,Retrained at each stage end (stages in order 4-3-2-1-5),pirate,2.075,2.077,2.074
+EAGLE-3,Retrained at each stage end (stages in order 4-3-2-1-5),french,1.574,1.574,1.575
+EAGLE-3,Retrained at each stage end (stages in order 4-3-2-1-5),chinese,1.214,1.205,1.222
+EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",json,2.632,2.59,2.674
+EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",pirate,2.265,2.215,2.319
+EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",french,1.636,1.603,1.67
+EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",chinese,1.354,1.315,1.393

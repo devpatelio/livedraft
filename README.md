@@ -68,9 +68,9 @@ Requests arrive at random, and the drafter is EAGLE-3. With 64 requests always r
 
 | Drafter | Temperature | Trained once | livedraft | Gain |
 |---|---|---|---|---|
-| EAGLE-3 | 0 | 5,363 | 5,757 | **+7.3%** |
+| EAGLE-3 | 0 | 5,362 | 5,757 | **+7.4%** |
 | EAGLE-3 | 0.7 | 4,998 | 5,394 | **+7.9%** |
-| EAGLE-3 | 1.0 | 4,904 | 5,209 | **+6.2%** |
+| EAGLE-3 | 1.0 | 4,904 | 5,208 | **+6.2%** |
 | DFlash | 0 | 5,723 | 5,864 | **+2.5%** |
 | DFlash | 0.7 | 5,368 | 5,527 | **+3.0%** |
 | DFlash | 1.0 | 5,174 | 5,320 | **+2.8%** |
@@ -79,6 +79,19 @@ Qwen3-8B on one H100 with vLLM 0.33, 12 LoRA adapters, three drafted tokens and 
 [`lora_kernels`](lora_kernels); averages of two runs. The work changes as
 the server runs: chat, long math, long code, new styles and languages, then chat again. Both drafters start out trained on
 the chat. The trainer has a second GPU, which the numbers do not count.
+
+## Paper, blog and data
+
+`livedraft` comes from FleetSpec, our research on one drafter that keeps learning for a whole fleet of LoRA adapters.
+[`fleetspec`](fleetspec) has the paper and the results behind it:
+
+- **Paper:** [ICML format](fleetspec/paper_icml.pdf) or the longer [NeurIPS format](fleetspec/paper_neurips.pdf), with the
+  [LaTeX source](fleetspec/latex)
+- **Blog post:** [`index.html`](fleetspec/index.html), with interactive charts. Download the file and open it in a browser.
+- **Data:** [CSV tables](fleetspec/data) of the results, and the [measurements](fleetspec/code/figure-inputs.json.gz) the
+  figures are drawn from
+- **Figures:** [images](fleetspec/figures) and the [code](fleetspec/code/figures.py) that draws all but the last. To redraw them, run
+  `python fleetspec/code/figures.py`, which needs numpy and matplotlib.
 
 ## What works
 

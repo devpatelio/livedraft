@@ -1,0 +1,27 @@
+drafter,arm,temperature,run,tokens_per_s,tau
+EAGLE-3,trained once,0.0,e64_once1,5346,2.227
+EAGLE-3,trained once,0.0,e64_once2,5379,2.214
+EAGLE-3,live,0.0,e64_live3,5811,2.415
+EAGLE-3,live,0.0,e64_live4,5702,2.415
+EAGLE-3,"live, unoptimized trainer",0.0,e64_live1,5448,2.333
+EAGLE-3,"live, unoptimized trainer",0.0,e64_live2,5502,2.329
+DFlash,trained once,0.0,d64_once1,5766,2.558
+DFlash,trained once,0.0,d64_once2,5679,2.566
+DFlash,live,0.0,d64_live1,5765,2.669
+DFlash,live,0.0,d64_live2,5962,2.683
+EAGLE-3,trained once,0.7,a,5003,2.113
+EAGLE-3,trained once,0.7,b,4993,2.108
+EAGLE-3,trained once,1.0,a,4884,2.043
+EAGLE-3,trained once,1.0,b,4923,2.038
+EAGLE-3,live,0.7,a,5415,2.293
+EAGLE-3,live,0.7,b,5373,2.294
+EAGLE-3,live,1.0,a,5219,2.186
+EAGLE-3,live,1.0,b,5198,2.196
+DFlash,trained once,0.7,a,5338,2.424
+DFlash,trained once,0.7,b,5398,2.434
+DFlash,trained once,1.0,a,5199,2.325
+DFlash,trained once,1.0,b,5149,2.319
+DFlash,live,0.7,a,5514,2.524
+DFlash,live,0.7,b,5540,2.521
+DFlash,live,1.0,a,5292,2.408
+DFlash,live,1.0,b,5347,2.398

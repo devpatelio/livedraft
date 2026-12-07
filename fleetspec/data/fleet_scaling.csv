@@ -1,0 +1,19 @@
+test,drafter,config,run,servers,gpus,tokens_per_s,gain_per_server_pct,tau_gain_pct,gain_total_pct
+servers per trainer,EAGLE-3,1 live servers + trainer GPU,live1,1,2,2617,10.18,10.41,
+servers per trainer,EAGLE-3,3 live servers + trainer GPU,live3,3,4,7861,9.75,10.23,
+servers per trainer,EAGLE-3,7 live servers + trainer GPU,live7a,7,8,18132,8.93,9.39,
+same eight GPUs,EAGLE-3,7 live + trainer GPU,live7a,7,8,18132,,,-4.92
+same eight GPUs,EAGLE-3,"8 live, shared GPU",share8a,8,8,19940,,,4.56
+same eight GPUs,EAGLE-3,"8 live, shared GPU",share8b,8,8,19941,,,4.56
+same eight GPUs,EAGLE-3,"8 live, shared, faster trainer",fast16,8,8,20343,,,6.67
+same eight GPUs,EAGLE-3,"8 live, shared, faster, fewer steps",fast40,8,8,20372,,,6.82
+same eight GPUs,EAGLE-3,"8 live, shared, faster, fewer steps",fast40b,8,8,20400,,,6.97
+same eight GPUs,EAGLE-3,8 trained once,once8a/once8b,8,8,19071,,,0
+servers per trainer,DFlash,1 live servers + trainer GPU,live1,1,2,3132,1.67,4.17,
+servers per trainer,DFlash,3 live servers + trainer GPU,live3,3,4,9392,2.88,4.43,
+servers per trainer,DFlash,7 live servers + trainer GPU,live7a,7,8,22103,4.39,5.47,
+same eight GPUs,DFlash,7 live + trainer GPU,live7a,7,8,22103,,,-8.84
+same eight GPUs,DFlash,"8 live, shared GPU",share8a,8,8,24121,,,-0.52
+same eight GPUs,DFlash,"8 live, shared, faster trainer",fast32,8,8,24164,,,-0.34
+same eight GPUs,DFlash,"8 live, shared, faster, fewer steps",fast80,8,8,24386,,,0.58
+same eight GPUs,DFlash,8 trained once,once8a/once8b,8,8,24246,,,0
