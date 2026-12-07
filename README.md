@@ -87,7 +87,8 @@ the chat. The trainer has a second GPU, which the numbers do not count.
 
 - **Paper:** [ICML format](fleetspec/paper_icml.pdf) or the longer [NeurIPS format](fleetspec/paper_neurips.pdf), with the
   [LaTeX source](fleetspec/latex)
-- **Blog post:** [`index.html`](fleetspec/index.html), with interactive charts. Download the file and open it in a browser.
+- **Blog post:** [FleetSpec: a drafter that learns while it serves](https://devpatelio.github.io/livedraft/fleetspec/), with
+  interactive charts
 - **Data:** [CSV tables](fleetspec/data) of the results, and the [measurements](fleetspec/code/figure-inputs.json.gz) the
   figures are drawn from
 - **Figures:** [images](fleetspec/figures) and the [code](fleetspec/code/figures.py) that draws all but the last. To redraw them, run
