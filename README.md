@@ -85,7 +85,7 @@ the chat. The trainer has a second GPU, which the numbers do not count.
 `livedraft` comes from FleetSpec, our research on one drafter that keeps learning for a whole fleet of LoRA adapters.
 [`fleetspec`](fleetspec) has the paper and the results behind it:
 
-- **Paper:** [ICML format](fleetspec/paper_icml.pdf) or the longer [NeurIPS format](fleetspec/paper_neurips.pdf), with the
+- **Paper:** [FleetSpec](fleetspec/fleetspec_main.pdf), or a [longer version](fleetspec/fleetspec_f2.pdf), with the
   [LaTeX source](fleetspec/latex)
 - **Blog post:** [FleetSpec: a drafter that learns while it serves](https://devpatelio.github.io/livedraft/fleetspec/), with
   interactive charts
