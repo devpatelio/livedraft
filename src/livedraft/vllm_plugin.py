@@ -1,0 +1,140 @@
+"""Attaches livedraft to a vLLM server. vLLM loads this through its plugin entry point; it does nothing unless
+LIVEDRAFT_DIR is set.
+
+    LIVEDRAFT_DIR       directory in shared memory, e.g. /dev/shm/livedraft; the same for all servers and the trainer
+    LIVEDRAFT_SAMPLE    capture one in this many requests (default 1 = all)
+    LIVEDRAFT_RING_GB   shared memory for captured traffic the trainer has not read yet (default 4)
+
+Relies on vLLM internals, so it refuses to run with a version it has not been tested with.
+"""
+
+from __future__ import annotations
+
+import functools
+import logging
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+from .capture import Capture
+from .cuda import pin
+from .install import Installer
+from .server import ServerDir
+from .weights import WeightSlots, load_checkpoint
+
+log = logging.getLogger("vllm.livedraft")  # under vLLM's logger, so it shows up in the server's output
+SUPPORTED = "0.33."
+METHODS = ("eagle3", "dflash")
+
+
+def check_version(version: str) -> None:
+    if not version.startswith(SUPPORTED):
+        raise RuntimeError(f"livedraft works with vLLM {SUPPORTED}x, this is {version}. Unset LIVEDRAFT_DIR to run without it.")
+
+
+def register() -> None:
+    root = os.environ.get("LIVEDRAFT_DIR")
+    if not root:
+        return
+    import vllm
+
+    check_version(vllm.__version__)
+    from vllm.v1.worker.gpu_worker import Worker
+
+    if getattr(Worker.load_model, "_livedraft", False):
+        return
+    original = Worker.load_model
+
+    @functools.wraps(original)
+    def load_model(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        attach_to_worker(self, root)
+
+    load_model._livedraft = True
+    Worker.load_model = load_model
+
+
+def attach_to_worker(worker, root: str) -> None:
+    from vllm.v1.worker.gpu.model_runner import GPUModelRunner
+
+    runner, cfg = worker.model_runner, worker.vllm_config
+    spec = cfg.speculative_config
+    if spec is None or spec.method not in METHODS:
+        raise RuntimeError(f"livedraft needs speculative decoding with one of {METHODS}; unset LIVEDRAFT_DIR to run without it")
+    if cfg.parallel_config.world_size_across_dp != 1:
+        raise RuntimeError("livedraft supports one GPU per server for now")
+    if not isinstance(runner, GPUModelRunner) or spec.enable_adaptive_verification:
+        raise RuntimeError("livedraft needs vLLM's V2 model runner without adaptive verification")
+    drafter_dir = local_dir(spec.draft_model_config.model, spec.draft_model_config.revision)
+    target_dir = local_dir(cfg.model_config.model, cfg.model_config.revision)
+    checkpoint = load_checkpoint(drafter_dir)
+    fc = checkpoint["fc.weight"]
+    attach(
+        runner, Path(root), drafter=spec.draft_model_config.model, checkpoint=checkpoint, width=fc.shape[1],
+        every=int(os.environ.get("LIVEDRAFT_SAMPLE", "1")), ring_gb=float(os.environ.get("LIVEDRAFT_RING_GB", "4")),
+        meta=dict(method=spec.method, k=spec.num_speculative_tokens, drafter_dir=drafter_dir, target_dir=target_dir),
+    )
+
+
+def local_dir(model: str, revision: str | None) -> str:
+    if os.path.isdir(model):
+        return model
+    from huggingface_hub import snapshot_download
+
+    return snapshot_download(model, revision=revision, allow_patterns=["*.safetensors", "*.json"])
+
+
+def attach(runner, root: Path, *, drafter: str, checkpoint: dict, width: int, meta: dict, every: int = 1, ring_gb: float = 4.0, poll: float = 0.1):
+    slots = WeightSlots.create(root / "weights", checkpoint, drafter=drafter)
+    installer = Installer(runner.speculator.model, slots, checkpoint)
+    server = ServerDir.create(root, rows=int(ring_gb * 2**30) // (width * 2), width=width, **meta)
+    pin(server.ring.feats)
+    pin(server.ring.toks)
+    state = runner.livedraft = SimpleNamespace(installer=installer, server=server, capture=Capture(server.ring, every), ready=False)
+
+    def capturing(call):
+        """Serving must not depend on capture: the first error turns it off."""
+        if state.capture is None:
+            return
+        try:
+            call(state.capture)
+        except Exception:
+            log.exception("capturing traffic failed and is now off; the server goes on without it")
+            state.capture = None
+
+    execute_model, add_requests, remove_request = runner.execute_model, runner.add_requests, runner._remove_request
+    propose = runner.speculator.propose
+
+    @functools.wraps(execute_model)
+    def execute(scheduler_output, *args, **kwargs):
+        if not kwargs.get("dummy_run"):
+            if not state.ready:
+                state.ready = True
+                server.announce()
+            version = installer.commit()
+            if version is not None:
+                log.info("drafter weights: version %d", version)
+        return execute_model(scheduler_output, *args, **kwargs)
+
+    def add(scheduler_output):
+        add_requests(scheduler_output)
+        for r in scheduler_output.scheduled_new_reqs:
+            if not r.mm_features and r.prompt_embeds is None:
+                capturing(lambda c: c.start(r.req_id, r.prompt_len, r.lora_request and r.lora_request.lora_name))
+
+    def remove(req_id):
+        capturing(lambda c: c.finish(req_id))
+        return remove_request(req_id)
+
+    @functools.wraps(propose)
+    def capture_and_propose(*args, **kwargs):
+        # (input batch, attention metadata, slot mappings, last hidden states, auxiliary hidden states, ...)
+        if len(args) >= 5 and args[4] and not kwargs.get("dummy_run"):
+            ib = args[0]
+            capturing(lambda c: c.rows(ib.req_ids, ib.query_start_loc_np, ib.input_ids, ib.positions, args[4]))
+        return propose(*args, **kwargs)
+
+    runner.execute_model, runner.add_requests, runner._remove_request = execute, add, remove
+    runner.speculator.propose = capture_and_propose
+    installer.watch(poll)
+    log.info("livedraft: learning from 1 in %d requests, through %s", every, root)

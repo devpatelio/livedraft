@@ -1,0 +1,101 @@
+"""Capture, assembly, training and publishing together, on a tiny drafter and made-up servers."""
+
+import numpy as np
+import pytest
+import torch
+
+from livedraft.capture import Capture, adapter_key
+from livedraft.server import ServerDir, live_servers
+from livedraft.trainer import Options, Trainer
+from livedraft.weights import WeightSlots
+from test_drafters import make
+
+OPTS = Options(fresh=4, replay=4, every=4, publish=2, piece=16, memory_gb=0.01, lr=3e-3)
+
+
+def server(root, width=96):
+    s = ServerDir.create(root, rows=4096, width=width)
+    s.announce()
+    return s, Capture(s.ring)
+
+
+def serve(cap, rid, adapter, n=80, prompt=6, width=96):
+    """A 'target model' whose output counts up by 2 and whose hidden states show the current token."""
+    ids = np.arange(n) * 2 % 40
+    emb = torch.randn(50, width // 2, generator=torch.Generator().manual_seed(1)).bfloat16()
+    aux = lambda t: [emb[t], emb[t] * 0.5]
+    cap.start(rid, prompt, adapter)
+    for a, b in [(0, prompt)] + [(i, i + 1) for i in range(prompt, n)]:
+        t = torch.tensor(ids[a:b])
+        cap.rows([rid], np.array([0, b - a]), t, torch.arange(a, b), aux(t))
+    cap.finish(rid)
+
+
+def trainer(root, kind="eagle3"):
+    m, width = make(kind)
+    slots = WeightSlots.create(root / "weights", m.trainable(), drafter="d")
+    return m, width, slots, Trainer(root, m, slots, OPTS, device="cpu")
+
+
+@pytest.mark.parametrize("kind", ["eagle3", "dflash"])
+def test_the_drafter_learns_from_what_the_servers_serve(tmp_path, kind):
+    m, width, slots, tr = trainer(tmp_path, kind)
+    before = {k: v.clone() for k, v in slots.read().items()}
+    sa, a = server(tmp_path, width=width)
+    sb, b = server(tmp_path, width=width)
+    losses = []
+    for i in range(30):
+        serve(a, f"r{i}", "x", width=width)
+        serve(b, f"r{i}", "y", width=width)
+        a.flush(), b.flush()
+        tr.read()
+        if (l := tr.step()) is not None:
+            losses.append(l)
+    assert len(losses) >= 20
+    assert np.mean(losses[-5:]) < 0.5 * np.mean(losses[:5])
+    assert slots.latest == len(losses) // OPTS.publish
+    assert any(not torch.equal(before[k], v) for k, v in slots.read().items())
+    assert set(tr.replay.by) == {adapter_key("x"), adapter_key("y")}
+
+
+def test_too_little_traffic_trains_nothing(tmp_path):
+    _, width, slots, tr = trainer(tmp_path)
+    _, a = server(tmp_path, width=width)
+    serve(a, "r", "x", n=30, width=width)
+    a.flush()
+    tr.read()
+    assert tr.step() is None and slots.latest == 0
+
+
+def test_a_server_that_fell_behind_loses_only_its_own_requests(tmp_path):
+    _, width, slots, tr = trainer(tmp_path)
+    s, a = server(tmp_path, width=width)
+    tr.read()
+    for i in range(200):  # overruns the 4096-row ring before the trainer reads it
+        serve(a, f"r{i}", "x", width=width)
+    a.flush()
+    tr.read()
+    while tr.step() is not None:
+        pass
+    for p in tr.replay.by.get(next(iter(tr.replay.by), 0), []):
+        n = p.req.confirmed
+        assert (p.req.tokens(n) == (np.arange(n) * 2 % 40)).all()
+
+
+def test_training_resumes_from_the_published_weights(tmp_path):
+    m, width, slots, tr = trainer(tmp_path)
+    new = {k: v + 1 for k, v in slots.read().items()}
+    slots.publish(new)
+    m2, *_ = make("eagle3")
+    Trainer(tmp_path, m2, slots, OPTS, device="cpu")
+    for k, p in m2.trainable().items():
+        assert torch.allclose(p.detach(), new[k].float())
+
+
+def test_leftovers_of_dead_servers_are_removed(tmp_path):
+    s, _ = server(tmp_path)
+    assert live_servers(tmp_path) == [s.path]
+    s.close()
+    assert live_servers(tmp_path) == []
+    t, _ = server(tmp_path)
+    assert not s.path.exists() and live_servers(tmp_path) == [t.path]
