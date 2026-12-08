@@ -177,7 +177,7 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 
 <div class="head">
   <h1>FleetSpec: a drafter that<br>learns while it serves</h1>
-  <p class="sub">Language models stay fast when a draft model guesses ahead and keeps learning on new fine-tunes and new kinds of work.</p>
+<p class="sub">Language models run faster when a smaller draft model predicts tokens ahead of time. Ours learns continuously as new fine-tuned models arrive and workloads evolve, keeping inference fast.</p>
   <ul class="authors">
     <li><a href="https://x.com/devpatelio">Dev Patel</a></li>
     <li><a href="https://x.com/pd172945">Prithvi Dixit</a></li>
@@ -204,7 +204,7 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 
 <h2 id="background">Guess, then check</h2>
 <p>Companies rarely use a language model as it comes. They fine-tune it to their field, their codebase or their tone of voice. A <strong>LoRA adapter</strong> stores such a fine-tune as a small add-on to the model’s weights, so a provider can keep one copy of the base model on a GPU and apply the right adapter to each request. Thousands of customers then cost little more to serve than one.</p>
-<p>Generating the text is still slow, for a surprising reason: the GPU spends most of its time waiting for memory. For every token (roughly, a word), it has to read all of the model’s weights. <strong>Speculative decoding</strong> puts that waiting time to use. A small model, the <strong>drafter</strong>, guesses the next few tokens, and the big model checks all of them in one step. It keeps the ones that are right and replaces the first wrong one with its own token. The big model always has the last word, so a bad guess costs time, never quality.</p>
+<p>Running auto-regressive LLMs, which compute one token at a time, is slow. A commonly used speedup is <strong>speculative decoding</strong>. A small model, the <strong>drafter</strong>, guesses the next few tokens, and the big model checks all of them in one step. It keeps the ones that are right and replaces the first wrong one with its own token. The big model always has the last word, so a bad guess costs time, never quality.</p>
 
 <figure class="wide" id="duel">
   <div class="row"><span class="seg" role="group" aria-label="Example" id="duel-tabs"></span><button type="button" class="push" id="duel-play">Replay</button></div>
@@ -430,7 +430,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 <summary>Work we build on</summary>
 <ul>
   <li><strong>Drafters.</strong> <a href="https://arxiv.org/abs/2503.01840">EAGLE-3</a> and <a href="https://proceedings.mlr.press/v306/chen26bv.html">DFlash</a>, on top of speculative decoding by <a href="https://arxiv.org/abs/2211.17192">Leviathan et al.</a> and <a href="https://arxiv.org/abs/2302.01318">Chen et al.</a></li>
-  <li><strong>Learning from traffic.</strong> <a href="https://proceedings.mlr.press/v235/liu24y.html">Online speculative decoding</a> and <a href="https://arxiv.org/abs/2602.06932">Aurora</a> update a drafter for a single model, and <a href="https://arxiv.org/abs/2605.09329">Test-Time Speculation</a> adapts a copy within each request. FleetSpec keeps one drafter learning for many adapters at once, including ones that arrive mid-stream.</li>
+  <li><strong>Learning from traffic.</strong> <a href="https://proceedings.mlr.press/v235/liu24y.html">Online speculative decoding</a> and <a href="https://arxiv.org/abs/2602.06932">Aurora</a> update a drafter for a single model, and <a href="https://arxiv.org/abs/2605.09329">Test-Time Speculation</a> adapts a copy within each request. FleetSpec keeps one drafter learning continually as the work changes, mainly across many adapters at once, including ones that arrive mid-stream.</li>
   <li><strong>Serving.</strong> <a href="https://arxiv.org/abs/2309.06180">vLLM</a>, <a href="https://arxiv.org/abs/2310.18547">Punica</a> and <a href="https://arxiv.org/abs/2311.03285">S-LoRA</a>.</li>
 </ul>
 </details>
