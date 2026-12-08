@@ -94,6 +94,29 @@ def test_an_adapter_that_changes_the_output_layer_is_refused():
         loader.Loader.weights_of(NS(manager=manager, layers={}, others={"lm_head": None}), None)
 
 
+class Manager:
+    """Like vLLM's LoRAModelManager."""
+
+    def __init__(self, target_modules=None):
+        self.model = NS(modules=lambda: [NS(), NS(embedding_modules={"embed_tokens": "embed_tokens", "lm_head": "lm_head"})])
+        self.lora_config = NS(target_modules=target_modules)
+        self.supported_lora_modules = ["qkv_proj", "lm_head", "embed_tokens"]
+        self.created = []
+
+    def _create_lora_modules(self):
+        self.created = list(self.lora_config.target_modules or self.supported_lora_modules)
+
+
+def test_layers_that_cannot_be_paged_get_no_memory():
+    cls = type("M", (Manager,), {"_create_lora_modules": Manager._create_lora_modules})
+    lora.skip_embeddings(cls)
+    m = cls()
+    m._create_lora_modules()
+    assert m.created == ["qkv_proj"] and m.supported_lora_modules == ["qkv_proj"]
+    with pytest.raises(RuntimeError, match="lm_head"):
+        cls(["q_proj", "lm_head"])._create_lora_modules()
+
+
 def test_a_layer_keeps_its_shape_but_not_its_memory(monkeypatch):
     monkeypatch.setattr(pages, "count", 3)
     monkeypatch.setattr(pages, "table", None)

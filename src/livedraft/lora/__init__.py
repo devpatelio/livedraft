@@ -26,6 +26,7 @@ def register(pages: int) -> None:
     import torch
     from vllm import envs
     from vllm.config import VllmConfig
+    from vllm.lora.model_manager import LoRAModelManager
     from vllm.v1.core.sched.scheduler import Scheduler
     from vllm.v1.worker.gpu_worker import Worker
 
@@ -46,6 +47,7 @@ def register(pages: int) -> None:
     _library.impl("lora_expand", _lora_expand, "CUDA", allow_override=True)
     state.use(pages)
     allow_adaptive_verification(VllmConfig)
+    skip_embeddings(LoRAModelManager)
     loader.limit_batches(Scheduler)
 
     original = Worker.load_model
@@ -98,6 +100,23 @@ def allow_adaptive_verification(config_class) -> None:
             object.__setattr__(self, "lora_config", lora)
 
     config_class._validate_adaptive_verification = validate
+
+
+def skip_embeddings(manager_class) -> None:
+    """Pages are for linear layers. vLLM would still give the embeddings and the output layer room for every slot at the largest
+    rank: gigabytes no adapter can use, and past 2^31 numbers its kernels read the wrong addresses."""
+    original = manager_class._create_lora_modules
+
+    @functools.wraps(original)
+    def create(self):
+        skip = {name for m in self.model.modules() for name in getattr(m, "embedding_modules", None) or ()}
+        wanted = skip & set(self.lora_config.target_modules or ())
+        if wanted:
+            raise RuntimeError(f"LIVEDRAFT_LORA_PAGES does not support --lora-target-modules {' '.join(sorted(wanted))}")
+        self.supported_lora_modules = [name for name in self.supported_lora_modules if name not in skip]
+        return original(self)
+
+    manager_class._create_lora_modules = create
 
 
 def attach(runner) -> None:
