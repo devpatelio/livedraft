@@ -1,7 +1,7 @@
 % Appendix shared by fleetspec_main.tex and fleetspec_f2.tex.
 \section{Serving many adapters faster}
 \label{app:multilora}
-Live learning improves the drafts. Adapters also slow the target's side of every step. Here we speed that side up in vLLM~0.33 and measure it with and without live learning; the plugin (Appendix~\ref{app:plugin}) includes it as an option. Live learning adds 10--14\% on either server; serving the adapters faster adds $1.5$--$2.6\times$.
+Live learning improves the drafts. Adapters also slow the target's side of every step. Here we speed that side up in vLLM~0.33 and measure it with and without live learning; the plugin (Appendix~\ref{app:plugin}) includes it as an option. Live learning adds 9--14\% on either server; serving the adapters faster adds $1.5$--$2.6\times$.
 
 \paragraph{The problem.} vLLM sizes every adapter slot for the largest rank the server accepts. High ranks are rare: of 344 public Qwen3-8B adapters whose configurations we read, 2.6\% have rank 128 or more and 0.3\% rank 256. Accepting a single rank-256 adapter still makes every slot that large. In our test vLLM then does best with only 20 slots (we tried 16, 20 and 24), and the median request waits 35--48\,s for its first token.
 
@@ -43,7 +43,7 @@ On, vLLM's step costs & 7.7 (2.91) & 8.0 (3.09) & 8.1 (3.66) & 10.4 (3.62)\\
  & Trained once & Live & Live gain & Trained once & Live & Live gain\\
 \midrule
 vLLM & 2{,}935 (3.79) & 3{,}335 (4.27) & $+14\%$ & 5{,}326 (3.80) & 5{,}984 (4.28) & $+12\%$\\
-\textbf{Rank-aware} & 7{,}624 (3.76) & \textbf{8{,}349 (4.26)} & $+10\%$ & 8{,}328 (3.74) & \textbf{9{,}140 (4.20)} & $+10\%$\\
+\textbf{Rank-aware} & 7{,}667 (3.74) & \textbf{8{,}423 (4.19)} & $+10\%$ & 8{,}363 (3.74) & \textbf{9{,}137 (4.19)} & $+9\%$\\
 \midrule
 Rank-aware / vLLM & $2.6\times$ & $2.5\times$ & & $1.6\times$ & $1.5\times$ & \\
 \bottomrule
@@ -52,11 +52,11 @@ Rank-aware / vLLM & $2.6\times$ & $2.5\times$ & & $1.6\times$ & $1.5\times$ & \\
 
 \begin{figure}[!ht]
 \centering\includegraphics[width=.78\textwidth]{fig15_multilora.pdf}
-\caption{\textbf{Rank-aware adapter memory keeps a multi-LoRA server responsive.} (a) Table~\ref{tab:multilora}; dots are seeds. (b) Requests arriving at random, 70\% short and 30\% long: median wait for the first token of a short request, log scale (solid lines: two seeds, bars their range; dashed: one). Waits past capacity grow with the length of the test.}
+\caption{\textbf{Rank-aware adapter memory keeps a multi-LoRA server responsive.} (a) Table~\ref{tab:multilora}; dots are seeds. (b) Requests arriving at random, 70\% short and 30\% long: median wait for the first token of a short request, log scale (two seeds; bars show their range). Waits past capacity grow with the length of the test.}
 \label{fig:multilora}
 \end{figure}
 
-\paragraph{Results.} With the same live drafter, rank-aware memory delivers $2.5\times$ vLLM's throughput, and $1.5\times$ when no adapter exceeds rank 64 (Table~\ref{tab:multilora}, Figure~\ref{fig:multilora}a). Against vLLM with the trained-once drafter, the two together give $2.8\times$ and $1.7\times$. At steady traffic (Figure~\ref{fig:multilora}b), vLLM + live drafter keeps up with 2 requests/s but not with 3; ours keeps up with 6, where a short request's first token takes a median of 0.09\,s and 0.13\,s at the 99th percentile.
+\paragraph{Results.} With the same live drafter, rank-aware memory delivers $2.5\times$ vLLM's throughput, and $1.5\times$ when no adapter exceeds rank 64 (Table~\ref{tab:multilora}, Figure~\ref{fig:multilora}a). Against vLLM with the trained-once drafter, the two together give $2.9\times$ and $1.7\times$. At steady traffic (Figure~\ref{fig:multilora}b), vLLM + live drafter keeps up with 2 requests/s but not with 3; ours keeps up with 6, where a short request's first token takes a median of 0.09\,s.
 
 \paragraph{Correctness.} With adapters of every rank up to 256, prompt log-probabilities differ from vLLM's about as much as vLLM's differ from its own when requests are batched in another order (mean 0.028--0.029 against 0.027--0.028). With DFlash and adaptive verification on, 0.39\% of greedy tokens are not plain vLLM's top choice, against 0.43\% for vLLM with DFlash and 0.33\% for plain vLLM itself; all of them are near-ties.
 

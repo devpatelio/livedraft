@@ -1028,15 +1028,15 @@ TAIL = ROOT / "probe/tail/out"
 MULTILORA = {
     ("256", "vllm", "trained once"): ["L7_tuned_20_s2", "L7_tuned_20_s3", "F_hr_vllm_frozen_s4"],
     ("256", "vllm", "live"): ["F_hr_vllm_live_s2", "F_hr_vllm_live_s3", "F_hr_vllm_live_s4"],
-    ("256", "ours", "trained once"): ["L7_ours_frozen_s2", "L7_ours_frozen_s3", "F_hr_ours_frozen_s4"],
-    ("256", "ours", "live"): ["L6_ours_s2", "L6_ours_s3", "F_hr_ours_live_s4"],
+    ("256", "ours", "trained once"): ["P_hr_ours_frozen_s2", "P_hr_ours_frozen_s3", "P_hr_ours_frozen_s4"],
+    ("256", "ours", "live"): ["P_hr_ours_live_s2", "P_hr_ours_live_s3", "P_hr_ours_live_s4"],
     ("64", "vllm", "trained once"): ["F_r64_vllm_frozen_s2", "F_r64_vllm_frozen_s3"],
     ("64", "vllm", "live"): ["F_r64_vllm_live_s2", "F_r64_vllm_live_s3"],
-    ("64", "ours", "trained once"): ["F_r64_ours_frozen_s2", "F_r64_ours_frozen_s3"],
-    ("64", "ours", "live"): ["F_r64_ours_live_s2", "F_r64_ours_live_s3"],
+    ("64", "ours", "trained once"): ["P_r64_ours_frozen_s2", "P_r64_ours_frozen_s3"],
+    ("64", "ours", "live"): ["P_r64_ours_live_s2", "P_r64_ours_live_s3"],
 }
-MULTILORA_LOAD = {("vllm", "256"): ["o_aurora", "F_open_hr_vllm_live_s3"], ("vllm", "64"): ["o_r64_aurora"],
-                  ("ours", "256"): ["o_ours", "F_open_hr_ours_live_s3"]}
+MULTILORA_LOAD = {("vllm", "256"): ["o_aurora", "F_open_hr_vllm_live_s3"], ("vllm", "64"): ["o_r64_aurora", "P_open_r64_vllm_live_s3"],
+                  ("ours", "256"): ["P_open_hr_ours_live_s2", "P_open_hr_ours_live_s3"]}
 
 def tail_rows(tag):
     rel = f"probe/tail/out/{tag}"
