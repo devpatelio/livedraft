@@ -364,7 +364,7 @@ Pre-warm only & 2.63 & 2.66 & 2.59 & 2.01 & 2.70 & 2.526\\
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{fig10_shift.pdf}
-\caption{\textbf{Live learning follows the work as it shifts.} Simulated $\tau$ in each stage of one stream: short chat, long math, long code, the JSON/Chinese/French/pirate adapters, and short chat again (Table~\ref{tab:shift}). Live FleetSpec (teal) tracks the drafter advance-trained on every stage (dotted) without knowing what comes next, and stays above the drafter trained once on short chat and retraining at each stage end in every stage of new work, on both drafters, and above the TTS-style baseline (run for DFlash). The gain is largest when the length or reasoning mode changes (long math, long code) and smallest on the new language adapters in the fourth stage (Appendix Table~\ref{tab:shiftstyle}). Pre-warming (purple) adds most in that fourth stage, taking EAGLE-3 from 1.77 to 2.02 tokens per step, above even the drafter advance-trained on it (1.86).}
+\caption{\textbf{Live learning follows the work as it shifts.} Simulated $\tau$ in each stage of one stream: short chat, long math, long code, the JSON/Chinese/French/pirate adapters, and short chat again (Table~\ref{tab:shift}). Live FleetSpec (solid teal) tracks the drafter advance-trained on every stage (dotted) without knowing what comes next, and stays above the drafter trained once on short chat and retraining at each stage end in every stage of new work, on both drafters, and above the TTS-style baseline (run for DFlash). The gain is largest when the length or reasoning mode changes (long math, long code) and smallest on the new language adapters in the fourth stage (Appendix Table~\ref{tab:shiftstyle}). Pre-warming (dashed dark teal) adds most in that fourth stage, taking EAGLE-3 from 1.77 to 2.02 tokens per step, above even the drafter advance-trained on it (1.86).}
 \label{fig:shift}
 \end{figure}
 
@@ -408,7 +408,7 @@ DFlash history & 2{,}945 / 2{,}835 & & 5{,}996 / 5{,}805 & \\
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{fig5_serving.pdf}
-\caption{\textbf{Full-load output throughput} (values in Table~\ref{tab:serve}). Labels give live over history; EAGLE-3 dots are the two timing runs; dashed lines mark plain multi-LoRA decoding.}
+\caption{\textbf{Full-load output throughput} (values in Table~\ref{tab:serve}). Labels give live over history; EAGLE-3 dots are the two timing runs; hatched bars in (a) are plain multi-LoRA decoding without a drafter (not run at 16 concurrent requests).}
 \label{fig:serve}
 \end{figure}
 
@@ -770,7 +770,7 @@ DFlash & trained once & 5{,}722 & 5{,}368 & 5{,}174\\
 
 \begin{figure}[H]
 \centering\includegraphics[width=.9\textwidth]{fig14_time.pdf}
-\caption{\textbf{Where the time goes.} (a) GPU time per decode step by operation, 64 concurrent requests on long math and code answers, from profiled runs of the plugin. Capture adds about 0.03\,ms of GPU time per step; host-side copying is not shown. (b) One profiled training step of each trainer.}
+\caption{\textbf{Where the time goes.} (a) GPU time per decode step by operation, 64 concurrent requests on long math and code answers, from profiled runs of the plugin. Capture adds about 0.03\,ms of GPU time per step; host-side copying is not shown. Labels give step time, online $\tau$ and output tokens/s. (b) One profiled training step of each trainer.}
 \label{fig:time}
 \end{figure}
 

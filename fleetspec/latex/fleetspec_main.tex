@@ -119,7 +119,7 @@ The pooled drafter achieves 1.241 times the public checkpoint's $\tau$ (geometri
 
 \begin{figure*}[t]
 \centering\includegraphics[width=0.88\textwidth]{fig5_serving.pdf}
-\caption{\textbf{Full-load output throughput on one serving H100.} Splits A and B reverse which eight adapters supply history. Public is the released drafter; history is a shared checkpoint trained on one half of the adapters before serving; live continues training it on a second GPU. Labels give live over history. EAGLE-3 bars average two timing runs (dots); DFlash bars are single runs with the fast publication path. Dashed lines mark plain multi-LoRA decoding. Panels use separate scales, both starting at zero.}
+\caption{\textbf{Full-load output throughput on one serving H100.} Splits A and B reverse which eight adapters supply history. Public is the released drafter; history is a shared checkpoint trained on one half of the adapters before serving; live continues training it on a second GPU. Labels give live over history. EAGLE-3 bars average two timing runs (dots); DFlash bars are single runs with the fast publication path. Hatched bars in (a) are plain multi-LoRA decoding without a drafter, which we did not run at 16 concurrent requests. Panels use separate scales, both starting at zero.}
 \label{fig:serve}
 \end{figure*}
 
@@ -246,7 +246,7 @@ We then turn thinking on and generate long greedy answers (up to 16K tokens, cut
 
 \begin{figure*}[t]
 \centering\includegraphics[width=0.86\textwidth]{fig10_shift.pdf}
-\caption{\textbf{Live learning follows the work as it shifts.} Simulated $\tau$ in each stage of one 1,651-request stream: short chat, long math, long code, the JSON/Chinese/French/pirate adapters, and short chat again. Live FleetSpec (teal) tracks the drafter advance-trained on every stage (dotted) without knowing what comes next, and stays above the drafter trained once on short chat and retraining at each stage end in every stage of new work, on both drafters, and above the TTS-style baseline (run for DFlash). The gain is largest when the length or reasoning mode changes (long math, long code) and smallest on the new language adapters in the fourth stage. Pre-warming (purple) adds most in that fourth stage, taking EAGLE-3 from 1.77 to 2.02 tokens per step, above even the drafter advance-trained on it (1.86).}
+\caption{\textbf{Live learning follows the work as it shifts.} Simulated $\tau$ in each stage of one 1,651-request stream: short chat, long math, long code, the JSON/Chinese/French/pirate adapters, and short chat again. Live FleetSpec (solid teal) tracks the drafter advance-trained on every stage (dotted) without knowing what comes next, and stays above the drafter trained once on short chat and retraining at each stage end in every stage of new work, on both drafters, and above the TTS-style baseline (run for DFlash). The gain is largest when the length or reasoning mode changes (long math, long code) and smallest on the new language adapters in the fourth stage. Pre-warming (dashed dark teal) adds most in that fourth stage, taking EAGLE-3 from 1.77 to 2.02 tokens per step, above even the drafter advance-trained on it (1.86).}
 \label{fig:shift}
 \end{figure*}
 
@@ -335,7 +335,7 @@ DFlash & trained once & 5{,}722 & 5{,}368 & 5{,}174\\
 
 \begin{figure}[!ht]
 \centering\includegraphics[width=.85\textwidth]{fig14_time.pdf}
-\caption{\textbf{Where the time goes.} (a) GPU time per decode step by operation, 64 concurrent requests on long math and code answers; capture adds about 0.03\,ms of GPU time per step, host-side copying not shown. (b) One profiled training step of each trainer.}
+\caption{\textbf{Where the time goes.} (a) GPU time per decode step by operation, 64 concurrent requests on long math and code answers; capture adds about 0.03\,ms of GPU time per step, host-side copying not shown; labels give step time, online $\tau$ and output tokens/s. (b) One profiled training step of each trainer.}
 \label{fig:time}
 \end{figure}
 

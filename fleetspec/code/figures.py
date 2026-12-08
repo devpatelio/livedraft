@@ -95,6 +95,10 @@ def save(fig, name):
 def tau(rows):
     return rows[:, 0].sum() / rows[:, 1].sum()
 
+def signed(v, d=1, unit="%"):
+    """+4.6% or −4.9%: a true minus sign, as typeset text has."""
+    return f"{v:+.{d}f}{unit}".replace("-", "−")
+
 def panel(ax, letter, title):
     ax.set_title(f"{letter}   {title}", loc="left")
 
@@ -340,7 +344,7 @@ def sharing():
     b.text(.935, len(records) - 1.3, "specialist\nbetter", fontsize=6.6, color=MUTED, va="center")
     b.text(1.055, len(records) - 1.3, "pooled\nbetter", fontsize=6.6, color=MUTED, va="center", ha="right")
     lo, hi = min(r["shared"] / r["specialist"] for r in records), max(r["shared"] / r["specialist"] for r in records)
-    panel(b, "b", f"Per-adapter gap: {100 * (lo - 1):+.1f}% to {100 * (hi - 1):+.1f}%".replace("-", "−"))
+    panel(b, "b", f"Per-adapter gap: {signed(100 * (lo - 1))} to {signed(100 * (hi - 1))}")
     save(fig, "fig4_pooling")
     return dict(gm=gm, ci=list(ci), lift=lift)
 
@@ -403,23 +407,22 @@ def serving():
                     color=TEAL, weight="bold")
             ax.text(x0, -top * .03, drafter, ha="center", va="top", fontsize=7.4)
         for h in (0, 1):
-            ax.text(.5 + h * 2.35, top * .985, f"split {'AB'[h]}", ha="center", va="top", fontsize=7.4, color=MUTED)
+            ax.text((.5 if c == 16 else .2) + h * 2.35, top * .985, f"split {'AB'[h]}", ha="center", va="top", fontsize=7.4, color=MUTED)
             if c == 64:
-                p = tps(f"none_h{h}")
-                xa, xb = h * 2.35 - .45, h * 2.35 + 1.45
-                ax.plot([xa, xb], [p, p], color=INK, lw=1.0, ls=(0, (3, 2)), zorder=4)
-                ax.text(h * 2.35 + .5, p + 110, f"plain multi-LoRA  {p:,.0f}", fontsize=6.4, color=INK, va="bottom",
-                        ha="center", zorder=5, bbox=dict(fc="white", ec="none", pad=.6, alpha=.85))
-        ax.set(xlim=(-.5, 3.8), ylim=(0, top), xticks=[])
+                p, x = tps(f"none_h{h}"), h * 2.35 - .7
+                ax.bar(x, p, W * .92, color="white", edgecolor=GRAY, hatch="////", lw=.7, zorder=2)
+                ax.text(x, p + top * .013, f"{p:,.0f}", ha="center", va="bottom", fontsize=6.6, color=MUTED)
+                ax.text(x, -top * .03, "none", ha="center", va="top", fontsize=7.4, color=MUTED)
+        ax.set(xlim=(-1.05 if c == 64 else -.5, 3.8), ylim=(0, top), xticks=[])
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
         ax.grid(axis="y", color=GRID, lw=.6, zorder=0)
         ax.spines["bottom"].set_visible(False)
         ax.set_title(title, loc="left", fontsize=8.4)
     axes[0].set_ylabel("Output tokens / s  (one serving H100)")
-    h = [plt.Rectangle((0, 0), 1, 1, color=ARM_COLOR[a]) for a in ARMS]
-    fig.legend(h, ["public checkpoint", "trained on the first eight adapters' history",
+    h = [plt.Rectangle((0, 0), 1, 1, fc="white", ec=GRAY, hatch="////", lw=.7)] + [plt.Rectangle((0, 0), 1, 1, color=ARM_COLOR[a]) for a in ARMS]
+    fig.legend(h, ["no drafter (plain multi-LoRA)", "public checkpoint", "trained on the first eight adapters' history",
                    "history + live updates on a trainer GPU"], loc="upper center", bbox_to_anchor=(.5, .05),
-               ncol=3, frameon=False)
+               ncol=4, frameon=False, columnspacing=1.2, handletextpad=.5)
     save(fig, "fig5_serving")
 
 def window(d, w=10):
@@ -689,12 +692,12 @@ def shift():
                                                tau_first_half=round(x["first"], 3), tau_second_half=round(x["second"], 3))
                                           for k, v in s.items() for a, x in v["style"].items()])
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw=dict(wspace=.22))
-    lines = [("frozen_s0", GRAY, "-", 1.2, "frozen"), ("once_s0", RUST_L, "-", 1.4, "trained once on short chat"),
+    lines = [("frozen_s0", GRAY, "-", 1.2, "public (frozen)"), ("once_s0", RUST_L, "-", 1.4, "trained once on short chat"),
              ("late_s0", RUST, "-", 1.4, "retrained at each stage end"),
              ("tts", "#b98316", (0, (3, 2)), 1.3, "TTS-style"),
              ("all_s0", INK, (0, (1, 1.5)), 1.3, "pretrained on all stages in advance"),
              ("live_s0", TEAL, "-", 2.2, "live (FleetSpec)"),
-             ("both_s0", "#6b3fa0", (0, (4, 1.5)), 1.7, "live + pre-warm (FleetSpec)")]
+             ("both_s0", "#06484a", (0, (4, 1.5)), 1.6, "live + pre-warm (FleetSpec)")]
     xs = np.arange(5)
     for ax, (d, name, ylim) in zip(axes, (("dflash", "DFlash, depth 7", (1.8, 4.25)), ("eagle", "EAGLE-3, depth 5", (1.5, 3.35)))):
         for arm, c, ls, lw, label in lines:
@@ -703,13 +706,16 @@ def shift():
             ax.plot(xs, s[f"{d}/{arm}"]["stages"], color=c, ls=ls, lw=lw, ms=3.2, label=label,
                     marker="D" if arm == "both_s0" else "o", zorder={"both_s0": 4, "live_s0": 3}.get(arm, 2))
         ax.set(xticks=xs, xticklabels=["short\nchat", "long\nmath", "long\ncode", "JSON/zh/\nfr/pirate", "short chat\nagain"],
-               ylim=ylim, ylabel="τ  (simulated)" if d == "dflash" else None)
+               ylim=ylim, ylabel="τ  (simulated)")
         ax.tick_params(axis="x", length=0)
         ax.grid(color=GRID, lw=.6)
         live, once = s[f"{d}/live_s0"]["all"], s[f"{d}/once_s0"]["all"]
-        panel(ax, "ab"[d == "eagle"], f"{name}: live {100 * (live / once - 1):+.1f}% over trained once")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(.5, .0), ncol=3, frameon=False,
-               handlelength=2.4, labelspacing=.3, columnspacing=1.6)
+        panel(ax, "ab"[d == "eagle"], f"{name}: live {signed(100 * (live / once - 1))} over trained once")
+    hs, ls = axes[0].get_legend_handles_labels()
+    order = [ls.index(l) for l in ("public (frozen)", "trained once on short chat", "retrained at each stage end", "TTS-style",
+                                   "live (FleetSpec)", "live + pre-warm (FleetSpec)", "pretrained on all stages in advance")]
+    fig.legend([hs[i] for i in order], [ls[i] for i in order], loc="upper center", bbox_to_anchor=(.5, .0), ncol=4, frameon=False,
+               handlelength=2.4, labelspacing=.3, columnspacing=1.4)
     save(fig, "fig10_shift")
     return {k: round(v["all"], 3) for k, v in s.items()}
 
@@ -934,19 +940,68 @@ def fleet_scaling():
             b.bar(x, m, W * .9, color=COL[d], zorder=2)
             if len(vals) > 1:
                 b.scatter([x] * len(vals), vals, s=6, color=INK, zorder=3, lw=0)
-            b.text(x, m + (.35 if m >= 0 else -.35), f"{m:+.1f}%", ha="center", va="bottom" if m >= 0 else "top",
+            b.text(x, m + (.35 if m >= 0 else -.35), signed(m), ha="center", va="bottom" if m >= 0 else "top",
                    fontsize=6.6, color=COL[d], weight="bold")
     b.axhline(0, color=INK, lw=.8, zorder=1)
     b.set(xticks=range(len(groups)), xticklabels=groups, xlim=(-.6, len(groups) - .4), ylim=(-11.5, 9),
           ylabel="total tokens/s vs trained once  (%)")
     b.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(4))
-    b.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:+.0f}" if v else "0"))
+    b.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: signed(v, 0, "") if v else "0"))
     b.tick_params(axis="x", length=0, labelsize=6.6)
     b.grid(axis="y", color=GRID, lw=.6, zorder=0)
     panel(b, "b", "The same eight GPUs")
     save(fig, "fig12_fleet")
     return {**{f"{d}/{n} servers": round(v["gain"], 1) for (d, n), v in per.items()},
             **{f"{d}/{k.replace(chr(10), ' ')}": [round(x, 1) for x in v] for (d, k), v in eight.items()}}
+
+# ---------------------------------------------------------------- where the time goes
+
+def step_time():
+    """GPU time of one decode step by operation, and of one training step, from data/*_step_time.csv."""
+    def rows(name):
+        with (OUT / "data" / name).open() as f:
+            return list(csv.DictReader(f))
+    dec = {r["config"]: r for r in rows("decode_step_time.csv")}
+    trn = {r["config"]: r for r in rows("training_step_time.csv")}
+    fig, (a, b) = plt.subplots(2, 1, figsize=(7.2, 4.1), gridspec_kw=dict(height_ratios=[6, 2.2], hspace=.8))
+    def stacked(ax, items, parts, right, ndec, note):
+        for y, (name, r) in enumerate(items):
+            x = 0
+            for key, _, fc, ink in parts:
+                v = r[key]
+                hollow = fc == "white"
+                ax.barh(y, v, left=x, height=.6, color=fc, edgecolor=GRAY if hollow else "white", lw=.7, hatch="////" if hollow else None)
+                if v > right * .05:
+                    ax.text(x + v / 2, y, f"{v:.{ndec}f}", ha="center", va="center", fontsize=6.8, color=ink)
+                x += v
+            ax.text(x + right * .012, y, note(r, x), va="center", fontsize=6.9, color=MUTED)
+        ax.set_yticks(range(len(items)), [n for n, _ in items])
+        ax.tick_params(axis="y", length=0)
+        ax.invert_yaxis()
+        ax.set_xlim(0, right)
+        ax.xaxis.grid(color=GRID, lw=.6)
+        ax.set_axisbelow(True)
+        ax.spines["left"].set_visible(False)
+        ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, fc=fc, ec=GRAY if fc == "white" else fc, hatch="////" if fc == "white" else None, lw=.6)
+                           for _, _, fc, _ in parts], labels=[l for _, l, _, _ in parts], loc="lower left",
+                  bbox_to_anchor=(0, 1.0), ncol=len(parts), frameon=False, fontsize=6.8, handlelength=1, handleheight=1,
+                  columnspacing=1.1, handletextpad=.4, borderaxespad=.2)
+    P1 = [("base", "base model", GRAY_L, INK), ("lora", "LoRA adapters", RUST_L, INK), ("draft", "drafting", TEAL, "white"),
+          ("check", "sampling and verification", INK, "white"), ("live", "live-learning capture", RUST, "white")]
+    names = [("No drafter, no adapters", "Plain, no adapters"), ("No drafter", "Plain"), ("EAGLE-3, trained once", None),
+             ("EAGLE-3, live", None), ("DFlash, trained once", None), ("DFlash, live", None)]
+    items = [(n, {k: float(dec[c or n][k]) for k in ("base", "lora", "check", "draft", "live", "tok_s", "tau")}) for n, c in names]
+    stacked(a, items, P1, 40, 1, lambda r, x: f"{x:.1f} ms   τ = {r['tau']:.2f}   {r['tok_s']:,.0f} tokens/s"
+            + (f"   (capture {1e3 * r['live']:.0f} µs)" if r["live"] else ""))
+    a.set_xlabel("GPU time per decode step (ms); 64 concurrent requests, long math and code answers")
+    a.set_title("a   One decode step", pad=22)
+    P2 = [("load", "copy features in", GRAY_L, INK), ("forward", "forward", TEAL_L, INK), ("backward", "backward", TEAL, "white"),
+          ("update", "optimizer", RUST_L, INK), ("publish", "publish weights", RUST, "white"), ("idle", "waiting for traffic", "white", INK)]
+    items = [(n, {k: 1e3 * float(trn[n][k]) for k, *_ in P2}) for n in ("EAGLE-3 trainer", "DFlash trainer")]
+    stacked(b, items, P2, 700, 0, lambda r, x: f"{x:.0f} ms")
+    b.set_xlabel("wall time per training step (ms)")
+    b.set_title("b   One training step", pad=22)
+    save(fig, "fig14_time")
 
 # ---------------------------------------------------------------- 12. the vLLM plugin (livedraft)
 
@@ -1010,7 +1065,7 @@ def plugin_latency():
             if (d, "live", r) in lat and (d, "once", r) in lat:
                 live, once = mean(lat[d, "live", r]), mean(lat[d, "once", r])
                 change[f"{DR[d]}/{r}"] = round(100 * (live / once - 1), 1)
-                ax.annotate(f"{100 * (live / once - 1):.0f}%", (r, live), xytext=(0, -11), textcoords="offset points",
+                ax.annotate(signed(100 * (live / once - 1), 0), (r, live), xytext=(0, -11), textcoords="offset points",
                             ha="center", fontsize=6.8, color=TEAL, weight="bold")
         ax.set(yscale="log", xticks=[2000, 3000, 4000, 5000], xlim=(1700, 5300), ylim=(1.8, 140),
                xlabel="offered load (output tokens/s requested)", ylabel="mean time per request (s)" if d == "eagle" else None)
@@ -1030,7 +1085,7 @@ def blog():
     def inline(m):
         data = base64.b64encode((OUT / m.group(1)).read_bytes()).decode()
         return f'src="data:image/png;base64,{data}"'
-    (OUT / "index.html").write_text(re.sub(r'src="(figures/fig\d_\w+\.png)"', inline, html))
+    (OUT / "index.html").write_text(re.sub(r'src="(figures/fig\d+_\w+\.png)"', inline, html))
 
 if __name__ == "__main__":
     system()
@@ -1047,6 +1102,7 @@ if __name__ == "__main__":
     print("fleet scaling", fleet_scaling())
     print("plugin throughput gain (%)", plugin_throughput())
     print("plugin latency change (%)", plugin_latency())
+    step_time()
     blog()
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:
