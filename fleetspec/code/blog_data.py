@@ -158,10 +158,76 @@ def teachers():
             for mode, end in (("on", ""), ("off", "_base"))}
 
 
+def full_load():
+    """Output tokens/s at full load on the new-adapter test, by concurrency, split and drafter:
+    [off the shelf, trained once on the known adapters, live], and with no drafter at all (measured at 64 only)."""
+    rows = table("serving")
+    get = lambda c, h, m: round(mean(float(r["tokens_per_second"]) for r in rows
+                                    if (r["concurrency"], r["split"], r["method"]) == (str(c), h, m)))
+    return {c: {h: dict(plain=get(c, h, "Plain") if c == 64 else None,
+                        **{d: [get(c, h, f"{d} {a}") for a in ("public", "history", "live")] for d in DRAFTERS})
+                for h in "AB"} for c in (64, 16)}
+
+
+def split_tau():
+    """The new-adapter test at 16 requests with EAGLE-3: tau in a 20 s window every 2 s (mean of two runs per arm),
+    when the live run installed new weights, and the share of requests from unknown adapters in 10 s bins."""
+    out = {}
+    for h in (0, 1):
+        names = F.tags(16, h, "EAGLE-3")
+        end = min(F.read(F.RT / f"{n}.json")["full_s"] for a in F.ARMS for n in names[a])
+        grid = np.arange(12, end - 8, 2.0)
+        tau = {a: np.mean([np.interp(grid, *F.window(F.read(F.RT / f"{n}.json"))) for n in names[a]], axis=0)
+               for a in F.ARMS}
+        live = F.read(F.RT / f"{names['live'][0]}.json")
+        new = set(live["new"])
+        starts = np.array([r[1] for r in live["log"]])
+        isnew = np.array([r[0] in new for r in live["log"]])
+        edges = np.arange(0, end + 10, 10)
+        out["AB"[h]] = dict(t0=12, dt=2, end=round(end, 1), swaps=[round(s[0], 1) for s in live["swaps"]],
+                            new=[round(float(isnew[(starts >= lo) & (starts < lo + 10)].mean()), 2) for lo in edges[:-1]],
+                            **{a: tau[a].round(3).tolist() for a in F.ARMS})
+    return out
+
+
+def depth():
+    """Public drafters at each draft depth k, as [k, tau, tokens/s], by concurrency and split; plain decoding at 64."""
+    out = {}
+    for c, ks, s in ((64, (3, 5, 7, 15), ""), (16, (5, 7, 15), "_c16")):
+        out[c] = {"AB"[h]: {"DFlash": [[k, round(F.read(F.RT / f"dflash_h{h}_k{k}{s}.json")["tau"], 3),
+                                        round(F.tps(f"dflash_h{h}_k{k}{s}"))] for k in ks],
+                            "EAGLE-3": [[k, round(F.read(F.RT / f"frozen_h{h}_k{k}{s}.json")["tau"], 3),
+                                         round(F.tps(f"frozen_h{h}_k{k}{s}"))] for k in (3, 5)],
+                            "plain": round(F.tps(f"none_h{h}")) if c == 64 else None} for h in (0, 1)}
+    return out
+
+
+def live_sharing():
+    """tau gain (%) over trained once of [one live drafter per adapter, one shared live drafter], mean over seeds."""
+    rows = table("sharing")
+    arms = ("Live, one drafter per adapter (same total training)", "Live, one shared drafter (FleetSpec)")
+    def gain(test, d, arm, col):
+        seeds = sorted({r["seed"] for r in rows if r["test"] == test and r["drafter"] == d})
+        val = lambda a, s: float(next(r[col] for r in rows if (r["test"], r["drafter"], r["arm"], r["seed"]) == (test, d, a, s)))
+        return round(mean(100 * (val(arm, s) / val("Trained once on history", s) - 1) for s in seeds), 1)
+    tests = (("changing fleet", "Changing fleet"), ("shifting work", "Shifting work"))
+    return dict(all=[[name, d] + [gain(t, d, a, "tau_all") for a in arms] for t, name in tests for d in DRAFTERS],
+                first25=[["Changing fleet", d] + [gain("changing fleet", d, a, "tau_first25") for a in arms] for d in DRAFTERS])
+
+
+def eight_gpus():
+    """Total tokens/s of eight GPUs with live learning, as % over eight trained-once servers, by setup and drafter."""
+    rows = [r for r in table("fleet_scaling") if r["test"] == "same eight GPUs" and r["config"] != "8 trained once"]
+    configs = list(dict.fromkeys(r["config"] for r in rows))
+    return [[c] + [round(mean(float(r["gain_total_pct"]) for r in rows if (r["config"], r["drafter"]) == (c, d)), 1)
+                   for d in DRAFTERS] for c in configs]
+
+
 if __name__ == "__main__":
     data = dict(race=race(), timeline=timeline(), stages=stages(), newcomers=newcomers(), steps=step_time(),
                 scaling=scaling(), drafts=drafts(), latency=latency(), long=long_answers(), survey=survey(),
-                sharing=sharing(), teachers=teachers())
+                sharing=sharing(), teachers=teachers(), full=full_load(), split=split_tau(),
+                depth=depth(), livesharing=live_sharing(), eight=eight_gpus())
     path = F.OUT / "blog.html"
     blob = json.dumps(data, separators=(",", ":"))
     html, n = re.subn(r'(<script id="blog-data" type="application/json">).*?(</script>)',
