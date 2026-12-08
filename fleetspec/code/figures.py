@@ -642,7 +642,10 @@ SHIFT_ARMS = {"frozen_s0": "Frozen public", "once_s0": "Trained once on short ch
               "late_s0_o13240": "Retrained at each stage end (stages in order 2-4-3-5-1)",
               "live_s0_o13240": "Live (FleetSpec, stages in order 2-4-3-5-1)",
               "late_s0_o32104": "Retrained at each stage end (stages in order 4-3-2-1-5)",
-              "live_s0_o32104": "Live (FleetSpec, stages in order 4-3-2-1-5)"}
+              "live_s0_o32104": "Live (FleetSpec, stages in order 4-3-2-1-5)",
+              "prewarm_s0": "Pre-warm only", "both_s0": "Live + pre-warm (FleetSpec)"}
+PREWARM = {"dflash/prewarm_s0": "dflash_N_clean_s0", "eagle/prewarm_s0": "eagle_N_pw_s0",
+           "dflash/both_s0": "dflash_F_clean_s0", "eagle/both_s0": "eagle_F_pw_s0"}
 
 def shift_summary():
     rel = "probe/pool/out_shift/summary"
@@ -655,6 +658,8 @@ def shift_summary():
                 if (d, arm) == ("eagle", "tts"):  # never tuned for EAGLE-3, so not a fair baseline
                     continue
                 files = sorted(out.glob(f"{d}_tts_s0_[0-9].json")) if arm == "tts" else [out / f"{d}_{arm}.json"]
+                if f"{d}/{arm}" in PREWARM:
+                    files = [ROOT / "probe/pool/dip/out" / (PREWARM[f"{d}/{arm}"] + ".json")]
                 if not all(f.exists() for f in files) or not files:
                     continue
                 data = [json.loads(f.read_text()) for f in files]
@@ -688,14 +693,15 @@ def shift():
              ("late_s0", RUST, "-", 1.4, "retrained at each stage end"),
              ("tts", "#b98316", (0, (3, 2)), 1.3, "TTS-style"),
              ("all_s0", INK, (0, (1, 1.5)), 1.3, "pretrained on all stages in advance"),
-             ("live_s0", TEAL, "-", 2.2, "live (FleetSpec)")]
+             ("live_s0", TEAL, "-", 2.2, "live (FleetSpec)"),
+             ("both_s0", "#6b3fa0", (0, (4, 1.5)), 1.7, "live + pre-warm (FleetSpec)")]
     xs = np.arange(5)
     for ax, (d, name, ylim) in zip(axes, (("dflash", "DFlash, depth 7", (1.8, 4.25)), ("eagle", "EAGLE-3, depth 5", (1.5, 3.35)))):
         for arm, c, ls, lw, label in lines:
             if f"{d}/{arm}" not in s:
                 continue
-            ax.plot(xs, s[f"{d}/{arm}"]["stages"], color=c, ls=ls, lw=lw, marker="o", ms=3.2, label=label,
-                    zorder=3 if arm == "live_s0" else 2)
+            ax.plot(xs, s[f"{d}/{arm}"]["stages"], color=c, ls=ls, lw=lw, ms=3.2, label=label,
+                    marker="D" if arm == "both_s0" else "o", zorder={"both_s0": 4, "live_s0": 3}.get(arm, 2))
         ax.set(xticks=xs, xticklabels=["short\nchat", "long\nmath", "long\ncode", "JSON/zh/\nfr/pirate", "short chat\nagain"],
                ylim=ylim, ylabel="τ  (simulated)" if d == "dflash" else None)
         ax.tick_params(axis="x", length=0)
@@ -703,7 +709,7 @@ def shift():
         live, once = s[f"{d}/live_s0"]["all"], s[f"{d}/once_s0"]["all"]
         panel(ax, "ab"[d == "eagle"], f"{name}: live {100 * (live / once - 1):+.1f}% over trained once")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(.5, .0), ncol=3, frameon=False,
-               handlelength=2.0, labelspacing=.3, columnspacing=1.6)
+               handlelength=2.4, labelspacing=.3, columnspacing=1.6)
     save(fig, "fig10_shift")
     return {k: round(v["all"], 3) for k, v in s.items()}
 
@@ -736,6 +742,26 @@ def shift_serving():
                              **{f"tokens_per_s_stage{i + 1}": round(t) for i, (t, _) in enumerate(x["stage"])}))
     write_csv("shifting_work_serving.csv", rows)
     return {f"{r['concurrency']}/{r['drafter']}/{r['arm']}/{r['run']}": r["tokens_per_s"] for r in rows}
+
+def prewarm_serving():
+    """Live with and without pre-warming, same trainer, 16 concurrent requests. The new-adapter columns count only the
+    time when every request in flight belongs to the JSON/zh/fr/pirate stage."""
+    rel = "probe/rt/out/prewarm_summary"
+    if rel not in SNAP:
+        SNAP[rel] = []
+        for d, pre in (("dflash", "pwx"), ("eagle", "pwc")):
+            for arm, label in (("live", "Live"), (pre, "Live + pre-warm")):
+                for run in "abc":
+                    x = json.loads((RT / f"pw_{d}_{arm}_{run}.json").read_text())
+                    lo, hi = max(r[4] for r in x["log"] if r[1] < 3), min(r[3] for r in x["log"] if r[1] == 4)
+                    w = [t for t in x["tick"] if lo <= t[0] <= hi]
+                    sec, tok, steps, acc = [b - a for a, b in zip(w[0], w[-1])]
+                    SNAP[rel].append(dict(drafter={"dflash": "DFlash", "eagle": "EAGLE-3"}[d], arm=label, run=run,
+                                          tokens_per_s=round(x["full_tok"] / x["full_s"]),
+                                          new_adapter_tokens_per_s=round(tok / sec),
+                                          new_adapter_tau=round(1 + acc / steps, 3)))
+    write_csv("prewarm_serving.csv", SNAP[rel])
+    return SNAP[rel]
 
 # ---------------------------------------------------------------- 10. one shared live drafter vs one per adapter
 
@@ -1016,6 +1042,7 @@ if __name__ == "__main__":
     print("long answers", long_answers())
     print("shifting work", shift())
     print("shifting work, served", shift_serving())
+    prewarm_serving()
     print("live sharing", live_sharing())
     print("fleet scaling", fleet_scaling())
     print("plugin throughput gain (%)", plugin_throughput())

@@ -1,0 +1,13 @@
+drafter,arm,run,tokens_per_s,new_adapter_tokens_per_s,new_adapter_tau
+DFlash,Live,a,3250,2299,2.089
+DFlash,Live,b,3281,2279,2.088
+DFlash,Live,c,3302,2294,2.094
+DFlash,Live + pre-warm,a,3312,2349,2.144
+DFlash,Live + pre-warm,b,3265,2347,2.139
+DFlash,Live + pre-warm,c,3307,2347,2.142
+EAGLE-3,Live,a,2675,2014,1.789
+EAGLE-3,Live,b,2698,2005,1.775
+EAGLE-3,Live,c,2707,2010,1.787
+EAGLE-3,Live + pre-warm,a,2793,2232,2.03
+EAGLE-3,Live + pre-warm,b,2810,2253,2.029
+EAGLE-3,Live + pre-warm,c,2741,2136,2.045

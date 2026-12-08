@@ -59,6 +59,14 @@ DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",json,2.411,2.292,2.535
 DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",pirate,2.066,2.044,2.089
 DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",french,2.196,2.221,2.173
 DFlash,"Live (FleetSpec, stages in order 4-3-2-1-5)",chinese,1.833,1.819,1.846
+DFlash,Pre-warm only,json,2.516,2.442,2.59
+DFlash,Pre-warm only,pirate,2.23,2.255,2.204
+DFlash,Pre-warm only,french,2.236,2.259,2.215
+DFlash,Pre-warm only,chinese,1.875,1.864,1.885
+DFlash,Live + pre-warm (FleetSpec),json,2.534,2.458,2.61
+DFlash,Live + pre-warm (FleetSpec),pirate,2.238,2.246,2.23
+DFlash,Live + pre-warm (FleetSpec),french,2.25,2.269,2.232
+DFlash,Live + pre-warm (FleetSpec),chinese,1.873,1.859,1.886
 EAGLE-3,Frozen public,json,2.426,2.411,2.44
 EAGLE-3,Frozen public,pirate,2.086,2.106,2.066
 EAGLE-3,Frozen public,french,1.583,1.589,1.577
@@ -115,3 +123,11 @@ EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",json,2.632,2.59,2.674
 EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",pirate,2.265,2.215,2.319
 EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",french,1.636,1.603,1.67
 EAGLE-3,"Live (FleetSpec, stages in order 4-3-2-1-5)",chinese,1.354,1.315,1.393
+EAGLE-3,Pre-warm only,json,2.662,2.636,2.687
+EAGLE-3,Pre-warm only,pirate,2.386,2.397,2.375
+EAGLE-3,Pre-warm only,french,1.904,1.892,1.916
+EAGLE-3,Pre-warm only,chinese,1.633,1.611,1.655
+EAGLE-3,Live + pre-warm (FleetSpec),json,2.616,2.594,2.637
+EAGLE-3,Live + pre-warm (FleetSpec),pirate,2.38,2.364,2.398
+EAGLE-3,Live + pre-warm (FleetSpec),french,1.932,1.894,1.969
+EAGLE-3,Live + pre-warm (FleetSpec),chinese,1.642,1.603,1.68
