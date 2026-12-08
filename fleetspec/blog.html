@@ -156,7 +156,9 @@ th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:la
 td b{font-weight:600}
 pre{position:relative;font:13px/1.6 var(--mono);background:var(--soft);border-radius:4px;padding:16px 18px;overflow-x:auto;margin:1rem 0 1.4rem}
 pre i{font-style:normal;color:var(--muted)}
-.copy{float:right;margin:0 0 8px 12px;padding:6px 10px;font-size:12px}
+.snippet{position:relative;margin:1rem 0 1.4rem}
+.snippet pre{margin:0;padding-top:44px}
+.copy{position:absolute;top:8px;right:8px;z-index:2;float:none;padding:6px 10px;font-size:12px;background:var(--bg)}
 details{border-top:1px solid var(--rule)}details:last-of-type{border-bottom:1px solid var(--rule)}
 summary{cursor:pointer;padding:12px 0;font:500 14.5px/1.4 var(--sans)}
 details ul{font-size:16px}details+h2{margin-top:3.2rem}
@@ -405,7 +407,9 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 
 <h2 id="try">Try it</h2>
 <p>Add one environment variable to your usual server and start a trainer:</p>
-<pre id="code"><button type="button" class="copy" data-copy="code">Copy</button>pip install "livedraft[server] @ git+https://github.com/devpatelio/livedraft"
+<div class="snippet">
+<button type="button" class="copy" data-copy="code">Copy</button>
+<pre id="code">pip install "livedraft[server] @ git+https://github.com/devpatelio/livedraft"
 
 <i># your usual server, plus one variable</i>
 LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
@@ -413,6 +417,7 @@ LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
 
 <i># a trainer, on another GPU</i>
 CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
+</div>
 <p>It works with vLLM 0.33 and with EAGLE-3 and DFlash drafters. The <a href="https://github.com/devpatelio/livedraft">README</a> has the rest.</p>
 
 <details>
@@ -436,7 +441,9 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 </details>
 
 <h2 id="cite">Cite</h2>
-<pre id="bib"><button type="button" class="copy" data-copy="bib">Copy</button>@article{patel2026fleetspec,
+<div class="snippet">
+<button type="button" class="copy" data-copy="bib">Copy</button>
+<pre id="bib">@article{patel2026fleetspec,
   title   = {FleetSpec: One Continually Trained Drafter for
              Multi-LoRA Speculative Decoding},
   author  = {Patel, Dev and Dixit, Prithvi and Gajare, Neel and
@@ -445,6 +452,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
   year    = {2026},
   month   = {December}
 }</pre>
+</div>
 
 <footer>By Dev Patel, Prithvi Dixit, Neel Gajare, Tyler Pham and Dev Bali at UC Berkeley. Read the <a href="fleetspec_main.pdf">paper</a> or its <a href="fleetspec_f2.pdf">longer version</a>, or get the <a href="https://github.com/devpatelio/livedraft">code and data</a>.</footer>
 </article>
@@ -973,31 +981,77 @@ function splitChart(W) {
 
 // ---- Draft depth: tokens per second against tokens per step
 function depthChart(W) {
-  const two = W >= 640, gap = 40, pw = two ? (W - gap) / 2 : W, ph = 320, H = two ? ph : 2 * ph + 24;
+  const two = W >= 640, gap = 36;
+  const pw = two ? (W - gap) / 2 : W;
+  const head = 48, plot = 232, foot = 46, panel = head + plot + foot;
+  const H = two ? panel : panel * 2 + 20;
+  const L = 64, R = 12, x0 = 2.1, x1 = 3.4;
   const fmt = n => n.toLocaleString("en-US");
+  const overlap = (a, b) => a.x < b.x + b.w + 5 && a.x + a.w + 5 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="As DFlash guesses further ahead, tokens per step rises while tokens per second falls: at 64 requests from 5,745 at depth 3 to 3,420 at depth 15, close to 3,175 with no drafter.">`;
-  [[64, 2800, 6200, 1000], [16, 2250, 3000, 200]].forEach(([c, lo, hi, step], k) => {
-    const ox = two ? k * (pw + gap) : 0, oy = two ? 0 : k * (ph + 24), L = 44, R = 8, T = oy + 50, B = oy + ph - 40, sp = D.depth[c];
-    const x = v => ox + L + (v - 2.15) / 1.2 * (pw - L - R), y = v => B - (v - lo) / (hi - lo) * (B - T);
-    s += `<text class="s" x="${ox}" y="${oy + 12}">${c} requests at a time</text><text class="m" x="${ox}" y="${T - 16}">tokens per second</text>`;
-    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line x1="${ox + L}" x2="${ox + pw - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text class="m" x="${ox + L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
-    for (const v of [2.2, 2.6, 3, 3.4]) if (v <= 3.35) s += `<text class="m" x="${x(v)}" y="${B + 18}" text-anchor="middle">${v.toFixed(1)}</text>`;
-    s += `<text class="m" x="${ox + L + (pw - L - R) / 2}" y="${B + 36}" text-anchor="middle">tokens per step (τ)</text>`;
+  [[64, 2800, 6200, 1000], [16, 2300, 3000, 200]].forEach(([c, lo, hi, step], k) => {
+    const ox = two ? k * (pw + gap) : 0, oy = two ? 0 : k * (panel + 20);
+    const T = oy + head, B = T + plot, sp = D.depth[c], taken = [];
+    const x = v => ox + L + (v - x0) / (x1 - x0) * (pw - L - R);
+    const y = v => B - (v - lo) / (hi - lo) * (B - T);
+    s += `<text class="s" x="${ox}" y="${oy + 16}">${c} requests at a time</text>`;
+    s += `<text class="m" x="${ox}" y="${oy + 34}">tokens per second</text>`;
+    s += `<line x1="${ox + L}" x2="${ox + L}" y1="${T}" y2="${B}" stroke="var(--line)"/>`;
+    s += `<line x1="${ox + L}" x2="${ox + pw - R}" y1="${B}" y2="${B}" stroke="var(--line)"/>`;
+    for (let v = Math.ceil(lo / step) * step; v < hi; v += step) {
+      s += `<line x1="${ox + L}" x2="${ox + pw - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--rule)"/>`;
+      s += `<text class="m" x="${ox + L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    for (const v of [2.2, 2.6, 3.0, 3.4]) {
+      s += `<line x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="${B}" y2="${B + 5}" stroke="var(--line)"/>`;
+      s += `<text class="m" x="${x(v).toFixed(1)}" y="${B + 18}" text-anchor="middle">${v.toFixed(1)}</text>`;
+    }
+    s += `<text class="m" x="${(ox + L + (pw - L - R) / 2).toFixed(1)}" y="${B + 36}" text-anchor="middle">tokens per step (τ)</text>`;
     for (const h of ["B", "A"]) {
-      const o = h === "A" ? 1 : .35;
-      if (sp[h].plain) s += `<line x1="${ox + L}" x2="${ox + pw - R}" y1="${y(sp[h].plain)}" y2="${y(sp[h].plain)}" stroke="var(--muted)" stroke-dasharray="4 3" opacity="${o}"/>` + (h === "A" ? `<text class="m" x="${ox + L + 6}" y="${y(sp[h].plain) - 6}">no drafter, ${fmt(sp[h].plain)}</text>` : "");
+      const faint = h === "B";
+      if (sp[h].plain) {
+        const py = y(sp[h].plain);
+        s += `<line x1="${ox + L}" x2="${ox + pw - R}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 3" ${faint ? 'opacity=".4"' : ""}/>`;
+        if (!faint) {
+          const label = `no drafter, ${fmt(sp[h].plain)}`;
+          s += `<text class="m" x="${ox + L + 8}" y="${(py - 8).toFixed(1)}">${label}</text>`;
+          taken.push({x: ox + L + 8, y: py - 20, w: label.length * 6.2, h: 14});
+        }
+      }
       for (const [d, color] of [["DFlash", "ink"], ["EAGLE-3", "live"]]) {
         const p = sp[h][d];
-        s += `<g opacity="${o}"><polyline points="${p.map(([, t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--${color})" stroke-width="1.6"/>`;
-        for (const [kk, t, v] of p) s += `<circle cx="${x(t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4.5" fill="var(--${color})" stroke="var(--bg)" stroke-width="1.5" data-tip="${d}, k = ${kk}, split ${h}: ${t.toFixed(2)} tokens per step, ${fmt(v)} tokens/s"/>`;
-        s += "</g>";
-        if (h === "A") for (const [kk, t, v] of p) { const left = c === 16 && d === "DFlash" && kk === 5; s += `<text class="m" x="${x(t) + (left ? -8 : 8)}" y="${y(v) - 7}" text-anchor="${left ? "end" : "start"}" style="fill:var(--${color === "ink" ? "ink" : "accent"})">k=${kk}</text>`; }
+        s += `<polyline points="${p.map(([, t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--${color})" stroke-width="${faint ? 1.2 : 1.8}" stroke-linejoin="round" ${faint ? 'stroke-dasharray="5 4" opacity=".45"' : ""}/>`;
+        for (const [kk, t, v] of p) {
+          const cx = x(t).toFixed(1), cy = y(v).toFixed(1), tip = `${d}, k = ${kk}, split ${h}: ${t.toFixed(2)} tokens per step, ${fmt(v)} tokens/s`;
+          s += faint
+            ? `<circle cx="${cx}" cy="${cy}" r="3.2" fill="var(--bg)" stroke="var(--${color})" stroke-width="1.3" opacity=".55" data-tip="${tip}"/>`
+            : `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--${color})" stroke="var(--bg)" stroke-width="1.5" data-tip="${tip}"/>`;
+        }
       }
     }
-    const dk = sp.A.DFlash, a = dk[0], b = dk[dk.length - 1];
+    const labs = [];
+    for (const [d, color] of [["DFlash", "ink"], ["EAGLE-3", "accent"]]) for (const [kk, t, v] of sp.A[d]) labs.push({cx: x(t), cy: y(v), text: "k=" + kk, fill: color});
+    labs.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+    for (const lab of labs) {
+      const w = lab.text.length * 6.5, h = 12;
+      const tries = [[9, -5, "start"], [-9, -5, "end"], [9, 15, "start"], [-9, 15, "end"], [9, -18, "start"], [-9, 26, "end"]];
+      let spot = null;
+      for (const [dx, dy, anchor] of tries) {
+        const tx = lab.cx + dx, bx = anchor === "start" ? tx : tx - w, by = lab.cy + dy - h;
+        const box = {x: bx, y: by, w, h};
+        if (bx < ox + L + 2 || bx + w > ox + pw - 4 || by < T + 1 || by + h > B - 2) continue;
+        if (taken.some(p => overlap(p, box))) continue;
+        spot = {tx, ty: lab.cy + dy, anchor, box};
+        break;
+      }
+      if (!spot) spot = {tx: lab.cx + 9, ty: lab.cy - 5, anchor: "start", box: {x: lab.cx + 9, y: lab.cy - 17, w, h}};
+      taken.push(spot.box);
+      s += `<text class="m" x="${spot.tx.toFixed(1)}" y="${spot.ty.toFixed(1)}" text-anchor="${spot.anchor}" style="fill:var(--${lab.fill})">${lab.text}</text>`;
+    }
+    const dk = sp.A.DFlash, a = dk[0], bpt = dk[dk.length - 1];
     s += c === 64
-      ? `<text class="s" x="${ox + pw - R}" y="${oy + 12}" text-anchor="end">DFlash, k = 3 → 15</text><text class="m" x="${ox + pw - R}" y="${T - 16}" text-anchor="end">τ +${Math.round(100 * (b[1] / a[1] - 1))}%, tokens/s −${Math.round(100 * (1 - b[2] / a[2]))}%</text>`
-      : `<text class="s" x="${ox + pw - R}" y="${oy + 12}" text-anchor="end">DFlash peaks at k = 7</text>`;
+      ? `<text class="s" x="${ox + pw - R}" y="${oy + 16}" text-anchor="end">DFlash, k = 3 → 15</text><text class="m" x="${ox + pw - R}" y="${oy + 34}" text-anchor="end">τ +${Math.round(100 * (bpt[1] / a[1] - 1))}%, tokens/s −${Math.round(100 * (1 - bpt[2] / a[2]))}%</text>`
+      : `<text class="s" x="${ox + pw - R}" y="${oy + 16}" text-anchor="end">DFlash peaks at k = 7</text>`;
   });
   return s + "</svg>";
 }
@@ -1119,10 +1173,24 @@ $("theme").addEventListener("click", () => {
 });
 labelTheme();
 
-// ---- Copy buttons
-document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
-  const text = $(b.dataset.copy).textContent.slice(b.textContent.length);
-  navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); });
+// ---- Copy buttons. The button sits outside the pre, so the text is the code alone.
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+  const text = $(b.dataset.copy).innerText.replace(/\s+$/, "");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (err) {}
+    ta.remove();
+  }
+  b.textContent = "Copied";
+  setTimeout(() => { b.textContent = "Copy"; }, 1500);
 }));
 </script>
 </body>
