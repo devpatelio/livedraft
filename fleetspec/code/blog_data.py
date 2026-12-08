@@ -13,7 +13,6 @@ import figures as F
 
 DRAFTERS = {"EAGLE-3": "eagle", "DFlash": "dflash"}
 STAGE_REQUESTS = (505, 65, 63, 512, 506)
-ALTERNATIVES = ("once_s0", "late_s0", "live_s0", "all_s0")
 TEACHERS = {"thinking": "Thinking (math)", "medical": "Medical", "Reasoning": "Reasoning", "ESGPT": "ESGPT",
             "french": "French style", "pirate": "Pirate style", "remora": "Remora (agent)", "torchlight": "Torchlight"}
 TOKENS = 965_000  # every run of the shifting-work stream produced at least this many at full load
@@ -25,9 +24,70 @@ def table(name):
         return list(csv.DictReader(file))
 
 
+PREWARM = {"eagle": "pwc", "dflash": "pwx"}
+STREAM = ("esgpt", "homeomix", "homeopure", "magicoder", "medical", "remora", "thinksafe", "worker",
+          "json", "chinese", "french", "pirate")  # the stream's adapters, in the order the timeline colors them
+
+
 def runs(drafter, arm):
-    names = ["none_a", "none_b", "none_d"] if arm == "none" else [f"{drafter}_{arm}_{r}" for r in "abc"]
-    return [F.read(F.RT / f"s16_{n}.json") for n in names]
+    """Three served runs. The live arms are the ones that share a trainer with the pre-warmed arms."""
+    names = {"none": ["s16_none_a", "s16_none_b", "s16_none_d"], "once": [f"s16_{drafter}_once_{r}" for r in "abc"],
+             "live": [f"pw_{drafter}_live_{r}" for r in "abc"],
+             "both": [f"pw_{drafter}_{PREWARM[drafter]}_{r}" for r in "abc"]}[arm]
+    return [F.read(F.RT / f"{n}.json") for n in names]
+
+
+def timeline():
+    """Every request of one served EAGLE-3 run as bars on 16 rows, one row per request in flight.
+    A bar is its adapter's letter (a = STREAM[0]) and its length in tenths of a second, in base 36."""
+    rel = "probe/rt/out/blog_timeline"
+    if rel not in F.SNAP:
+        F.SNAP[rel] = dict(starts={})
+        for arm, name in (("once", "s16_eagle_once_a"), ("both", "pw_eagle_pwc_a")):
+            log = sorted(json.loads((F.RT / f"{name}.json").read_text())["log"], key=lambda r: r[3])
+            F.SNAP[rel]["starts"][arm] = [0] + [round(min(r[3] for r in log if r[1] == s), 1) for s in range(1, 5)]
+            rows = [dict(end=0., bars=[]) for _ in range(16)]
+            for _, _, adapter, start, end, _ in log:
+                row = min(rows, key=lambda r: abs(start - r["end"]) if r["end"] <= start + .05 else 1e9)
+                tenths = round(10 * end) - round(10 * row["end"])
+                row["bars"].append(chr(97 + STREAM.index(adapter)) + np.base_repr(tenths, 36))
+                row["end"] = end
+            F.SNAP[rel][arm] = ["".join(r["bars"]) for r in rows]
+    return dict(adapters=STREAM, **F.SNAP[rel])
+
+
+def stages():
+    """tau in each stage of the simulated stream, then over all of it, by drafter and arm."""
+    arms = dict(frozen="Frozen public", once="Trained once on short chat", late="Retrained at each stage end",
+                live="Live (FleetSpec)", both="Live + pre-warm (FleetSpec)", all="Pretrained on all five stages in advance")
+    rows = {(r["drafter"], r["arm"]): r for r in table("shifting_work")}
+    return {d: {k: [float(rows[d, a][c]) for c in [f"tau_stage{i}" for i in range(1, 6)] + ["tau_all"]]
+                for k, a in arms.items()} for d in DRAFTERS}
+
+
+def newcomers():
+    """tau on each new adapter as [live, live + pre-warm], simulated."""
+    tau = {(r["drafter"], r["arm"], r["adapter"]): float(r["tau"]) for r in table("shifting_work_style")}
+    return {d: [[a] + [tau[d, arm, a] for arm in ("Live (FleetSpec)", "Live + pre-warm (FleetSpec)")]
+                for a in ("json", "pirate", "french", "chinese")] for d in DRAFTERS}
+
+
+def step_time():
+    """Where the time of one decoding step goes (ms), and how many tokens it yields."""
+    rows = {r["config"]: r for r in table("decode_step_time")}
+    return [dict(name=k, tau=float(rows[c]["tau"]), **{p: float(rows[c][p]) for p in ("base", "lora", "check", "draft", "live")})
+            for k, c in (("none", "Plain"), ("once", "EAGLE-3, trained once"), ("live", "EAGLE-3, live"))]
+
+
+def scaling():
+    """Gain per server (%) of live learning when one trainer feeds 1, 3 or 7 servers."""
+    return {d: [[int(r["servers"]), float(r["gain_per_server_pct"])] for r in table("fleet_scaling")
+                if r["test"] == "servers per trainer" and r["drafter"] == d] for d in DRAFTERS}
+
+
+def drafts():
+    """Real EAGLE-3 drafts for a few answers (see blog_drafts.json)."""
+    return json.loads((F.CODE / "blog_drafts.json").read_text())
 
 
 def race():
@@ -37,7 +97,7 @@ def race():
     out, starts = {}, []
     for label, drafter in DRAFTERS.items():
         out[label] = {}
-        for arm in ("none", "once", "live"):
+        for arm in ("none", "once", "live", "both"):
             seconds, drafts, accepted, data = [], 0, 0, runs(drafter, arm)
             for x in data:
                 tick = np.array(x["tick"], float)
@@ -65,8 +125,9 @@ def latency():
 
 
 def long_answers():
-    exact, arm = F.long_summary()["new"], {label: key for key, label in F.LONG_ARMS.items()}
-    return {k: round(exact[arm[label]]["all"], 4)
+    """tau by position in a long answer, in four spans: to 512 tokens, to 2K, to 8K and beyond."""
+    rows = {r["arm"]: r for r in table("long_answers") if r["study"] == "unseen adapters"}
+    return {k: [float(rows[label][f"tau_from_{n}"]) for n in (0, 512, 2048, 8192)]
             for k, label in (("public", "Frozen public"), ("short", "Trained once on short answers"),
                              ("live", "Live, from short-trained"), ("long", "Trained once on long answers"))}
 
@@ -97,16 +158,10 @@ def teachers():
             for mode, end in (("on", ""), ("off", "_base"))}
 
 
-def alternatives():
-    """Gain in tau (%) over the public drafter on the shifting-work stream."""
-    tau = {(r["drafter"], r["arm"]): float(r["tau_all"]) for r in table("shifting_work")}
-    return {d: [round(100 * (tau[d, F.SHIFT_ARMS[arm]] / tau[d, "Frozen public"] - 1), 1) for arm in ALTERNATIVES]
-            for d in DRAFTERS}
-
-
 if __name__ == "__main__":
-    data = dict(race=race(), latency=latency(), long=long_answers(), survey=survey(), sharing=sharing(),
-                teachers=teachers(), alternatives=alternatives())
+    data = dict(race=race(), timeline=timeline(), stages=stages(), newcomers=newcomers(), steps=step_time(),
+                scaling=scaling(), drafts=drafts(), latency=latency(), long=long_answers(), survey=survey(),
+                sharing=sharing(), teachers=teachers())
     path = F.OUT / "blog.html"
     blob = json.dumps(data, separators=(",", ":"))
     html, n = re.subn(r'(<script id="blog-data" type="application/json">).*?(</script>)',
