@@ -68,6 +68,18 @@ def test_requests_are_captured_with_their_adapter(tmp_path):
     assert ring.meta["method"] == "eagle3"
 
 
+def test_drafts_shortened_on_the_gpu_are_captured(tmp_path):
+    r, ring = attach(tmp_path)
+    r.adaptive_verification = object()
+    r.execute_model(sched([new("a"), new("b")]))
+    ids = torch.tensor([1, 2, 3, 0])  # vLLM planned two tokens each; on the GPU, a kept one and b two
+    ib = NS(req_ids=["a", "b"], num_reqs=2, num_tokens=3, num_draft_tokens=2, query_start_loc=torch.tensor([0, 1, 3, 7]),
+            query_start_loc_np=np.array([0, 2, 4]), input_ids=ids, positions=ids)
+    r.speculator.propose(ib, {}, {}, None, [ids[:, None].expand(-1, 4).bfloat16()] * 2)
+    r.livedraft.capture.flush()
+    assert [x[3] for x in ring.poll() if x[0] == ROWS] == [1, 2]
+
+
 def test_dummy_runs_and_images_are_not_captured(tmp_path):
     r, ring = attach(tmp_path)
     r.execute_model(sched([new("a"), new("b", mm=["img"])]))

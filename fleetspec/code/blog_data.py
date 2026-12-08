@@ -223,11 +223,18 @@ def eight_gpus():
                    for d in DRAFTERS] for c in configs]
 
 
+def many_adapters():
+    """Median seconds until a short answer starts, as [requests/s, vLLM + live drafter, the same with rank-aware memory]."""
+    rows = [r for r in table("multilora_load") if r["largest_rank"] == "256"]
+    get = lambda server, rate: mean(float(r["short_ttft_median_s"]) for r in rows if (r["server"], r["requests_per_s"]) == (server, rate))
+    return [[float(q), round(get("vllm", q), 2), round(get("ours", q), 2)] for q in ("2.0", "3.0", "4.5", "6.0")]
+
+
 if __name__ == "__main__":
     data = dict(race=race(), timeline=timeline(), stages=stages(), newcomers=newcomers(), steps=step_time(),
                 scaling=scaling(), drafts=drafts(), latency=latency(), long=long_answers(), survey=survey(),
                 sharing=sharing(), teachers=teachers(), full=full_load(), split=split_tau(),
-                depth=depth(), livesharing=live_sharing(), eight=eight_gpus())
+                depth=depth(), livesharing=live_sharing(), eight=eight_gpus(), many=many_adapters())
     path = F.OUT / "blog.html"
     blob = json.dumps(data, separators=(",", ":"))
     html, n = re.subn(r'(<script id="blog-data" type="application/json">).*?(</script>)',

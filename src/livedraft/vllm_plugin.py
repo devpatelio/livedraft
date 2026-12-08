@@ -1,9 +1,10 @@
 """Attaches livedraft to a vLLM server. vLLM loads this through its plugin entry point; it does nothing unless
-LIVEDRAFT_DIR is set.
+LIVEDRAFT_DIR or LIVEDRAFT_LORA_PAGES is set.
 
-    LIVEDRAFT_DIR       directory in shared memory, e.g. /dev/shm/livedraft; the same for all servers and the trainer
-    LIVEDRAFT_SAMPLE    capture one in this many requests (default 1 = all)
-    LIVEDRAFT_RING_GB   shared memory for captured traffic the trainer has not read yet (default 4)
+    LIVEDRAFT_DIR         directory in shared memory, e.g. /dev/shm/livedraft; the same for all servers and the trainer
+    LIVEDRAFT_SAMPLE      capture one in this many requests (default 1 = all)
+    LIVEDRAFT_RING_GB     shared memory for captured traffic the trainer has not read yet (default 4)
+    LIVEDRAFT_LORA_PAGES  keep LoRA adapters in this many pages of 16 ranks (see lora/); works without LIVEDRAFT_DIR
 
 Relies on vLLM internals, so it refuses to run with a version it has not been tested with.
 """
@@ -29,16 +30,22 @@ METHODS = ("eagle3", "dflash")
 
 def check_version(version: str) -> None:
     if not version.startswith(SUPPORTED):
-        raise RuntimeError(f"livedraft works with vLLM {SUPPORTED}x, this is {version}. Unset LIVEDRAFT_DIR to run without it.")
+        raise RuntimeError(f"livedraft works with vLLM {SUPPORTED}x, this is {version}. Unset LIVEDRAFT_DIR and LIVEDRAFT_LORA_PAGES to run without it.")
 
 
 def register() -> None:
-    root = os.environ.get("LIVEDRAFT_DIR")
-    if not root:
+    root, pages = os.environ.get("LIVEDRAFT_DIR"), int(os.environ.get("LIVEDRAFT_LORA_PAGES", "0"))
+    if not root and not pages:
         return
     import vllm
 
     check_version(vllm.__version__)
+    if pages:
+        from . import lora
+
+        lora.register(pages)
+    if not root:
+        return
     from vllm.v1.worker.gpu_worker import Worker
 
     if getattr(Worker.load_model, "_livedraft", False):
@@ -63,8 +70,8 @@ def attach_to_worker(worker, root: str) -> None:
         raise RuntimeError(f"livedraft needs speculative decoding with one of {METHODS}; unset LIVEDRAFT_DIR to run without it")
     if cfg.parallel_config.world_size_across_dp != 1:
         raise RuntimeError("livedraft supports one GPU per server for now")
-    if not isinstance(runner, GPUModelRunner) or spec.enable_adaptive_verification:
-        raise RuntimeError("livedraft needs vLLM's V2 model runner without adaptive verification")
+    if not isinstance(runner, GPUModelRunner):
+        raise RuntimeError("livedraft needs vLLM's V2 model runner")
     drafter_dir = local_dir(spec.draft_model_config.model, spec.draft_model_config.revision)
     target_dir = local_dir(cfg.model_config.model, cfg.model_config.revision)
     checkpoint = load_checkpoint(drafter_dir)
@@ -131,7 +138,11 @@ def attach(runner, root: Path, *, drafter: str, checkpoint: dict, width: int, me
         # (input batch, attention metadata, slot mappings, last hidden states, auxiliary hidden states, ...)
         if len(args) >= 5 and args[4] and not kwargs.get("dummy_run"):
             ib = args[0]
-            capturing(lambda c: c.rows(ib.req_ids, ib.query_start_loc_np, ib.input_ids, ib.positions, args[4]))
+            if getattr(runner, "adaptive_verification", None) is not None and ib.num_draft_tokens > 0:
+                starts = ib.query_start_loc[: ib.num_reqs + 1]  # vLLM shortened some drafts, and did it on the GPU
+                capturing(lambda c: c.trimmed_rows(ib.req_ids, starts, ib.num_tokens, ib.input_ids, ib.positions, args[4]))
+            else:
+                capturing(lambda c: c.rows(ib.req_ids, ib.query_start_loc_np, ib.input_ids, ib.positions, args[4]))
         return propose(*args, **kwargs)
 
     runner.execute_model, runner.add_requests, runner._remove_request = execute, add, remove

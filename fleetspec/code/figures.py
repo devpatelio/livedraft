@@ -1023,6 +1023,81 @@ def plugin_latency():
     save(fig, "fig13_latency")
     return change
 
+TAIL = ROOT / "probe/tail/out"
+# (largest adapter rank, server, drafter) -> runs. "vllm" is tuned vLLM with the same plugin, trainer and drafter.
+MULTILORA = {
+    ("256", "vllm", "trained once"): ["L7_tuned_20_s2", "L7_tuned_20_s3", "F_hr_vllm_frozen_s4"],
+    ("256", "vllm", "live"): ["F_hr_vllm_live_s2", "F_hr_vllm_live_s3", "F_hr_vllm_live_s4"],
+    ("256", "ours", "trained once"): ["L7_ours_frozen_s2", "L7_ours_frozen_s3", "F_hr_ours_frozen_s4"],
+    ("256", "ours", "live"): ["L6_ours_s2", "L6_ours_s3", "F_hr_ours_live_s4"],
+    ("64", "vllm", "trained once"): ["F_r64_vllm_frozen_s2", "F_r64_vllm_frozen_s3"],
+    ("64", "vllm", "live"): ["F_r64_vllm_live_s2", "F_r64_vllm_live_s3"],
+    ("64", "ours", "trained once"): ["F_r64_ours_frozen_s2", "F_r64_ours_frozen_s3"],
+    ("64", "ours", "live"): ["F_r64_ours_live_s2", "F_r64_ours_live_s3"],
+}
+MULTILORA_LOAD = {("vllm", "256"): ["o_aurora", "F_open_hr_vllm_live_s3"], ("vllm", "64"): ["o_r64_aurora"],
+                  ("ours", "256"): ["o_ours", "F_open_hr_ours_live_s3"]}
+
+def tail_rows(tag):
+    rel = f"probe/tail/out/{tag}"
+    if rel not in SNAP:
+        keep = ("seed", "rate", "tok_s", "tau", "ttft50", "waiting")
+        SNAP[rel] = [{**{k: r[k] for k in keep if k in r}, **({"short": r["open"]["short"]} if r.get("rate") else {})}
+                     for r in map(json.loads, (TAIL / f"{tag}.jsonl").open())]
+    return SNAP[rel]
+
+def multilora():
+    """Appendix: 256 adapters on one H100, our adapter memory against tuned vLLM, with and without live learning."""
+    rows, rates = [], []
+    for (rank, server, drafter), tags in MULTILORA.items():
+        for tag in tags:
+            x = tail_rows(tag)
+            rows.append(dict(largest_rank=rank, server=server, drafter=drafter, seed=x[0]["seed"],
+                             tokens_per_s=round(mean(r["tok_s"] for r in x)), tau=round(mean(r["tau"] for r in x), 3),
+                             median_ttft_s=round(median(r["ttft50"] for r in x), 2)))
+    for (server, rank), tags in MULTILORA_LOAD.items():
+        for tag in tags:
+            for r in tail_rows(tag):
+                rates.append(dict(largest_rank=rank, server=server, seed=r["seed"], requests_per_s=r["rate"], tau=round(r["tau"], 2),
+                                  short_ttft_median_s=round(r["short"]["ttft50"], 3), short_ttft_p99_s=round(r["short"]["ttft99"], 3),
+                                  short_ms_per_token=round(1e3 * r["short"]["tpot50"], 1), waiting_at_end=r["waiting"]))
+    write_csv("multilora_throughput.csv", rows)
+    write_csv("multilora_load.csv", rates)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=.28, width_ratios=[1, 1.05]))
+    bars = [("vllm", "trained once", RUST_L), ("vllm", "live", RUST), ("ours", "trained once", TEAL_L), ("ours", "live", TEAL)]
+    summary = {}
+    for g, rank in enumerate(("256", "64")):
+        for i, (server, drafter, c) in enumerate(bars):
+            v = [r["tokens_per_s"] for r in rows if (r["largest_rank"], r["server"], r["drafter"]) == (rank, server, drafter)]
+            x = g + .2 * (i - 1.5)
+            a.bar(x, mean(v) / 1e3, .18, color=c, label=f"{'vLLM' if server == 'vllm' else 'rank-aware'}, {drafter}" if g == 0 else None)
+            a.scatter([x] * len(v), [y / 1e3 for y in v], s=5, color=INK, zorder=4, lw=0)
+            a.text(x, mean(v) / 1e3 + .22, f"{mean(v) / 1e3:.1f}", ha="center", fontsize=6.8)
+            summary[rank, server, drafter] = mean(v)
+    a.set(xticks=[0, 1], xticklabels=["3% of requests use\nranks 128\u2013256", "no adapter above\nrank 64"], ylim=(0, 13.2), yticks=[0, 3, 6, 9],
+          ylabel="output tokens/s (thousands)")
+    a.tick_params(axis="x", length=0)
+    a.legend(loc="upper left", ncol=2, frameon=False, fontsize=6.5, handlelength=1, columnspacing=1, labelspacing=.25)
+    panel(a, "a", "Throughput, 64 requests running")
+    for server, rank, c, ls, name in (("vllm", "256", RUST, "-", "vLLM + live drafter"), ("vllm", "64", RUST_L, (0, (3, 2)), "same, none above rank 64"),
+                                      ("ours", "256", TEAL, "-", "rank-aware + live drafter")):
+        pts = collections.defaultdict(list)
+        for r in rates:
+            if (r["server"], r["largest_rank"]) == (server, rank):
+                pts[r["requests_per_s"]].append(r["short_ttft_median_s"])
+        b.plot(sorted(pts), [mean(pts[k]) for k in sorted(pts)], color=c, ls=ls, lw=2, marker="o", ms=3.4, label=name)
+        for k, v in pts.items():
+            b.vlines(k, min(v), max(v), color=c, lw=1)
+    b.set(yscale="log", ylim=(.03, 400), xticks=[2, 3, 4.5, 6, 7.5], xlabel="requests per second", ylabel="median wait for first token (s)")
+    b.set_yticks([.1, 1, 10, 100])
+    b.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    b.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    b.grid(color=GRID, lw=.6)
+    b.legend(loc="upper left", frameon=False, fontsize=6.5, handlelength=1.8, labelspacing=.25)
+    panel(b, "b", "Short requests at steady traffic")
+    save(fig, "fig15_multilora")
+    return {" ".join(k): round(v) for k, v in summary.items()}
+
 def blog():
     """Write index.html: blog.html with its figures inlined, so the page is one self-contained file."""
     import base64
@@ -1047,6 +1122,7 @@ if __name__ == "__main__":
     print("fleet scaling", fleet_scaling())
     print("plugin throughput gain (%)", plugin_throughput())
     print("plugin latency change (%)", plugin_latency())
+    print("multi-LoRA serving", multilora())
     blog()
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:

@@ -31,6 +31,7 @@ class Capture:
         self.uids: dict[str, int] = {}
         self._next_uid = 0
         self._stream = None
+        self._error: Exception | None = None
         self._queue: queue.SimpleQueue = queue.SimpleQueue()
         threading.Thread(target=self._announce, daemon=True, name="livedraft-capture").start()
 
@@ -45,6 +46,7 @@ class Capture:
 
     def rows(self, req_ids, starts: np.ndarray, input_ids, positions, aux) -> None:
         """One step's batch: request i ran tokens starts[i]..starts[i+1]; aux holds one [tokens, hidden] per layer."""
+        self._check()
         mine = [(self.uids[r], int(starts[i]), int(starts[i + 1])) for i, r in enumerate(req_ids) if r in self.uids]
         mine = [m for m in mine if m[2] > m[1]]
         if not mine:
@@ -60,26 +62,57 @@ class Capture:
         row = self.ring.reserve(n)
         at = self.ring.slot(row)
         feats, toks = torch.cat([take(x) for x in aux], -1), torch.stack([take(input_ids).int(), take(positions).int()], -1)
-        landed = None
-        if input_ids.is_cuda:
-            # on a stream of its own, so that the engine does not wait for the bus
-            if self._stream is None:
-                self._stream = torch.cuda.Stream(input_ids.device)
-            self._stream.wait_stream(torch.cuda.current_stream(input_ids.device))
-            with torch.cuda.stream(self._stream):
-                self.feats[at : at + n].copy_(feats, non_blocking=True)
-                self.toks[at : at + n].copy_(toks, non_blocking=True)
-            feats.record_stream(self._stream)
-            toks.record_stream(self._stream)
-            landed = self._stream.record_event()
-        else:
-            self.feats[at : at + n].copy_(feats)
-            self.toks[at : at + n].copy_(toks)
+        landed = self._copy((self.feats[at : at + n], feats), (self.toks[at : at + n], toks))
         records = []
         for uid, a, b in mine:
             records.append((ROWS, uid, row, b - a))
             row += b - a
         self._queue.put((landed, records))
+
+    def trimmed_rows(self, req_ids, starts: torch.Tensor, n: int, input_ids, positions, aux) -> None:
+        """Like rows, for adaptive verification: vLLM shortens drafts on the GPU, so only the GPU knows `starts`. Copies the
+        whole batch of n tokens and the boundaries with it; the side thread works out whose rows are whose."""
+        self._check()
+        mine = [(i, self.uids[r]) for i, r in enumerate(req_ids) if r in self.uids]
+        if not mine:
+            return
+        row = self.ring.reserve(n)
+        at = self.ring.slot(row)
+        feats, toks = torch.cat([x[:n] for x in aux], -1), torch.stack([input_ids[:n].int(), positions[:n].int()], -1)
+        starts = starts.clone()  # vLLM reuses this buffer in the next step
+        bounds = torch.empty(starts.shape, dtype=starts.dtype, pin_memory=starts.is_cuda)
+        landed = self._copy((self.feats[at : at + n], feats), (self.toks[at : at + n], toks), (bounds, starts))
+
+        def records():
+            s = bounds.tolist()
+            if s[0] != 0 or s[-1] != n:
+                raise RuntimeError(f"the requests' tokens, {s[0]} to {s[-1]}, are not the {n} tokens captured")
+            return [(ROWS, uid, row + s[i], s[i + 1] - s[i]) for i, uid in mine if s[i + 1] > s[i]]
+
+        self._queue.put((landed, records))
+
+    def _copy(self, *pairs):
+        """Copy each (destination in CPU memory, source). Returns an event to wait for, if the sources are on a GPU."""
+        source = pairs[0][1]
+        if not source.is_cuda:
+            for to, x in pairs:
+                to.copy_(x)
+            return None
+        # on a stream of its own, so that the engine does not wait for the bus
+        if self._stream is None:
+            self._stream = torch.cuda.Stream(source.device)
+        self._stream.wait_stream(torch.cuda.current_stream(source.device))
+        with torch.cuda.stream(self._stream):
+            for to, x in pairs:
+                to.copy_(x, non_blocking=True)
+        for _, x in pairs:
+            x.record_stream(self._stream)
+        return self._stream.record_event()
+
+    def _check(self) -> None:
+        """An error in the side thread is raised here, where the plugin can turn capturing off."""
+        if self._error is not None:
+            raise self._error
 
     def finish(self, req_id: str) -> None:
         uid = self.uids.pop(req_id, None)
@@ -98,6 +131,11 @@ class Capture:
             if isinstance(records, threading.Event):
                 records.set()
                 continue
-            while landed is not None and not landed.query():
-                time.sleep(0.001)
-            self.ring.extend(records)
+            if self._error is not None:
+                continue
+            try:
+                while landed is not None and not landed.query():
+                    time.sleep(0.001)
+                self.ring.extend(records() if callable(records) else records)
+            except Exception as e:
+                self._error = e

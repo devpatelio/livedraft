@@ -1,0 +1,21 @@
+largest_rank,server,drafter,seed,tokens_per_s,tau,median_ttft_s
+256,vllm,trained once,2,2887,3.77,47.74
+256,vllm,trained once,3,2904,3.773,46.5
+256,vllm,trained once,4,3014,3.82,35.3
+256,vllm,live,2,3306,4.26,42.77
+256,vllm,live,3,3257,4.229,46.69
+256,vllm,live,4,3442,4.32,41.59
+256,ours,trained once,2,7596,3.756,0.1
+256,ours,trained once,3,7628,3.763,0.1
+256,ours,trained once,4,7649,3.755,0.1
+256,ours,live,2,8402,4.255,0.1
+256,ours,live,3,8395,4.269,0.1
+256,ours,live,4,8250,4.253,0.1
+64,vllm,trained once,2,5381,3.818,0.15
+64,vllm,trained once,3,5270,3.781,0.15
+64,vllm,live,2,5984,4.275,0.15
+64,vllm,live,3,5983,4.284,0.15
+64,ours,trained once,2,8318,3.737,0.09
+64,ours,trained once,3,8337,3.736,0.09
+64,ours,live,2,9100,4.188,0.09
+64,ours,live,3,9180,4.22,0.09

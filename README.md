@@ -49,9 +49,10 @@ be started, stopped and restarted in any order; the newest weights stay in share
 
 | Setting | Meaning | Default |
 |---|---|---|
-| `LIVEDRAFT_DIR` | shared-memory directory; unset means the plugin does nothing | |
+| `LIVEDRAFT_DIR` | shared-memory directory; unset means no live learning | |
 | `LIVEDRAFT_SAMPLE` | learn from one in this many requests; with N servers, N is a good choice | 1 |
 | `LIVEDRAFT_RING_GB` | shared memory per server for traffic the trainer has not read yet | 4 |
+| `LIVEDRAFT_LORA_PAGES` | keep LoRA adapters in this many pages of 16 ranks; see [Many adapters?](#many-adapters) | off |
 | `--every` | pieces of new traffic per training step; raise it (say, to 40) if the trainer shares a server's GPU | 16 |
 | `--memory-gb` | CPU memory for past traffic to replay | 32 |
 
@@ -112,7 +113,19 @@ the chat. The trainer has a second GPU, which the numbers do not count.
 
 ## Many adapters?
 
-[`lora_kernels`](lora_kernels) has settings that make vLLM itself faster on an H100 when a batch is spread over 8 or more
+vLLM gives every adapter slot room for `--max-lora-rank`, so accepting one large adapter makes all of them large. With
+`LIVEDRAFT_LORA_PAGES`, each adapter takes only the memory its own rank needs, and adaptive verification works with LoRA:
+
+```bash
+LIVEDRAFT_LORA_PAGES=192 vllm serve Qwen/Qwen3-8B --enable-lora --max-loras 64 --max-lora-rank 256 --max-cpu-loras 256 \
+    --speculative-config '{"model": "z-lab/Qwen3-8B-DFlash-b16", "method": "dflash", "num_speculative_tokens": 7, "enable_adaptive_verification": true}'
+```
+
+A page holds 16 ranks, so an adapter of rank 64 takes 4. Requests wait while the adapters of a batch do not fit. It works
+with or without `LIVEDRAFT_DIR`, on one GPU per server, and does not support adapters that change the embeddings or the
+output layer.
+
+[`lora_kernels`](lora_kernels) has settings that make plain vLLM faster on an H100 when a batch is spread over 8 or more
 LoRA adapters, and a script to measure it.
 
 ## Tests

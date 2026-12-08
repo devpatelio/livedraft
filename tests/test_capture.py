@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import torch
 
 from livedraft.capture import Capture, adapter_key
@@ -72,3 +73,41 @@ def test_a_preempted_request_comes_back_as_a_new_one(tmp_path):
 def test_adapter_keys_are_stable_and_the_base_model_is_zero():
     assert adapter_key(None) == 0
     assert adapter_key("x") == adapter_key("x") != adapter_key("y")
+
+
+def trimmed(cap, starts, reqs, ids, n):
+    ids = torch.tensor(ids)
+    cap.trimmed_rows(reqs, torch.tensor(starts), n, ids, ids * 10, [(ids[:, None].expand(-1, 2) + 100 * j).bfloat16() for j in (0, 1)])
+
+
+def test_shortened_drafts_go_to_the_right_requests(tmp_path):
+    cap, ring = setup(tmp_path, every=2)
+    for r in "abc":
+        cap.start(r, 1, None)
+    trimmed(cap, [0, 2, 3, 6], ["a", "b", "c"], [1, 2, 3, 4, 5, 6, 0, 0], 6)  # b is not captured; two tokens of padding
+    cap.flush()
+    recs = ring.poll()
+    assert [r[0] for r in recs] == [START, START, ROWS, ROWS]
+    got = [ring.toks[at : at + n].tolist() for _, _, at, n in recs[2:]]
+    assert got == [[[1, 10], [2, 20]], [[4, 40], [5, 50], [6, 60]]]
+    assert feats(ring, recs[3][2]) == [4, 4, 104, 104]
+
+
+def test_vllm_may_reuse_the_boundaries_at_once(tmp_path):
+    cap, ring = setup(tmp_path)
+    cap.start("a", 1, None)
+    starts, ids = torch.tensor([0, 2]), torch.tensor([1, 2])
+    cap.trimmed_rows(["a"], starts, 2, ids, ids, [ids[:, None].expand(-1, 2).bfloat16()] * 2)
+    starts.fill_(99)
+    cap.flush()
+    assert [r[0] for r in ring.poll()] == [START, ROWS]
+
+
+def test_boundaries_that_make_no_sense_stop_the_capture(tmp_path):
+    cap, ring = setup(tmp_path)
+    cap.start("a", 1, None)
+    trimmed(cap, [0, 5], ["a"], [1, 2, 3], 3)
+    cap.flush()
+    assert [r[0] for r in ring.poll()] == [START]
+    with pytest.raises(RuntimeError, match="not the 3 tokens"):
+        step(cap, ("a", 0, [1]))
