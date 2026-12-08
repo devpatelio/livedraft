@@ -987,7 +987,7 @@ function depthChart(W) {
   const H = two ? panel : panel * 2 + 20;
   const L = 64, R = 12, x0 = 2.1, x1 = 3.4;
   const fmt = n => n.toLocaleString("en-US");
-  const overlap = (a, b) => a.x < b.x + b.w + 5 && a.x + a.w + 5 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y;
+  const overlap = (a, b) => a.x < b.x + b.w + 12 && a.x + a.w + 12 > b.x && a.y < b.y + b.h + 6 && a.y + a.h + 6 > b.y;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="As DFlash guesses further ahead, tokens per step rises while tokens per second falls: at 64 requests from 5,745 at depth 3 to 3,420 at depth 15, close to 3,175 with no drafter.">`;
   [[64, 2800, 6200, 1000], [16, 2300, 3000, 200]].forEach(([c, lo, hi, step], k) => {
     const ox = two ? k * (pw + gap) : 0, oy = two ? 0 : k * (panel + 20);
@@ -1034,7 +1034,9 @@ function depthChart(W) {
     labs.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
     for (const lab of labs) {
       const w = lab.text.length * 6.5, h = 12;
-      const tries = [[9, -5, "start"], [-9, -5, "end"], [9, 15, "start"], [-9, 15, "end"], [9, -18, "start"], [-9, 26, "end"]];
+      const tries = lab.fill === "accent"
+        ? [[-11, 15, "end"], [-11, -4, "end"], [11, 15, "start"], [-11, 28, "end"], [11, -4, "start"], [11, -18, "start"]]
+        : [[11, -8, "start"], [11, 16, "start"], [-11, -8, "end"], [11, -22, "start"], [-11, 16, "end"], [11, 28, "start"]];
       let spot = null;
       for (const [dx, dy, anchor] of tries) {
         const tx = lab.cx + dx, bx = anchor === "start" ? tx : tx - w, by = lab.cy + dy - h;
