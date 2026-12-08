@@ -249,6 +249,8 @@ class Loader:
         """vLLM is done warming up. Until now its own code ran, which only pretends to load adapters."""
         for adapter in list(self.manager._active_adapters):
             self.manager.deactivate_adapter(adapter)
+        # Warm-up requests only protect dummy adapters, whose IDs can be reused at runtime.
+        self.pool.in_use.clear()
         self.ready = True
 
 

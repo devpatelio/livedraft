@@ -44,6 +44,18 @@ def test_an_adapter_the_batch_uses_never_loses_its_pages():
         pool.take("e", 1, evicted.append)
 
 
+def test_warmup_adapter_ids_do_not_pin_runtime_pages():
+    pool = Pool(2)
+    pool.in_use = {1}
+    deactivated = []
+    manager = NS(_active_adapters={1: None}, deactivate_adapter=deactivated.append)
+    state = NS(manager=manager, pool=pool, ready=False)
+    loader.Loader.start(state)
+    pool.take(1, 2, deactivated.append)
+    pool.take(2, 2, deactivated.append)
+    assert state.ready and deactivated == [1, 1]
+
+
 def test_runs():
     assert runs([5, 6, 9, 10, 11, 2]) == [(0, 5, 2), (2, 9, 3), (5, 2, 1)]
     assert runs([]) == []
