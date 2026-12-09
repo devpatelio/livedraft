@@ -40,7 +40,7 @@ li{margin-bottom:.5rem}
 h1,h2,h3{font-weight:600;line-height:1.3;text-wrap:balance}
 h2{font-size:25px;margin:3.6rem 0 1rem}
 article>h3{font-size:19px;margin:2.2rem 0 .7rem}
-code{font:.85em var(--mono);background:var(--soft);padding:2px 5px;border-radius:3px}
+code{font:.85em var(--mono);background:var(--soft);padding:1px 4px;border-radius:3px}
 
 /* page */
 .top{font:14px/1.4 var(--sans);max-width:1180px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -156,6 +156,7 @@ table{width:100%;min-width:540px;border-collapse:collapse;font:14px/1.4 var(--sa
 th,td{text-align:right;padding:9px 10px}th{font-weight:500;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
 td b{font-weight:600}
+tbody td:first-child{font-weight:600}
 table.prose th,table.prose td{text-align:left;vertical-align:top}table.prose td code{white-space:nowrap}
 pre code{font:inherit;background:none;padding:0;border-radius:0}
 pre{position:relative;font:13px/1.6 var(--mono);background:var(--soft);border-radius:4px;padding:16px 18px;overflow-x:auto;margin:1rem 0 1.4rem}
@@ -186,8 +187,8 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 <p class="sub">We keep one draft model learning from the live traffic of every LoRA adapter on a server, and we change how vLLM stores adapters, so that speculative decoding stays fast as adapters arrive and the work they are given changes.</p>
   <ul class="authors">
     <li><a href="https://x.com/devpatelio">Dev Patel</a></li>
-    <li><a href="https://x.com/pd172945">Prithvi Dixit</a></li>
     <li><a href="https://x.com/neel_gajare">Neel Gajare</a></li>
+    <li><a href="https://x.com/pd172945">Prithvi Dixit</a></li>
     <li><a href="https://www.linkedin.com/in/pham-tyler">Tyler Pham</a></li>
     <li>Dev Bali</li>
   </ul>
@@ -203,13 +204,13 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 </figure>
 
 <div class="stats">
-  <div><b>2.65×</b><span>the output tokens per second of multi-LoRA serving without a drafter, with live DFlash on our shifting workload (2.20× with EAGLE-3)</span></div>
-  <div><b>+16%</b><span>output tokens per second over the same EAGLE-3 drafter trained once, with live learning and pre-warming (+8% with DFlash)</span></div>
+  <div><b>2.65×</b><span>the throughput (output tok/s) of multi-LoRA serving without a drafter, with live DFlash on our shifting workload (2.20× with EAGLE-3)</span></div>
+  <div><b>+16%</b><span>throughput over the same EAGLE-3 drafter trained once, with live learning and pre-warming (+8% with DFlash)</span></div>
   <div><b>2.5×</b><span>the throughput of vLLM running the same live drafter, when one GPU serves 256 adapters of mixed rank</span></div>
 </div>
 
 <p>Most companies that use a language model fine-tune it first, and providers serve those fine-tunes cheaply by keeping one copy of the base model on each GPU and attaching a small LoRA adapter to each request. Speculative decoding, in which a small drafter model guesses several tokens ahead and the large model checks them all at once, is the standard way to make such a server faster. The difficulty is that a drafter is trained to imitate one fixed model, while a multi-LoRA server effectively runs a different model for every adapter and sees its mix of adapters and tasks change over time.</p>
-<p>In this post we explain why that hurts, describe FleetSpec, the system we built to fix it, and walk through our measurements on Qwen3-8B served with vLLM. The full details are in our <a href="fleetspec_main.pdf">paper</a>, and the code is in the <a href="https://github.com/devpatelio/livedraft">livedraft</a> plugin for vLLM.</p>
+<p>Below we explain why that hurts, how FleetSpec fixes it, and what we measured with Qwen3-8B on vLLM. Details are in our <a href="fleetspec_main.pdf">paper</a>, and the code is the <a href="https://github.com/devpatelio/livedraft">livedraft</a> plugin for vLLM.</p>
 
 <h2 id="background">Background: speculative decoding with many LoRA adapters</h2>
 <h3>Serving many fine-tunes on one GPU</h3>
@@ -244,9 +245,9 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 <div class="scroll"><table class="prose">
 <thead><tr><th></th><th>EAGLE-3</th><th>DFlash</th></tr></thead>
 <tbody>
-<tr><td>How it guesses</td><td>one token per forward pass, each building on the last</td><td>a whole block of tokens in one forward pass, by block diffusion</td></tr>
-<tr><td>What it reads</td><td>hidden states from 3 of the target’s 36 layers</td><td>hidden states from 5 layers</td></tr>
-<tr><td>Tokens it can guess</td><td>its own list of 32,000</td><td>the target’s full 151,936</td></tr>
+<tr><td>How it guesses</td><td>One token per forward pass, each building on the last</td><td>A whole block of tokens in one forward pass, by block diffusion</td></tr>
+<tr><td>What it reads</td><td>Hidden states from 3 of the target’s 36 layers</td><td>Hidden states from 5 layers</td></tr>
+<tr><td>Tokens it can guess</td><td>Its own list of 32,000</td><td>The target’s full 151,936</td></tr>
 <tr><td>Guesses per step in our runs</td><td>5 with 16 requests in flight, 3 with 64</td><td>7 with 16 requests in flight, 3 with 64</td></tr>
 <tr><td>Public checkpoint</td><td><code>RedHatAI/Qwen3-8B-speculator.eagle3</code></td><td><code>z-lab/Qwen3-8B-DFlash-b16</code></td></tr>
 </tbody></table></div>
@@ -254,7 +255,7 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 
 <h2 id="problem">Why a drafter trained once falls behind</h2>
 <p>Public drafters are trained once to imitate the base model and then left unchanged. A multi-LoRA server breaks that assumption in two ways. Every adapter changes what the target writes, so the drafter is in effect guessing for a different model on every request. The work also changes over time: new adapters are uploaded, old ones are replaced, and a customer who used an adapter for short chat may start sending long reasoning problems.</p>
-<p>To see how much the first problem matters, we measured τ with each of 51 adapters active (46 public adapters and five style adapters that we trained ourselves) and compared it with τ of the base model on the same prompts. For a typical public adapter EAGLE-3 loses little, but the tail is severe: our adapter that answers in Chinese costs EAGLE-3 nearly half of its tokens per step, and the French one about a third. Part of the reason is EAGLE-3’s fixed list of tokens, which covers 95% of what the base model writes on our prompts but only 42% of what the Chinese adapter writes.</p>
+<p>To see how much the first problem matters, we measured τ with each of 51 adapters active (46 public adapters and five style adapters that we trained ourselves) and compared it with τ of the base model on the same prompts. For a typical public adapter, EAGLE-3 loses little, but the tail is severe: our adapter that answers in Chinese costs EAGLE-3 nearly half of its tokens per step, and the French one about a third. Part of the reason is EAGLE-3’s fixed list of tokens, which covers 95% of what the base model writes on our prompts but only 42% of what the Chinese adapter writes.</p>
 
 <figure class="wide">
   <h3>Change in τ when each adapter is active, compared with the base model on the same prompts</h3>
@@ -263,25 +264,24 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
   <figcaption>Each dot is one adapter; hover for its name. The “base model” row uses the base model itself as the drafter. It knows nothing about the adapter and loses on every one.</figcaption>
 </figure>
 
-<p>There are several ways to respond, and each gives up something different:</p>
+<p>A server can respond to this in several ways. The table compares them on what each keeps, how it handles the two kinds of change, and what it costs.</p>
 <div class="scroll"><table class="prose">
-<thead><tr><th>Approach</th><th>Drafters to keep</th><th>New adapter</th><th>New kind of work</th><th>Main cost</th></tr></thead>
+<thead><tr><th>Approach</th><th>Drafters kept</th><th>New adapters</th><th>New kinds of work</th><th>Extra cost</th></tr></thead>
 <tbody>
-<tr><td>One drafter per adapter, as in Turbo LoRA</td><td>one per adapter</td><td>needs a drafter trained with it</td><td>only after retraining</td><td>training and loading a drafter for every adapter</td></tr>
-<tr><td>One drafter trained once</td><td>one</td><td>no adaptation</td><td>no adaptation</td><td>none</td></tr>
-<tr><td>Retraining on a schedule</td><td>one</td><td>after the next retraining</td><td>after the next retraining</td><td>a training run each time</td></tr>
-<tr><td>A copy per request, as in Test-Time Speculation</td><td>one, plus a temporary copy per request</td><td>within each request</td><td>within each request, then discarded</td><td>training inside every request</td></tr>
-<tr><td>Online training for one model, as in OSD and Aurora</td><td>one</td><td>not designed for many adapters</td><td>yes</td><td>a trainer</td></tr>
-<tr><td><b>FleetSpec</b></td><td><b>one</b></td><td><b>yes, and pre-warmed before its first request</b></td><td><b>yes</b></td><td><b>a trainer</b></td></tr>
+<tr><td>Per-adapter drafters (Turbo LoRA)</td><td>One per adapter</td><td>Only once its own drafter is trained</td><td>Only after retraining</td><td>Training and storing a drafter per adapter</td></tr>
+<tr><td>One drafter, trained once</td><td>One</td><td>Never adapts</td><td>Never adapts</td><td>None</td></tr>
+<tr><td>Scheduled retraining</td><td>One</td><td>At the next retraining</td><td>At the next retraining</td><td>A training run per cycle</td></tr>
+<tr><td>Per-request adaptation (Test-Time Speculation)</td><td>One, plus a copy per request</td><td>Within a request, then discarded</td><td>Within a request, then discarded</td><td>Training inside every request</td></tr>
+<tr><td>Online training for one model (OSD, Aurora)</td><td>One</td><td>Once traffic arrives, weighted by volume</td><td>Continuously</td><td>One trainer</td></tr>
+<tr><td><b>FleetSpec</b></td><td><b>One</b></td><td><b>Before the first request, then continuously</b></td><td><b>Continuously</b></td><td><b>One trainer, shared by many servers</b></td></tr>
 </tbody></table></div>
-<p>FleetSpec takes the last row. It keeps a single drafter for every adapter, so there is nothing per adapter to train or store, and it keeps training that drafter on traffic the server is already processing, so it follows new adapters and new kinds of work as they arrive. The price is a trainer, which we measure at the end of the post.</p>
 
 <h2 id="method">How FleetSpec works</h2>
 <p>Training a drafter normally requires running the target on a dataset to record what it writes and its hidden states. A server already computes exactly this for every request it answers, so FleetSpec learns from that work instead of repeating it. The figure below shows the whole system, and its numbers follow one request through the server and one update through the trainer.</p>
 
 <figure class="wide">
-  <img class="diagram" src="figures/fig1_system_steps.png" alt="Diagram of FleetSpec: a batch of requests for different adapters, the adapted target passing hidden states to one shared drafter, verification, and a trainer on a second GPU that learns from finished requests and sends new weights back to the server." width="1600" height="760">
-  <figcaption>FleetSpec on one serving GPU and one trainer GPU. (1) Each request in a batch names its own adapter. (2) The target runs with each request’s adapter and exposes hidden states from three layers. (3) One shared drafter, given no adapter identifier, guesses k tokens. (4) The target checks them in one pass. (5) Finished requests and their hidden states go to the trainer, (6) which mixes recent pieces of traffic with older ones drawn equally across adapters, (7) takes a training step and (8) publishes new weights that the server swaps in between two decoding steps.</figcaption>
+  <div class="plot scrollx sys"><svg viewBox="0 0 960 420" role="img" aria-label="FleetSpec in eight numbered steps. On the serving GPU, requests that each name an adapter run through the adapted target, which passes hidden states to one shared drafter; the target checks its guesses in one pass. Finished requests go to a trainer GPU, which captures them, mixes new and older pieces equally across adapters, takes a training step and publishes new weights back to the drafter."><defs><marker id="f5a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--line)"/></marker><marker id="f5b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--live)"/></marker></defs><text x="26" y="44" class="b" >Requests</text><text x="0" y="62" class="m" >each names its adapter</text><rect x="0.5" y="82.5" width="132" height="28" fill="var(--bg)" rx="4" stroke="var(--line)"/><circle cx="16" cy="96.5" r="5" fill="#0155bf"/><text x="30" y="101" class="" >medical</text><rect x="0.5" y="122.5" width="132" height="28" fill="var(--bg)" rx="4" stroke="var(--line)"/><circle cx="16" cy="136.5" r="5" fill="#0387e7"/><text x="30" y="141" class="" >coding</text><rect x="0.5" y="162.5" width="132" height="28" fill="var(--bg)" rx="4" stroke="var(--line)"/><circle cx="16" cy="176.5" r="5" fill="#0b3f86"/><text x="30" y="181" class="" >legal</text><rect x="0.5" y="202.5" width="132" height="28" fill="var(--bg)" rx="4" stroke="var(--line)"/><circle cx="16" cy="216.5" r="5" fill="#0e9972"/><text x="30" y="221" class="" >pirate</text><rect x="0.5" y="242.5" width="132" height="28" fill="var(--bg)" rx="4" stroke="var(--line)"/><circle cx="16" cy="256.5" r="5" fill="#f7a224"/><text x="30" y="261" class="" >French</text><rect x="0.5" y="282.5" width="132" height="28" fill="var(--bg)" rx="4" stroke="var(--line)"/><circle cx="16" cy="296.5" r="5" fill="#ef402c"/><text x="30" y="301" class="" >Chinese</text><text x="0" y="334" class="m" >… 256 adapters</text><circle cx="11" cy="39" r="10.5" fill="var(--ink)"/><text x="11" y="43.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">1</text><path class="wire" d="M136 196H184" marker-end="url(#f5a)"/><rect x="190.5" y="20.5" width="384" height="384" fill="none" rx="6" stroke="var(--line)"/><text x="206" y="44" class="b" >Serving GPU</text><text x="558" y="44" class="m" text-anchor="end">vLLM</text><rect x="206.5" y="62.5" width="166" height="188" fill="none" rx="4" stroke="var(--line)"/><circle cx="206" cy="62" r="10.5" fill="var(--ink)"/><text x="206" y="66.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">2</text><text x="222" y="86" class="b" >Qwen3-8B</text><text x="222" y="103" class="m" >with LoRA adapters</text><rect x="222" y="118" width="72" height="26" fill="var(--soft)" rx="3"/><text x="258" y="135.5" class="m" text-anchor="middle">layer 33</text><rect x="302" y="118" width="9" height="26" fill="#0155bf" rx="2"/><rect x="314" y="118" width="9" height="26" fill="#0387e7" rx="2"/><rect x="326" y="118" width="9" height="26" fill="#0b3f86" rx="2"/><rect x="338" y="118" width="9" height="26" fill="#0e9972" rx="2"/><rect x="350" y="118" width="9" height="26" fill="#ef402c" rx="2"/><rect x="222" y="158" width="72" height="26" fill="var(--soft)" rx="3"/><text x="258" y="175.5" class="m" text-anchor="middle">layer 18</text><rect x="302" y="158" width="9" height="26" fill="#0155bf" rx="2"/><rect x="314" y="158" width="9" height="26" fill="#0387e7" rx="2"/><rect x="326" y="158" width="9" height="26" fill="#0b3f86" rx="2"/><rect x="338" y="158" width="9" height="26" fill="#0e9972" rx="2"/><rect x="350" y="158" width="9" height="26" fill="#ef402c" rx="2"/><rect x="222" y="198" width="72" height="26" fill="var(--soft)" rx="3"/><text x="258" y="215.5" class="m" text-anchor="middle">layer 2</text><rect x="302" y="198" width="9" height="26" fill="#0155bf" rx="2"/><rect x="314" y="198" width="9" height="26" fill="#0387e7" rx="2"/><rect x="326" y="198" width="9" height="26" fill="#0b3f86" rx="2"/><rect x="338" y="198" width="9" height="26" fill="#0e9972" rx="2"/><rect x="350" y="198" width="9" height="26" fill="#ef402c" rx="2"/><text x="258" y="242" class="m" text-anchor="middle">base weights</text><text x="331" y="242" class="m" text-anchor="middle">adapters</text><rect x="424.5" y="100.5" width="134" height="112" fill="var(--ok)" rx="4" stroke="var(--live)" stroke-width="1.5"/><circle cx="424" cy="100" r="10.5" fill="var(--ink)"/><text x="424" y="104.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">3</text><text x="491.5" y="140" class="b" text-anchor="middle">One shared</text><text x="491.5" y="158" class="b" text-anchor="middle">drafter</text><text x="491.5" y="184" class="m" text-anchor="middle">no adapter ID</text><path class="wire" d="M364 131L420 140" marker-end="url(#f5a)"/><path class="wire" d="M364 171L420 158" marker-end="url(#f5a)"/><path class="wire" d="M364 211L420 176" marker-end="url(#f5a)"/><text x="396" y="94" class="m" text-anchor="middle">hidden</text><text x="396" y="108" class="m" text-anchor="middle">states</text><rect x="206.5" y="276.5" width="352" height="112" fill="none" rx="4" stroke="var(--line)"/><circle cx="206" cy="276" r="10.5" fill="var(--ink)"/><text x="206" y="280.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">4</text><text x="222" y="300" class="b" >Check k guesses in one target pass</text><rect x="222" y="314" width="60" height="26" fill="var(--ok)" rx="3"/><text x="252" y="331.5" class="" text-anchor="middle" style="fill:var(--ok-ink)">The</text><rect x="290" y="314" width="60" height="26" fill="var(--ok)" rx="3"/><text x="320" y="331.5" class="" text-anchor="middle" style="fill:var(--ok-ink)">loop</text><rect x="358" y="314" width="60" height="26" fill="var(--ok)" rx="3"/><text x="388" y="331.5" class="" text-anchor="middle" style="fill:var(--ok-ink)">returns</text><rect x="426" y="314" width="60" height="26" fill="var(--no)" rx="3"/><text x="456" y="331.5" class="" text-anchor="middle" style="fill:var(--no-ink)">early</text><rect x="494" y="314" width="50" height="26" fill="var(--ink)" rx="3"/><text x="519" y="331.5" class="b" text-anchor="middle" style="fill:var(--bg)">+1</text><text x="222" y="370" class="m" >3 accepted + 1 from the target: τ = 4 this step</text><path class="wire" d="M289 254V272" marker-end="url(#f5a)"/><path class="wire go" d="M491 216V272" marker-end="url(#f5b)"/><text x="500" y="248" class="m" >k guesses</text><rect x="660.5" y="20.5" width="299" height="384" fill="none" rx="6" stroke="var(--line)"/><text x="676" y="44" class="b" >Trainer GPU</text><text x="944" y="44" class="m" text-anchor="end">separate process</text><circle cx="686" cy="65" r="10.5" fill="var(--ink)"/><text x="686" y="69.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">8</text><text x="704" y="70" class="b" >Publish</text><text x="704" y="88" class="m" >swapped in between steps, ~1 ms</text><rect x="704" y="100" width="26" height="9" fill="var(--live)" rx="2"/><rect x="734" y="100" width="26" height="9" fill="var(--live)" rx="2"/><rect x="764" y="100" width="26" height="9" fill="var(--live)" rx="2"/><rect x="794" y="100" width="26" height="9" fill="var(--live)" rx="2"/><rect x="824" y="100" width="26" height="9" fill="var(--live)" rx="2"/><rect x="854" y="100" width="26" height="9" fill="var(--soft)" rx="2"/><rect x="884" y="100" width="26" height="9" fill="var(--soft)" rx="2"/><rect x="914" y="100" width="26" height="9" fill="var(--soft)" rx="2"/><circle cx="686" cy="147" r="10.5" fill="var(--ink)"/><text x="686" y="151.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">7</text><text x="704" y="152" class="b" >Train</text><text x="704" y="170" class="m" >one AdamW step on the drafter loss</text><polyline fill="none" stroke="var(--live)" stroke-width="2" points="704,182 744,192 784,197 824,200 864,201 934,202"/><circle cx="686" cy="229" r="10.5" fill="var(--ink)"/><text x="686" y="233.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">6</text><text x="704" y="234" class="b" >Replay</text><text x="704" y="252" class="m" >new + older pieces, equal per adapter</text><rect x="704.0" y="264" width="11.5" height="12" fill="#0155bf" rx="2" opacity="1"/><rect x="718.5" y="264" width="11.5" height="12" fill="#0387e7" rx="2" opacity="1"/><rect x="733.0" y="264" width="11.5" height="12" fill="#6f9fd0" rx="2" opacity="1"/><rect x="747.5" y="264" width="11.5" height="12" fill="#0b3f86" rx="2" opacity="1"/><rect x="762.0" y="264" width="11.5" height="12" fill="#0e9972" rx="2" opacity="1"/><rect x="776.5" y="264" width="11.5" height="12" fill="#f7a224" rx="2" opacity="1"/><rect x="791.0" y="264" width="11.5" height="12" fill="#ef402c" rx="2" opacity="1"/><rect x="805.5" y="264" width="11.5" height="12" fill="#e0ab10" rx="2" opacity="1"/><rect x="820.0" y="264" width="11.5" height="12" fill="#0155bf" rx="2" opacity="0.5"/><rect x="834.5" y="264" width="11.5" height="12" fill="#0387e7" rx="2" opacity="0.5"/><rect x="849.0" y="264" width="11.5" height="12" fill="#6f9fd0" rx="2" opacity="0.5"/><rect x="863.5" y="264" width="11.5" height="12" fill="#0b3f86" rx="2" opacity="0.5"/><rect x="878.0" y="264" width="11.5" height="12" fill="#0e9972" rx="2" opacity="0.5"/><rect x="892.5" y="264" width="11.5" height="12" fill="#f7a224" rx="2" opacity="0.5"/><rect x="907.0" y="264" width="11.5" height="12" fill="#ef402c" rx="2" opacity="0.5"/><rect x="921.5" y="264" width="11.5" height="12" fill="#e0ab10" rx="2" opacity="0.5"/><circle cx="686" cy="311" r="10.5" fill="var(--ink)"/><text x="686" y="315.3" text-anchor="middle" class="b" style="fill:var(--bg);font-size:12px">5</text><text x="704" y="316" class="b" >Capture</text><text x="704" y="334" class="m" >tokens and hidden states</text><rect x="704.0" y="346" width="11.5" height="12" fill="#0155bf" rx="2"/><rect x="718.5" y="346" width="11.5" height="12" fill="#0b3f86" rx="2"/><rect x="733.0" y="346" width="11.5" height="12" fill="#ef402c" rx="2"/><rect x="747.5" y="346" width="11.5" height="12" fill="#0387e7" rx="2"/><rect x="762.0" y="346" width="11.5" height="12" fill="#0e9972" rx="2"/><rect x="776.5" y="346" width="11.5" height="12" fill="#e0ab10" rx="2"/><rect x="791.0" y="346" width="11.5" height="12" fill="#6f9fd0" rx="2"/><rect x="805.5" y="346" width="11.5" height="12" fill="#f7a224" rx="2"/><rect x="820.0" y="346" width="11.5" height="12" fill="#0155bf" rx="2"/><rect x="834.5" y="346" width="11.5" height="12" fill="#0b3f86" rx="2"/><rect x="849.0" y="346" width="11.5" height="12" fill="#ef402c" rx="2"/><rect x="863.5" y="346" width="11.5" height="12" fill="#0387e7" rx="2"/><rect x="878.0" y="346" width="11.5" height="12" fill="#0e9972" rx="2"/><rect x="892.5" y="346" width="11.5" height="12" fill="#e0ab10" rx="2"/><rect x="907.0" y="346" width="11.5" height="12" fill="#6f9fd0" rx="2"/><rect x="921.5" y="346" width="11.5" height="12" fill="#f7a224" rx="2"/><path class="wire" d="M948 298V262" marker-end="url(#f5a)"/><path class="wire" d="M948 216V180" marker-end="url(#f5a)"/><path class="wire" d="M948 134V98" marker-end="url(#f5a)"/><path class="wire go" d="M562 354H656" marker-end="url(#f5b)"/><text x="609" y="344" class="m" text-anchor="middle" style="font-size:11px">finished requests</text><path class="wire go" d="M664 92H612V156H562" marker-end="url(#f5b)"/><text x="640" y="84" class="m" text-anchor="middle" style="font-size:11px">new weights</text></svg></div>
+  <figcaption>FleetSpec on one serving GPU and one trainer GPU. Steps 5 to 8, read from the bottom of the trainer up, are what FleetSpec adds to vLLM.</figcaption>
 </figure>
 
 <p>Steps 1 to 4 are ordinary speculative decoding in vLLM. FleetSpec adds steps 5 to 8:</p>
@@ -291,16 +291,16 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
   <li><strong>Training (step 7).</strong> The trainer runs on its own GPU and takes one AdamW step per batch with a small, constant learning rate. Its loss is the one used to train the drafter in the first place, which asks it to predict the target’s next tokens from the target’s hidden states.</li>
   <li><strong>Installation (step 8).</strong> Every few steps the trainer publishes the new weights. The server copies them to the GPU in the background and switches to them between two decoding steps, which takes about 1 ms and requires no restart.</li>
 </ol>
-<p>In the paper’s experiments each batch holds 8 recent and 24 older pieces and the trainer publishes every 16 updates; the plugin’s defaults are 16 and 16, publishing every 8 updates. The table below shows where each step lives in the plugin’s source at commit <a href="https://github.com/devpatelio/livedraft/tree/5db38442e087c279cb466a355f8ada9940b8d4bc"><code>5db3844</code></a>.</p>
+<p>In the paper’s experiments, each batch holds 8 recent and 24 older pieces and the trainer publishes every 16 updates; the plugin’s defaults are 16 and 16, publishing every 8 updates. The table maps each step to the plugin’s source at commit <a href="https://github.com/devpatelio/livedraft/tree/5db38442e087c279cb466a355f8ada9940b8d4bc"><code>5db3844</code></a>.</p>
 <div class="scroll"><table class="prose">
 <thead><tr><th>Step</th><th>Source</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td>5. Capture</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/vllm_plugin.py#L137-L146"><code>vllm_plugin.py</code> L137–146</a>, <a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/capture.py#L47-L70"><code>capture.py</code> L47–70</a></td><td>wraps the drafter’s <code>propose</code> call and copies each request’s tokens and hidden states into a shared-memory ring</td></tr>
+<tr><td>5. Capture</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/vllm_plugin.py#L137-L146"><code>vllm_plugin.py</code> L137–146</a>, <a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/capture.py#L47-L70"><code>capture.py</code> L47–70</a></td><td>Wraps the drafter’s <code>propose</code> call and copies each request’s tokens and hidden states into a shared-memory ring</td></tr>
 <tr><td>6. Replay</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/requests.py#L170-L193"><code>requests.py</code> L170–193</a></td><td><code>Replay.sample</code> picks an adapter uniformly, then one of its stored pieces</td></tr>
-<tr><td>7. Training</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/trainer.py#L116-L135"><code>trainer.py</code> L116–135</a></td><td>combines new and replayed pieces, takes one optimizer step and publishes every few steps</td></tr>
-<tr><td>8. Installation</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/install.py#L79-L118"><code>install.py</code> L79–118</a>, <a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/vllm_plugin.py#L116-L123"><code>vllm_plugin.py</code> L116–123</a></td><td>stages the published weights on a side CUDA stream and commits them before the next engine step</td></tr>
+<tr><td>7. Training</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/trainer.py#L116-L135"><code>trainer.py</code> L116–135</a></td><td>Combines new and replayed pieces, takes one optimizer step and publishes every few steps</td></tr>
+<tr><td>8. Installation</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/install.py#L79-L118"><code>install.py</code> L79–118</a>, <a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/vllm_plugin.py#L116-L123"><code>vllm_plugin.py</code> L116–123</a></td><td>Stages the published weights on a side CUDA stream and commits them before the next engine step</td></tr>
 </tbody></table></div>
-<p>The heart of the trainer is short. Once enough new pieces have arrived, it samples some of them, adds an equal number of replayed pieces and takes a step, publishing the weights every few steps (<code>src/livedraft/trainer.py</code>, lines 125–135):</p>
+<p>The trainer’s main loop, from <code>src/livedraft/trainer.py</code> lines 125–135, waits for enough new pieces, adds an equal number of replayed ones, takes a step and publishes every few steps:</p>
 <pre><code>if len(self.waiting) &lt; self.opts.every:
     return None
 fresh = self.rng.sample(self.waiting, min(self.opts.fresh, len(self.waiting)))
@@ -313,7 +313,7 @@ elif loss is None:
     self._swap_words()  # there may be nothing to learn because the drafter has none of these words
 return loss</code></pre>
 
-<p>The animation below runs the same loop in a simplified form, so that you can see how τ responds when the work changes or when learning is switched off.</p>
+<p>The animation below runs a simplified version of this loop. Switch the work or turn learning off to see how τ responds.</p>
 <figure class="wide" id="simfig">
   <div class="row"><button type="button" id="sim-play">Pause</button><span class="seg" role="group" aria-label="Work" id="sim-work"></span><span class="seg" role="group" aria-label="Speed" id="sim-speed"></span><button type="button" id="sim-learn" aria-pressed="true">Live learning</button><button type="button" id="sim-warm" aria-pressed="true">Pre-warming</button></div>
   <div class="plot scrollx sys" id="sim"></div>
@@ -330,7 +330,7 @@ return loss</code></pre>
   <figcaption>Pre-warming uses the time between an adapter’s registration and its first request to train the shared drafter on the adapter’s practice answers.</figcaption>
 </figure>
 
-<p>On a real server, pre-warming made the four new adapters in our shifting workload 9.8% faster with EAGLE-3 and 2.5% faster with DFlash, on top of live learning. The gain is largest for EAGLE-3 on the new languages, which is where it struggled most.<span class="ref"></span><span class="note">EAGLE-3 can only guess tokens on its list of 32,000. The plugin can also let that list follow the traffic: when a missing token appears often, it takes the place of one that is rarely used. This made the whole stream 2.6% faster on a stock vLLM server.</span> In those runs the practice answers were written in advance. A server that is already saturated would have to write them alongside its users’ requests, which can slow the whole stream by 1–8%, so pre-warming works best when a server has spare capacity.</p>
+<p>On a real server, pre-warming made the four new adapters in our shifting workload 9.8% faster with EAGLE-3 and 2.5% faster with DFlash, on top of live learning. The gain is largest for EAGLE-3 on the new languages, which is where it struggled most.<span class="ref"></span><span class="note">EAGLE-3 can only guess tokens on its list of 32,000. The plugin can also let that list follow the traffic: when a missing token appears often, it takes the place of one that is rarely used. This made the whole stream 2.6% faster on a stock vLLM server.</span> In those runs, the practice answers were written in advance. A server that is already saturated would have to write them alongside its users’ requests, which can slow the whole stream by 1–8%, so pre-warming works best when a server has spare capacity.</p>
 
 <figure>
   <div class="row"><h3 style="margin:0">τ on the four new adapters</h3><span class="seg push" role="group" aria-label="Drafter" id="new-tabs"></span></div>
@@ -341,17 +341,17 @@ return loss</code></pre>
 
 <h3 id="engine">Making the target’s side of each step faster</h3>
 <p>Everything so far improves the drafter. With many adapters, however, the target’s half of each step also slows down, and we changed vLLM in two places to fix it.</p>
-<p><strong>Adapter memory sized by rank.</strong> vLLM reserves a fixed number of adapter slots and sizes every slot for the largest rank the server accepts. Accepting a single rank-256 adapter therefore makes every slot that large, so far fewer adapters fit on the GPU at once and requests wait for a free slot. In our test with 256 adapters, vLLM did best with only 20 slots, and the median request waited 35–48 seconds for its first token. Following S-LoRA, FleetSpec keeps adapter weights in a pool of pages of 16 ranks each, so that an adapter takes memory in proportion to its own rank, and its LoRA kernels skip the work for ranks an adapter does not have (<code>src/livedraft/lora/pages.py</code>; enabled with <code>LIVEDRAFT_LORA_PAGES</code>).</p>
-<p><strong>Adaptive verification with adapters.</strong> Guessing further ahead raises τ, but checking more guesses also makes each step slower, and the best number of guesses depends on how busy the server is. On a busy server, raising DFlash from 3 to 15 guesses per step raised τ by about 32% and cut throughput by about 40%:</p>
+<p><strong>Adapter memory sized by rank.</strong> vLLM reserves a fixed number of adapter slots and sizes every slot for the largest rank the server accepts. Accepting a single rank-256 adapter therefore makes every slot that large, so far fewer adapters fit on the GPU at once and requests wait for a free slot. In our test with 256 adapters, vLLM did best with only 20 slots, and the median request waited 35–48 seconds for its first token. Following S-LoRA, FleetSpec keeps adapter weights in pages of 16 ranks, so each adapter takes memory in proportion to its own rank and the LoRA kernels skip ranks it does not have. The code is in <code>src/livedraft/lora/pages.py</code>, and <code>LIVEDRAFT_LORA_PAGES</code> turns it on.</p>
+<p><strong>Adaptive verification with adapters.</strong> Guessing further ahead raises τ, but checking more guesses also makes each step slower, and the best number of guesses depends on how busy the server is. On a busy server, raising DFlash from 3 to 15 guesses per step raised τ by about 32% and cut throughput by about 40%.</p>
 
 <figure class="wide">
-  <h3>Output tokens per second against τ, as the drafters guess further ahead</h3>
+  <h3>Throughput (tok/s) against τ as the drafters guess further ahead</h3>
   <div class="plot" id="depth"></div>
   <div class="key"><span><i class="dot" style="background:var(--ink)"></i>DFlash</span><span><i class="dot" style="background:var(--live)"></i>EAGLE-3</span><span><i class="dot" style="background:var(--muted);opacity:.4"></i>split B</span><span><i class="bar" style="background:var(--muted)"></i>no drafter</span></div>
   <figcaption>Off-the-shelf drafters on one H100, where k is the number of tokens guessed per step and each point is one served run (splits A and B are the two sets of adapters described in the results). With 64 requests in flight, the deepest DFlash drafts have the highest τ and the lowest throughput, barely above no drafter. With 16 in flight, DFlash does best at k = 7.</figcaption>
 </figure>
 
-<p>vLLM’s adaptive verification addresses this by dropping the guesses least likely to be accepted when the batch is busy, but it refused to run with LoRA. vLLM assigns tokens to adapters on the CPU, and the CPU does not know which tokens the GPU has dropped. We moved that assignment to the GPU and also corrected vLLM’s estimate of how long a step takes, which mistook the cost of large adapters for the cost of tokens (<code>src/livedraft/lora/mapping.py</code> and <code>adaptive.py</code>). We have proposed the GPU-side assignment to vLLM in <a href="https://github.com/vllm-project/vllm/pull/73024">PR #73024</a> (commit <code>c86ad45</code>).</p>
+<p>vLLM’s adaptive verification addresses this by dropping the guesses least likely to be accepted when the batch is busy, but it refused to run with LoRA. vLLM assigns tokens to adapters on the CPU, and the CPU does not know which tokens the GPU has dropped. We moved that assignment to the GPU and corrected vLLM’s estimate of step time, which mistook the cost of large adapters for the cost of tokens. Both changes are in <code>src/livedraft/lora/</code>, and we have proposed the GPU-side assignment to vLLM in <a href="https://github.com/vllm-project/vllm/pull/73024">PR #73024</a> (commit <code>c86ad45</code>).</p>
 
 <h2 id="results">Results on a shifting workload</h2>
 <p>Our main test is one stream of 1,651 requests whose work changes four times, served by Qwen3-8B on one H100 with vLLM 0.33. It starts with short chat to eight public adapters, moves to long math answers and then long code answers from four of those adapters, switches to four new adapters that answer in JSON, Chinese, French and pirate English, and ends with short chat again. We compare three versions of the same drafter: one trained once on the chat traffic, the same drafter kept learning live, and live learning with pre-warming for the four new adapters. The trainer runs on a second GPU.</p>
@@ -370,7 +370,7 @@ return loss</code></pre>
   <figcaption>Measured output of Qwen3-8B in vLLM on one H100 with 16 requests in flight, averaged over three runs and replayed about 45 times faster. The lower chart shows τ over the stream.</figcaption>
 </figure>
 
-<p>On the opening chat the three drafters are tied, since they start from the same weights. Once the long math arrives the live drafter pulls ahead, and it stays ahead through everything that is new to it. Over the whole stream, live learning produces 12% more output tokens per second than training once with EAGLE-3 and 7% more with DFlash, and pre-warming raises this to 16% and 8% by lifting the dip at the four new adapters. Against serving without a drafter, the live drafter delivers 2.65× the throughput with DFlash and 2.20× with EAGLE-3. When chat returns at the end, the live drafter is still about as good at it as the drafter that only ever saw chat, so learning the new work did not make it forget the old.</p>
+<p>The three drafters start tied on chat. Once long math arrives, the live drafter pulls ahead and stays ahead on everything new to it, reaching 2.65× the throughput of serving without a drafter with DFlash and 2.20× with EAGLE-3. Over the whole stream, it beats the drafter trained once by 12% with EAGLE-3 and 7% with DFlash, and pre-warming lifts the dip at the four new adapters to raise this to 16% and 8%. When chat returns, the live drafter is about as good at it as the drafter that only ever saw chat, so learning new work did not erase the old.</p>
 
 <h3>Compared with other ways of training the drafter</h3>
 <p>To check that the gain comes from learning continually and not simply from more training, we simulated the same stream with other ways of training the same drafter. Retraining the drafter at the end of every stage, which is roughly what a team would do by hand, is always one stage behind and trails live learning by 3.8% (DFlash) and 9.4% (EAGLE-3) in τ. Adapting a fresh copy of the drafter inside each request, after Test-Time Speculation, trails it by 3.5% for DFlash, and replacing our loss with our implementation of Aurora’s objective changes τ by less than 0.3%. The strongest reference is a drafter trained before the stream on examples of every kind of work it will contain, which no real server could do. Live learning with pre-warming comes within 0.5% of it for DFlash and exceeds it for EAGLE-3.</p>
@@ -382,7 +382,7 @@ return loss</code></pre>
 </figure>
 
 <h2 id="shared">One drafter is enough for every adapter</h2>
-<p>Would it be better to give every adapter its own drafter? We trained 16 specialist EAGLE-3 drafters, each on the outputs of one public adapter, and one drafter on the outputs of all 16 together, all from the same checkpoint with the same recipe. On new prompts the shared drafter reached 0.9997× the specialists’ τ on average, and no adapter was more than 2.6% worse off with it. The shared drafter does see more data in total than any single specialist, which is the point of sharing: one set of weights can use everything the fleet produces.</p>
+<p>Would it be better to give every adapter its own drafter? We trained 16 specialist EAGLE-3 drafters, each on the outputs of one public adapter, and one drafter on the outputs of all 16 together, all from the same checkpoint with the same recipe. On new prompts, the shared drafter reached 0.9997× the specialists’ τ on average, and no adapter was more than 2.6% worse off with it. The shared drafter does see more data in total than any single specialist, which is the point of sharing: one set of weights can use everything the fleet produces.</p>
 <figure>
   <h3>τ for each adapter with a specialist and with one shared drafter</h3>
   <div class="plot" id="share"></div>
@@ -396,7 +396,7 @@ return loss</code></pre>
   <div class="key"><span><i style="background:var(--once)"></i>one live drafter per adapter</span><span><i style="background:var(--live)"></i>one shared live drafter</span></div>
   <figcaption>Simulated with equal total training. The changing fleet adds and replaces adapters over time (mean of two seeds, rarest adapter excluded), and the shifting workload is the stream from the previous section. Both views share one scale.</figcaption>
 </figure>
-<p>Sharing works only if the drafter learns from the adapted model. For eight adapters we trained two copies of EAGLE-3 on the same prompts with the same recipe, one on the outputs of the model with the adapter on and one on the outputs of the base model. The copy taught by the adapted model was better on all eight adapters, by 20% on average, and with the adapter turned off the result reversed on all eight. A drafter learns to imitate whichever model taught it, which is why FleetSpec trains on the traffic the adapted models actually produce.</p>
+<p>Sharing works only if the drafter learns from the adapted model. For eight adapters, we trained two copies of EAGLE-3 on the same prompts with the same recipe, one on the outputs of the model with the adapter on and one on the outputs of the base model. The copy taught by the adapted model was better on all eight adapters, by 20% on average, and with the adapter turned off the result reversed on all eight. A drafter learns to imitate whichever model taught it, which is why FleetSpec trains on the traffic the adapted models actually produce.</p>
 <figure>
   <div class="row"><h3 style="margin:0">τ with two different teachers</h3><span class="seg push" role="group" aria-label="Adapter" id="teach-tabs"></span></div>
   <div class="plot" id="teach"></div>
@@ -407,9 +407,9 @@ return loss</code></pre>
 <h2 id="unseen">New adapters and new kinds of work</h2>
 <p>The shifting workload mixes two kinds of change, new adapters and new kinds of work, and they affect a drafter very differently. We tested each one separately.</p>
 <h3>New adapters on a busy server</h3>
-<p>For this test we split our 16 public adapters into two halves of eight. The drafter is trained once on traffic from the first half and then serves a stream of about 4,000 short requests in which the second half gradually takes over, rising from about 40% of the requests at the start to more than 80% at the end. We ran it twice with the halves swapped (split A and split B), at 16 and 64 requests in flight.</p>
+<p>For this test, we split our 16 public adapters into two halves of eight. The drafter is trained once on traffic from the first half and then serves a stream of about 4,000 short requests in which the second half gradually takes over, rising from about 40% of the requests at the start to more than 80% at the end. We ran it twice with the halves swapped (split A and split B), at 16 and 64 requests in flight.</p>
 <figure class="wide">
-  <div class="row"><h3 style="margin:0">Output tokens per second on one H100</h3><span class="seg push" role="group" aria-label="Load" id="full-tabs"></span></div>
+  <div class="row"><h3 style="margin:0">Throughput (tok/s) on one H100</h3><span class="seg push" role="group" aria-label="Load" id="full-tabs"></span></div>
   <div class="cols" id="full"></div>
   <div class="key"><span><i style="background:var(--plain)"></i>Off the shelf</span><span><i style="background:var(--once)"></i>Trained once, on the first eight adapters</span><span><i style="background:var(--live)"></i>Live</span><span><i style="background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)"></i>No drafter</span></div>
   <figcaption>The server is kept full with 64 or 16 requests in flight, and percentages compare live with trained once. EAGLE-3 bars average two runs and DFlash bars are single runs; we measured no drafter only at 64 requests in flight. Both loads share one scale.</figcaption>
@@ -433,16 +433,16 @@ return loss</code></pre>
 <h2 id="many">Serving 256 adapters on one GPU</h2>
 <p>To test the changes to vLLM, we sent long-tail traffic to 256 adapter names on one H100: 51 adapters of rank 8 to 64 repeated under new names, plus five public adapters of rank 128 or 256 that receive 3% of the requests. Every request is a math problem answered with reasoning in up to 4,096 tokens, and both servers use the same live DFlash drafter and the same trainer.</p>
 <div class="scroll"><table>
-<thead><tr><th></th><th>vLLM + live drafter</th><th>FleetSpec + live drafter</th><th>Ratio</th></tr></thead>
+<thead><tr><th>Metric</th><th>vLLM + live drafter</th><th>FleetSpec + live drafter</th><th>Ratio</th></tr></thead>
 <tbody>
-<tr><td>Output tokens/s, 3% of requests on ranks 128–256</td><td>3,335</td><td>8,423</td><td><b>2.5×</b></td></tr>
-<tr><td>Output tokens/s, no adapter above rank 64</td><td>5,984</td><td>9,137</td><td><b>1.5×</b></td></tr>
-<tr><td>Highest request rate it keeps up with</td><td>2 per second</td><td>6 per second</td><td><b>3×</b></td></tr>
-<tr><td>Median wait for the first token of a short request at 6 per second</td><td>22.5 s</td><td>0.09 s</td><td></td></tr>
+<tr><td>Throughput (tok/s), 3% of requests on ranks 128–256</td><td>3,335</td><td>8,423</td><td><b>2.5×</b></td></tr>
+<tr><td>Throughput (tok/s), no adapter above rank 64</td><td>5,984</td><td>9,137</td><td><b>1.5×</b></td></tr>
+<tr><td>Highest sustained request rate</td><td>2 req/s</td><td>6 req/s</td><td><b>3×</b></td></tr>
+<tr><td>Median time to first token, short requests at 6 req/s</td><td>22.5 s</td><td>0.09 s</td><td></td></tr>
 </tbody></table></div>
-<p>The gap is largest when a few high-rank adapters are present, because those are what force vLLM to make every slot large, but our server is still 1.5× faster when no adapter exceeds rank 64. Live learning adds 9–14% on either server, so the two improvements combine: against vLLM with a drafter trained once, FleetSpec with live learning delivers 2.9× the throughput. The changes do not alter outputs beyond near-ties: 0.39% of greedy tokens differ from plain vLLM’s top choice, against 0.43% for vLLM with the same drafter.</p>
+<p>The gap is largest when a few high-rank adapters are present, because those are what force vLLM to make every slot large, but our server is still 1.5× faster when no adapter exceeds rank 64. Live learning adds 9–14% on either server, so the two improvements combine, and FleetSpec with live learning delivers 2.9× the throughput of vLLM with a drafter trained once. The changes do not alter outputs beyond near-ties: 0.39% of greedy tokens differ from plain vLLM’s top choice, against 0.43% for vLLM with the same drafter.</p>
 <figure>
-  <h3>Seconds until the first token of a short request</h3>
+  <h3>Time to first token of a short request (s)</h3>
   <div class="bars" id="many-bars"></div>
   <div class="key"><span><i style="background:var(--once)"></i>vLLM + live drafter</span><span><i style="background:var(--live)"></i>FleetSpec + live drafter</span></div>
   <figcaption>Requests arrive at random; 30% of them ask for long answers and 3% use the large adapters. DFlash, median of two runs of three minutes each, on one linear scale.</figcaption>
@@ -454,11 +454,11 @@ return loss</code></pre>
   <h3>Gain per server over training once</h3>
   <div class="bars" id="scale"></div>
   <div class="key"><span><i style="background:var(--live)"></i>EAGLE-3</span><span><i style="background:var(--plain)"></i>DFlash</span></div>
-  <figcaption>Output tokens per second, with one trainer GPU shared by all servers.</figcaption>
+  <figcaption>Throughput gain per server, with one trainer GPU shared by all servers.</figcaption>
 </figure>
 <p>Counting the trainer’s GPU changes the picture. Eight GPUs used as seven live servers and a dedicated trainer deliver 4.9% (EAGLE-3) and 8.8% (DFlash) less than eight servers with drafters trained once, because the eighth GPU is worth more as a server than as a trainer. When the trainer instead shares one of the eight servers’ GPUs, live EAGLE-3 delivers about 7% more than eight trained-once servers with our faster trainer (4.6% with the paper’s original trainer), while live DFlash matches them. On a single server that is already fully busy, a trainer on the same GPU slows it down, so we do not recommend live learning there.</p>
 <figure>
-  <h3>Total output tokens per second of eight GPUs, relative to eight servers trained once</h3>
+  <h3>Total throughput of eight GPUs, relative to eight servers trained once</h3>
   <div class="plot" id="eight"></div>
   <div class="key"><span><i style="background:var(--live)"></i>EAGLE-3</span><span><i style="background:var(--plain)"></i>DFlash</span></div>
   <figcaption>Each server has its own shifting workload with 16 requests in flight. A trainer on a GPU of its own costs the fleet a whole server; a trainer sharing one server’s GPU does not.</figcaption>
@@ -477,16 +477,16 @@ LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
 <i># a trainer, on another GPU</i>
 CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 </div>
-<p>The rank-sized adapter memory is a separate option, <code>LIVEDRAFT_LORA_PAGES</code>, that works with or without live learning; the <a href="https://github.com/devpatelio/livedraft">README</a> explains how to use it. On a stock vLLM server the plugin’s gains also show up as lower latency. With requests arriving at random, live learning cut the average time per request by 10–34% for EAGLE-3 and 5–18% for DFlash, more as the load grew:</p>
+<p>The rank-sized adapter memory, <code>LIVEDRAFT_LORA_PAGES</code>, works with or without live learning. On a stock vLLM server with requests arriving at random, live learning cut the average time per request by 10–34% for EAGLE-3 and 5–18% for DFlash, more as the load grew:</p>
 
 <figure>
   <div class="row"><h3 style="margin:0">Average seconds per request</h3><span class="seg push" role="group" aria-label="Drafter" id="lat-tabs"></span></div>
   <div class="bars" id="lat"></div>
   <div class="key"><span><i style="background:var(--once)"></i>Trained once</span><span><i style="background:var(--live)"></i>Live</span></div>
-  <figcaption>One H100 with requests arriving at random; the load is the number of output tokens they ask for per second. Shifting workload, mean of two runs. Both drafters share one scale.</figcaption>
+  <figcaption>One H100 with requests arriving at random; the load is the output tok/s they ask for. Shifting workload, mean of two runs. Both drafters share one scale.</figcaption>
 </figure>
 
-<p>With 64 requests always running, live learning also raised throughput whether the model decoded greedily or sampled:</p>
+<p>With 64 requests always running, live learning raised throughput with greedy decoding and with sampling:</p>
 <div class="scroll"><table>
 <thead><tr><th>Drafter</th><th>Trained once (tok/s)</th><th>Live (tok/s)</th><th>Gain</th><th>Gain at temperature 0.7</th><th>Gain at temperature 1.0</th></tr></thead>
 <tbody>
@@ -520,7 +520,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 <pre id="bib">@article{patel2026fleetspec,
   title   = {FleetSpec: One Continually Trained Drafter for
              Fast Multi-LoRA Speculative Decoding},
-  author  = {Patel, Dev and Dixit, Prithvi and Gajare, Neel and
+  author  = {Patel, Dev and Gajare, Neel and Dixit, Prithvi and
              Pham, Tyler and Bali, Dev},
   journal = {UC Berkeley},
   year    = {2026},
@@ -528,7 +528,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 }</pre>
 </div>
 
-<footer>By Dev Patel, Prithvi Dixit, Neel Gajare, Tyler Pham and Dev Bali at UC Berkeley. Read the <a href="fleetspec_main.pdf">paper</a>, or get the <a href="https://github.com/devpatelio/livedraft">code and data</a>. We have also proposed adaptive verification with LoRA adapters to vLLM in <a href="https://github.com/vllm-project/vllm/pull/73024">PR #73024</a>.</footer>
+<footer>By Dev Patel, Neel Gajare, Prithvi Dixit, Tyler Pham and Dev Bali at UC Berkeley. Read the <a href="fleetspec_main.pdf">paper</a>, or get the <a href="https://github.com/devpatelio/livedraft">code and data</a>. We have also proposed adaptive verification with LoRA adapters to vLLM in <a href="https://github.com/vllm-project/vllm/pull/73024">PR #73024</a>.</footer>
 </article>
 <div id="tip" role="tooltip" hidden></div>
 
@@ -1062,14 +1062,14 @@ function depthChart(W) {
   const L = 64, R = 12, x0 = 2.1, x1 = 3.4;
   const fmt = n => n.toLocaleString("en-US");
   const overlap = (a, b) => a.x < b.x + b.w + 12 && a.x + a.w + 12 > b.x && a.y < b.y + b.h + 6 && a.y + a.h + 6 > b.y;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="As DFlash guesses further ahead, tokens per step rises while tokens per second falls: at 64 requests from 5,745 at depth 3 to 3,420 at depth 15, close to 3,175 with no drafter.">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="As DFlash guesses further ahead, τ rises while throughput falls: at 64 requests from 5,745 at depth 3 to 3,420 at depth 15, close to 3,175 with no drafter.">`;
   [[64, 2800, 6200, 1000], [16, 2300, 3000, 200]].forEach(([c, lo, hi, step], k) => {
     const ox = two ? k * (pw + gap) : 0, oy = two ? 0 : k * (panel + 20);
     const T = oy + head, B = T + plot, sp = D.depth[c], taken = [];
     const x = v => ox + L + (v - x0) / (x1 - x0) * (pw - L - R);
     const y = v => B - (v - lo) / (hi - lo) * (B - T);
     s += `<text class="s" x="${ox}" y="${oy + 16}">${c} requests at a time</text>`;
-    s += `<text class="m" x="${ox}" y="${oy + 34}">tokens per second</text>`;
+    s += `<text class="m" x="${ox}" y="${oy + 34}">tok/s</text>`;
     s += `<line x1="${ox + L}" x2="${ox + L}" y1="${T}" y2="${B}" stroke="var(--line)"/>`;
     s += `<line x1="${ox + L}" x2="${ox + pw - R}" y1="${B}" y2="${B}" stroke="var(--line)"/>`;
     for (let v = Math.ceil(lo / step) * step; v < hi; v += step) {
@@ -1096,7 +1096,7 @@ function depthChart(W) {
         const p = sp[h][d];
         s += `<polyline points="${p.map(([, t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--${color})" stroke-width="${faint ? 1.2 : 1.8}" stroke-linejoin="round" ${faint ? 'stroke-dasharray="5 4" opacity=".45"' : ""}/>`;
         for (const [kk, t, v] of p) {
-          const cx = x(t).toFixed(1), cy = y(v).toFixed(1), tip = `${d}, k = ${kk}, split ${h}: ${t.toFixed(2)} tokens per step, ${fmt(v)} tokens/s`;
+          const cx = x(t).toFixed(1), cy = y(v).toFixed(1), tip = `${d}, k = ${kk}, split ${h}: ${t.toFixed(2)} tokens per step, ${fmt(v)} tok/s`;
           s += faint
             ? `<circle cx="${cx}" cy="${cy}" r="3.2" fill="var(--bg)" stroke="var(--${color})" stroke-width="1.3" opacity=".55" data-tip="${tip}"/>`
             : `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--${color})" stroke="var(--bg)" stroke-width="1.5" data-tip="${tip}"/>`;
@@ -1126,7 +1126,7 @@ function depthChart(W) {
     }
     const dk = sp.A.DFlash, a = dk[0], bpt = dk[dk.length - 1];
     s += c === 64
-      ? `<text class="s" x="${ox + pw - R}" y="${oy + 16}" text-anchor="end">DFlash, k = 3 → 15</text><text class="m" x="${ox + pw - R}" y="${oy + 34}" text-anchor="end">τ +${Math.round(100 * (bpt[1] / a[1] - 1))}%, tokens/s −${Math.round(100 * (1 - bpt[2] / a[2]))}%</text>`
+      ? `<text class="s" x="${ox + pw - R}" y="${oy + 16}" text-anchor="end">DFlash, k = 3 → 15</text><text class="m" x="${ox + pw - R}" y="${oy + 34}" text-anchor="end">τ +${Math.round(100 * (bpt[1] / a[1] - 1))}%, tok/s −${Math.round(100 * (1 - bpt[2] / a[2]))}%</text>`
       : `<text class="s" x="${ox + pw - R}" y="${oy + 16}" text-anchor="end">DFlash peaks at k = 7</text>`;
   });
   return s + "</svg>";
@@ -1200,7 +1200,7 @@ drawAlternatives();
 
 function drawLatency(d) {
   const rows = D.latency[d], max = Math.max(...Object.values(D.latency).flat().map(r => r.once));
-  $("lat").innerHTML = rows.map((r, i) => label(["Light load", "Busy", "Overloaded"][i], `${r.load.toLocaleString("en-US")} tokens/s`) + `<div class="pair">`
+  $("lat").innerHTML = rows.map((r, i) => label(["Light load", "Busy", "Overloaded"][i], `${r.load.toLocaleString("en-US")} tok/s`) + `<div class="pair">`
     + bar("once", r.once, max, r.once.toFixed(1) + " s") + bar("live", r.live, max, `<b>${r.live.toFixed(1)} s</b> (−${Math.round(100 * (1 - r.live / r.once))}%)`) + "</div>").join("<hr>");
 }
 tabs("lat-tabs", Object.keys(D.latency).map(k => [k, k]), drawLatency);
@@ -1228,7 +1228,7 @@ drawLiveSharing("all");
 $("scale").innerHTML = D.scaling["EAGLE-3"].map(([n, e], i) => label(n === 1 ? "1 server" : n + " servers", "") + `<div class="pair">`
   + bar("live", e, 11, `<b>+${e.toFixed(1)}%</b>`) + bar("", D.scaling.DFlash[i][1], 11, `+${D.scaling.DFlash[i][1].toFixed(1)}%`) + "</div>").join("");
 
-$("many-bars").innerHTML = D.many.map(([q, before, after]) => label(`${q} requests/s`, "") + `<div class="pair">`
+$("many-bars").innerHTML = D.many.map(([q, before, after]) => label(`${q} req/s`, "") + `<div class="pair">`
   + bar("once", before, 24, (before < 1 ? before.toFixed(2) : before.toFixed(1)) + " s") + bar("live", after, 24, `<b>${after.toFixed(2)} s</b>`) + "</div>").join("");
 
 // ---- Contents
