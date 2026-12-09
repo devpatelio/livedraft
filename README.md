@@ -96,6 +96,8 @@ the chat. The trainer has a second GPU, which the numbers do not count.
   interactive charts
 - **Data:** [CSV tables](fleetspec/data) of the results, and the [measurements](fleetspec/code/figure-inputs.json.gz) the
   figures are drawn from
+- **Upstream:** [vLLM PR #73024](https://github.com/vllm-project/vllm/pull/73024) (open) lets vLLM's adaptive verification run with LoRA adapters, one of the
+  serving changes in the paper
 - **Figures:** [images](fleetspec/figures) and the [code](fleetspec/code/figures.py) that draws all but the last. To redraw them, run
   `python fleetspec/code/figures.py`, which needs numpy and matplotlib.
 
