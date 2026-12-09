@@ -265,7 +265,7 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
   <figcaption>Pre-warming uses the time between an adapter’s upload and its first request.</figcaption>
 </figure>
 
-<p>In our served runs, pre-warming made new adapters <strong>9.8% faster</strong> with EAGLE-3 and 2.5% with DFlash, on top of live learning. EAGLE-3 gains most on languages, exactly where it was weakest.<span class="ref"></span><span class="note">EAGLE-3 can only guess from a list of 32,000 tokens, which covers just 42% of what our Chinese adapter says. Pre-warming also gives it 8,192 more.</span></p>
+<p>In our served runs, pre-warming made new adapters <strong>9.8% faster</strong> with EAGLE-3 and 2.5% with DFlash, on top of live learning. EAGLE-3 gains most on languages, exactly where it was weakest.<span class="ref"></span><span class="note">EAGLE-3 can only guess from a list of 32,000 tokens, which covers just 42% of what our Chinese adapter says. Pre-warming also gives it 8,192 more. The plugin instead swaps out words nobody uses for ones the traffic needs, all the time, which makes the whole stream 2.6% faster.</span></p>
 
 <figure>
   <div class="row"><h3 style="margin:0">Tokens per step on new adapters</h3><span class="seg push" role="group" aria-label="Drafter" id="new-tabs"></span></div>
@@ -435,7 +435,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 <ul>
   <li><strong>Setup.</strong> Qwen3-8B on H100 GPUs with vLLM 0.33 and LoRA settings we tuned for many adapters. The stream of changing work is 1,651 requests across 12 adapters.</li>
   <li><strong>Baseline.</strong> “Trained once” is the public drafter trained further on chat from the same adapters.</li>
-  <li><strong>Pre-warming.</strong> The four new adapters are registered when the stream starts. Both live arms in the race use the same trainer, a faster one than in the paper’s first served runs, which gained 11.7% and 5.7% without pre-warming. Pre-warming runs in our research server and is not in the plugin yet.</li>
+  <li><strong>Pre-warming.</strong> The four new adapters are registered when the stream starts. Both live arms in the race use the same trainer, a faster one than in the paper’s first served runs, which gained 11.7% and 5.7% without pre-warming. The practice answers were written before the stream began, and the time that took is not counted. If a busy server writes them, the new adapters still get faster but the whole stream gets 3% slower, so it is best done when the server is idle.</li>
   <li><strong>Unseen adapters at full load.</strong> Our research server, as in the paper. The 16 adapters are split in two halves, the drafter is trained once on one half’s traffic, and the stream then shifts to the other half. Draft depth is 3 at 64 requests; at 16 it is 5 for EAGLE-3 and 7 for DFlash.</li>
   <li><strong>Timed on a real server:</strong> the request timeline, the step times, the race, the speed of new adapters, unseen adapters at full load, the seconds per request, the table, the draft depths and everything about many servers.</li>
   <li><strong>Simulated:</strong> tokens per step on new adapters, the alternatives, the long answers and the shared and per-adapter live drafters. These replay real model outputs and count exactly which guesses would have been accepted. The guesses in Figure 2 come from the same simulator.</li>

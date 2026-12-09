@@ -10,6 +10,7 @@ import logging
 import threading
 import time
 
+import numpy as np
 import torch
 import torch.nn as nn
 
@@ -50,6 +51,11 @@ class Installer:
         for (view, _), (name, _, _) in zip(self.views, slots.layout):
             if not torch.equal(view.cpu().bfloat16(), checkpoint[name].cpu().bfloat16()):
                 raise RuntimeError(f"vLLM's drafter holds something else where {name} should be")
+        self.words = None
+        if slots.words is not None:
+            self.words = getattr(drafter, "draft_id_to_target_id", None)
+            if self.words is None or self.words.shape != slots.words[0].shape:
+                raise RuntimeError("vLLM's drafter does not keep its vocabulary where livedraft expects it")
         self.device = self.views[0][0].device
         self.cuda = self.device.type == "cuda"
         self.staging = torch.empty(slots.size, dtype=torch.bfloat16, device=self.device)
@@ -88,6 +94,8 @@ class Installer:
                 time.sleep(0.004)  # leave the bus to the engine
             else:
                 self.staging[i : i + CHUNK].copy_(src[i : i + CHUNK])
+        if self.words is not None:
+            self.offsets = torch.from_numpy(self.slots.words[v % 2] - np.arange(len(self.words))).to(self.device)
         if not self.slots.intact(v):
             return False
         self.ready = v
@@ -100,6 +108,8 @@ class Installer:
             return None
         for view, off in self.views:
             view.copy_(self.staging[off : off + view.numel()].view_as(view), non_blocking=True)
+        if self.words is not None:
+            self.words.copy_(self.offsets)  # vLLM keeps word minus row
         self._refresh()
         if self.cuda:
             self._committed = torch.cuda.Event()

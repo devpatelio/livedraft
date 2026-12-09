@@ -2,7 +2,8 @@
 
 A block at position s is [token s, mask x k] at positions s..s+k. It attends to the target's hidden states at positions
 below s and to itself in both directions, and predicts tokens s+1..s+k at once. Trained with cross-entropy on up to
-`blocks` random blocks per example, later positions weighted down by exp(-i / gamma).
+`blocks` random blocks per example. A draft only counts if those before it are accepted, so each position is weighted by the
+drafter's own estimate of the chance of that.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .common import MLP, Batch, Example, Plan, RMSNorm, apply_rope, inv_freq, pad
+from .common import MLP, Batch, Example, Plan, RMSNorm, apply_rope, inv_freq, pad, target_tensor
 
 
 class _Attention(nn.Module):
@@ -36,7 +37,7 @@ class _Layer(nn.Module):
 
 
 class DFlash(nn.Module):
-    blocks, gamma = 32, 4.0
+    blocks = 32
 
     def __init__(self, cfg: dict, aux_layers: int, k: int, mask_token: int):
         super().__init__()
@@ -53,7 +54,6 @@ class DFlash(nn.Module):
 
     @classmethod
     def from_checkpoint(cls, path, target_dir, k, device):
-        from safetensors import safe_open
         from safetensors.torch import load_file
 
         conf = json.loads((Path(path) / "config.json").read_text())
@@ -64,15 +64,8 @@ class DFlash(nn.Module):
         m.inv_freq.copy_(inv_freq(m.D, conf["rope_theta"]))
         m.load_state_dict(sd)
         m = m.to(device).float()
-        index = Path(target_dir) / "model.safetensors.index.json"
-        files = json.loads(index.read_text())["weight_map"] if index.exists() else {}
-
-        def get(name):
-            with safe_open(str(Path(target_dir) / files.get(name, "model.safetensors")), "pt") as f:
-                return f.get_tensor(name).bfloat16().to(device) if name in f.keys() else None
-
-        embed, head = get("model.embed_tokens.weight"), get("lm_head.weight")
-        m.set_target(embed, embed if head is None else head)
+        embed, head = target_tensor(target_dir, "model.embed_tokens.weight").to(device), target_tensor(target_dir, "lm_head.weight")
+        m.set_target(embed, embed if head is None else head.to(device))
         return m
 
     def set_target(self, embed, unembed):
@@ -128,6 +121,8 @@ class DFlash(nn.Module):
         end = b.id_len[:, None, None]
         ids = b.ids[b.id_start[:, None, None] + torch.minimum(want, end - 1)]
         ok = (want < end) & real[:, :, None]
-        weight = torch.exp(-torch.arange(self.k, device=dev) / self.gamma).expand(n, M, self.k)[ok]
         ce = F.cross_entropy(F.linear(x[ok].to(self.unembed.dtype), self.unembed).float(), ids[ok], reduction="none")
+        logp = torch.zeros(ok.shape, device=dev)
+        logp[ok] = -ce.detach()
+        weight = (logp.cumsum(-1) - logp).exp()[ok]
         return (ce * weight).sum(), float(weight.sum())

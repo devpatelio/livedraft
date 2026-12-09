@@ -19,9 +19,9 @@ def server(root, width=96):
     return s, Capture(s.ring)
 
 
-def serve(cap, rid, adapter, n=80, prompt=6, width=96):
+def serve(cap, rid, adapter, n=80, prompt=6, width=96, odd=False):
     """A 'target model' whose output counts up by 2 and whose hidden states show the current token."""
-    ids = np.arange(n) * 2 % 40
+    ids = np.arange(n) * 2 % 40 + odd
     emb = torch.randn(50, width // 2, generator=torch.Generator().manual_seed(1)).bfloat16()
     aux = lambda t: [emb[t], emb[t] * 0.5]
     cap.start(rid, prompt, adapter)

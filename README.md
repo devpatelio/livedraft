@@ -22,7 +22,8 @@ token, so a bad draft costs time, never correctness.
 1. **Capture.** The target model has already computed the hidden states a drafter learns from. The server copies them, with
    the tokens, into shared memory, so the trainer never has to run the target model.
 2. **Train.** The trainer cuts the traffic into 128-token pieces. Each step learns from 16 new pieces and 16 older ones,
-   drawn equally from all adapters so that none is forgotten.
+   drawn equally from all adapters so that none is forgotten. An EAGLE-3 drafter only knows some of the model's words; it
+   learns the ones your traffic needs in place of ones nobody uses.
 3. **Publish.** Every 8 steps the trainer writes the new weights to shared memory.
 4. **Swap.** Each server brings them to its GPU in the background and puts them in place between two decode steps.
 
@@ -43,6 +44,9 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft
 # 3. Whenever you like: save what it has learned as an ordinary drafter checkpoint
 livedraft export --dir /dev/shm/livedraft my-drafter
 ```
+
+Adding adapters to a quiet server? While `livedraft practice --only-new` runs, every adapter you load answers made-up
+questions, so the drafter knows it before its first request. On a busy server this slows other requests down.
 
 Start more servers with the same `LIVEDRAFT_DIR` and they all teach, and all use, the same drafter. Servers and trainer can
 be started, stopped and restarted in any order; the newest weights stay in shared memory.

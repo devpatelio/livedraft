@@ -21,7 +21,7 @@ from .capture import Capture
 from .cuda import pin
 from .install import Installer
 from .server import ServerDir
-from .weights import WeightSlots, load_checkpoint
+from .weights import WeightSlots, load_checkpoint, load_words
 
 log = logging.getLogger("vllm.livedraft")  # under vLLM's logger, so it shows up in the server's output
 SUPPORTED = "0.33."
@@ -77,7 +77,7 @@ def attach_to_worker(worker, root: str) -> None:
     checkpoint = load_checkpoint(drafter_dir)
     fc = checkpoint["fc.weight"]
     attach(
-        runner, Path(root), drafter=spec.draft_model_config.model, checkpoint=checkpoint, width=fc.shape[1],
+        runner, Path(root), drafter=spec.draft_model_config.model, checkpoint=checkpoint, words=load_words(drafter_dir), width=fc.shape[1],
         every=int(os.environ.get("LIVEDRAFT_SAMPLE", "1")), ring_gb=float(os.environ.get("LIVEDRAFT_RING_GB", "4")),
         meta=dict(method=spec.method, k=spec.num_speculative_tokens, drafter_dir=drafter_dir, target_dir=target_dir),
     )
@@ -91,8 +91,8 @@ def local_dir(model: str, revision: str | None) -> str:
     return snapshot_download(model, revision=revision, allow_patterns=["*.safetensors", "*.json"])
 
 
-def attach(runner, root: Path, *, drafter: str, checkpoint: dict, width: int, meta: dict, every: int = 1, ring_gb: float = 4.0, poll: float = 0.1):
-    slots = WeightSlots.create(root / "weights", checkpoint, drafter=drafter)
+def attach(runner, root: Path, *, drafter: str, checkpoint: dict, width: int, meta: dict, words=None, every: int = 1, ring_gb: float = 4.0, poll: float = 0.1):
+    slots = WeightSlots.create(root / "weights", checkpoint, drafter=drafter, words=words)
     installer = Installer(runner.speculator.model, slots, checkpoint)
     server = ServerDir.create(root, rows=int(ring_gb * 2**30) // (width * 2), width=width, **meta)
     pin(server.ring.feats)

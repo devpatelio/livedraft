@@ -75,11 +75,13 @@ def dflash_slow(m, ex, starts):
             x = x + t.o_proj(out)
             x = x + l.mlp(l.post_attention_layernorm(x))
         x = m.norm(x)[1:]
+        w = 1.0  # the chance that all drafts so far are accepted
         for i in range(k):
             if s + 1 + i < L:
-                w = math.exp(-i / m.gamma)
-                tot = tot + w * F.cross_entropy(x[i:i + 1] @ m.unembed.T, ids[s + 1 + i][None])
+                ce = F.cross_entropy(x[i:i + 1] @ m.unembed.T, ids[s + 1 + i][None])
+                tot = tot + w * ce
                 n += w
+                w *= math.exp(-ce.item())
     return tot, n
 
 

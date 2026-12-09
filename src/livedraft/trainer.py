@@ -18,6 +18,7 @@ from .drafters.common import Example, collate
 from .requests import Assembler, Piece, Pool, Replay
 from .ring import FINISH, ROWS, START, Ring
 from .server import ready_servers
+from .vocab import Vocabulary, predictor
 from .weights import WeightSlots
 
 log = logging.getLogger("livedraft")
@@ -31,6 +32,7 @@ class Options:
     publish: int = 8  # publish new weights every so many steps
     piece: int = 128  # output tokens per piece
     lr: float = 3e-5
+    words: int = 8192  # EAGLE-3: words to swap into its vocabulary per update, at most; 0 leaves it as it is
     memory_gb: float = 32.0  # CPU memory for captured traffic
     max_rows: int = 20000  # context tokens per backward pass; lower it if the trainer runs out of GPU memory
     seed: int = 0
@@ -42,6 +44,11 @@ class Trainer:
         self.params = model.trainable()
         for name, w in slots.read().items():
             self.params[name].data.copy_(w)
+        self.vocab = self._predict = None
+        if slots.words is not None:
+            model.set_vocab_map(slots.read_words())
+            if opts.words and model.target_head is not None:
+                self.vocab = Vocabulary(model.words.tolist(), len(model.target_to_draft))
         self.width = model.fc.in_features
         self.lookahead = model.lookahead
         self.replay, self.rng, self.np_rng = Replay(opts.seed), random.Random(opts.seed), np.random.default_rng(opts.seed)
@@ -113,14 +120,27 @@ class Trainer:
             self.pieces += 1
             self.replay.add([p])
             self.waiting.append(p)
+            if self.vocab is not None:
+                self.vocab.see(p.req.tokens(p.req.prompt + p.end)[p.req.prompt + p.start :])
         if len(self.waiting) < self.opts.every:
             return None
         fresh = self.rng.sample(self.waiting, min(self.opts.fresh, len(self.waiting)))
         self.waiting = []
         loss = self.train(fresh + self.replay.sample(self.opts.replay))
         if loss is not None and self.steps % self.opts.publish == 0:
-            self.slots.publish(self.params)
+            self.slots.publish(self.params, None if self.vocab is None else self.vocab.words)
+            self._swap_words()  # after publishing, so that new rows are trained before anyone drafts with them
+        elif loss is None:
+            self._swap_words()  # there may be nothing to learn because the drafter has none of these words
         return loss
+
+    def _swap_words(self) -> None:
+        pairs = self.vocab.update(self.opts.words) if self.vocab is not None else []
+        if pairs:
+            if self._predict is None:
+                self._predict = predictor(self.model.target_head, self.model.lm_head.weight, self.model.words)
+            self.model.swap(pairs, self._predict(torch.tensor([w for _, w in pairs])), self.opt)
+            log.info("%d words joined the drafter's vocabulary", len(pairs))
 
     def train(self, pieces: list[Piece]) -> float | None:
         self.opt.zero_grad(set_to_none=True)

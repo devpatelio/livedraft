@@ -15,7 +15,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .common import MLP, Batch, Example, Plan, RMSNorm, apply_rope, inv_freq, pad
+from .common import MLP, Batch, Example, Plan, RMSNorm, apply_rope, inv_freq, pad, target_tensor
 
 
 class _Attention(nn.Module):
@@ -37,6 +37,7 @@ class _Layer(nn.Module):
 
 class Eagle3(nn.Module):
     steps = 3
+    target_head = None  # the target's output layer: where rows for new words come from
     lookahead = steps + 1  # tokens after a piece that its last drafts still predict
 
     def __init__(self, cfg: dict, aux_layers: int, draft_vocab: int):
@@ -48,10 +49,11 @@ class Eagle3(nn.Module):
         self.layers = nn.ModuleList([_Layer(H, self.NH, self.NKV, self.D, cfg["intermediate_size"], eps)])
         self.norm, self.lm_head = RMSNorm(H, eps), nn.Linear(H, draft_vocab, bias=False)
         self.register_buffer("target_to_draft", torch.full((cfg["vocab_size"],), -1), persistent=False)
+        self.register_buffer("words", torch.zeros(draft_vocab, dtype=torch.long), persistent=False)  # of each output row
         self.register_buffer("inv_freq", inv_freq(self.D, cfg["rope_theta"]), persistent=False)
 
     @classmethod
-    def from_checkpoint(cls, path, device):
+    def from_checkpoint(cls, path, target_dir, device):
         from safetensors.torch import load_file
 
         conf = json.loads((Path(path) / "config.json").read_text())
@@ -65,16 +67,33 @@ class Eagle3(nn.Module):
             m = cls(layer, sd["fc.weight"].shape[1] // layer["hidden_size"], conf["draft_vocab_size"])
         m.to_empty(device="cpu")
         m.inv_freq.copy_(inv_freq(m.D, layer["rope_theta"]))
-        m.target_to_draft.fill_(-1)
         m.load_state_dict(sd)
         m.set_vocab_map(torch.arange(len(offsets)) + offsets)
         embed = m.embed_tokens.weight.data.bfloat16()
         m = m.to(device).float()
         m.embed_tokens.weight.data = embed.to(device)
+        head = target_tensor(target_dir, "lm_head.weight")
+        m.target_head = target_tensor(target_dir, "model.embed_tokens.weight") if head is None else head
         return m
 
     def set_vocab_map(self, target_ids):
-        self.target_to_draft[target_ids] = torch.arange(len(target_ids))
+        target_ids = torch.as_tensor(target_ids).to(self.words.device)
+        self.words.copy_(target_ids)
+        self.target_to_draft.fill_(-1)
+        self.target_to_draft[target_ids] = torch.arange(len(target_ids), device=target_ids.device)
+
+    @torch.no_grad()
+    def swap(self, pairs, rows, opt) -> None:
+        """Let output rows stand for other words: `pairs` of (row, word), and the weights those rows start from."""
+        at, words = torch.tensor(pairs, device=self.words.device).T
+        self.target_to_draft[self.words[at]] = -1
+        self.words[at] = words
+        self.target_to_draft[words] = at
+        head = self.lm_head.weight
+        head[at] = rows.to(head)
+        for x in opt.state.get(head, {}).values():
+            if torch.is_tensor(x) and x.shape == head.shape:
+                x[at] = 0
 
     def trainable(self) -> dict[str, nn.Parameter]:
         return {k: p for k, p in self.named_parameters() if p.requires_grad}

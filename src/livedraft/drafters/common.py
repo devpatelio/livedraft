@@ -3,7 +3,9 @@ row per real token, no padding); only the attention's keys and values are padded
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -37,6 +39,16 @@ class Batch:
     id_start: torch.Tensor  # where each example's tokens begin
     id_len: torch.Tensor
     starts: list[np.ndarray]
+
+
+def target_tensor(target_dir, name: str) -> torch.Tensor | None:
+    """One of the target's weights, or None if it has no such weight."""
+    from safetensors import safe_open
+
+    index = Path(target_dir) / "model.safetensors.index.json"
+    files = json.loads(index.read_text())["weight_map"] if index.exists() else {}
+    with safe_open(str(Path(target_dir) / files.get(name, "model.safetensors")), "pt") as f:
+        return f.get_tensor(name).bfloat16() if name in f.keys() else None
 
 
 def collate(examples: list[Example], plans: list[Plan], device, feats: torch.Tensor | None = None) -> Batch:
