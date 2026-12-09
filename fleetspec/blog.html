@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <script>try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FleetSpec: a drafter that learns while it serves</title>
+<title>FleetSpec: One Continually Trained Drafter for Fast Multi-LoRA Speculative Decoding</title>
 <meta name="description" content="Speculative decoding speeds up language models with a small drafter that guesses ahead. FleetSpec keeps that drafter learning from live traffic, so it stays fast as the work changes.">
-<meta property="og:title" content="FleetSpec: a drafter that learns while it serves">
-<meta property="og:description" content="A drafter that keeps learning from live traffic makes the same server up to 16% faster.">
+<meta property="og:title" content="FleetSpec: One Continually Trained Drafter for Fast Multi-LoRA Speculative Decoding">
+<meta property="og:description" content="One drafter that keeps learning from the live traffic of every LoRA adapter, and rank-sized adapter memory in vLLM, keep multi-LoRA speculative decoding fast.">
 <meta property="og:image" content="https://devpatelio.github.io/livedraft/docs/logo.png">
 <meta property="og:type" content="article">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAYFBMVEX////+//////7//v7+/v/+/v7+/v3+9/D9/f33/P3z49Tf8vbW4uSs19v9s230sXf4rmrvoV/olFHjl1rfi0nThUpnmp+/dEB6YVNsRjVaMycqP1AnNUcmNEchL0IdJDYKskluAAADcElEQVR42qVW27akKgykt1tFW0WQq9f//8upgNfuWXMeTtbSVkiRSiVgM/b/LMuz5zsvcl58euWHcf56/XKeXwPJ4Rz5AGC6LHE7IZyVtRCiPBFPAGe1GAYp6mNJDAxaKS3rA/EAYBqzmNe0JBkGtHIhuB6Z3AFZ9M9KpV3wDpChjuO0gBvHMZgjxD0CZ0L7MU5LIOpa1EIrg/cwOvH6AhSMS4fJAIgBbaUVEYwBQujzL0oQRBEA886py0wggOS/fwXEAE6qu2kgnHx9qXQAglMfZq4csoeshQRgDPoTAO0OlbKnSrV2h7+8aEk8y6L4Lhzn5WCcIU+E8okNLj86JcviIetPSp2VQ1rTb+M2JkmN28LmlHgWjr+jVZVIvTG7Xgaj4b8FZzrj1JD6L7m/2LtpGgJQK2gi3fVd1w1U9rGn516JxOkEpBCCqivJAdZ1xMx3Mr6o+goRI7Rt24CRVn307ns/dJ0ZXTf4OKAkz4sbpdZa26Jb9eHfGbCHyj4MCSA4K64IlETzRvdr2e/WORCCJf9PSkQIKQyg1B0A6ORQ+v19FzaJyoiQbd6VMFp2ZwjaSs6lAFJ/Jk26VrVDaU/AgBBhXwC7NiselGIdSmmMiaRIWQjk9wy0eN32Q6TUxkobp4GAUjg8YvEiuNdDcW+Ns9IlHQGGzNO+SGS6nlrR7/19yvre/X2E0D7CroG7VMbEfRhqtDN/ACoDf+ec0fEsCKMXZFL4eDS0cR/sgAr+TGDxSEg7C59xnPxuM3pwprd34hQjVPXB35jaTvM8L+u2km34mZeFnlq2H85VVRUu7P5O2G0hm6OtyzTN24y3ZWp2ToxXIHSsb+qJVtxttdFW4Dd/BCAIaozWQxXM0K5pebqtk51W3Ow6zxcjSjrWoRSJUaIcbxMywW+Evdmj+aytypPROk3TMuOWHjZrt80ynl8RKAYTiRExad/tapvGrra18xIBLasSIGdxg+JzsGsEuraq2g39NU1tC9EIMJVHhByUgCjrU6N59W3rSSDKF6SQemSUXx9SfDyif2S0zFSuBRsU+W7AUM7tDcC5cNEOjZKs6aIsSKPq9wL8ZIPTsdVEZHTVjSwmkBjlx9FaGlEnaf3NP/UGNMa1NTcAONXMbsnWv5v94Y/jnuXNv43dD28Kkf3Hnxb+NZLzf9rl+AdwKnl4AeeV1QAAAABJRU5ErkJggg==">
@@ -149,11 +149,15 @@ button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:va
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}.cols h4{font:600 14px/1.4 var(--sans);margin:0 0 10px}.cols h4 span{font-weight:400;color:var(--muted)}
 
 /* table, code */
+figure img.diagram{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
+
 .scroll{overflow-x:auto;margin:1.4rem 0 1.8rem}
 table{width:100%;min-width:540px;border-collapse:collapse;font:14px/1.4 var(--sans);font-variant-numeric:tabular-nums;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
 th,td{text-align:right;padding:9px 10px}th{font-weight:500;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
 td b{font-weight:600}
+table.prose th,table.prose td{text-align:left;vertical-align:top}table.prose td code{white-space:nowrap}
+pre code{font:inherit;background:none;padding:0;border-radius:0}
 pre{position:relative;font:13px/1.6 var(--mono);background:var(--soft);border-radius:4px;padding:16px 18px;overflow-x:auto;margin:1rem 0 1.4rem}
 pre i{font-style:normal;color:var(--muted)}
 .snippet{position:relative;margin:1rem 0 1.4rem}
@@ -178,8 +182,8 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 <header class="top"><b><img src="data:image/png;base64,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" width="26" height="26" alt="">FleetSpec</b><nav aria-label="Links"><a href="fleetspec_main.pdf">Paper</a><a href="https://github.com/devpatelio/livedraft">Code</a><a href="https://github.com/devpatelio/livedraft/tree/main/fleetspec/data">Data</a><button type="button" id="theme">Dark</button></nav></header>
 
 <div class="head">
-  <h1>FleetSpec: a drafter that<br>learns while it serves</h1>
-<p class="sub">Language models run faster when a smaller draft model predicts tokens ahead of time. Ours learns continuously as new fine-tuned models arrive and workloads evolve, keeping inference fast.</p>
+  <h1>FleetSpec: One Continually Trained Drafter for Fast Multi-LoRA Speculative Decoding</h1>
+<p class="sub">We keep one draft model learning from the live traffic of every LoRA adapter on a server, and we change how vLLM stores adapters, so that speculative decoding stays fast as adapters arrive and the work they are given changes.</p>
   <ul class="authors">
     <li><a href="https://x.com/devpatelio">Dev Patel</a></li>
     <li><a href="https://x.com/pd172945">Prithvi Dixit</a></li>
@@ -195,18 +199,24 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 <article>
 <figure class="wide" id="cover">
   <div class="plot" id="mosaic"></div>
-  <figcaption>The same 1,651 requests on the same GPU. Each bar is one request and each color is one fine-tune; the server works on 16 requests at a time. With FleetSpec, it finishes a minute sooner. Real runs with EAGLE-3; hover for details. <a href="#cover" id="mosaic-play">Replay</a></figcaption>
+  <figcaption>Every request of two real runs of our shifting workload (1,651 requests) on one H100, with 16 requests in flight at a time. Each bar is one request, colored by the adapter it uses. Both runs use EAGLE-3; the first keeps the drafter as it was trained once on chat, and the second keeps it learning with FleetSpec, including pre-warming, and finishes the same work about a minute sooner. Hover over a bar for details. <a href="#cover" id="mosaic-play">Replay</a></figcaption>
 </figure>
 
 <div class="stats">
-  <div><b>+16%</b><span>tokens per second with EAGLE-3, and +8% with DFlash, over training the drafter once</span></div>
-  <div><b>−34%</b><span>time per request on an overloaded server with EAGLE-3, and −18% with DFlash</span></div>
-  <div><b>1 = 16</b><span>one shared drafter does as well as 16 specialists, each trained for one fine-tune</span></div>
+  <div><b>2.65×</b><span>the output tokens per second of multi-LoRA serving without a drafter, with live DFlash on our shifting workload (2.20× with EAGLE-3)</span></div>
+  <div><b>+16%</b><span>output tokens per second over the same EAGLE-3 drafter trained once, with live learning and pre-warming (+8% with DFlash)</span></div>
+  <div><b>2.5×</b><span>the throughput of vLLM running the same live drafter, when one GPU serves 256 adapters of mixed rank</span></div>
 </div>
 
-<h2 id="background">Guess, then check</h2>
-<p>Companies rarely use a language model as it comes. They fine-tune it to their field, their codebase or their tone of voice. A <strong>LoRA adapter</strong> stores such a fine-tune as a small add-on to the model’s weights, so a provider can keep one copy of the base model on a GPU and apply the right adapter to each request. Thousands of customers then cost little more to serve than one.</p>
-<p>Running auto-regressive LLMs, which compute one token at a time, is slow. A commonly used speedup is <strong>speculative decoding</strong>. A small model, the <strong>drafter</strong>, guesses the next few tokens, and the big model checks all of them in one step. It keeps the ones that are right and replaces the first wrong one with its own token. The big model always has the last word, so a bad guess costs time, never quality.</p>
+<p>Most companies that use a language model fine-tune it first, and providers serve those fine-tunes cheaply by keeping one copy of the base model on each GPU and attaching a small LoRA adapter to each request. Speculative decoding, in which a small drafter model guesses several tokens ahead and the large model checks them all at once, is the standard way to make such a server faster. The difficulty is that a drafter is trained to imitate one fixed model, while a multi-LoRA server effectively runs a different model for every adapter and sees its mix of adapters and tasks change over time.</p>
+<p>In this post we explain why that hurts, describe FleetSpec, the system we built to fix it, and walk through our measurements on Qwen3-8B served with vLLM. The full details are in our <a href="fleetspec_main.pdf">paper</a>, and the code is in the <a href="https://github.com/devpatelio/livedraft">livedraft</a> plugin for vLLM.</p>
+
+<h2 id="background">Background: speculative decoding with many LoRA adapters</h2>
+<h3>Serving many fine-tunes on one GPU</h3>
+<p>A LoRA adapter stores a fine-tune as two small matrices for each weight matrix of the base model, and their product is added to that weight when the adapter is active. The size of those matrices is set by the adapter's <strong>rank</strong>. Most public adapters have a modest rank, but a few are much larger: of the 344 public Qwen3-8B adapters whose configurations we read, 2.6% have rank 128 or more. Because the base weights are shared, a server can keep one copy of the base model on the GPU and apply a different adapter to each request in the same batch. vLLM, the serving engine we use, does this with batched LoRA kernels derived from Punica, which run the base model once for the whole batch and add each request's adapter on top.</p>
+
+<h3>Speculative decoding</h3>
+<p>A language model writes one token per forward pass, and at small and moderate batch sizes each pass spends most of its time reading the weights from memory rather than computing. Speculative decoding puts that idle compute to use. A small <strong>drafter</strong> model guesses the next few tokens, and the large model, which we call the <strong>target</strong>, checks all of them in a single forward pass. The target keeps the longest run of guesses that agree with what it would have written itself and then adds one token of its own, so every step produces at least one token and the output is the same as it would have been without a drafter (with sampling, it follows the same distribution).</p>
 
 <figure class="wide" id="duel">
   <div class="row"><span class="seg" role="group" aria-label="Example" id="duel-tabs"></span><button type="button" class="push" id="duel-play">Replay</button></div>
@@ -215,70 +225,139 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
     <div><h4><span><i style="background:var(--once)"></i>Drafter trained once</span><span id="duel-n-once"></span></h4><div class="chips" id="duel-chips-once"></div><div class="text" id="duel-text-once"></div></div>
     <div><h4><span><i style="background:var(--both)"></i>FleetSpec</span><span id="duel-n-both"></span></h4><div class="chips" id="duel-chips-both"></div><div class="text" id="duel-text-both"></div></div>
   </div>
-  <div class="key"><span><i style="background:var(--ok)"></i>guessed right, for free</span><span><i style="background:var(--no)"></i>first wrong guess</span><span><i style="border:1px dashed var(--muted)"></i>thrown away</span><span><i style="background:var(--ink)"></i>the big model’s own token</span></div>
-  <figcaption>Real guesses from two EAGLE-3 drafters, five at a time, while Qwen3-8B starts the same typical answer. The more guesses are right, the fewer steps it takes.</figcaption>
+  <div class="key"><span><i style="background:var(--ok)"></i>guessed correctly</span><span><i style="background:var(--no)"></i>first wrong guess</span><span><i style="border:1px dashed var(--muted)"></i>discarded</span><span><i style="background:var(--ink)"></i>the target’s own token</span></div>
+  <figcaption>Real guesses from two EAGLE-3 drafters, five per step, while Qwen3-8B writes the beginning of the same answer. The drafter that kept learning gets more of its guesses right, so the answer takes fewer steps.</figcaption>
 </figure>
 
-<p>The number to watch is <strong>tokens per step</strong>, written τ. Without a drafter it is exactly 1. A good drafter gets it to between 2 and 4. Checking makes each step a little longer, but not by much:</p>
+<p>We measure a drafter by the average number of tokens each verification step produces, which we write as <strong>τ</strong>. A server without a drafter has τ = 1, and good drafters reach between 2 and 4 on ordinary text. τ is not the whole story, because each step now also runs the drafter and checks several tokens, which makes it slower. Figure 3 breaks down one step for a batch of 64 requests that use many adapters: with an EAGLE-3 drafter the step takes about a fifth longer, but it produces more than twice as many tokens.</p>
 
 <figure id="stepfig">
   <div class="plot" id="steps"></div>
-  <div class="key"><span><i style="background:var(--plain)"></i>big model</span><span><i style="background:var(--line)"></i>adapters</span><span><i style="background:var(--live)"></i>drafter</span><span><i style="background:var(--ink)"></i>checking</span></div>
-  <figcaption>GPU time of one step that serves 64 requests with many adapters, using EAGLE-3. A step takes a fifth longer with a drafter but yields more than twice the tokens. Live learning adds 0.03 ms.</figcaption>
+  <div class="key"><span><i style="background:var(--plain)"></i>base model</span><span><i style="background:var(--line)"></i>adapters</span><span><i style="background:var(--live)"></i>drafter</span><span><i style="background:var(--ink)"></i>checking</span></div>
+  <figcaption>GPU time of one decoding step for 64 requests that use many adapters, with and without an EAGLE-3 drafter. Copying hidden states for live learning adds 0.03 ms.</figcaption>
 </figure>
 
-<p>We use two of the best public drafters. <strong>EAGLE-3</strong> is a single transformer layer that guesses one token after another. <strong>DFlash</strong> guesses a whole block at once, using diffusion. Both read the big model’s <strong>hidden states</strong>, its internal notes about what it is going to say, which is why such small models can guess so well.<span class="ref"></span><span class="note">EAGLE-3 reads three of the big model’s 36 layers. DFlash reads five.</span></p>
+<p>Adapters make this trade more favorable rather than less. The extra work they cause depends mostly on how many different adapters are in a batch and much less on how many tokens it holds, so checking several guessed tokens costs little more than producing one. In a batch of 64 requests that used 24 adapters, an off-the-shelf EAGLE-3 drafter raised throughput 1.97× with tuned kernel settings.</p>
 
-<h2 id="problem">The target keeps moving</h2>
-<p>Drafters are normally trained once, to imitate the base model, and then frozen. Meanwhile adapters change how the model talks, and users change what they ask for. The guesses get worse and the server slows down.</p>
-<p>How bad is it? We ran drafters against 51 real and custom-made adapters. With EAGLE-3 the typical adapter barely matters. The damage is in the tail: an adapter that answers in Chinese costs EAGLE-3 nearly half of its tokens per step, and a French one a third.</p>
+<h3>Drafters that read the target</h3>
+<p>Early drafters were simply smaller language models. The drafters we use instead read the target’s <strong>hidden states</strong>, the internal vectors from which the target predicts its next token, and these tell a small drafter a great deal about what comes next. We use the two strongest public drafters for Qwen3-8B, which work quite differently:</p>
+<div class="scroll"><table class="prose">
+<thead><tr><th></th><th>EAGLE-3</th><th>DFlash</th></tr></thead>
+<tbody>
+<tr><td>How it guesses</td><td>one token per forward pass, each building on the last</td><td>a whole block of tokens in one forward pass, by block diffusion</td></tr>
+<tr><td>What it reads</td><td>hidden states from 3 of the target’s 36 layers</td><td>hidden states from 5 layers</td></tr>
+<tr><td>Tokens it can guess</td><td>its own list of 32,000</td><td>the target’s full 151,936</td></tr>
+<tr><td>Guesses per step in our runs</td><td>5 with 16 requests in flight, 3 with 64</td><td>7 with 16 requests in flight, 3 with 64</td></tr>
+<tr><td>Public checkpoint</td><td><code>RedHatAI/Qwen3-8B-speculator.eagle3</code></td><td><code>z-lab/Qwen3-8B-DFlash-b16</code></td></tr>
+</tbody></table></div>
+<p>Neither drafter is told which adapter a request uses. Because the target computes its hidden states with the adapter active, those states already differ from one adapter to the next, which is one reason a single drafter can serve many adapters.</p>
+
+<h2 id="problem">Why a drafter trained once falls behind</h2>
+<p>Public drafters are trained once to imitate the base model and then left unchanged. A multi-LoRA server breaks that assumption in two ways. Every adapter changes what the target writes, so the drafter is in effect guessing for a different model on every request. The work also changes over time: new adapters are uploaded, old ones are replaced, and a customer who used an adapter for short chat may start sending long reasoning problems.</p>
+<p>To see how much the first problem matters, we measured τ with each of 51 adapters active (46 public adapters and five style adapters that we trained ourselves) and compared it with τ of the base model on the same prompts. For a typical public adapter EAGLE-3 loses little, but the tail is severe: our adapter that answers in Chinese costs EAGLE-3 nearly half of its tokens per step, and the French one about a third. Part of the reason is EAGLE-3’s fixed list of tokens, which covers 95% of what the base model writes on our prompts but only 42% of what the Chinese adapter writes.</p>
 
 <figure class="wide">
-  <h3>How much each adapter changes tokens per step, compared with the base model</h3>
+  <h3>Change in τ when each adapter is active, compared with the base model on the same prompts</h3>
   <div class="plot" id="swarm"></div>
   <div class="key"><span><i class="dot" style="background:var(--ink)"></i>public adapter, its own kind of prompts</span><span><i class="dot" style="background:var(--plain)"></i>public adapter, general chat</span><span><i class="dot" style="background:var(--once)"></i>language and style adapters we made</span><span><i class="dash"></i>median, own kind of prompts</span></div>
-  <figcaption>Each dot is one adapter; hover for its name. “Base model” means letting the model without its adapter do the guessing. It has no hint of the adapter, so it loses on every one.</figcaption>
+  <figcaption>Each dot is one adapter; hover for its name. The “base model” row uses the base model itself as the drafter. It knows nothing about the adapter and loses on every one.</figcaption>
 </figure>
 
-<h2 id="method">How FleetSpec works</h2>
-<p>The fix is to never stop training. That normally means running the big model just to show the drafter what it should have guessed, which is expensive. But a server is already running the big model all day, so FleetSpec learns from what it computes anyway.</p>
+<p>There are several ways to respond, and each gives up something different:</p>
+<div class="scroll"><table class="prose">
+<thead><tr><th>Approach</th><th>Drafters to keep</th><th>New adapter</th><th>New kind of work</th><th>Main cost</th></tr></thead>
+<tbody>
+<tr><td>One drafter per adapter, as in Turbo LoRA</td><td>one per adapter</td><td>needs a drafter trained with it</td><td>only after retraining</td><td>training and loading a drafter for every adapter</td></tr>
+<tr><td>One drafter trained once</td><td>one</td><td>no adaptation</td><td>no adaptation</td><td>none</td></tr>
+<tr><td>Retraining on a schedule</td><td>one</td><td>after the next retraining</td><td>after the next retraining</td><td>a training run each time</td></tr>
+<tr><td>A copy per request, as in Test-Time Speculation</td><td>one, plus a temporary copy per request</td><td>within each request</td><td>within each request, then discarded</td><td>training inside every request</td></tr>
+<tr><td>Online training for one model, as in OSD and Aurora</td><td>one</td><td>not designed for many adapters</td><td>yes</td><td>a trainer</td></tr>
+<tr><td><b>FleetSpec</b></td><td><b>one</b></td><td><b>yes, and pre-warmed before its first request</b></td><td><b>yes</b></td><td><b>a trainer</b></td></tr>
+</tbody></table></div>
+<p>FleetSpec takes the last row. It keeps a single drafter for every adapter, so there is nothing per adapter to train or store, and it keeps training that drafter on traffic the server is already processing, so it follows new adapters and new kinds of work as they arrive. The price is a trainer, which we measure at the end of the post.</p>
 
+<h2 id="method">How FleetSpec works</h2>
+<p>Training a drafter normally requires running the target on a dataset to record what it writes and its hidden states. A server already computes exactly this for every request it answers, so FleetSpec learns from that work instead of repeating it. The figure below shows the whole system, and its numbers follow one request through the server and one update through the trainer.</p>
+
+<figure class="wide">
+  <img class="diagram" src="figures/fig1_system_steps.png" alt="Diagram of FleetSpec: a batch of requests for different adapters, the adapted target passing hidden states to one shared drafter, verification, and a trainer on a second GPU that learns from finished requests and sends new weights back to the server." width="1600" height="760">
+  <figcaption>FleetSpec on one serving GPU and one trainer GPU. (1) Each request in a batch names its own adapter. (2) The target runs with each request’s adapter and exposes hidden states from three layers. (3) One shared drafter, given no adapter identifier, guesses k tokens. (4) The target checks them in one pass. (5) Finished requests and their hidden states go to the trainer, (6) which mixes recent pieces of traffic with older ones drawn equally across adapters, (7) takes a training step and (8) publishes new weights that the server swaps in between two decoding steps.</figcaption>
+</figure>
+
+<p>Steps 1 to 4 are ordinary speculative decoding in vLLM. FleetSpec adds steps 5 to 8:</p>
+<ol>
+  <li><strong>Capture (step 5).</strong> While vLLM serves a batch, FleetSpec copies the tokens and the target’s hidden states of each request into shared memory, which costs about 0.03 ms of GPU time per step. Long answers are cut into pieces of 128 tokens so that the trainer can learn from an answer before it is finished.</li>
+  <li><strong>Replay (step 6).</strong> Each training batch mixes the newest pieces with older ones. The older pieces are drawn by first picking an adapter uniformly at random and then one of that adapter’s pieces, so an adapter with little traffic still appears in most batches and is not forgotten.<span class="ref"></span><span class="note">We tried five ways to choose the older pieces. On average they tie, but drawing equally across adapters protects rare ones: the rarest adapter got 14–22% more tokens per step than with replay in proportion to traffic.</span></li>
+  <li><strong>Training (step 7).</strong> The trainer runs on its own GPU and takes one AdamW step per batch with a small, constant learning rate. Its loss is the one used to train the drafter in the first place, which asks it to predict the target’s next tokens from the target’s hidden states.</li>
+  <li><strong>Installation (step 8).</strong> Every few steps the trainer publishes the new weights. The server copies them to the GPU in the background and switches to them between two decoding steps, which takes about 1 ms and requires no restart.</li>
+</ol>
+<p>In the paper’s experiments each batch holds 8 recent and 24 older pieces and the trainer publishes every 16 updates; the plugin’s defaults are 16 and 16, publishing every 8 updates. The table below shows where each step lives in the plugin’s source at commit <a href="https://github.com/devpatelio/livedraft/tree/5db38442e087c279cb466a355f8ada9940b8d4bc"><code>5db3844</code></a>.</p>
+<div class="scroll"><table class="prose">
+<thead><tr><th>Step</th><th>Source</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>5. Capture</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/vllm_plugin.py#L137-L146"><code>vllm_plugin.py</code> L137–146</a>, <a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/capture.py#L47-L70"><code>capture.py</code> L47–70</a></td><td>wraps the drafter’s <code>propose</code> call and copies each request’s tokens and hidden states into a shared-memory ring</td></tr>
+<tr><td>6. Replay</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/requests.py#L170-L193"><code>requests.py</code> L170–193</a></td><td><code>Replay.sample</code> picks an adapter uniformly, then one of its stored pieces</td></tr>
+<tr><td>7. Training</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/trainer.py#L116-L135"><code>trainer.py</code> L116–135</a></td><td>combines new and replayed pieces, takes one optimizer step and publishes every few steps</td></tr>
+<tr><td>8. Installation</td><td><a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/install.py#L79-L118"><code>install.py</code> L79–118</a>, <a href="https://github.com/devpatelio/livedraft/blob/5db38442e087c279cb466a355f8ada9940b8d4bc/src/livedraft/vllm_plugin.py#L116-L123"><code>vllm_plugin.py</code> L116–123</a></td><td>stages the published weights on a side CUDA stream and commits them before the next engine step</td></tr>
+</tbody></table></div>
+<p>The heart of the trainer is short. Once enough new pieces have arrived, it samples some of them, adds an equal number of replayed pieces and takes a step, publishing the weights every few steps (<code>src/livedraft/trainer.py</code>, lines 125–135):</p>
+<pre><code>if len(self.waiting) &lt; self.opts.every:
+    return None
+fresh = self.rng.sample(self.waiting, min(self.opts.fresh, len(self.waiting)))
+self.waiting = []
+loss = self.train(fresh + self.replay.sample(self.opts.replay))
+if loss is not None and self.steps % self.opts.publish == 0:
+    self.slots.publish(self.params, None if self.vocab is None else self.vocab.words)
+    self._swap_words()  # after publishing, so that new rows are trained before anyone drafts with them
+elif loss is None:
+    self._swap_words()  # there may be nothing to learn because the drafter has none of these words
+return loss</code></pre>
+
+<p>The animation below runs the same loop in a simplified form, so that you can see how τ responds when the work changes or when learning is switched off.</p>
 <figure class="wide" id="simfig">
   <div class="row"><button type="button" id="sim-play">Pause</button><span class="seg" role="group" aria-label="Work" id="sim-work"></span><span class="seg" role="group" aria-label="Speed" id="sim-speed"></span><button type="button" id="sim-learn" aria-pressed="true">Live learning</button><button type="button" id="sim-warm" aria-pressed="true">Pre-warming</button></div>
   <div class="plot scrollx sys" id="sim"></div>
   <div class="read" id="sim-read" aria-live="off"></div>
-  <div class="key"><span><i class="sq out"></i>a guess being checked</span><span><i class="sq" style="background:var(--live)"></i>right guess (color is the adapter)</span><span><i class="sq x"></i>first wrong guess</span><span><i class="sq" style="background:var(--ink)"></i>the big model’s own token</span></div>
-  <figcaption>FleetSpec at work, slowed down and simplified. On the left the server answers eight requests; on the right the trainer turns what it saw into a better drafter and sends it back. Change the work, or switch off learning, and watch tokens per step. The numbers here are illustrative; our measurements start below.</figcaption>
+  <div class="key"><span><i class="sq out"></i>a guess being checked</span><span><i class="sq" style="background:var(--live)"></i>correct guess (the color is the adapter)</span><span><i class="sq x"></i>first wrong guess</span><span><i class="sq" style="background:var(--ink)"></i>the target’s own token</span></div>
+  <figcaption>A slowed-down illustration of FleetSpec. The server on the left answers eight requests, and the trainer on the right learns from them and sends back a better drafter. The numbers in this animation are illustrative; our measurements begin in the results section.</figcaption>
 </figure>
 
-<ol>
-  <li><strong>Capture.</strong> While it answers, the server copies the big model’s hidden states and tokens into shared memory, in pieces of 128 tokens. The trainer needn’t wait for a long answer to finish.</li>
-  <li><strong>Learn.</strong> A trainer on the side takes small steps on 32 pieces. Half are new traffic. The other half is older traffic, drawn equally from every adapter so that none is forgotten.<span class="ref"></span><span class="note">We tried five ways to pick the older half. On average they tie, but drawing equally protects rare adapters: the rarest got 14–22% more tokens per step than with replay in proportion to traffic.</span></li>
-  <li><strong>Publish.</strong> Every eight steps it publishes the improved drafter. Servers load it in the background and switch in about 1 ms, between two decoding steps. Nothing restarts.</li>
-</ol>
-
-<h3 id="prewarm">A head start for new adapters</h3>
-<p>Live learning needs traffic to learn from, so a brand-new adapter’s first requests are its weak spot. But adapters are usually uploaded before anyone uses them, and FleetSpec <strong>pre-warms</strong> the drafter in the meantime. The base model writes practice questions, the new adapter answers them, and the same trainer alternates between live traffic and those answers. It takes no customer data, and there is still only one drafter.</p>
+<h3 id="prewarm">Pre-warming new adapters</h3>
+<p>Live learning can only learn from traffic that has already arrived, so a new adapter’s first requests are served by a drafter that has never seen it. Adapters are usually registered some time before they receive traffic, and FleetSpec uses that interval to <strong>pre-warm</strong> the drafter. The base model writes practice questions on a fixed list of topics, the new adapter answers them, and the trainer alternates between live traffic and these practice answers until 600 updates have passed or enough of the adapter’s real traffic has arrived. No customer data is involved and there is still only one drafter.</p>
 
 <figure class="wide" id="warmfig">
   <div class="plot scrollx sys" id="warm"></div>
-  <figcaption>Pre-warming uses the time between an adapter’s upload and its first request.</figcaption>
+  <figcaption>Pre-warming uses the time between an adapter’s registration and its first request to train the shared drafter on the adapter’s practice answers.</figcaption>
 </figure>
 
-<p>In our served runs, pre-warming made new adapters <strong>9.8% faster</strong> with EAGLE-3 and 2.5% with DFlash, on top of live learning. EAGLE-3 gains most on languages, exactly where it was weakest.<span class="ref"></span><span class="note">EAGLE-3 can only guess from a list of 32,000 tokens, which covers just 42% of what our Chinese adapter says. Pre-warming also gives it 8,192 more. The plugin instead swaps out words nobody uses for ones the traffic needs, all the time, which makes the whole stream 2.6% faster.</span></p>
+<p>On a real server, pre-warming made the four new adapters in our shifting workload 9.8% faster with EAGLE-3 and 2.5% faster with DFlash, on top of live learning. The gain is largest for EAGLE-3 on the new languages, which is where it struggled most.<span class="ref"></span><span class="note">EAGLE-3 can only guess tokens on its list of 32,000. The plugin can also let that list follow the traffic: when a missing token appears often, it takes the place of one that is rarely used. This made the whole stream 2.6% faster on a stock vLLM server.</span> In those runs the practice answers were written in advance. A server that is already saturated would have to write them alongside its users’ requests, which can slow the whole stream by 1–8%, so pre-warming works best when a server has spare capacity.</p>
 
 <figure>
-  <div class="row"><h3 style="margin:0">Tokens per step on new adapters</h3><span class="seg push" role="group" aria-label="Drafter" id="new-tabs"></span></div>
+  <div class="row"><h3 style="margin:0">τ on the four new adapters</h3><span class="seg push" role="group" aria-label="Drafter" id="new-tabs"></span></div>
   <div class="bars" id="newbars"></div>
   <div class="key"><span><i style="background:var(--live)"></i>Live</span><span><i style="background:var(--both)"></i>Live + pre-warming</span></div>
-  <figcaption>Four adapters the drafter had never seen, 128 requests each, simulated.</figcaption>
+  <figcaption>Simulated on four adapters the drafter had never seen, 128 requests each. Both drafters share one scale.</figcaption>
 </figure>
 
-<h2 id="results">Watch it learn</h2>
-<p>We served the same million tokens of work four ways. It starts as chat, turns into long math and then long code, moves to four new adapters (JSON, Chinese, French and pirate), and ends with chat again. <strong>Trained once</strong> learned from chat and stopped. <strong>Live</strong> starts as that exact same drafter and keeps going.</p>
+<h3 id="engine">Making the target’s side of each step faster</h3>
+<p>Everything so far improves the drafter. With many adapters, however, the target’s half of each step also slows down, and we changed vLLM in two places to fix it.</p>
+<p><strong>Adapter memory sized by rank.</strong> vLLM reserves a fixed number of adapter slots and sizes every slot for the largest rank the server accepts. Accepting a single rank-256 adapter therefore makes every slot that large, so far fewer adapters fit on the GPU at once and requests wait for a free slot. In our test with 256 adapters, vLLM did best with only 20 slots, and the median request waited 35–48 seconds for its first token. Following S-LoRA, FleetSpec keeps adapter weights in a pool of pages of 16 ranks each, so that an adapter takes memory in proportion to its own rank, and its LoRA kernels skip the work for ranks an adapter does not have (<code>src/livedraft/lora/pages.py</code>; enabled with <code>LIVEDRAFT_LORA_PAGES</code>).</p>
+<p><strong>Adaptive verification with adapters.</strong> Guessing further ahead raises τ, but checking more guesses also makes each step slower, and the best number of guesses depends on how busy the server is. On a busy server, raising DFlash from 3 to 15 guesses per step raised τ by about 32% and cut throughput by about 40%:</p>
+
+<figure class="wide">
+  <h3>Output tokens per second against τ, as the drafters guess further ahead</h3>
+  <div class="plot" id="depth"></div>
+  <div class="key"><span><i class="dot" style="background:var(--ink)"></i>DFlash</span><span><i class="dot" style="background:var(--live)"></i>EAGLE-3</span><span><i class="dot" style="background:var(--muted);opacity:.4"></i>split B</span><span><i class="bar" style="background:var(--muted)"></i>no drafter</span></div>
+  <figcaption>Off-the-shelf drafters on one H100, where k is the number of tokens guessed per step and each point is one served run (splits A and B are the two sets of adapters described in the results). With 64 requests in flight, the deepest DFlash drafts have the highest τ and the lowest throughput, barely above no drafter. With 16 in flight, DFlash does best at k = 7.</figcaption>
+</figure>
+
+<p>vLLM’s adaptive verification addresses this by dropping the guesses least likely to be accepted when the batch is busy, but it refused to run with LoRA. vLLM assigns tokens to adapters on the CPU, and the CPU does not know which tokens the GPU has dropped. We moved that assignment to the GPU and also corrected vLLM’s estimate of how long a step takes, which mistook the cost of large adapters for the cost of tokens (<code>src/livedraft/lora/mapping.py</code> and <code>adaptive.py</code>). We have proposed the GPU-side assignment to vLLM in <a href="https://github.com/vllm-project/vllm/pull/73024">PR #73024</a> (commit <code>c86ad45</code>).</p>
+
+<h2 id="results">Results on a shifting workload</h2>
+<p>Our main test is one stream of 1,651 requests whose work changes four times, served by Qwen3-8B on one H100 with vLLM 0.33. It starts with short chat to eight public adapters, moves to long math answers and then long code answers from four of those adapters, switches to four new adapters that answer in JSON, Chinese, French and pirate English, and ends with short chat again. We compare three versions of the same drafter: one trained once on the chat traffic, the same drafter kept learning live, and live learning with pre-warming for the four new adapters. The trainer runs on a second GPU.</p>
 
 <figure class="wide" id="race">
-  <div class="row"><h3 style="margin:0">Same work, same GPU: who finishes first?</h3><span class="seg push" role="group" aria-label="Drafter" id="race-tabs"></span><button type="button" id="race-play">Replay</button></div>
+  <div class="row"><h3 style="margin:0">Time to finish the same work on the same GPU</h3><span class="seg push" role="group" aria-label="Drafter" id="race-tabs"></span><button type="button" id="race-play">Replay</button></div>
   <div id="race-lanes">
     <div class="lane"><span class="nm">No drafter</span><div class="rail"><i id="bar-none"></i></div><span class="num" id="val-none"></span></div>
     <div class="lane once"><span class="nm">Trained once</span><div class="rail"><i id="bar-once"></i></div><span class="num" id="val-once"></span></div>
@@ -288,135 +367,105 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
   <div class="plot" id="tau"></div>
   <div class="key"><span><i class="bar" style="background:var(--once)"></i>Trained once</span><span><i class="bar" style="background:var(--live)"></i>Live</span><span><i class="bar" style="background:var(--both)"></i>Live + pre-warm</span></div>
   <div class="read" id="tau-read"></div>
-  <figcaption>Real measurements of Qwen3-8B in vLLM on one H100, 16 requests at a time, averaged over three runs and replayed about 45 times faster. The drafter trains on a second GPU.</figcaption>
+  <figcaption>Measured output of Qwen3-8B in vLLM on one H100 with 16 requests in flight, averaged over three runs and replayed about 45 times faster. The lower chart shows τ over the stream.</figcaption>
 </figure>
 
-<p>On chat they are tied. Then the math starts, and the live drafter pulls ahead and stays ahead through everything new. Over the whole run, live learning puts out <strong>12% more tokens per second</strong> than training once with EAGLE-3 and 7% more with DFlash. Pre-warming lifts the dip at the new adapters and brings that to <strong>16%</strong> and 8%. And when chat comes back, the live drafter is still about as good at it as the one that never learned anything else.</p>
+<p>On the opening chat the three drafters are tied, since they start from the same weights. Once the long math arrives the live drafter pulls ahead, and it stays ahead through everything that is new to it. Over the whole stream, live learning produces 12% more output tokens per second than training once with EAGLE-3 and 7% more with DFlash, and pre-warming raises this to 16% and 8% by lifting the dip at the four new adapters. Against serving without a drafter, the live drafter delivers 2.65× the throughput with DFlash and 2.20× with EAGLE-3. When chat returns at the end, the live drafter is still about as good at it as the drafter that only ever saw chat, so learning the new work did not make it forget the old.</p>
 
-<h3>Compared with the alternatives</h3>
-<p>Retraining now and then is not enough. Live learning alone beats a drafter that is retrained every time the work changes, by 3–10%, because it doesn’t wait for a stage to end before learning from it.<span class="ref"></span><span class="note">It doesn’t depend on the order of the work either. We shuffled the stages two more ways and got the same result within 0.3%.</span> With pre-warming, FleetSpec matches an ideal nobody has in practice: a drafter that practiced everything in advance.</p>
+<h3>Compared with other ways of training the drafter</h3>
+<p>To check that the gain comes from learning continually and not simply from more training, we simulated the same stream with other ways of training the same drafter. Retraining the drafter at the end of every stage, which is roughly what a team would do by hand, is always one stage behind and trails live learning by 3.8% (DFlash) and 9.4% (EAGLE-3) in τ. Adapting a fresh copy of the drafter inside each request, after Test-Time Speculation, trails it by 3.5% for DFlash, and replacing our loss with our implementation of Aurora’s objective changes τ by less than 0.3%. The strongest reference is a drafter trained before the stream on examples of every kind of work it will contain, which no real server could do. Live learning with pre-warming comes within 0.5% of it for DFlash and exceeds it for EAGLE-3.</p>
 <figure>
-  <div class="row"><h3 style="margin:0">Tokens per step</h3><span class="seg push" role="group" aria-label="Drafter" id="alt-tabs"></span></div>
+  <div class="row"><h3 style="margin:0">τ by how the drafter is trained</h3><span class="seg push" role="group" aria-label="Drafter" id="alt-tabs"></span></div>
   <div class="row"><span class="seg" role="group" aria-label="Kind of work" id="alt-stage"></span></div>
   <div class="bars" id="alt"></div>
-  <figcaption>The same changing work as above, simulated.</figcaption>
+  <figcaption>Simulated on the same requests in the same order as above. Pick a drafter and a stage; every combination uses the same scale.</figcaption>
 </figure>
 
-<h3 id="unseen">Adapters it has never seen, at full load</h3>
-<p>We also ran a harder test on a real server. The drafter is first trained on traffic from eight adapters; then comes a stream in which eight others gradually take over. We ran it twice, swapping which eight are known (split A and split B).</p>
+<h2 id="shared">One drafter is enough for every adapter</h2>
+<p>Would it be better to give every adapter its own drafter? We trained 16 specialist EAGLE-3 drafters, each on the outputs of one public adapter, and one drafter on the outputs of all 16 together, all from the same checkpoint with the same recipe. On new prompts the shared drafter reached 0.9997× the specialists’ τ on average, and no adapter was more than 2.6% worse off with it. The shared drafter does see more data in total than any single specialist, which is the point of sharing: one set of weights can use everything the fleet produces.</p>
+<figure>
+  <h3>τ for each adapter with a specialist and with one shared drafter</h3>
+  <div class="plot" id="share"></div>
+  <div class="key"><span><i class="open"></i>off the shelf</span><span><i class="ring"></i>16 specialists, one per adapter</span><span><i class="dot" style="background:var(--live)"></i>one shared drafter</span></div>
+  <figcaption>EAGLE-3 on held-out prompts from each of 16 public adapters. This chart and the teacher chart below use the same axis.</figcaption>
+</figure>
+<p>Sharing also helps live learning. We replayed the same traffic with one shared live drafter and with a separate live drafter for each adapter, giving both the same total number of training steps. The shared drafter came out ahead in every test, and most of all on adapters with little traffic: on the rarest adapter in our changing-fleet test, the shared DFlash drafter reached 4.5 tokens per step against 3.2 for that adapter’s own drafter.</p>
+<figure>
+  <div class="row"><h3 style="margin:0">Gain in τ over the drafter trained once</h3><span class="seg push" role="group" aria-label="Requests" id="ls-tabs"></span></div>
+  <div class="bars" id="ls"></div>
+  <div class="key"><span><i style="background:var(--once)"></i>one live drafter per adapter</span><span><i style="background:var(--live)"></i>one shared live drafter</span></div>
+  <figcaption>Simulated with equal total training. The changing fleet adds and replaces adapters over time (mean of two seeds, rarest adapter excluded), and the shifting workload is the stream from the previous section. Both views share one scale.</figcaption>
+</figure>
+<p>Sharing works only if the drafter learns from the adapted model. For eight adapters we trained two copies of EAGLE-3 on the same prompts with the same recipe, one on the outputs of the model with the adapter on and one on the outputs of the base model. The copy taught by the adapted model was better on all eight adapters, by 20% on average, and with the adapter turned off the result reversed on all eight. A drafter learns to imitate whichever model taught it, which is why FleetSpec trains on the traffic the adapted models actually produce.</p>
+<figure>
+  <div class="row"><h3 style="margin:0">τ with two different teachers</h3><span class="seg push" role="group" aria-label="Adapter" id="teach-tabs"></span></div>
+  <div class="plot" id="teach"></div>
+  <div class="key"><span><i class="open"></i>off the shelf</span><span><i class="ring"></i>taught by the base model</span><span><i class="dot" style="background:var(--live)"></i>taught by the adapted model</span></div>
+  <figcaption>EAGLE-3, one drafter per adapter, evaluated with the adapter on or off.</figcaption>
+</figure>
+
+<h2 id="unseen">New adapters and new kinds of work</h2>
+<p>The shifting workload mixes two kinds of change, new adapters and new kinds of work, and they affect a drafter very differently. We tested each one separately.</p>
+<h3>New adapters on a busy server</h3>
+<p>For this test we split our 16 public adapters into two halves of eight. The drafter is trained once on traffic from the first half and then serves a stream of about 4,000 short requests in which the second half gradually takes over, rising from about 40% of the requests at the start to more than 80% at the end. We ran it twice with the halves swapped (split A and split B), at 16 and 64 requests in flight.</p>
 <figure class="wide">
   <div class="row"><h3 style="margin:0">Output tokens per second on one H100</h3><span class="seg push" role="group" aria-label="Load" id="full-tabs"></span></div>
   <div class="cols" id="full"></div>
-  <div class="key"><span><i style="background:var(--plain)"></i>Off the shelf</span><span><i style="background:var(--once)"></i>Trained once, on the eight known adapters</span><span><i style="background:var(--live)"></i>Live</span><span><i style="background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)"></i>No drafter</span></div>
-  <figcaption>The server is kept full, with 64 or 16 requests at a time. Percentages compare live with trained once. EAGLE-3 bars average two runs, DFlash bars are one run each. We measured no drafter at 64 requests only.</figcaption>
+  <div class="key"><span><i style="background:var(--plain)"></i>Off the shelf</span><span><i style="background:var(--once)"></i>Trained once, on the first eight adapters</span><span><i style="background:var(--live)"></i>Live</span><span><i style="background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)"></i>No drafter</span></div>
+  <figcaption>The server is kept full with 64 or 16 requests in flight, and percentages compare live with trained once. EAGLE-3 bars average two runs and DFlash bars are single runs; we measured no drafter only at 64 requests in flight. Both loads share one scale.</figcaption>
 </figure>
-<p>Live learning wins every time: by 4–11% with 16 requests at a time and by 2–5% with 64, and every drafter is far ahead of none. The gain comes from the unfamiliar adapters. As they take over, the drafter trained once loses ground and the live one gains it, a little more with each new version:</p>
+<p>Live learning was faster in every case, by 4–11% at 16 requests in flight and by 2–5% at 64, and every drafter was far faster than no drafter. The gain comes from the new adapters. During split A, as the new adapters take over, the drafter trained once falls from 2.70 to 2.48 tokens per step, close to the off-the-shelf drafter, while the live drafter rises from 2.75 to 2.87 as new versions of its weights arrive:</p>
 <figure class="wide">
-  <h3>Tokens per step during the stream, EAGLE-3, 16 requests at a time</h3>
+  <h3>τ during the stream, EAGLE-3, 16 requests in flight</h3>
   <div class="plot" id="split"></div>
   <div class="key"><span><i class="bar" style="background:var(--plain)"></i>Off the shelf</span><span><i class="bar" style="background:var(--once)"></i>Trained once</span><span><i class="bar" style="background:var(--live)"></i>Live</span><span><i class="dash"></i>live server installs new weights</span></div>
-  <figcaption>Tokens per step over the last 20 seconds, mean of two runs per drafter. The strip below each chart is the share of new requests that come from the eight adapters the drafter was not trained on.</figcaption>
+  <figcaption>τ over the previous 20 seconds, mean of two runs per drafter. The strip below each chart is the share of new requests that come from the eight adapters the drafter was not trained on.</figcaption>
 </figure>
 
-<h2 id="upfront">Why not train it better up front?</h2>
-<p>If you know what’s coming, you should. Usually you don’t.</p>
-<p>New adapters doing <em>familiar</em> work are the easy case. The drafter reads the big model’s hidden states, which already reflect the adapter, so what it knows carries over. What breaks a drafter is a new <em>kind</em> of work. Long reasoning answers are the clearest example: a drafter trained on short answers falls apart the longer the model thinks.</p>
-
+<h3>New kinds of work: long reasoning answers</h3>
+<p>A new kind of work is much harder on a drafter than a new adapter doing familiar work. When the work is familiar, the target’s hidden states already reflect the adapter and the drafter’s training carries over, but a drafter trained on short answers has never seen what a target writes thousands of tokens into a reasoning chain. In simulation, a DFlash drafter trained once on short answers averaged 2.96 tokens per step on 44 long reasoning answers from five adapters it had never seen, and only 2.40 past 8,000 tokens. Starting from that same drafter, live learning raised τ past 8,000 tokens to 3.71 without anyone collecting long answers in advance. A drafter trained beforehand on long answers does about as well (3.81), so when an operator knows that long reasoning is coming, training for it in advance is a good choice. Live learning covers the cases nobody planned for, and it still added 2.1% on top of such a drafter.</p>
 <figure>
-  <h3>Tokens per step, by position in a long answer</h3>
+  <h3>τ by position in a long answer</h3>
   <div class="plot" id="long"></div>
-  <figcaption>DFlash on 44 long answers from five adapters it never saw, simulated.</figcaption>
+  <figcaption>Simulated DFlash on 44 long reasoning answers from five adapters that none of the drafters had seen.</figcaption>
 </figure>
 
-<p>Started from that same short-trained drafter, live learning stops the collapse. Past 8,000 tokens it gets 3.7 tokens per step instead of 2.4, close to a drafter that had practiced on long answers beforehand. Nobody had to notice the change or collect any data.</p>
-
-<h2 id="shared">Why one drafter for everyone?</h2>
-<p>The obvious alternative is a drafter per adapter. That’s a lot of drafters to train and keep in GPU memory, and you don’t need them.</p>
-<p><strong>Sharing costs nothing.</strong> We trained 16 specialists, one per adapter, and one drafter on all 16 adapters together. On average, the shared one came within 0.03% of the specialists.</p>
-<figure>
-  <h3>One drafter lands on every specialist</h3>
-  <div class="plot" id="share"></div>
-  <div class="key"><span><i class="open"></i>off the shelf</span><span><i class="ring"></i>16 specialists, one per adapter</span><span><i class="dot" style="background:var(--live)"></i>one shared drafter</span></div>
-  <figcaption>EAGLE-3, tokens per step on new prompts from each adapter.</figcaption>
-</figure>
-<p><strong>Sharing learns faster.</strong> With the same total training, one shared live drafter beat a separate live drafter per adapter in every test. What it learns from one adapter helps the others.<span class="ref"></span><span class="note">It helps most where traffic is thin. On our rarest adapter, the shared DFlash drafter reached 4.5 tokens per step; the adapter’s own got to 3.2.</span></p>
-<figure>
-  <div class="row"><h3 style="margin:0">Gain in tokens per step over training once</h3><span class="seg push" role="group" aria-label="Requests" id="ls-tabs"></span></div>
-  <div class="bars" id="ls"></div>
-  <div class="key"><span><i style="background:var(--once)"></i>one live drafter per adapter</span><span><i style="background:var(--live)"></i>one shared live drafter</span></div>
-  <figcaption>Both get the same total training, simulated. The changing fleet adds and swaps adapters over time (mean of two seeds, rarest adapter excluded); the shifting work is the stream from the race above.</figcaption>
-</figure>
-<p><strong>It does have to learn from the adapters.</strong> On the same prompts, training on the adapted model’s answers beat training on the base model’s for 8 of 8 adapters, by 20% on average. Turn the adapter off and the result flips. A drafter gets good at whatever its teacher says, so it should learn from the model it is actually serving.</p>
-<figure>
-  <div class="row"><h3 style="margin:0">Who should teach the drafter?</h3><span class="seg push" role="group" aria-label="Adapter" id="teach-tabs"></span></div>
-  <div class="plot" id="teach"></div>
-  <div class="key"><span><i class="open"></i>off the shelf</span><span><i class="ring"></i>taught by the base model</span><span><i class="dot" style="background:var(--live)"></i>taught by the adapted model</span></div>
-  <figcaption>EAGLE-3, tokens per step, one drafter per adapter.</figcaption>
-</figure>
-
-<h2 id="get">What you get</h2>
-<p>We packaged live learning as <a href="https://github.com/devpatelio/livedraft"><strong>livedraft</strong></a>, a plugin for an ordinary vLLM server. A faster drafter keeps the line short, so the busier the server, the more it helps:</p>
-
-<figure>
-  <div class="row"><h3 style="margin:0">Average seconds per request</h3><span class="seg push" role="group" aria-label="Drafter" id="lat-tabs"></span></div>
-  <div class="bars" id="lat"></div>
-  <div class="key"><span><i style="background:var(--once)"></i>Trained once</span><span><i style="background:var(--live)"></i>Live</span></div>
-  <figcaption>Requests arrive at random. The load is how many output tokens they ask for per second. Same mix of work as above, average of two runs.</figcaption>
-</figure>
-
-<p>With 64 requests always running, the server also gets through more work, whether the model answers greedily or at random:</p>
+<h2 id="many">Serving 256 adapters on one GPU</h2>
+<p>To test the changes to vLLM, we sent long-tail traffic to 256 adapter names on one H100: 51 adapters of rank 8 to 64 repeated under new names, plus five public adapters of rank 128 or 256 that receive 3% of the requests. Every request is a math problem answered with reasoning in up to 4,096 tokens, and both servers use the same live DFlash drafter and the same trainer.</p>
 <div class="scroll"><table>
-<thead><tr><th>Drafter</th><th>Trained once</th><th>Live</th><th>Gain</th><th>at temp. 0.7</th><th>at temp. 1.0</th></tr></thead>
+<thead><tr><th></th><th>vLLM + live drafter</th><th>FleetSpec + live drafter</th><th>Ratio</th></tr></thead>
 <tbody>
-<tr><td>EAGLE-3</td><td>5,362 tok/s</td><td>5,757 tok/s</td><td><b>+7.4%</b></td><td>+7.9%</td><td>+6.2%</td></tr>
-<tr><td>DFlash</td><td>5,723 tok/s</td><td>5,864 tok/s</td><td><b>+2.5%</b></td><td>+3.0%</td><td>+2.8%</td></tr>
+<tr><td>Output tokens/s, 3% of requests on ranks 128–256</td><td>3,335</td><td>8,423</td><td><b>2.5×</b></td></tr>
+<tr><td>Output tokens/s, no adapter above rank 64</td><td>5,984</td><td>9,137</td><td><b>1.5×</b></td></tr>
+<tr><td>Highest request rate it keeps up with</td><td>2 per second</td><td>6 per second</td><td><b>3×</b></td></tr>
+<tr><td>Median wait for the first token of a short request at 6 per second</td><td>22.5 s</td><td>0.09 s</td><td></td></tr>
 </tbody></table></div>
+<p>The gap is largest when a few high-rank adapters are present, because those are what force vLLM to make every slot large, but our server is still 1.5× faster when no adapter exceeds rank 64. Live learning adds 9–14% on either server, so the two improvements combine: against vLLM with a drafter trained once, FleetSpec with live learning delivers 2.9× the throughput. The changes do not alter outputs beyond near-ties: 0.39% of greedy tokens differ from plain vLLM’s top choice, against 0.43% for vLLM with the same drafter.</p>
+<figure>
+  <h3>Seconds until the first token of a short request</h3>
+  <div class="bars" id="many-bars"></div>
+  <div class="key"><span><i style="background:var(--once)"></i>vLLM + live drafter</span><span><i style="background:var(--live)"></i>FleetSpec + live drafter</span></div>
+  <figcaption>Requests arrive at random; 30% of them ask for long answers and 3% use the large adapters. DFlash, median of two runs of three minutes each, on one linear scale.</figcaption>
+</figure>
 
-<h3>One trainer, many servers</h3>
-<p>Servers can share a trainer: all of them teach the same drafter, and all of them get it back. Going from one server to seven, each one keeps its gain.</p>
+<h2 id="cost">What the trainer costs</h2>
+<p>All of the gains above give the trainer a GPU of its own and do not count it. One trainer can serve several servers at once, since every server sends it traffic and all of them receive the same drafter, and as one trainer went from feeding one server to seven, each EAGLE-3 server kept most of its gain (10.2% falling to 8.9%), while the DFlash gain grew from 1.7% to 4.4%.</p>
 <figure>
   <h3>Gain per server over training once</h3>
   <div class="bars" id="scale"></div>
   <div class="key"><span><i style="background:var(--live)"></i>EAGLE-3</span><span><i style="background:var(--plain)"></i>DFlash</span></div>
-  <figcaption>Tokens per second, with one trainer GPU for all servers.</figcaption>
+  <figcaption>Output tokens per second, with one trainer GPU shared by all servers.</figcaption>
 </figure>
-
-<h3 id="many">Many adapters, some of them big</h3>
-<p>Adapters also slow down the big model itself. vLLM sets aside as much memory for every adapter as the biggest one could need, so a few big adapters leave room for few others, and requests have to wait their turn. We changed that: each adapter now takes only the memory it needs. With 256 adapters, a few of them big, the server puts out <strong>2.5 times</strong> as many tokens with the same live drafter, and short answers start right away at loads where they used to wait:</p>
+<p>Counting the trainer’s GPU changes the picture. Eight GPUs used as seven live servers and a dedicated trainer deliver 4.9% (EAGLE-3) and 8.8% (DFlash) less than eight servers with drafters trained once, because the eighth GPU is worth more as a server than as a trainer. When the trainer instead shares one of the eight servers’ GPUs, live EAGLE-3 delivers about 7% more than eight trained-once servers with our faster trainer (4.6% with the paper’s original trainer), while live DFlash matches them. On a single server that is already fully busy, a trainer on the same GPU slows it down, so we do not recommend live learning there.</p>
 <figure>
-  <h3>Seconds until a short answer starts</h3>
-  <div class="bars" id="many-bars"></div>
-  <div class="key"><span><i style="background:var(--once)"></i>vLLM + live drafter</span><span><i style="background:var(--live)"></i>The same, with our adapter memory</span></div>
-  <figcaption>Requests arrive at random, 30% of them asking for long answers; 3% use the big adapters. Median of two runs of three minutes. DFlash. With no big adapters, our memory still puts out 1.5 times as many tokens.</figcaption>
-</figure>
-<p>Live learning doesn’t need this. It adds 9–14% with our adapter memory or without.</p>
-
-<h2 id="cost">What it costs</h2>
-<ul>
-  <li><strong>GPU time for the trainer.</strong> The results above give it a GPU of its own. In a group of eight, it can share a GPU with one of the servers. Counting everything, eight GPUs with live EAGLE-3 put out <strong>about 7% more</strong> than eight without. DFlash breaks even.</li>
-</ul>
-<figure>
-  <h3>Total tokens per second of eight GPUs, against eight servers trained once</h3>
+  <h3>Total output tokens per second of eight GPUs, relative to eight servers trained once</h3>
   <div class="plot" id="eight"></div>
   <div class="key"><span><i style="background:var(--live)"></i>EAGLE-3</span><span><i style="background:var(--plain)"></i>DFlash</span></div>
-  <figcaption>Each server has its own shifting stream, 16 requests at a time. Giving the trainer a GPU of its own costs a whole server; sharing one wins it back.</figcaption>
-</figure>
-<ul>
-  <li><strong>Not for a lone busy server.</strong> If you have one GPU and it’s full, the trainer gets in the way and things end up slower.</li>
-</ul>
-
-<h2 id="surprises">Two things that surprised us</h2>
-<p><strong>Adapters make guessing more worthwhile.</strong> We expected many adapters in one batch to hurt. But the extra work they cause depends mostly on how many <em>adapters</em> are in the batch, not how many tokens. Checking four tokens costs little more than producing one, so every right guess saves more. With 24 adapters in a batch of 64, an off-the-shelf EAGLE-3 already doubles the speed.</p>
-<p><strong>More right guesses can make a server slower.</strong> Letting DFlash guess 15 tokens at a time instead of 3 raised tokens per step by about 30%, yet a busy server’s output fell by about 40%, because the big model has to check every wrong guess too. If you tune a drafter, measure tokens per second and not just τ.</p>
-<figure class="wide">
-  <h3>Tokens per second against tokens per step, as the drafters guess further ahead</h3>
-  <div class="plot" id="depth"></div>
-  <div class="key"><span><i class="dot" style="background:var(--ink)"></i>DFlash</span><span><i class="dot" style="background:var(--live)"></i>EAGLE-3</span><span><i class="dot" style="background:var(--muted);opacity:.4"></i>split B</span><span><i class="bar" style="background:var(--muted)"></i>no drafter</span></div>
-  <figcaption>Off-the-shelf drafters on one H100; k is how many tokens they guess per step, and each point is one served run. With 64 requests at a time, the deepest DFlash guesses best and serves worst, barely above no drafter. With 16, it does best at k = 7.</figcaption>
+  <figcaption>Each server has its own shifting workload with 16 requests in flight. A trainer on a GPU of its own costs the fleet a whole server; a trainer sharing one server’s GPU does not.</figcaption>
 </figure>
 
-<h2 id="try">Try it</h2>
-<p>Add one environment variable to your usual server and start a trainer:</p>
+<h2 id="try">Using the livedraft plugin</h2>
+<p>We packaged FleetSpec as livedraft, a plugin for vLLM 0.33 that works with EAGLE-3 and DFlash drafters. A server needs one extra environment variable, and the trainer runs as a separate process, ideally on another GPU:</p>
 <div class="snippet">
 <button type="button" class="copy" data-copy="code">Copy</button>
 <pre id="code">pip install "livedraft[server] @ git+https://github.com/devpatelio/livedraft"
@@ -428,25 +477,40 @@ LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
 <i># a trainer, on another GPU</i>
 CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 </div>
-<p>It works with vLLM 0.33 and with EAGLE-3 and DFlash drafters. The <a href="https://github.com/devpatelio/livedraft">README</a> has the rest.</p>
+<p>The rank-sized adapter memory is a separate option, <code>LIVEDRAFT_LORA_PAGES</code>, that works with or without live learning; the <a href="https://github.com/devpatelio/livedraft">README</a> explains how to use it. On a stock vLLM server the plugin’s gains also show up as lower latency. With requests arriving at random, live learning cut the average time per request by 10–34% for EAGLE-3 and 5–18% for DFlash, more as the load grew:</p>
+
+<figure>
+  <div class="row"><h3 style="margin:0">Average seconds per request</h3><span class="seg push" role="group" aria-label="Drafter" id="lat-tabs"></span></div>
+  <div class="bars" id="lat"></div>
+  <div class="key"><span><i style="background:var(--once)"></i>Trained once</span><span><i style="background:var(--live)"></i>Live</span></div>
+  <figcaption>One H100 with requests arriving at random; the load is the number of output tokens they ask for per second. Shifting workload, mean of two runs. Both drafters share one scale.</figcaption>
+</figure>
+
+<p>With 64 requests always running, live learning also raised throughput whether the model decoded greedily or sampled:</p>
+<div class="scroll"><table>
+<thead><tr><th>Drafter</th><th>Trained once (tok/s)</th><th>Live (tok/s)</th><th>Gain</th><th>Gain at temperature 0.7</th><th>Gain at temperature 1.0</th></tr></thead>
+<tbody>
+<tr><td>EAGLE-3</td><td>5,362</td><td>5,757</td><td><b>+7.4%</b></td><td>+7.9%</td><td>+6.2%</td></tr>
+<tr><td>DFlash</td><td>5,723</td><td>5,864</td><td><b>+2.5%</b></td><td>+3.0%</td><td>+2.8%</td></tr>
+</tbody></table></div>
 
 <details>
 <summary>How we measured</summary>
 <ul>
-  <li><strong>Setup.</strong> Qwen3-8B on H100 GPUs with vLLM 0.33 and LoRA settings we tuned for many adapters. The stream of changing work is 1,651 requests across 12 adapters.</li>
-  <li><strong>Baseline.</strong> “Trained once” is the public drafter trained further on chat from the same adapters.</li>
-  <li><strong>Pre-warming.</strong> The four new adapters are registered when the stream starts. Both live arms in the race use the same trainer, a faster one than in the paper’s first served runs, which gained 11.7% and 5.7% without pre-warming. The practice answers were written before the stream began, so they cost nothing. A server that is already busy has to write them alongside its users’ requests, which can slow everything down, so pre-warming is best done when the server has time to spare.</li>
-  <li><strong>Unseen adapters at full load.</strong> Our research server, as in the paper. The 16 adapters are split in two halves, the drafter is trained once on one half’s traffic, and the stream then shifts to the other half. Draft depth is 3 at 64 requests; at 16 it is 5 for EAGLE-3 and 7 for DFlash.</li>
-  <li><strong>Timed on a real server:</strong> the request timeline, the step times, the race, the speed of new adapters, unseen adapters at full load, the seconds per request, the table, the draft depths and everything about many servers.</li>
-  <li><strong>Simulated:</strong> tokens per step on new adapters, the alternatives, the long answers and the shared and per-adapter live drafters. These replay real model outputs and count exactly which guesses would have been accepted. The guesses in Figure 2 come from the same simulator.</li>
+  <li><strong>Setup.</strong> Qwen3-8B in bf16 on H100 GPUs with vLLM 0.33 and LoRA kernel settings we tuned for both plain and speculative decoding. The shifting workload is 1,651 requests across 12 adapters.</li>
+  <li><strong>Baseline.</strong> “Trained once” is the public drafter trained further on chat from the same adapters; every live drafter starts from exactly that drafter.</li>
+  <li><strong>The race.</strong> Both live runs in the race use the same trainer, a faster one than in the paper’s first served runs, which gained 11.7% (EAGLE-3) and 5.7% (DFlash) without pre-warming. The four new adapters are registered when the stream starts, and their practice answers were written before it began.</li>
+  <li><strong>New adapters on a busy server.</strong> The drafter is trained once on one half of the 16 public adapters, and the stream then shifts to the other half. Draft depth is 3 at 64 requests in flight; at 16 it is 5 for EAGLE-3 and 7 for DFlash.</li>
+  <li><strong>Timed on a real server:</strong> the request timeline, the step times, the race, the new-adapter speedups from pre-warming, the split streams, the draft depths, the 256-adapter test, the plugin’s latency and throughput, and everything about several servers.</li>
+  <li><strong>Simulated:</strong> τ on new adapters, the comparison with other ways of training, the long answers, the specialist and teacher comparisons, and the shared and per-adapter live drafters. The simulator replays real model outputs and counts exactly which guesses would have been accepted; the guesses in Figure 2 come from it as well.</li>
 </ul>
 </details>
 <details>
 <summary>Work we build on</summary>
 <ul>
-  <li><strong>Drafters.</strong> <a href="https://arxiv.org/abs/2503.01840">EAGLE-3</a> and <a href="https://proceedings.mlr.press/v306/chen26bv.html">DFlash</a>, on top of speculative decoding by <a href="https://arxiv.org/abs/2211.17192">Leviathan et al.</a> and <a href="https://arxiv.org/abs/2302.01318">Chen et al.</a></li>
-  <li><strong>Learning from traffic.</strong> <a href="https://proceedings.mlr.press/v235/liu24y.html">Online speculative decoding</a> and <a href="https://arxiv.org/abs/2602.06932">Aurora</a> update a drafter for a single model, and <a href="https://arxiv.org/abs/2605.09329">Test-Time Speculation</a> adapts a copy within each request. FleetSpec keeps one drafter learning continually as the work changes, mainly across many adapters at once, including ones that arrive mid-stream.</li>
-  <li><strong>Serving.</strong> <a href="https://arxiv.org/abs/2309.06180">vLLM</a>, <a href="https://arxiv.org/abs/2310.18547">Punica</a> and <a href="https://arxiv.org/abs/2311.03285">S-LoRA</a>.</li>
+  <li><strong>Speculative decoding and drafters.</strong> <a href="https://arxiv.org/abs/2211.17192">Leviathan et al.</a> and <a href="https://arxiv.org/abs/2302.01318">Chen et al.</a> introduced speculative decoding; we use the <a href="https://arxiv.org/abs/2503.01840">EAGLE-3</a> and <a href="https://proceedings.mlr.press/v306/chen26bv.html">DFlash</a> drafters.</li>
+  <li><strong>Updating a drafter while serving.</strong> <a href="https://proceedings.mlr.press/v235/liu24y.html">Online Speculative Decoding</a> and <a href="https://arxiv.org/abs/2602.06932">Aurora</a> update a drafter for a single target model, and <a href="https://arxiv.org/abs/2605.09329">Test-Time Speculation</a> adapts a copy of the drafter within each request. FleetSpec keeps one drafter learning across many adapters at once, including adapters that arrive mid-stream.</li>
+  <li><strong>Serving many adapters.</strong> <a href="https://arxiv.org/abs/2309.06180">vLLM</a>, <a href="https://arxiv.org/abs/2310.18547">Punica</a> and <a href="https://arxiv.org/abs/2311.03285">S-LoRA</a>, whose rank-sized adapter memory we brought to vLLM.</li>
 </ul>
 </details>
 
@@ -455,7 +519,7 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft</pre>
 <button type="button" class="copy" data-copy="bib">Copy</button>
 <pre id="bib">@article{patel2026fleetspec,
   title   = {FleetSpec: One Continually Trained Drafter for
-             Multi-LoRA Speculative Decoding},
+             Fast Multi-LoRA Speculative Decoding},
   author  = {Patel, Dev and Dixit, Prithvi and Gajare, Neel and
              Pham, Tyler and Bali, Dev},
   journal = {UC Berkeley},
@@ -1095,7 +1159,7 @@ function drawPlots() {
   $("steps").innerHTML = stepChart(width("steps"));
   $("long").innerHTML = longChart(width("long"));
   $("swarm").innerHTML = swarm(width("swarm"));
-  $("share").innerHTML = dots(width("share"), D.sharing, 1.9, 4.8, ["off the shelf", "specialist", "shared"]);
+  $("share").innerHTML = dots(width("share"), D.sharing, 1.4, 5.1, ["off the shelf", "specialist", "shared"]);
   $("teach").innerHTML = dots(width("teach"), D.teachers[adapter], 1.4, 5.1, ["off the shelf", "taught by base", "taught by adapted"]);
 }
 tabs("teach-tabs", [["on", "Adapter on"], ["off", "Adapter off"]], k => { adapter = k; drawPlots(); });
@@ -1117,7 +1181,7 @@ const bar = (cls, value, max, text, room = 116) => `<div class="track"><div clas
 const label = (name, note) => `<div class="nm">${name}${note ? `<small>${note}</small>` : ""}</div>`;
 
 function drawNew(d) {
-  const max = Math.max(...D.newcomers[d].flatMap(r => r.slice(1)));
+  const max = Math.max(...Object.values(D.newcomers).flat().flatMap(r => r.slice(1)));  // one scale for both drafters
   $("newbars").innerHTML = D.newcomers[d].map(([a, live, both]) => label(ADAPTER[a][0], "") + `<div class="pair">`
     + bar("live", live, max, live.toFixed(2), 96) + bar("both", both, max, `<b>${both.toFixed(2)}</b> (+${Math.round(100 * (both / live - 1))}%)`, 96) + "</div>").join("");
 }
@@ -1127,7 +1191,7 @@ drawNew("EAGLE-3");
 const ALT = [["frozen", "Off the shelf", "", ""], ["once", "Trained once", "on chat", "once"], ["late", "Retrained", "after every change", "once"], ["live", "Live", "", "live"], ["both", "Live + pre-warm", "", "both"], ["all", "Trained in advance", "on everything", "ideal"]];
 let altDrafter = "EAGLE-3", altStage = 5;
 function drawAlternatives() {
-  const v = D.stages[altDrafter], max = Math.max(...Object.values(v).flat());  // one scale per drafter, across its stages
+  const v = D.stages[altDrafter], max = Math.max(...Object.values(D.stages).flatMap(s => Object.values(s).flat()));  // one scale for every drafter and stage
   $("alt").innerHTML = ALT.map(([k, name, note, cls]) => label(name, note) + bar(cls, v[k][altStage], max, k === "both" ? `<b>${v[k][altStage].toFixed(2)}</b>` : v[k][altStage].toFixed(2), 48)).join("");
 }
 tabs("alt-tabs", Object.keys(D.stages).map(k => [k, k]), k => { altDrafter = k; drawAlternatives(); });
@@ -1144,7 +1208,7 @@ drawLatency("EAGLE-3");
 
 const fmt = n => n.toLocaleString("en-US");
 function drawFull(c) {
-  const v = D.full[c], max = Math.max(...Object.values(v).flatMap(r => [r.plain || 0, ...r["EAGLE-3"], ...r.DFlash]));
+  const v = D.full[c], max = Math.max(...Object.values(D.full).flatMap(l => Object.values(l)).flatMap(r => [r.plain || 0, ...r["EAGLE-3"], ...r.DFlash]));  // one scale for both loads
   $("full").innerHTML = Object.entries(v).map(([h, r]) => `<div><h4>Split ${h} <span>${h === "A" ? "" : "· the halves swapped"}</span></h4><div class="bars">`
     + ["EAGLE-3", "DFlash"].map(d => label(d, "") + `<div class="pair">` + bar("", r[d][0], max, fmt(r[d][0]), 124) + bar("once", r[d][1], max, fmt(r[d][1]), 124)
       + bar("live", r[d][2], max, `<b>${fmt(r[d][2])}</b> (+${(100 * (r[d][2] / r[d][1] - 1)).toFixed(1)}%)`, 124) + "</div>").join("<hr>")
@@ -1154,7 +1218,7 @@ tabs("full-tabs", [[64, "64 at a time"], [16, "16 at a time"]], drawFull);
 drawFull(64);
 
 function drawLiveSharing(k) {
-  const rows = D.livesharing[k], max = Math.max(...rows.flatMap(r => r.slice(2)));
+  const rows = D.livesharing[k], max = Math.max(...Object.values(D.livesharing).flat().flatMap(r => r.slice(2)));  // one scale for both views
   $("ls").innerHTML = rows.map(([test, d, own, shared]) => label(test, d) + `<div class="pair">` + bar("once", own, max, `+${own.toFixed(1)}%`, 76)
     + bar("live", shared, max, `<b>+${shared.toFixed(1)}%</b>`, 76) + "</div>").join("");
 }

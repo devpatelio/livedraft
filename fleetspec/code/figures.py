@@ -112,7 +112,8 @@ def arrow(ax, a, b, color=INK, lw=1.0, rad=0., z=4, style="-|>", ms=7):
     ax.add_patch(FancyArrowPatch(a, b, arrowstyle=style, mutation_scale=ms, color=color, lw=lw,
                                  connectionstyle=f"arc3,rad={rad}", zorder=z, shrinkA=0, shrinkB=0))
 
-def system():
+def system(numbered=False):
+    """The method diagram. numbered=True adds step numbers, for the blog (fig1_system_steps)."""
     fig = plt.figure(figsize=(7.2, 3.35))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 72); ax.set_ylim(0, 33.5); ax.axis("off")
     T = dict(ha="center", va="center")
@@ -190,7 +191,12 @@ def system():
     ax.text(50.5, 8.3, "finished\nrequests", fontsize=6.1, color=RUST, linespacing=1.05, **T)
     arrow(ax, (53.6, 24.0), (47.4, 24.0), color=RUST, lw=1.4, ms=8)
     ax.text(50.5, 26.0, "new\nweights", fontsize=6.1, color=RUST, linespacing=1.05, weight="bold", **T)
-    save(fig, "fig1_system")
+    if numbered:  # the order in which one request and one update move through the system
+        for n, (x, y) in enumerate([(1.3, 26.6), (17.4, 28.8), (36.2, 25.8), (17.4, 12.0),
+                                    (53.6, 9.0), (53.6, 15.25), (53.6, 21.5), (53.6, 27.75)], 1):
+            ax.add_patch(plt.Circle((x, y), 1.05, fc=RUST if n > 4 else TEAL, ec="white", lw=1.2, zorder=6))
+            ax.text(x, y - .05, str(n), fontsize=7, color="white", weight="bold", zorder=7, **T)
+    save(fig, "fig1_system_steps" if numbered else "fig1_system")
 
 # ---------------------------------------------------------------- 2. the problem
 
@@ -1191,6 +1197,7 @@ if __name__ == "__main__":
     print("multi-LoRA serving", multilora())
     print("training curves", curves())
     wide()
+    system(numbered=True)
     blog()
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:

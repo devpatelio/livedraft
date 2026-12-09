@@ -92,7 +92,7 @@ the chat. The trainer has a second GPU, which the numbers do not count.
 
 - **Paper:** [FleetSpec](fleetspec/fleetspec_main.pdf), with the
   [LaTeX source](fleetspec/latex)
-- **Blog post:** [FleetSpec: a drafter that learns while it serves](https://devpatelio.github.io/livedraft/fleetspec/), with
+- **Blog post:** [FleetSpec: One Continually Trained Drafter for Fast Multi-LoRA Speculative Decoding](https://devpatelio.github.io/livedraft/fleetspec/), with
   interactive charts
 - **Data:** [CSV tables](fleetspec/data) of the results, and the [measurements](fleetspec/code/figure-inputs.json.gz) the
   figures are drawn from
