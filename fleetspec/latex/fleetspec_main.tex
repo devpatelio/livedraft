@@ -54,7 +54,6 @@ At the same total number of updates, one shared live drafter emits 2.6--3.6\% mo
 
 In vLLM on the shifting-work stream, live updates raise throughput over the history-trained shared drafter by 11.7\% for EAGLE-3 and 5.7\% for DFlash. \emph{Pre-warming} the same shared drafter on newly registered adapters' practice answers adds 9.8\% and 2.5\%, respectively, in throughput on those adapters over live updates alone.
 \end{abstract}
-\vfill
 
 \section{Introduction}
 A language model server can change the behavior of a request by selecting a low-rank adapter while keeping one copy of its base model in memory. Speculative decoding introduces a second model into this arrangement. A small drafter proposes a token sequence, then the adapted target verifies the proposals in parallel. A drafter trained on the base model may predict the wrong output format or language. Maintaining a separate drafter for each tenant would couple the lifecycle of every target adapter to a second set of weights.
