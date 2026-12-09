@@ -61,6 +61,10 @@ def _reduce(rel, data):
         if data.get("rate"):
             keep["latency"] = [round(r[4] - r[3], 3) for r in data["log"]]
         return keep
+    if rel.endswith(".train.log"):
+        return "\n".join(l for l in data.splitlines() if "livedraft: step" in l)
+    if rel.startswith("probe/tail/out/e2e_"):
+        return {"stage_start": [min(r["t0"] for r in data["log"] if r["s"] == k) for k in range(5)]}
     if rel == "results/phase0/summary.json":
         return {"adapter_table_T0": data["adapter_table_T0"],
                 "coverage": {t["adapter"]: t["vocab_coverage"] for t in data["eagle3_k5_T0.0_B64_n24"]["tenants"]}}
@@ -70,7 +74,7 @@ def read(path):
     rel = str(path.relative_to(ROOT))
     if rel not in SNAP:
         text = path.read_text()
-        SNAP[rel] = _reduce(rel, text if path.suffix == ".txt" else json.loads(text))
+        SNAP[rel] = _reduce(rel, text if path.suffix in (".txt", ".log") else json.loads(text))
     return SNAP[rel]
 
 def base_coverage():
@@ -1098,6 +1102,68 @@ def multilora():
     save(fig, "fig15_multilora")
     return {" ".join(k): round(v) for k, v in summary.items()}
 
+def curves():
+    """Training and held-out loss: the one-time DFlash training that live learning starts from, and the live trainer's loss."""
+    d = read(ROOT / "probe/pool/out_curve/dhist0_curve.json")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=.25))
+    tr = np.array(d["train"]); k = 10; sm = np.convolve(tr, np.ones(k) / k, mode="valid")
+    a.plot(d["step"], tr, color=GRAY_L, lw=.6)
+    a.plot(np.array(d["step"][k - 1:]), sm, color=GRAY, lw=1.6, label="training batches (10-step mean)")
+    a.plot(d["val_step"], d["val_seen"], color=TEAL, lw=2, marker="o", ms=2.6, label="held out: new prompts, same 8 adapters")
+    a.plot(d["val_step"], d["val_unseen"], color=RUST, lw=2, marker="o", ms=2.6, label="held out: 8 adapters never trained on")
+    ep = len(d["step"]) / 3
+    for e in (ep, 2 * ep):
+        a.axvline(e, color=GRID, lw=1, zorder=0)
+    a.set(xlabel="optimizer step (3 epochs)", ylabel="weighted cross-entropy (nats/token)", ylim=(.9, 2.4))
+    a.legend(loc="upper right", frameon=False, fontsize=6.6, labelspacing=.25, handlelength=1.4)
+    panel(a, "a", "One-time training (DFlash)")
+    rows = []
+    for drafter, tag, c in (("DFlash", "dlive", TEAL), ("EAGLE-3", "live", RUST)):
+        for run in "abc":
+            text = read(ROOT / f"probe/tail/e2e/{tag}_{run}.train.log")
+            pts = [(int(m.group(2)), float(m.group(3)), m.group(1)) for m in re.finditer(r"(\d\d:\d\d:\d\d) livedraft: step (\d+), version \d+, loss ([0-9.]+)", text)]
+            x, y, clock = zip(*pts)
+            b.plot(x, y, color=c, lw=1.1, alpha=.85, label=drafter if run == "a" else None)
+            if run == "a":     # where each stage of the stream began, in live updates (stage = first request of that stage)
+                import datetime
+                st = read(ROOT / f"probe/tail/out/e2e_{tag}_{run}.json")["stage_start"]
+                day = datetime.datetime.fromtimestamp(st[0], datetime.timezone.utc).date()
+                sec = [datetime.datetime.combine(day, datetime.time.fromisoformat(h), datetime.timezone.utc).timestamp() for h in clock]
+                at = list(np.interp(st, sec, x)) + [x[-1]]
+                yb = 2.86 if drafter == "DFlash" else 2.68
+                for i, lab in enumerate(("chat", "math", "code", "style", "chat")):
+                    b.plot([at[i] + 3, at[i + 1] - 3], [yb, yb], color=c, lw=2.2, solid_capstyle="butt")
+                    b.text((at[i] + at[i + 1]) / 2, yb + .03, lab, ha="center", va="bottom", fontsize=6, color=c)
+            rows += [dict(drafter=drafter, run=run, update=i, loss=l) for i, l, _ in pts]
+    b.set(xlabel="live update", ylabel="training cross-entropy (nats/token)", ylim=(.5, 3.0))
+    b.legend(loc="lower right", frameon=False, fontsize=6.6)
+    panel(b, "b", "Live training on the shifting stream")
+    for ax in (a, b):
+        ax.grid(color=GRID, lw=.6)
+    save(fig, "fig16_curves")
+    write_csv("training_curves.csv", [dict(kind="one-time", step=s, train=t, held_out_seen="", held_out_unseen="") for s, t in zip(d["step"], d["train"])]
+              + [dict(kind="one-time held-out", step=s, train="", held_out_seen=x, held_out_unseen=y) for s, x, y in zip(d["val_step"], d["val_seen"], d["val_unseen"])])
+    write_csv("live_training_loss.csv", rows)
+    return dict(seen=(round(d["val_seen"][0], 3), round(min(d["val_seen"]), 3), round(d["val_seen"][-1], 3)),
+                unseen=(round(d["val_unseen"][0], 3), round(min(d["val_unseen"]), 3), round(d["val_unseen"][-1], 3)))
+
+def wide(width=10.0, shrink=0.92):
+    """Full-page-width copies of the main-text figures for fleetspec_main_v2.tex, saved as <name>_wide:
+    the same plots drawn wider and a little shorter, so they fill the page at about the same height."""
+    global save
+    subplots, plain = plt.subplots, save
+
+    def wider(*args, figsize=(7.2, 3.0), **kwargs):
+        return subplots(*args, figsize=(width, figsize[1] * shrink), **kwargs)
+
+    plt.subplots, save = wider, (lambda fig, name: plain(fig, name + "_wide"))
+    try:
+        for make in (sharing, serving, timeline, depth, long_answers, shift, live_sharing, multilora, curves):
+            make()
+    finally:
+        plt.subplots, save = subplots, plain
+
+
 def blog():
     """Write index.html: blog.html with its figures inlined, so the page is one self-contained file."""
     import base64
@@ -1123,6 +1189,8 @@ if __name__ == "__main__":
     print("plugin throughput gain (%)", plugin_throughput())
     print("plugin latency change (%)", plugin_latency())
     print("multi-LoRA serving", multilora())
+    print("training curves", curves())
+    wide()
     blog()
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:
