@@ -97,8 +97,8 @@ and appends its own token $y_{A+1}$, so one verification step emits $A+1$ tokens
 where $q_\theta$ is the drafter's predicted distribution with parameters $\theta$ and $Z=|S|\sum_{i}w_i$ normalizes the weights. For DFlash, the block length is $k=7$, $S$ holds 32 random start positions per sequence and $w_i=e^{-(i-1)/4}$, which gives less weight to later positions because they count only if every earlier draft is accepted. For EAGLE-3 the sum runs over three steps of the training-time test, fewer than its serving depth of 5, with $w_i=1$. Training once and training live use the same loss.
 
 \begin{figure*}[t]
-\centering\includegraphics[width=0.86\textwidth,trim=8 15 4 8,clip]{fig1_system.pdf}
-\caption{\textbf{FleetSpec.} Requests in one batch name different adapters. The adapted target passes hidden states to one drafter that has the same weights for every request and no adapter identifier. A trainer on a second GPU learns from finished requests and publishes weights that replace the server's drafter weights between decoding steps.}
+\centering\includegraphics[width=\textwidth]{fig2_method.pdf}
+\caption{\textbf{FleetSpec.} (a)~With one drafter per adapter, each set of weights learns only from its own adapter's traffic. FleetSpec trains one drafter on all of it and gives it no adapter identifier: the hidden states $h$ of the adapted target already differ by adapter (Section~\ref{sec:why}). (b)~Requests in one batch name different adapters. The target passes hidden states to the shared drafter, which proposes $k$ tokens that one target pass verifies. Finished requests are cut into pieces that fill a recent buffer and one replay buffer per adapter~(1); each update mixes the 8 most recent pieces with 24 replayed ones, choosing adapters uniformly~(2); after the AdamW step~(3), every 16 updates the trainer publishes its weights, which the server swaps in between decoding steps~(4).}
 \label{fig:system}
 \end{figure*}
 

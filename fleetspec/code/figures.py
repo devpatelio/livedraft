@@ -198,6 +198,122 @@ def system(numbered=False):
             ax.text(x, y - .05, str(n), fontsize=7, color="white", weight="bold", zorder=7, **T)
     save(fig, "fig1_system_steps" if numbered else "fig1_system")
 
+
+ADAPTER_C = ["#4a78a8", "#d0a03a", "#8a63a6", "#7d9446", "#c0607e", "#5f7d8c"]
+
+def tint(c, k=.72):
+    c = matplotlib.colors.to_rgb(c); return tuple(v + (1 - v) * k for v in c)
+
+def method():
+    """Figure 2: (a) one drafter per adapter against one shared drafter; (b) FleetSpec's serving and training loop,
+    numbered in the order a finished request becomes new drafter weights."""
+    fig = plt.figure(figsize=(7.2, 3.05))
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 42.4); ax.axis("off")
+    T = dict(ha="center", va="center")
+    def chip(x, y, w, h, c, text="", fs=6.3, r=.45):
+        box(ax, x, y, w, h, fc=tint(c), ec="none", r=r, z=2)
+        if text: ax.text(x + w / 2, y + h / 2, text, fontsize=fs, zorder=3, **T)
+    def step(n, x, y):
+        ax.add_patch(plt.Circle((x, y), 1.05, fc=TEAL, ec="white", lw=1, zorder=7))
+        ax.text(x, y - .05, str(n), fontsize=6.6, color="white", weight="bold", zorder=8, **T)
+
+    # (a) per-adapter drafters against one shared drafter
+    ax.text(.4, 40.6, "a   Per-adapter or shared", fontsize=8.6, weight="bold", va="center")
+    for top, shared in ((36.2, False), (18.6, True)):
+        ax.text(.4, top + 1.2, "FleetSpec: one shared drafter" if shared else "One drafter per adapter", fontsize=6.9,
+                weight="bold", color=TEAL if shared else MUTED, va="center")
+        ys = [top - 3.2 - 3.5 * i for i in range(3)]
+        for i, y in enumerate(ys):
+            chip(.4, y - 1.2, 4.6, 2.4, ADAPTER_C[i], f"a = {i + 1}")
+            arrow(ax, (5.2, y), (6.9, y), color=GRAY, lw=.7, ms=4.5)
+            box(ax, 7.0, y - 1.2, 7.0, 2.4, fc="#f1f3f2", ec="none", r=.45, z=2)
+            ax.text(10.5, y, f"$W{{+}}B_{i + 1}A_{i + 1}$", fontsize=6.6, zorder=3, **T)
+            if shared:
+                arrow(ax, (14.2, y), (18.4, (ys[0] + ys[2]) / 2 + (1 - i) * 1.6), color=TEAL, lw=.8, ms=4.5)
+            else:
+                ax.text(16.2, y + .95, f"$h^{{({i + 1})}}$", fontsize=6.0, color=MUTED, **T)
+                arrow(ax, (14.2, y), (18.4, y), color=GRAY, lw=.7, ms=4.5)
+                box(ax, 18.6, y - 1.2, 8.4, 2.4, fc="white", ec=ADAPTER_C[i], lw=1.0, r=.45, z=2)
+                ax.text(22.8, y, f"drafter $\\theta_{i + 1}$", fontsize=6.3, zorder=3, **T)
+        if shared:
+            box(ax, 18.6, ys[2] - 1.2, 8.4, ys[0] - ys[2] + 2.4, fc="#e3f0ef", ec=TEAL, lw=1.1, r=.6, z=2)
+            ax.text(22.8, (ys[0] + ys[2]) / 2 + 1.3, "drafter $q_\\theta$", fontsize=6.8, color=TEAL, weight="bold", zorder=3, **T)
+            ax.text(22.8, (ys[0] + ys[2]) / 2 - 1.3, "no adapter ID", fontsize=5.9, color=MUTED, zorder=3, **T)
+        ax.text(13.5, ys[2] - 3.1, "one set of weights, trained on every adapter's traffic" if shared else
+                "N sets of weights; each learns only from its own adapter", fontsize=5.9, color=MUTED, **T)
+    ax.plot([28.6, 28.6], [2, 41.6], color=GRID, lw=.9)
+
+    # (b) the system
+    ax.text(30.0, 40.6, "b   FleetSpec", fontsize=8.6, weight="bold", va="center")
+    names = ["remora", "medical", "code", "Chinese", "thinking"]
+    ax.text(33.0, 37.2, "one batch", fontsize=6.4, color=MUTED, **T)
+    for i, n in enumerate(names):
+        chip(30.0, 32.6 - 3.0 * i, 6.0, 2.3, ADAPTER_C[i], n, fs=6.0)
+    # serving GPU
+    box(ax, 37.6, 3.0, 31.4, 36.4, fc="#f3f5f4", ec="none", r=1.0, z=0)
+    ax.text(38.6, 38.0, "Serving GPU · vLLM", fontsize=7.0, weight="bold", color=MUTED, va="center")
+    arrow(ax, (36.3, 26.5), (39.4, 26.5), color=GRAY, lw=.8, ms=5)
+    box(ax, 39.6, 22.4, 14.4, 13.2, fc="white", ec=GRAY_L, lw=.8, r=.6, z=1)
+    ax.text(46.8, 33.6, "target  Qwen3-8B", fontsize=7.0, weight="bold", **T)
+    ax.text(46.8, 30.8, "$W + B_{a_j}A_{a_j}$", fontsize=7.6, **T)
+    ax.text(46.8, 27.9, "rank-aware adapter memory", fontsize=5.8, color=MUTED, **T)
+    x = 40.6
+    for c, rk in zip(ADAPTER_C, (16, 32, 64, 8, 24)):
+        w = rk / 144 * 12.2; ax.add_patch(plt.Rectangle((x, 24.0), w, 2.2, fc=tint(c, .35), ec="white", lw=.6, zorder=3)); x += w
+    box(ax, 58.2, 22.4, 10.0, 13.2, fc="#e3f0ef", ec=TEAL, lw=1.2, r=.6, z=1)
+    ax.text(63.2, 33.6, "shared drafter", fontsize=7.0, weight="bold", color=TEAL, **T)
+    ax.text(63.2, 29.9, "$q_\\theta$", fontsize=11, color=TEAL, **T)
+    ax.text(63.2, 26.4, "EAGLE-3\nor DFlash", fontsize=5.9, color=MUTED, linespacing=1.1, **T)
+    arrow(ax, (54.2, 31.6), (58.0, 31.6), color=TEAL, lw=.9, ms=5)
+    ax.text(56.1, 33.0, "$h$", fontsize=6.6, color=TEAL, **T)
+    arrow(ax, (58.0, 25.8), (54.2, 25.8), color=INK, lw=.9, ms=5)
+    ax.text(56.1, 27.2, "$\\hat y_{1:k}$", fontsize=6.4, **T)
+    arrow(ax, (46.8, 22.2), (46.8, 18.6), color=INK, lw=.9, ms=5)
+    ax.text(47.6, 20.4, "verify $k{+}1$ positions in one target pass", fontsize=6.0, color=MUTED, ha="left", va="center")
+    toks = [("The", 1), ("loop", 1), ("returns", 1), ("early", 0)]
+    for i, (w, ok) in enumerate(toks):
+        x = 39.6 + i * 6.0
+        box(ax, x, 13.6, 5.3, 3.4, fc=tint(TEAL, .82) if ok else tint(RUST, .8), ec="none", r=.45, z=2)
+        ax.text(x + 2.65, 15.3, w, fontsize=6.4, zorder=3, **T)
+        ax.text(x + 2.65, 11.9, "accept" if ok else "reject", fontsize=5.6, color=TEAL if ok else RUST, **T)
+    box(ax, 63.6, 13.6, 4.6, 3.4, fc="#e9ecea", ec="none", r=.45, z=2)
+    ax.text(65.9, 15.3, "$y_{A+1}$", fontsize=6.6, zorder=3, **T); ax.text(65.9, 11.9, "target's", fontsize=5.6, color=MUTED, **T)
+    ax.text(53.9, 8.4, "τ = accepted + 1 = tokens per verification step  (here 3 + 1)", fontsize=6.0, color=MUTED, **T)
+    # trainer GPU
+    box(ax, 74.4, 3.0, 25.2, 36.4, fc="#eef5f4", ec="none", r=1.0, z=0)
+    ax.text(75.4, 38.0, "Trainer GPU", fontsize=7.0, weight="bold", color=MUTED, va="center")
+    ax.add_patch(FancyArrowPatch((68.4, 15.3), (78.6, 9.9), arrowstyle="-|>", mutation_scale=5, color=TEAL, lw=.9,
+                                 connectionstyle="angle,angleA=0,angleB=90,rad=2", zorder=4, shrinkA=0, shrinkB=0))
+    ax.text(71.4, 18.1, "finished\npieces", fontsize=5.8, color=TEAL, linespacing=1.05, **T); step(1, 71.4, 13.1)
+    recent = [0, 4, 1, 2, 0, 3]
+    for i, c in enumerate(recent):
+        ax.add_patch(plt.Rectangle((75.6 + i * 1.3, 7.6), 1.3, 2.1, fc=tint(ADAPTER_C[c], .35), ec="white", lw=.6, zorder=3))
+    ax.text(79.5, 5.6, "recent", fontsize=5.8, color=MUTED, **T)
+    for r, fill in enumerate((4, 2, 3)):
+        y = 13.1 - r * 2.75
+        for k in range(5):
+            ax.add_patch(plt.Rectangle((89.2 + k * 1.3, y), 1.3, 2.1, fc=tint(ADAPTER_C[r], .35) if k < fill else "white",
+                                       ec="white" if k < fill else GRAY_L, lw=.6, zorder=3))
+        ax.text(88.6, y + 1.05, f"$a{{=}}{r + 1}$", fontsize=5.6, color=MUTED, ha="right", va="center")
+    ax.text(92.4, 5.6, "replay, per adapter", fontsize=5.8, color=MUTED, **T)
+    arrow(ax, (83.6, 8.65), (85.6, 8.65), color=GRAY, lw=.7, ms=4)
+    # batch: 8 recent + 24 replayed, adapters drawn uniformly
+    cells = [recent[i % 6] for i in range(8)] + [i % 3 for i in range(24)]
+    for i, c in enumerate(cells):
+        ax.add_patch(plt.Rectangle((75.6 + i * .6, 19.0), .6, 2.1, fc=tint(ADAPTER_C[c], .35), ec="white", lw=.35, zorder=3))
+    ax.plot([75.6 + 8 * .6] * 2, [18.6, 21.5], color=INK, lw=.9, zorder=4)
+    ax.text(75.6, 23.0, "batch: 8 recent + 24 replayed, $a \\sim$ uniform", fontsize=5.9, va="center")
+    step(2, 98.0, 20.05)
+    arrow(ax, (79.5, 10.0), (79.5, 18.8), color=GRAY, lw=.7, ms=4); arrow(ax, (92.4, 15.4), (92.4, 18.8), color=GRAY, lw=.7, ms=4)
+    box(ax, 77.0, 26.4, 19.0, 6.2, fc="white", ec=TEAL, lw=.8, r=.5, z=2)
+    ax.text(86.5, 30.6, "AdamW step on $\\mathcal{L}(\\theta)$", fontsize=6.7, weight="bold", zorder=3, **T)
+    ax.text(86.5, 28.1, "lr $3{\\times}10^{-5}$, constant", fontsize=5.9, color=MUTED, zorder=3, **T)
+    arrow(ax, (86.5, 24.0), (86.5, 26.2), color=GRAY, lw=.7, ms=4); step(3, 98.0, 29.5)
+    ax.add_patch(FancyArrowPatch((77.0, 31.2), (68.4, 31.2), arrowstyle="-|>", mutation_scale=6, color=TEAL, lw=1.1,
+                                 ls=(0, (3, 2)), zorder=4, shrinkA=0, shrinkB=0))
+    ax.text(72.7, 34.4, "publish $\\theta$\nevery 16 steps", fontsize=5.8, color=TEAL, linespacing=1.1, **T); step(4, 72.7, 28.6)
+    save(fig, "fig2_method")
+
 # ---------------------------------------------------------------- 2. the problem
 
 def problem():
@@ -1374,7 +1490,7 @@ def blog():
     (OUT / "index.html").write_text(re.sub(r'src="(figures/fig\d_\w+\.png)"', inline, html))
 
 if __name__ == "__main__":
-    system()
+    system(); method()
     meds = problem(); print("survey medians (own-task prompts)", {k: round(v, 3) for k, v in meds.items()})
     print("teacher summary", teachers())
     print("pooling", sharing())
