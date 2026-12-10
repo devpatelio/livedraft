@@ -230,11 +230,36 @@ def many_adapters():
     return [[float(q), round(get("vllm", q), 2), round(get("ours", q), 2)] for q in ("2.0", "3.0", "4.5", "6.0")]
 
 
+def real_trace():
+    """The WildChat replay: load, queue and tau over time for four EAGLE-3 arms, the load sweep, and trainer placement."""
+    d = F.trace_inputs(); R, A = d["runs"], d["shape"]["A"]
+    r1 = lambda v: None if v is None else round(v, 1)
+    arms = {k: {"queue": [r1(v) for v in R[t]["queue"]], "tau": [None if v is None else round(v, 3) for v in R[t]["tau_t"]]}
+            for k, t in (("once", "A_fix"), ("prewarm", "Apre_fix"), ("live", "A_live"), ("both", "Apre_live"))}
+    cap = R["A_fix"]["capacity"]
+    sweep = [[load, round(R[f"{p}_fix"]["tok_s"] / cap, 3), round(R[f"{p}_fix"]["e2e_p50"], 2), round(R[f"{p}_live"]["e2e_p50"], 2),
+              round(1 - R[f"{p}_live"]["e2e_mean"] / R[f"{p}_fix"]["e2e_mean"], 3)] for load, p in ((.5, "A05"), (.8, "A08"), (1, "A"))]
+    med = lambda *t: round(mean(R[x]["e2e_p50"] for x in t), 1)
+    return {"per_min": A["per_min"], "thinking": A["thinking"], "arrivals": A["arrivals"], "minutes": R["A_fix"]["minutes"],
+            "arms": arms, "sweep": sweep, "capacity": [round(cap), round(R["A_live"]["capacity"])],
+            "placement": {"EAGLE-3": [med("C_fix", "C_fix_s1"), med("C_sep", "C_sep_s1"), med("C_co", "C_co_s1")],
+                          "DFlash": [med("Cd_fix"), med("Cd_sep"), med("Cd_co")]}}
+
+
+def mechanism():
+    """Where adapters decide their tokens, how well the features name the adapter, and the base-feature swap."""
+    m = F.mech_inputs()
+    return {"layers": m["layers"], "prefix": [[round(v, 3) for v in r] for r in m["prefix"]],
+            "probe": [[L, round(a, 3)] for L, a in m["probe"]],
+            "swap": [[F.NAMES.get(a["name"], a["name"]), round(a["dh33"], 3), round(1 - a["tau_base"] / a["tau"], 4)] for a in m["adapters"]]}
+
+
 if __name__ == "__main__":
     data = dict(race=race(), timeline=timeline(), stages=stages(), newcomers=newcomers(), steps=step_time(),
                 scaling=scaling(), drafts=drafts(), latency=latency(), long=long_answers(), survey=survey(),
                 sharing=sharing(), teachers=teachers(), full=full_load(), split=split_tau(),
-                depth=depth(), livesharing=live_sharing(), eight=eight_gpus(), many=many_adapters())
+                depth=depth(), livesharing=live_sharing(), eight=eight_gpus(), many=many_adapters(),
+                trace=real_trace(), mech=mechanism())
     path = F.OUT / "blog.html"
     blob = json.dumps(data, separators=(",", ":"))
     html, n = re.subn(r'(<script id="blog-data" type="application/json">).*?(</script>)',

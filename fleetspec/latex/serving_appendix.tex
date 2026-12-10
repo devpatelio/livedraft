@@ -1,6 +1,7 @@
 % Serving appendix of fleetspec_main.tex (multilora.tex is the older version used by fleetspec_main_v1.tex and fleetspec_f2.tex).
 \section{Serving many adapters: details}
 \label{app:multilora}
+
 Live learning improves the drafts. Adapters also slow the target's side of every step. Here we speed that side up in vLLM~0.33 and measure it with and without live learning; the plugin (Appendix~\ref{app:plugin}) includes it as an option. Live learning adds 9--14\% on either server; serving the adapters faster adds $1.5$--$2.6\times$.
 
 \paragraph{The problem.} vLLM sizes every adapter slot for the largest rank the server accepts. High ranks are rare: of 344 public Qwen3-8B adapters whose configurations we read, 2.6\% have rank 128 or more and 0.3\% rank 256. Accepting a single rank-256 adapter still makes every slot that large. In our test vLLM then does best with only 20 slots (we tried 16, 20 and 24), and the median request waits 35--48\,s for its first token.
