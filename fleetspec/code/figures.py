@@ -1153,6 +1153,186 @@ def curves():
     return dict(seen=(round(d["val_seen"][0], 3), round(min(d["val_seen"]), 3), round(d["val_seen"][-1], 3)),
                 unseen=(round(d["val_unseen"][0], 3), round(min(d["val_unseen"]), 3), round(d["val_unseen"][-1], 3)))
 
+# ---------------------------------------------------------------- real serving trace (WildChat)
+
+TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Ad_fix", "Ad_live", "A_none",
+                    "A05_fix", "A05_live", "A08_fix", "A08_live"),
+              "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_fix", "Cd_sep", "Cd_co")}
+TRACE_ARMS = {"A_fix": "fix", "Apre_fix": "pfix", "A_live": "live", "Apre_live": "plive"}
+TRACE_COLOR = {"fix": RUST, "pfix": "#b49ad1", "live": TEAL, "plive": "#6b3fa0"}
+TRACE_LABEL = {"fix": "trained once", "pfix": "pre-warmed", "live": "live", "plive": "pre-warmed + live"}
+
+
+def mech_inputs():
+    """Mechanism measurements for the blog walkthrough (probe/mech): where adapters make their token decisions, how
+    well one token's state names the adapter, and how much the pooled EAGLE-3 drafter loses with base-model features."""
+    key = "mech/walkthrough"
+    if key in SNAP:
+        return SNAP[key]
+    mech, out_dir = ROOT / "probe/mech", Path("/dev/shm/dev_patel_pool/mech_out")
+    tr = json.loads((mech / "trunc.json").read_text()); probe = tr.pop("_probe")
+    t = lambda req: sum(a for a, _ in req) / sum(b for _, b in req)
+    ada = json.loads((out_dir / "B40_shared_L2-18-33_all_s0.json").read_text())
+    base = json.loads((out_dir / "eval_B40_shared_L2-18-33_all_s0_L2-18-33_all_s0_basefeats.json").read_text())
+    layers = sorted(int(k) for k in tr["remora"]["prefix"])
+    out = {"layers": layers,
+           "prefix": [[float(np.median([v["prefix"][str(L)] for v in tr.values()])), min(v["prefix"][str(L)] for v in tr.values()),
+                       max(v["prefix"][str(L)] for v in tr.values())] for L in layers],
+           "probe": [[int(k), float(v)] for k, v in sorted(probe.items(), key=lambda kv: int(kv[0]))],
+           "adapters": [{"name": n, "flip": tr[n]["flip"], "dh33": tr[n]["dh"][33], "tau": t(ada[n]["req"]),
+                         "tau_base": t(base[n]["req"])} for n in tr if n in ada and n in base]}
+    SNAP[key] = out
+    return out
+
+def mech():
+    """Figure: why one drafter can serve every adapter. (a) By layer, the median share of an adapter's token changes
+    already made when its LoRA is applied only below that layer (band: range over 16 adapters), and the accuracy of a
+    linear probe that names the active adapter from one token's state. (b) Per adapter, the tau the pooled EAGLE-3
+    drafter loses when it reads base-model features, against how far the adapter moves the layer-33 state."""
+    M = mech_inputs(); L = np.array(M["layers"]); P = np.array(M["prefix"])
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(3.45, 1.72), gridspec_kw={"wspace": .5})
+    axa.fill_between(L, 100 * P[:, 1], 100 * P[:, 2], color=TEAL_L, alpha=.45, lw=0)
+    axa.plot(L, 100 * P[:, 0], color=TEAL, lw=1.3, marker="o", ms=2.4)
+    pr = np.array(M["probe"]); axa.plot(pr[:, 0], 100 * pr[:, 1], color=RUST, lw=1.3, marker="s", ms=2.4)
+    axa.axhline(100 / 16, color=MUTED, lw=.6, ls=":")
+    axa.text(36, 9, "chance", fontsize=5.6, color=MUTED, ha="right")
+    axa.text(36, 22, "token changes\nalready made", fontsize=5.8, color=TEAL, ha="right")
+    axa.text(1, 88, "probe names\nthe adapter", fontsize=5.8, color=RUST)
+    axa.set(xlim=(0, 37), ylim=(0, 102), xticks=[0, 9, 18, 27, 36], xlabel="layer", ylabel="%")
+    axa.grid(color=GRID, lw=.5); panel(axa, "a", "Where adapters act")
+    A = M["adapters"]; x = np.array([100 * a["dh33"] for a in A]); y = np.array([100 * (1 - a["tau_base"] / a["tau"]) for a in A])
+    r = float(np.corrcoef(x, y)[0, 1])
+    axb.scatter(x, y, s=9, color=TEAL, ec="white", lw=.4, zorder=3)
+    for a, xi, yi in zip(A, x, y):
+        if yi > 15: axb.text(xi - 2, yi, {"remora": "Remora", "torch": "Torchlight"}.get(a["name"], a["name"]), fontsize=5.8, ha="right", va="center")
+    axb.text(3, 33, f"r = {r:.2f}", fontsize=6.2)
+    axb.set(xlim=(0, 80), ylim=(0, 43), xlabel="layer-33 shift (%)", ylabel="τ lost (%)")
+    axb.grid(color=GRID, lw=.5); panel(axb, "b", "Drafter reads it")
+    save(fig, "fig18_mech")
+    return {"pearson": round(r, 3), "mean_drop": round(float(y.mean()), 2), "max_drop": round(float(y.max()), 2),
+            "prefix18": P[list(L).index(18), 0], "prefix33": P[list(L).index(33), 0], "probe": M["probe"]}
+
+def trace_inputs():
+    """Per-run summaries of the WildChat trace replays (probe/ld/logs/rp_<tag>.json) and the trace's own shape."""
+    key = "trace/wildchat"
+    if key in SNAP:
+        return SNAP[key]
+    logs, tdir = ROOT / "probe/ld/logs", ROOT.parent / "data/wildchat/trace"
+    out = {"runs": {}, "shape": {}}
+    for name in ("A", "C"):
+        recs = [json.loads(l) for l in (tdir / name / "trace.jsonl").open()]
+        nb = int(np.ceil(max(r["t"] for r in recs) / 120)); n = np.zeros(nb); th = np.zeros(nb); first = {}
+        for r in recs:
+            b = min(int(r["t"] // 120), nb - 1); n[b] += 1; th[b] += r["thinking"]; first.setdefault(r["adapter"], r["t"])
+        out["shape"][name] = {"per_min": (n / 2).tolist(), "thinking": (th / np.maximum(n, 1)).round(4).tolist(),
+                              "arrivals": sorted(round(t / 60, 2) for t in first.values()), "requests": len(recs)}
+    for tag in TRACE_RUNS["A"] + TRACE_RUNS["C"]:
+        d = json.loads((logs / f"rp_{tag}.json").read_text()); m = d["metrics"]
+        ok = [r for r in d["requests"] if r["error"] is None and r["done"] is not None and r["first_token"] is not None]
+        e2e = np.array([r["done"] - r["sent"] for r in ok]); ttft = np.array([r["first_token"] - r["sent"] for r in ok])
+        itl = [(r["done"] - r["first_token"]) / (r["tokens"] - 1) * 1e3 for r in ok if r["tokens"] > 1]
+        t = np.array([x["t"] for x in m]); g = np.array([x["generation_tokens"] for x in m])
+        w = np.array([x["num_requests_waiting"] for x in m])
+        acc = np.array([x.get("spec_decode_num_accepted_tokens", 0) for x in m]); dr = np.array([x.get("spec_decode_num_drafts", 0) for x in m])
+        rate = np.diff(g) / np.diff(t); sat = (w[1:] > 50) & (w[:-1] > 50)
+        span = max(r["sent"] for r in ok)
+        row = {"requests": len(d["requests"]), "ok": len(ok), "tau": float(acc[-1] / dr[-1] + 1) if dr[-1] else None,
+               "e2e_p50": float(np.median(e2e)), "e2e_mean": float(e2e.mean()), "ttft_p50": float(np.median(ttft)),
+               "ttft_p99": float(np.percentile(ttft, 99)), "itl_p50": float(np.median(itl)),
+               "tok_s": float(sum(r["tokens"] for r in ok) / span),
+               "capacity": float(np.median(rate[sat])) if sat.sum() >= 100 else None}
+        if tag in TRACE_ARMS:
+            edges = np.arange(0, 144 * 60 + 1, 240); q, tau = [], []
+            for a, b in zip(edges[:-1], edges[1:]):
+                k = (t >= a) & (t < b); q.append(round(float(w[k].mean()), 1) if k.any() else None)
+                i0, i1 = np.searchsorted(t, a), np.searchsorted(t, b) - 1
+                tau.append(round(float((acc[i1] - acc[i0]) / (dr[i1] - dr[i0]) + 1), 4) if i1 > i0 and dr[i1] > dr[i0] else None)
+            row.update(minutes=(edges[:-1] / 60 + 2).tolist(), queue=q, tau_t=tau)
+        out["runs"][tag] = row
+    SNAP[key] = out
+    return out
+
+def trace():
+    """Figure: the WildChat trace, the queue it builds, live vs trained-once acceptance, the load sweep against an
+    M/M/1 queue, and trainer placement on the trace with thinned quiet periods. Returns the numbers the text quotes."""
+    D = trace_inputs(); R = D["runs"]; A = D["shape"]["A"]
+    s_gain = R["A_live"]["capacity"] / R["A_fix"]["capacity"]
+    fig = plt.figure(figsize=(7.2, 3.95))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1, 1], hspace=.62, wspace=.34)
+    sub = gs[0, 0].subgridspec(2, 1, height_ratios=[3.2, .7], hspace=.12)
+    ax = fig.add_subplot(sub[0]); strip = fig.add_subplot(sub[1], sharex=ax)
+    x = np.arange(len(A["per_min"])) * 2 + 1
+    ax.plot(x, A["per_min"], color=INK, lw=1.1)
+    for m in A["arrivals"]:
+        ax.plot([m, m], [610, 680], color=INK, lw=.7)
+    for d in np.arange(20.57, 144, 20.57):
+        for a in (ax, strip): a.axvline(d, color=GRID, lw=.8, zorder=0)
+    ax.set(ylim=(0, 690), yticks=[0, 200, 400, 600], xlim=(0, 144), ylabel="requests / min")
+    plt.setp(ax.get_xticklabels(), visible=False)
+    panel(ax, "a", "WildChat trace A")
+    strip.bar(x, A["thinking"], width=2, color=TEAL_L, lw=0)
+    strip.set(ylim=(0, .3), yticks=[0, .3], xlabel="minutes")
+    strip.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    strip.tick_params(axis="y", labelsize=6.6)
+    strip.set_ylabel("thinking", fontsize=6.8)
+    axq = fig.add_subplot(gs[0, 1]); axt = fig.add_subplot(gs[0, 2])
+    for tag, arm in TRACE_ARMS.items():
+        r = R[tag]; mm = np.array(r["minutes"])
+        q = np.array([np.nan if v is None else v for v in r["queue"]]); tt = np.array([np.nan if v is None else v for v in r["tau_t"]])
+        kw = dict(color=TRACE_COLOR[arm], lw=1.5 if arm in ("live", "plive") else 1.2, zorder=3 if arm == "live" else 2)
+        axq.plot(mm, q, **kw); axt.plot(mm, tt, **kw)
+    axq.set(xlim=(0, 144), ylim=(0, 1300), xlabel="minutes", ylabel="requests waiting"); panel(axq, "b", "Queue (4-min mean)")
+    axt.set(xlim=(0, 144), ylim=(1.9, 2.45), xlabel="minutes", ylabel="τ"); panel(axt, "c", "Acceptance (EAGLE-3, k=3)")
+    for a in (axq, axt): a.grid(color=GRID, lw=.6)
+    ax.grid(color=GRID, lw=.6, axis="y")
+    handles = [matplotlib.lines.Line2D([], [], color=TRACE_COLOR[a], lw=1.6) for a in TRACE_COLOR]
+    axq.legend(handles, [TRACE_LABEL[a] for a in TRACE_COLOR], loc="upper left", frameon=False, fontsize=6.6,
+               handlelength=1.4, labelspacing=.3)
+    # (d) load sweep, (e) M/M/1
+    low = gs[1, :].subgridspec(1, 3, wspace=.62, width_ratios=[1, 1.05, .95])
+    axd = fig.add_subplot(low[0]); axe = fig.add_subplot(low[1]); axf = fig.add_subplot(low[2])
+    sweep = [(.5, "A05"), (.8, "A08"), (1.0, "A")]; pts = []
+    for load, p in sweep:
+        f_, l_ = R[f"{p}_fix"], R[f"{p}_live"]
+        axd.plot([load, load], [f_["e2e_p50"], l_["e2e_p50"]], color=GRAY_L, lw=1.4, zorder=1)
+        axd.scatter([load], [f_["e2e_p50"]], color=RUST, s=22, zorder=3, ec="white", lw=.6)
+        axd.scatter([load], [l_["e2e_p50"]], color=TEAL, s=22, zorder=3, ec="white", lw=.6)
+        rho = f_["tok_s"] / R["A_fix"]["capacity"]; pts.append((load, rho, 1 - l_["e2e_mean"] / f_["e2e_mean"]))
+    axd.text(1.0 - .04, R["A_fix"]["e2e_p50"], "trained once", ha="right", va="center", fontsize=6.6, color=RUST)
+    axd.text(1.0 - .04, R["A_live"]["e2e_p50"], "live", ha="right", va="center", fontsize=6.6, color=TEAL)
+    axd.set(xlim=(.4, 1.1), xticks=[.5, .8, 1.0], xticklabels=["0.5×", "0.8×", "1.0×"], ylim=(0, 27),
+            xlabel="arrival rate (× trace A)", ylabel="median end-to-end (s)")
+    axd.grid(color=GRID, lw=.6, axis="y"); panel(axd, "d", "Load sweep")
+    rho = np.linspace(.3, .99, 200)
+    for s, lw, a in ((1.04, .9, .45), (s_gain, 1.6, 1), (1.15, .9, .45)):
+        axe.plot(rho, 100 * (s - 1) / (s - rho), color=TEAL, lw=lw, alpha=a)
+    for load, r_, red in pts:
+        axe.scatter([r_], [100 * red], color=INK, s=20, zorder=3, ec="white", lw=.6)
+        axe.text(r_ - .02, 100 * red + (4 if load < 1 else -9), f"{load}×", fontsize=6.4, ha="right")
+    axe.text(.32, 62, f"M/M/1, s = {s_gain:.2f}\n(measured capacity gain)", fontsize=6.4, color=TEAL)
+    axe.text(.31, 24, "s = 1.15", fontsize=6.2, color=MUTED); axe.text(.32, .8, "s = 1.04", fontsize=6.2, color=MUTED)
+    axe.set(xlim=(.3, 1.0), ylim=(0, 85), xlabel="utilisation ρ of the trained-once server", ylabel="mean latency reduction (%)")
+    axe.grid(color=GRID, lw=.6); panel(axe, "e", "M/M/1 vs measured")
+    # (f) placement on trace C
+    def med(*tags): return mean(R[t]["e2e_p50"] for t in tags)
+    rows = [("EAGLE-3", [("once", med("C_fix", "C_fix_s1"), RUST), ("own GPU", med("C_sep", "C_sep_s1"), TEAL),
+                         ("shared GPU", med("C_co", "C_co_s1"), TEAL_L)]),
+            ("DFlash", [("once", med("Cd_fix"), RUST), ("own GPU", med("Cd_sep"), TEAL), ("shared GPU", med("Cd_co"), TEAL_L)])]
+    y = 0; yt, yl = [], []
+    for g, bars in rows:
+        for lab, v, c in bars:
+            axf.barh(y, v, color=c, height=.75); axf.text(v + .3, y, f"{v:.1f}", va="center", fontsize=6.6)
+            yt.append(y); yl.append(f"{g}: once" if lab == "once" else lab); y -= 1
+        y -= .6
+    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 17), xlabel="median end-to-end (s)")
+    axf.tick_params(axis="y", labelsize=6.8); axf.grid(color=GRID, lw=.6, axis="x"); panel(axf, "f", "Trainer placement (trace C)")
+    save(fig, "fig17_trace")
+    write_csv("trace_runs.csv", [{"run": k, **{c: (round(v, 4) if isinstance(v, float) else v) for c, v in r.items()
+                                                if not isinstance(v, list)}} for k, r in R.items()])
+    return {"capacity_gain": round(s_gain, 4), "points": [(l, round(r, 3), round(x, 3)) for l, r, x in pts],
+            "mm1": [(l, round((s_gain - 1) / (s_gain - r), 3)) for l, r, _ in pts]}
+
+
 def wide(width=10.0, shrink=0.92):
     """Full-page-width copies of the main-text figures for fleetspec_main_v2.tex, saved as <name>_wide:
     the same plots drawn wider and a little shorter, so they fill the page at about the same height."""
@@ -1196,6 +1376,8 @@ if __name__ == "__main__":
     print("plugin latency change (%)", plugin_latency())
     print("multi-LoRA serving", multilora())
     print("training curves", curves())
+    print("real traffic", trace())
+    print("mechanism", mech())
     wide()
     system(numbered=True)
     blog()
