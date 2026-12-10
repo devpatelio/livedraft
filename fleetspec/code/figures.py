@@ -1257,75 +1257,89 @@ def trace():
     M/M/1 queue, and trainer placement on the trace with thinned quiet periods. Returns the numbers the text quotes."""
     D = trace_inputs(); R = D["runs"]; A = D["shape"]["A"]
     s_gain = R["A_live"]["capacity"] / R["A_fix"]["capacity"]
-    fig = plt.figure(figsize=(7.2, 3.95))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1, 1], hspace=.62, wspace=.34)
-    sub = gs[0, 0].subgridspec(2, 1, height_ratios=[3.2, .7], hspace=.12)
+    fig = plt.figure(figsize=(7.2, 4.5))
+    gs = fig.add_gridspec(2, 3, hspace=.78, wspace=.5, left=.07, right=.99, top=.86, bottom=.1)
+    FS = 6.6  # annotation size
+    # (a) the trace: arrivals, adapter first requests, share with thinking
+    sub = gs[0, 0].subgridspec(2, 1, height_ratios=[3.4, 1], hspace=.1)
     ax = fig.add_subplot(sub[0]); strip = fig.add_subplot(sub[1], sharex=ax)
     x = np.arange(len(A["per_min"])) * 2 + 1
-    ax.plot(x, A["per_min"], color=INK, lw=1.1)
-    for m in A["arrivals"]:
-        ax.plot([m, m], [610, 680], color=INK, lw=.7)
     for d in np.arange(20.57, 144, 20.57):
         for a in (ax, strip): a.axvline(d, color=GRID, lw=.8, zorder=0)
-    ax.set(ylim=(0, 690), yticks=[0, 200, 400, 600], xlim=(0, 144), ylabel="requests / min")
-    plt.setp(ax.get_xticklabels(), visible=False)
-    panel(ax, "a", "WildChat trace A")
-    strip.bar(x, A["thinking"], width=2, color=TEAL_L, lw=0)
-    strip.set(ylim=(0, .3), yticks=[0, .3], xlabel="minutes")
-    strip.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
-    strip.tick_params(axis="y", labelsize=6.6)
-    strip.set_ylabel("thinking", fontsize=6.8)
+    ax.plot(x, A["per_min"], color=INK, lw=1.0)
+    for m in A["arrivals"]:
+        ax.plot([m, m], [0, 45], color=TEAL, lw=.9, solid_capstyle="butt")
+    ax.text(143, 58, "new adapter", fontsize=FS - .4, color=TEAL, ha="right")
+    ax.set(ylim=(0, 650), yticks=[200, 400, 600], xlim=(0, 144), ylabel="requests/min")
+    ax.grid(color=GRID, lw=.6, axis="y"); plt.setp(ax.get_xticklabels(), visible=False)
+    panel(ax, "a", "Trace A (WildChat)")
+    strip.bar(x, 100 * np.array(A["thinking"]), width=2, color=GRAY_L, lw=0)
+    strip.set(ylim=(0, 30), yticks=[0, 30], xlabel="minutes", xticks=[0, 40, 80, 120])
+    strip.text(2, 22, "share with thinking (%)", fontsize=FS - .6, color=MUTED, va="center")
+    strip.tick_params(axis="y", labelsize=FS)
+    # (b) queue and (c) acceptance, one legend above both
     axq = fig.add_subplot(gs[0, 1]); axt = fig.add_subplot(gs[0, 2])
     for tag, arm in TRACE_ARMS.items():
         r = R[tag]; mm = np.array(r["minutes"])
         q = np.array([np.nan if v is None else v for v in r["queue"]]); tt = np.array([np.nan if v is None else v for v in r["tau_t"]])
-        kw = dict(color=TRACE_COLOR[arm], lw=1.5 if arm in ("live", "plive") else 1.2, zorder=3 if arm == "live" else 2)
+        kw = dict(color=TRACE_COLOR[arm], lw=1.4 if arm in ("live", "fix") else 1.1, ls="--" if arm == "pfix" else "-",
+                  zorder={"fix": 2, "pfix": 3, "plive": 4, "live": 5}[arm])
         axq.plot(mm, q, **kw); axt.plot(mm, tt, **kw)
-    axq.set(xlim=(0, 144), ylim=(0, 1300), xlabel="minutes", ylabel="requests waiting"); panel(axq, "b", "Queue (4-min mean)")
-    axt.set(xlim=(0, 144), ylim=(1.9, 2.45), xlabel="minutes", ylabel="τ"); panel(axt, "c", "Acceptance (EAGLE-3, k=3)")
+    axq.set(xlim=(0, 144), ylim=(0, 1300), xticks=[0, 40, 80, 120], xlabel="minutes", ylabel="requests waiting")
+    axt.set(xlim=(0, 144), ylim=(1.9, 2.45), xticks=[0, 40, 80, 120], yticks=[1.9, 2.0, 2.1, 2.2, 2.3, 2.4], xlabel="minutes",
+            ylabel="tokens per step (τ)")
+    panel(axq, "b", "Queue"); panel(axt, "c", "Acceptance, EAGLE-3")
     for a in (axq, axt): a.grid(color=GRID, lw=.6)
-    ax.grid(color=GRID, lw=.6, axis="y")
-    handles = [matplotlib.lines.Line2D([], [], color=TRACE_COLOR[a], lw=1.6) for a in TRACE_COLOR]
-    axq.legend(handles, [TRACE_LABEL[a] for a in TRACE_COLOR], loc="upper left", frameon=False, fontsize=6.6,
-               handlelength=1.4, labelspacing=.3)
-    # (d) load sweep, (e) M/M/1
-    low = gs[1, :].subgridspec(1, 3, wspace=.62, width_ratios=[1, 1.05, .95])
-    axd = fig.add_subplot(low[0]); axe = fig.add_subplot(low[1]); axf = fig.add_subplot(low[2])
+    handles = [matplotlib.lines.Line2D([], [], color=TRACE_COLOR[a], lw=1.6, ls="--" if a == "pfix" else "-") for a in TRACE_COLOR]
+    fig.legend(handles, [TRACE_LABEL[a] for a in TRACE_COLOR], loc="upper center", bbox_to_anchor=(.68, 1.0), ncol=4,
+               frameon=False, fontsize=FS + .4, handlelength=2.2, columnspacing=1.6)
+    # (d) load sweep
+    axd = fig.add_subplot(gs[1, 0]); axe = fig.add_subplot(gs[1, 1]); axf = fig.add_subplot(gs[1, 2])
     sweep = [(.5, "A05"), (.8, "A08"), (1.0, "A")]; pts = []
-    for load, p in sweep:
+    for k, (load, p) in enumerate(sweep):
         f_, l_ = R[f"{p}_fix"], R[f"{p}_live"]
-        axd.plot([load, load], [f_["e2e_p50"], l_["e2e_p50"]], color=GRAY_L, lw=1.4, zorder=1)
-        axd.scatter([load], [f_["e2e_p50"]], color=RUST, s=22, zorder=3, ec="white", lw=.6)
-        axd.scatter([load], [l_["e2e_p50"]], color=TEAL, s=22, zorder=3, ec="white", lw=.6)
+        for dx, v, c in ((-.19, f_["e2e_p50"], RUST), (.19, l_["e2e_p50"], TEAL)):
+            axd.bar(k + dx, v, width=.36, color=c, lw=0)
+            axd.text(k + dx, v + .5, f"{v:.1f}", ha="center", va="bottom", fontsize=FS - .4)
         rho = f_["tok_s"] / R["A_fix"]["capacity"]; pts.append((load, rho, 1 - l_["e2e_mean"] / f_["e2e_mean"]))
-    axd.text(1.0 - .04, R["A_fix"]["e2e_p50"], "trained once", ha="right", va="center", fontsize=6.6, color=RUST)
-    axd.text(1.0 - .04, R["A_live"]["e2e_p50"], "live", ha="right", va="center", fontsize=6.6, color=TEAL)
-    axd.set(xlim=(.4, 1.1), xticks=[.5, .8, 1.0], xticklabels=["0.5×", "0.8×", "1.0×"], ylim=(0, 27),
-            xlabel="arrival rate (× trace A)", ylabel="median end-to-end (s)")
+    axd.set(xticks=range(3), xticklabels=["0.5×", "0.8×", "1.0×"], ylim=(0, 29), xlim=(-.6, 2.6),
+            xlabel="arrival rate (× trace A)", ylabel="median latency (s)")
+    axd.legend([matplotlib.patches.Patch(color=RUST), matplotlib.patches.Patch(color=TEAL)], ["trained once", "live"],
+               loc="upper left", frameon=False, fontsize=FS, handlelength=1, handleheight=.8)
     axd.grid(color=GRID, lw=.6, axis="y"); panel(axd, "d", "Load sweep")
-    rho = np.linspace(.3, .99, 200)
-    for s, lw, a in ((1.04, .9, .45), (s_gain, 1.6, 1), (1.15, .9, .45)):
+    # (e) M/M/1 against the measured reductions
+    rho = np.linspace(.3, .995, 300)
+    for s, lw, a in ((1.04, .9, .5), (s_gain, 1.7, 1), (1.15, .9, .5)):
         axe.plot(rho, 100 * (s - 1) / (s - rho), color=TEAL, lw=lw, alpha=a)
+    for s, lab, col, r0, dy, va in ((1.15, "s = 1.15", MUTED, .5, 2.5, "bottom"), (s_gain, f"s = {s_gain:.2f}", TEAL, .6, 2.5, "bottom"),
+                                    (1.04, "s = 1.04", MUTED, .68, -2.5, "top")):
+        axe.text(r0, 100 * (s - 1) / (s - r0) + dy, lab, fontsize=FS - .3, color=col, ha="center", va=va,
+                 fontweight="bold" if col == TEAL else "normal")
     for load, r_, red in pts:
-        axe.scatter([r_], [100 * red], color=INK, s=20, zorder=3, ec="white", lw=.6)
-        axe.text(r_ - .02, 100 * red + (4 if load < 1 else -9), f"{load}×", fontsize=6.4, ha="right")
-    axe.text(.32, 62, f"M/M/1, s = {s_gain:.2f}\n(measured capacity gain)", fontsize=6.4, color=TEAL)
-    axe.text(.31, 24, "s = 1.15", fontsize=6.2, color=MUTED); axe.text(.32, .8, "s = 1.04", fontsize=6.2, color=MUTED)
-    axe.set(xlim=(.3, 1.0), ylim=(0, 85), xlabel="utilisation ρ of the trained-once server", ylabel="mean latency reduction (%)")
-    axe.grid(color=GRID, lw=.6); panel(axe, "e", "M/M/1 vs measured")
-    # (f) placement on trace C
+        axe.scatter([r_], [100 * red], color=INK, s=18, zorder=3, ec="white", lw=.6)
+        axe.text(r_ + .012, 100 * red - 3.5, f"{load}×", fontsize=FS - .4, ha="left", va="top")
+    axe.text(.32, 76, "M/M/1 prediction (lines)\nmeasured (dots)", fontsize=FS - .4, color=MUTED, va="top")
+    axe.set(xlim=(.3, 1.0), ylim=(0, 80), xticks=[.4, .6, .8, 1.0], xlabel="utilisation ρ, trained once",
+            ylabel="mean latency cut (%)")
+    axe.grid(color=GRID, lw=.6); panel(axe, "e", "Queueing model")
+    # (f) trainer placement on trace C
     def med(*tags): return mean(R[t]["e2e_p50"] for t in tags)
-    rows = [("EAGLE-3", [("once", med("C_fix", "C_fix_s1"), RUST), ("own GPU", med("C_sep", "C_sep_s1"), TEAL),
-                         ("shared GPU", med("C_co", "C_co_s1"), TEAL_L)]),
-            ("DFlash", [("once", med("Cd_fix"), RUST), ("own GPU", med("Cd_sep"), TEAL), ("shared GPU", med("Cd_co"), TEAL_L)])]
+    rows = [("EAGLE-3", [("trained once", med("C_fix", "C_fix_s1"), RUST), ("live, own GPU", med("C_sep", "C_sep_s1"), TEAL),
+                         ("live, shared GPU", med("C_co", "C_co_s1"), TEAL_L)]),
+            ("DFlash", [("trained once", med("Cd_fix"), RUST), ("live, own GPU", med("Cd_sep"), TEAL),
+                        ("live, shared GPU", med("Cd_co"), TEAL_L)])]
     y = 0; yt, yl = [], []
     for g, bars in rows:
+        yt.append(y); yl.append(g); y -= 1
         for lab, v, c in bars:
-            axf.barh(y, v, color=c, height=.75); axf.text(v + .3, y, f"{v:.1f}", va="center", fontsize=6.6)
-            yt.append(y); yl.append(f"{g}: once" if lab == "once" else lab); y -= 1
-        y -= .6
-    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 17), xlabel="median end-to-end (s)")
-    axf.tick_params(axis="y", labelsize=6.8); axf.grid(color=GRID, lw=.6, axis="x"); panel(axf, "f", "Trainer placement (trace C)")
+            axf.barh(y, v, color=c, height=.72, lw=0); axf.text(v + .3, y, f"{v:.1f}", va="center", fontsize=FS - .2)
+            yt.append(y); yl.append(lab); y -= 1
+        y -= .4
+    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 16.5), ylim=(y + .6, .6), xlabel="median latency (s)")
+    axf.tick_params(axis="y", labelsize=FS, length=0); axf.grid(color=GRID, lw=.6, axis="x")
+    for t in axf.get_yticklabels():
+        if t.get_text() in ("EAGLE-3", "DFlash"): t.set_fontweight("bold"); t.set_fontsize(FS + .4); t.set_color(INK)
+    panel(axf, "f", "Trainer placement, trace C")
     save(fig, "fig17_trace")
     write_csv("trace_runs.csv", [{"run": k, **{c: (round(v, 4) if isinstance(v, float) else v) for c, v in r.items()
                                                 if not isinstance(v, list)}} for k, r in R.items()])
