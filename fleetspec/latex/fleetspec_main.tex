@@ -293,7 +293,7 @@ Trained once & 3{,}052 & 2{,}401 & 5{,}683 & 5{,}335\\
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig17_trace.pdf}
-\caption{\textbf{On real traffic, a 7\% capacity gain halves latency.} EAGLE-3 at depth 3 on one H100; live arms train on a second GPU. (a)~Requests per minute in the WildChat trace (2-minute bins); ticks mark each adapter's first request, grey lines simulated days, and the strip the share of requests with thinking. (b)~Requests waiting and (c)~$\tau$, 4-minute means. (d)~Median end-to-end latency with the trace thinned to 0.5$\times$ and 0.8$\times$ its arrivals. (e)~Reduction in mean latency against the trained-once server's utilisation, with the M/M/1 prediction of Equation~\ref{eq:mm1} for the measured capacity gain $s{=}1.07$ (thin lines: $s{=}1.04$, $1.15$). (f)~Trainer placement on the trace with thinned quiet periods (EAGLE-3: means of two runs).}
+\caption{\textbf{On real traffic, a 7\% capacity gain halves latency.} EAGLE-3 at depth 3 on one H100; live arms train on a second GPU. (a)~Requests per minute in the WildChat trace (2-minute bins); teal ticks mark each adapter's first request, light lines simulated days, and the strip the share of requests with thinking. (b)~Requests waiting and (c)~$\tau$, 4-minute means; the pre-warmed drafter is dashed. (d)~Median end-to-end latency at 0.5$\times$, 0.8$\times$ and 1.0$\times$ the trace's arrival rate. (e)~Reduction in mean latency against the trained-once server's utilisation, with the M/M/1 prediction of Equation~\ref{eq:mm1} for the measured capacity gain $s{=}1.07$ (thin lines: $s{=}1.04$, $1.15$). (f)~Trainer placement on the trace with thinned quiet periods (EAGLE-3: means of two runs).}
 \label{fig:trace}
 \end{figure*}
 
