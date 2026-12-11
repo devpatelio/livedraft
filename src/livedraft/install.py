@@ -1,7 +1,10 @@
 """Server side: puts newly published drafter weights into the drafter vLLM is running.
 
-A side thread brings a new version into GPU memory in small chunks, so serving is not held up. The engine thread then
-copies it into the live parameters between two steps, in place, because vLLM's captured CUDA graphs point at them.
+A side thread brings a new version into GPU memory one chunk at a time, and the engine thread copies each chunk into the
+live parameters between two steps, in place, because vLLM's captured CUDA graphs point at them. Only one chunk is kept on
+the GPU: a whole spare copy of the drafter (2 GB for DFlash) would be taken from vLLM's KV cache. While a version goes in,
+the drafter briefly mixes old and new parts; that can only cost acceptance, never correctness, since the target verifies
+every drafted token.
 """
 
 from __future__ import annotations
@@ -44,9 +47,9 @@ def locate(drafter: nn.Module, name: str, shape) -> torch.Tensor:
 
 
 class Installer:
-    def __init__(self, drafter: nn.Module, slots: WeightSlots, checkpoint: dict[str, torch.Tensor]):
+    def __init__(self, drafter: nn.Module, slots: WeightSlots, checkpoint: dict[str, torch.Tensor], chunk: int = CHUNK):
         """`checkpoint` is what vLLM has just loaded; it is used to make sure we know where everything goes."""
-        self.drafter, self.slots, self.version, self.ready = drafter, slots, 0, None
+        self.drafter, self.slots, self.version, self.ready = drafter, slots, 0, None  # ready: (version, start, end) staged
         self.views = [(locate(drafter, n, sh), off) for n, off, sh in slots.layout]
         for (view, _), (name, _, _) in zip(self.views, slots.layout):
             if not torch.equal(view.cpu().bfloat16(), checkpoint[name].cpu().bfloat16()):
@@ -58,7 +61,9 @@ class Installer:
                 raise RuntimeError("vLLM's drafter does not keep its vocabulary where livedraft expects it")
         self.device = self.views[0][0].device
         self.cuda = self.device.type == "cuda"
-        self.staging = torch.empty(slots.size, dtype=torch.bfloat16, device=self.device)
+        self.chunk = min(chunk, slots.size)
+        self.staging = torch.empty(self.chunk, dtype=torch.bfloat16, device=self.device)
+        self._next = None  # (version, offset) of the next chunk to stage
         self._stream = torch.cuda.Stream(self.device) if self.cuda else None
         self._committed = None
         for s in slots.slots:
@@ -68,7 +73,9 @@ class Installer:
         def loop():
             while True:
                 try:
-                    if self.ready is not None or not self.stage():
+                    if self.ready is not None:
+                        time.sleep(0.002)  # the engine has not taken the last chunk yet
+                    elif not self.stage():
                         time.sleep(poll)
                 except Exception:
                     log.exception("could not read new drafter weights; this server keeps the ones it has")
@@ -77,45 +84,58 @@ class Installer:
         threading.Thread(target=loop, daemon=True, name="livedraft-install").start()
 
     def stage(self) -> bool:
-        """Bring the newest version into GPU memory. True if there is one to commit."""
+        """Bring the next chunk of the newest version into GPU memory. True if there is one to commit."""
         v = self.slots.latest
-        if v <= self.version:
-            return False
+        if self._next is None or self._next[0] != v:  # nothing under way, or a newer version arrived: start it afresh
+            if v <= self.version:
+                return False
+            self._next = (v, 0)
+        v, a = self._next
+        b = min(a + self.chunk, self.slots.size)
         if self._committed is not None:
             self._committed.synchronize()  # the previous commit may still be reading the staging memory
-        src = self.slots.slots[v % 2]
-        for i in range(0, src.numel(), CHUNK):
-            if self.cuda:
-                with torch.cuda.stream(self._stream):
-                    self.staging[i : i + CHUNK].copy_(src[i : i + CHUNK], non_blocking=True)
-                    done = self._stream.record_event()
-                while not done.query():
-                    time.sleep(0.001)
-                time.sleep(0.004)  # leave the bus to the engine
-            else:
-                self.staging[i : i + CHUNK].copy_(src[i : i + CHUNK])
-        if self.words is not None:
+        src = self.slots.slots[v % 2][a:b]
+        if self.cuda:
+            with torch.cuda.stream(self._stream):
+                self.staging[: b - a].copy_(src, non_blocking=True)
+                done = self._stream.record_event()
+            while not done.query():
+                time.sleep(0.001)
+            time.sleep(0.004)  # leave the bus to the engine
+        else:
+            self.staging[: b - a].copy_(src)
+        if b == self.slots.size and self.words is not None:
             self.offsets = torch.from_numpy(self.slots.words[v % 2] - np.arange(len(self.words))).to(self.device)
-        if not self.slots.intact(v):
+        if not self.slots.intact(v):  # overwritten while we read it: begin again with whatever is newest
+            self._next = None
             return False
-        self.ready = v
+        self.ready = (v, a, b)
         return True
 
     @torch.inference_mode()
     def commit(self) -> int | None:
-        """Engine thread, between steps: switch to the staged version, if any."""
+        """Engine thread, between steps: copy the staged chunk into the drafter. The version, once it is all in."""
         if self.ready is None:
             return None
+        v, a, b = self.ready
         for view, off in self.views:
-            view.copy_(self.staging[off : off + view.numel()].view_as(view), non_blocking=True)
-        if self.words is not None:
-            self.words.copy_(self.offsets)  # vLLM keeps word minus row
-        self._refresh()
+            lo, hi = max(a, off), min(b, off + view.numel())
+            if lo < hi:
+                view.view(-1)[lo - off : hi - off].copy_(self.staging[lo - a : hi - a], non_blocking=True)
+        last = b == self.slots.size
+        if last:
+            if self.words is not None:
+                self.words.copy_(self.offsets)  # vLLM keeps word minus row
+            self._refresh()
         if self.cuda:
             self._committed = torch.cuda.Event()
             self._committed.record()
-        self.version, self.ready = self.ready, None
-        return self.version
+        self._next = None if last else (v, b)  # before ready is cleared: the side thread may stage the next chunk at once
+        self.ready = None
+        if not last:
+            return None
+        self.version = v
+        return v
 
     def _refresh(self) -> None:
         """vLLM's DFlash keeps second copies of some weights, fused across layers."""

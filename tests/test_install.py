@@ -92,3 +92,35 @@ def test_an_unexpected_layout_is_refused_at_startup(tmp_path):
     drafter.model.layers[0].self_attn.q_size = 2  # we would write q, k and v to the wrong rows
     with pytest.raises(RuntimeError, match="q_proj|k_proj|v_proj"):
         Installer(drafter, slots, weights(0))
+
+
+def test_a_small_staging_buffer_installs_a_version_piece_by_piece(tmp_path):
+    """The spare GPU copy is one chunk, not the whole drafter, so it does not take memory from vLLM's KV cache."""
+    slots = WeightSlots.create(tmp_path / "w", weights(0), drafter="d")
+    drafter = VllmDrafter(weights(0))
+    inst = Installer(drafter, slots, weights(0), chunk=40)
+    assert inst.staging.numel() == 40 < slots.size
+    slots.publish(weights(1))
+    pieces = 0
+    while True:
+        assert inst.stage()
+        pieces += 1
+        if (v := inst.commit()) is not None:
+            break
+        assert inst.version == 0
+    assert v == 1 and inst.version == 1 and pieces == -(-slots.size // 40)
+    assert matches(drafter, weights(1))
+    assert not inst.stage()
+
+
+def test_a_newer_version_mid_install_restarts_from_it(tmp_path):
+    slots = WeightSlots.create(tmp_path / "w", weights(0), drafter="d")
+    drafter = VllmDrafter(weights(0))
+    inst = Installer(drafter, slots, weights(0), chunk=40)
+    slots.publish(weights(1))
+    inst.stage()
+    assert inst.commit() is None
+    slots.publish(weights(2))
+    while (v := (inst.stage(), inst.commit())[1]) is None:
+        pass
+    assert v == 2 and matches(drafter, weights(2))
