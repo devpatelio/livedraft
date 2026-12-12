@@ -15,6 +15,7 @@ import torch
 
 from .cuda import as_bfloat16, pin
 from .drafters.common import Example, collate
+from .practice import Server
 from .requests import Assembler, Piece, Pool, Replay
 from .ring import FINISH, ROWS, START, Ring
 from .server import ready_servers
@@ -35,6 +36,7 @@ class Options:
     words: int = 8192  # EAGLE-3: words to swap into its vocabulary per update, at most; 0 leaves it as it is
     memory_gb: float = 32.0  # CPU memory for captured traffic
     max_rows: int = 20000  # context tokens per backward pass; lower it if the trainer runs out of GPU memory
+    share: str = ""  # address of the server whose GPU the trainer shares; it then trains only while that server has room
     seed: int = 0
 
 
@@ -62,6 +64,7 @@ class Trainer:
         array = np.zeros((blocks * block, self.width), dtype=np.uint16)
         pin(array)
         self.pool, self._features = Pool(blocks, self.width, block, array), as_bfloat16(array)
+        self.shared = Server(opts.share) if opts.share else None
         self._next_scan = 0.0
         for s in slots.slots:
             pin(s)
@@ -142,11 +145,16 @@ class Trainer:
             self.model.swap(pairs, self._predict(torch.tensor([w for _, w in pairs])), self.opt)
             log.info("%d words joined the drafter's vocabulary", len(pairs))
 
+    def _wait_for_room(self) -> None:
+        while self.shared is not None and self.shared.crowded():
+            time.sleep(0.05)
+
     def train(self, pieces: list[Piece]) -> float | None:
         self.opt.zero_grad(set_to_none=True)
         total, count = 0.0, 0.0
         with self.pool.using(pieces) as pieces:
             for group in self._groups([(p, *self._example(p)) for p in pieces]):
+                self._wait_for_room()
                 with torch.autocast(self.device, dtype=torch.bfloat16, enabled=self.device != "cpu"):
                     loss, n = self.model.loss(self._batch(group))
                 if n:
@@ -204,6 +212,7 @@ class Trainer:
         threading.Thread(target=reader, daemon=True, name="livedraft-reader").start()
         busy, seen, recent = 0.0, -1, deque(maxlen=16)
         while not failed:
+            self._wait_for_room()  # before choosing what to train on, so that it is the newest traffic
             t = time.perf_counter()
             loss = self.step()
             if loss is None:

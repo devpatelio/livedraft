@@ -36,7 +36,7 @@ pip install "livedraft[server] @ git+https://github.com/devpatelio/livedraft"
 
 # 1. Your usual server, plus one environment variable
 LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
-    --speculative-config '{"model": "RedHatAI/Qwen3-8B-speculator.eagle3", "method": "eagle3", "num_speculative_tokens": 5}'
+    --speculative-config '{"model": "RedHatAI/Qwen3-8B-speculator.eagle3", "method": "eagle3", "num_speculative_tokens": 3}'
 
 # 2. A trainer, on another GPU
 CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft
@@ -44,6 +44,16 @@ CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft
 # 3. Whenever you like: save what it has learned as an ordinary drafter checkpoint
 livedraft export --dir /dev/shm/livedraft my-drafter
 ```
+
+Only one GPU? An EAGLE-3 trainer can share it. Leave it a fifth of the memory, and it trains only while the server has room:
+
+```bash
+LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B --gpu-memory-utilization 0.8 --speculative-config ...
+livedraft train --dir /dev/shm/livedraft --share http://localhost:8000 --every 40 --max-rows 10000
+```
+
+On a busy server, three drafted tokens was the best of the five depths we tried with EAGLE-3; with five, the median request took
+almost five times as long. On a quiet server five is faster.
 
 Adding adapters to a quiet server? While `livedraft practice --only-new` runs, every adapter you load answers made-up
 questions, so the drafter knows it before its first request. On a busy server this slows other requests down.
@@ -57,7 +67,7 @@ be started, stopped and restarted in any order; the newest weights stay in share
 | `LIVEDRAFT_SAMPLE` | learn from one in this many requests; with N servers, N is a good choice | 1 |
 | `LIVEDRAFT_RING_GB` | shared memory per server for traffic the trainer has not read yet | 4 |
 | `LIVEDRAFT_LORA_PAGES` | keep LoRA adapters in this many pages of 16 ranks; see [Many adapters?](#many-adapters) | off |
-| `--every` | pieces of new traffic per training step; raise it (say, to 40) if the trainer shares a server's GPU | 16 |
+| `--every` | pieces of new traffic per training step; raise it to 40 if the trainer shares a server's GPU | 16 |
 | `--memory-gb` | CPU memory for past traffic to replay | 32 |
 
 See `livedraft train --help` for the rest.
@@ -98,8 +108,7 @@ the chat. The trainer has a second GPU, which the numbers do not count.
   figures are drawn from
 - **Upstream:** [vLLM PR #73024](https://github.com/vllm-project/vllm/pull/73024) (open) lets vLLM's adaptive verification run with LoRA adapters, one of the
   serving changes in the paper
-- **Figures:** [images](fleetspec/figures) and the [code](fleetspec/code/figures.py) that draws all but the last. To redraw them, run
-  `python fleetspec/code/figures.py`, which needs numpy and matplotlib.
+- **Figures:** `python fleetspec/code/figures.py` redraws every figure and table of the paper; it needs numpy and matplotlib.
 
 ## What works
 
@@ -109,8 +118,8 @@ the chat. The trainer has a second GPU, which the numbers do not count.
 
 ## Good to know
 
-- **The trainer needs GPU time.** Give it a GPU of its own, or let it share one server's if you have several. To share,
-  leave it room with `--gpu-memory-utilization`. A single busy server should not share: it ends up slower.
+- **The trainer needs GPU time.** An EAGLE-3 trainer can share the server's GPU with `--share`. A DFlash drafter has 2.6
+  times the weights to train and needs a GPU of its own: in our tests, sharing made requests slower than not training at all.
 - **Captured traffic** (token ids and hidden states) stays in shared memory and in the trainer's memory. Whoever can read
   `LIVEDRAFT_DIR` can read it. It is not written to disk.
 - **All adapters share one drafter**, so one tenant's traffic shapes the drafts of another. Drafts never change what the

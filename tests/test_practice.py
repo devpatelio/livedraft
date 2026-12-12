@@ -1,6 +1,8 @@
 import random
 import threading
 
+import pytest
+
 from livedraft.practice import Server, practice
 
 
@@ -42,13 +44,24 @@ def test_unfinished_thoughts_are_not_questions():
     assert go(s, known, []) == 0 and known == set()  # so it gets another chance
 
 
-def test_practice_waits_while_requests_do():
+METRICS = '# HELP vllm:num_requests_waiting x\nvllm:num_requests_waiting{engine="0"} %s\nvllm:num_requests_running{engine="0"} %s\n'
+
+
+@pytest.mark.parametrize("waiting, running, busy, crowded", [(2, 3, True, True), (0, 3, False, False), (0, 32, False, False), (0, 33, False, True)])
+def test_practice_waits_for_the_queue_and_a_sharing_trainer_also_for_a_full_batch(waiting, running, busy, crowded):
     s = Server("http://x")
-    metrics = "# HELP vllm:num_requests_waiting x\nvllm:num_requests_waiting{engine=\"0\"} %s\nvllm:num_requests_running{engine=\"0\"} 3.0\n"
-    s.get = lambda path: metrics % "2.0"
-    assert s.busy()
-    s.get = lambda path: metrics % "0.0"
-    assert not s.busy()
+    s.get = lambda path: METRICS % (float(waiting), float(running))
+    assert s.busy() == busy and s.crowded() == crowded
+
+
+def test_a_server_that_is_gone_is_not_crowded():
+    s = Server("http://x")
+
+    def get(path):
+        raise ConnectionRefusedError
+
+    s.get = get
+    assert not s.crowded()
 
 
 def test_the_base_model_is_not_an_adapter():
