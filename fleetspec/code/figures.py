@@ -1184,7 +1184,7 @@ def curves():
 
 # ---------------------------------------------------------------- real serving trace (WildChat)
 
-TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_share", "A_share_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Ad_k3", "Ad3_live_fix", "Ad3_share", "A_none",
+TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_share", "A_share_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Apre_share", "A_share_vocab", "Ad_k3", "Ad3_fix_s1", "Ad3_live_fix", "Ad3_live_s1", "Ad3_share", "A_none",
                     "A05_fix", "A05_live", "A08_fix", "A08_live",
                     "Ae_k1", "Ae_k2", "Ae_k4", "Ae_k5", "Ad_k2", "Ad_k4", "Ad_k5", "Ad_fix"),  # the depth sweep; Ad_fix is depth 7
               "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_k5", "Cd_k5_r2", "Cd5_sep_fix", "Cd5_sep_fix_r3", "Cd5_co")}
@@ -1355,8 +1355,8 @@ def trace():
     # (f) trainer placement on trace A; a dot is the same arm on the second sample of the trace
     rows = [("EAGLE-3", [("trained once", "A_fix", "A_fix_s1", RUST), ("live, shared GPU", "A_share", "A_share_s1", TEAL_L),
                          ("live, second GPU", "A_live", "A_live_s1", TEAL)]),
-            ("DFlash", [("trained once", "Ad_k3", None, RUST), ("live, shared GPU", "Ad3_share", None, TEAL_L),
-                        ("live, second GPU", "Ad3_live_fix", None, TEAL)])]
+            ("DFlash", [("trained once", "Ad_k3", "Ad3_fix_s1", RUST), ("live, shared GPU", "Ad3_share", None, TEAL_L),
+                        ("live, second GPU", "Ad3_live_fix", "Ad3_live_s1", TEAL)])]
     y = 0; yt, yl = [], []
     for g, bars in rows:
         yt.append(y); yl.append(g); y -= 1
