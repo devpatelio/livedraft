@@ -92,8 +92,7 @@ def write_csv(name, rows):
         writer.writerows(rows)
 
 def save(fig, name):
-    for path in (OUT / "figures" / f"{name}.png", OUT / "latex" / "figures" / f"{name}.pdf"):
-        fig.savefig(path, dpi=220, bbox_inches="tight", pad_inches=0.05, facecolor="white")
+    fig.savefig(OUT / "latex" / "figures" / f"{name}.pdf", dpi=220, bbox_inches="tight", pad_inches=0.05, facecolor="white")
     plt.close(fig)
 
 def tau(rows):
@@ -111,93 +110,6 @@ def box(ax, x, y, w, h, fc="white", ec=INK, lw=.8, r=.6, z=1, ls="-"):
 def arrow(ax, a, b, color=INK, lw=1.0, rad=0., z=4, style="-|>", ms=7):
     ax.add_patch(FancyArrowPatch(a, b, arrowstyle=style, mutation_scale=ms, color=color, lw=lw,
                                  connectionstyle=f"arc3,rad={rad}", zorder=z, shrinkA=0, shrinkB=0))
-
-def system(numbered=False):
-    """The method diagram. numbered=True adds step numbers, for the blog (fig1_system_steps)."""
-    fig = plt.figure(figsize=(7.2, 3.35))
-    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 72); ax.set_ylim(0, 33.5); ax.axis("off")
-    T = dict(ha="center", va="center")
-
-    # Requests: one adapter per request.
-    tenants = [("remora", "#0b6e70"), ("medical", "#b4532f"), ("code", "#6b7f3a"), ("Chinese", "#7a5c99"),
-               ("threads", "#c28a1c"), ("thinking", "#3d6c9e")]
-    ax.text(6.4, 30.6, "Mixed batch", fontsize=8.6, weight="bold", **T)
-    ax.text(6.4, 29.0, "each request names\nits own adapter", fontsize=7, color=MUTED, linespacing=1.15, **T)
-    for i, (name, c) in enumerate(tenants):
-        y = 24.3 - i * 3.05
-        box(ax, 1.3, y, 10.2, 2.3, fc="white", ec="#c5cfcc", r=.5)
-        ax.add_patch(FancyBboxPatch((1.3, y), 1.0, 2.3, boxstyle="round,pad=0,rounding_size=.4", fc=c, ec=c, zorder=2))
-        ax.text(3.0, y + 1.15, f"req · {name}", fontsize=6.8, va="center", ha="left")
-    ax.text(6.4, 4.6, "… 16 adapters", fontsize=6.8, color=MUTED, **T)
-    arrow(ax, (11.9, 17), (15.6, 17))
-
-    # Serving GPU.
-    box(ax, 15.8, 2.2, 32.6, 30.0, fc="#f3f6f4", ec="#9fb0ab", r=1.0, z=0)
-    ax.text(16.8, 30.9, "Serving GPU  ·  vLLM", fontsize=8.6, weight="bold", va="center")
-    # Target model.
-    box(ax, 17.4, 14.2, 14.4, 14.6, fc="white", ec=INK)
-    ax.text(24.6, 27.4, "Adapted target  Qwen3-8B", fontsize=7.6, weight="bold", **T)
-    for j, layer in enumerate([33, 18, 2]):
-        y = 23.6 - j * 3.3
-        box(ax, 18.2, y, 8.8, 2.2, fc="#eef1ef", ec="#b7c3bf", r=.35)
-        ax.text(22.6, y + 1.1, f"layer {layer}", fontsize=6.6, color=MUTED, **T)
-        for s, c in enumerate([t[1] for t in tenants[:4]]):
-            ax.add_patch(plt.Rectangle((27.5 + s * .95, y + .35), .7, 1.5, fc=c, ec="none", alpha=.85, zorder=3))
-        arrow(ax, (31.4, y + 1.1), (36.1, 21.4 + (1 - j) * 1.6), color=TEAL, lw=.85, ms=5)
-    ax.text(29.2, 15.2, "LoRA\nslots", fontsize=6, color=MUTED, linespacing=1.05, **T)
-    ax.text(22.6, 15.6, "shared base weights", fontsize=6.4, color=MUTED, **T)
-    ax.text(34.0, 27.4, "hidden\nstates", fontsize=6.2, color=TEAL, linespacing=1.05, **T)
-
-    # Shared drafter.
-    box(ax, 36.2, 17.6, 11.2, 8.2, fc="#e3f0ef", ec=TEAL, lw=1.3)
-    ax.text(41.8, 23.9, "One shared", fontsize=7.8, weight="bold", color=TEAL, **T)
-    ax.text(41.8, 22.3, "EAGLE-3 drafter", fontsize=7.8, weight="bold", color=TEAL, **T)
-    ax.text(41.8, 19.9, "same weights for every\nrequest · no tenant ID", fontsize=6.3, color=MUTED,
-            linespacing=1.15, **T)
-
-    # Verification strip.
-    box(ax, 17.4, 3.4, 30.0, 8.6, fc="white", ec=INK)
-    ax.text(18.3, 10.75, "Verify  k + 1  positions in one target pass", fontsize=7.2, weight="bold", va="center")
-    toks = [("The", 1), ("loop", 1), ("returns", 1), ("early", 0)]
-    for i, (w, ok) in enumerate(toks):
-        x = 18.4 + i * 5.3
-        box(ax, x, 6.6, 4.8, 2.4, fc="#e3f0ef" if ok else "#f6e3da", ec=TEAL if ok else RUST, r=.4, lw=.8)
-        ax.text(x + 2.4, 7.8, w, fontsize=6.8, **T)
-        ax.text(x + 2.4, 5.6, "✓" if ok else "✗", fontsize=8, color=TEAL if ok else RUST, weight="bold", **T)
-    box(ax, 40.2, 6.6, 6.2, 2.4, fc=INK, ec=INK, r=.4)
-    ax.text(43.3, 7.8, "+1 target", fontsize=6.4, color="white", **T)
-    ax.text(32.4, 4.25, "τ = tokens advanced per verification step  (here 3 + 1 = 4)", fontsize=6.4,
-            color=MUTED, **T)
-    arrow(ax, (41.8, 17.6), (41.8, 12.0), color=TEAL)
-    ax.text(42.4, 14.8, "k drafts", fontsize=6.4, color=TEAL, ha="left", va="center")
-    arrow(ax, (24.6, 14.2), (24.6, 12.0))
-    ax.text(25.2, 13.1, "scores with each request's adapter", fontsize=6.2, color=MUTED, ha="left", va="center")
-
-    # Trainer GPU.
-    box(ax, 52.6, 2.2, 18.8, 30.0, fc="#fbf4ef", ec="#d6b5a5", r=1.0, z=0, ls=(0, (4, 2)))
-    ax.text(53.5, 30.9, "Trainer GPU  (live arm only)", fontsize=8.6, weight="bold", va="center")
-    steps = [("Completed requests", "target features at layers 2 · 18 · 33"),
-             ("Replay mix per update", "8 recent  +  24 drawn uniformly by adapter"),
-             ("AdamW  3e-5", "publish every 16 updates"),
-             ("Fast publication", "flat bf16 → pinned shared memory\n→ async copy → commit between steps")]
-    for i, (h, s) in enumerate(steps):
-        y = 6.2 + i * 6.25
-        box(ax, 53.6, y - 2.1, 17.2, 4.9, fc="white", ec="#c9a593", r=.5)
-        ax.text(54.3, y + 1.45, h, fontsize=7.0, weight="bold", va="center")
-        ax.text(54.3, y - .35, s, fontsize=6.1, color=MUTED, va="center", linespacing=1.1)
-        if i < 3:
-            arrow(ax, (62.2, y + 2.8), (62.2, y + 4.15), color=RUST, lw=.9, ms=5)
-    arrow(ax, (47.4, 6.6), (53.6, 6.6), color=RUST, lw=1.1, ms=7)
-    ax.text(50.5, 8.3, "finished\nrequests", fontsize=6.1, color=RUST, linespacing=1.05, **T)
-    arrow(ax, (53.6, 24.0), (47.4, 24.0), color=RUST, lw=1.4, ms=8)
-    ax.text(50.5, 26.0, "new\nweights", fontsize=6.1, color=RUST, linespacing=1.05, weight="bold", **T)
-    if numbered:  # the order in which one request and one update move through the system
-        for n, (x, y) in enumerate([(1.3, 26.6), (17.4, 28.8), (36.2, 25.8), (17.4, 12.0),
-                                    (53.6, 9.0), (53.6, 15.25), (53.6, 21.5), (53.6, 27.75)], 1):
-            ax.add_patch(plt.Circle((x, y), 1.05, fc=RUST if n > 4 else TEAL, ec="white", lw=1.2, zorder=6))
-            ax.text(x, y - .05, str(n), fontsize=7, color="white", weight="bold", zorder=7, **T)
-    save(fig, "fig1_system_steps" if numbered else "fig1_system")
-
 
 ADAPTER_C = ["#4a78a8", "#d0a03a", "#8a63a6", "#7d9446", "#c0607e", "#5f7d8c"]
 
@@ -433,7 +345,7 @@ def sharing():
     print("shared/frozen", lift)
 
     records.sort(key=lambda r: r["specialist"])
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.55), sharey=True, gridspec_kw=dict(width_ratios=[1.45, 1], wspace=.06))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.266), sharey=True, gridspec_kw=dict(width_ratios=[1.45, 1], wspace=.06))
     ys = np.arange(len(records))
     for y, r in zip(ys, records):
         a.plot([r["frozen"], r["shared"]], [y, y], color="#d5ddda", lw=2.6, zorder=1, solid_capstyle="round")
@@ -467,7 +379,7 @@ def sharing():
     b.text(1.055, len(records) - 1.3, "pooled\nbetter", fontsize=6.6, color=MUTED, va="center", ha="right")
     lo, hi = min(r["shared"] / r["specialist"] for r in records), max(r["shared"] / r["specialist"] for r in records)
     panel(b, "b", f"Per-adapter gap: {100 * (lo - 1):+.1f}% to {100 * (hi - 1):+.1f}%".replace("-", "−"))
-    save(fig, "fig4_pooling")
+    save(fig, "fig4_pooling_wide")
     return dict(gm=gm, ci=list(ci), lift=lift)
 
 # ---------------------------------------------------------------- 5–6. serving
@@ -508,7 +420,7 @@ def serving():
                     (r["concurrency"], r["split"], r["method"]) == (c, h, m))) for m in
                     dict.fromkeys(r["method"] for r in records if r["concurrency"] == c)})
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.95), gridspec_kw=dict(wspace=.22))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 2.714), gridspec_kw=dict(wspace=.22))
     W = .26
     for ax, c, title in [(axes[0], 64, "64 concurrent requests  ·  depth 3"),
                          (axes[1], 16, "16 concurrent requests  ·  depth 5 (EAGLE-3), 7 (DFlash)")]:
@@ -546,7 +458,7 @@ def serving():
     fig.legend(h, ["public checkpoint", "trained on the first eight adapters' history",
                    "history + live updates on a trainer GPU"], loc="upper center", bbox_to_anchor=(.5, .05),
                ncol=3, frameon=False)
-    save(fig, "fig5_serving")
+    save(fig, "fig5_serving_wide")
 
 def window(d, w=10):
     t = np.array(d["tick"], float)
@@ -597,7 +509,7 @@ def timeline():
     save(fig, "fig6_timeline")
 
 def depth():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw=dict(wspace=.2))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 2.484), gridspec_kw=dict(wspace=.2))
     for ax, c in zip(axes, (64, 16)):
         s = "" if c == 64 else "_c16"
         for h, alpha in ((0, 1), (1, .45)):
@@ -635,7 +547,7 @@ def depth():
          plt.Line2D([], [], marker="o", color=TEAL, label="EAGLE-3 (public)"),
          plt.Line2D([], [], color=GRAY, lw=4, alpha=.45, label="faded: split B")]
     fig.legend(handles=h, loc="upper center", bbox_to_anchor=(.5, -.02), ncol=3, frameon=False)
-    save(fig, "fig7_depth")
+    save(fig, "fig7_depth_wide")
 
 # ---------------------------------------------------------------- 7. replay
 
@@ -716,7 +628,7 @@ def long_answers():
                                         **{f"tau_from_{lo}": round(v[f"{lo}"], 3) for lo, _ in LONG_BINS})
                                    for study, names in (("unseen adapters", LONG_ARMS), ("pilot", PILOT_ARMS))
                                    for a, v in s["new" if study == "unseen adapters" else "pilot"].items()])
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.8), gridspec_kw=dict(width_ratios=[1, 1.75], wspace=.32))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 2.576), gridspec_kw=dict(width_ratios=[1, 1.75], wspace=.32))
     W = .34
     for g, (drafter, (frozen, once, live)) in enumerate(SHORT_NEW.items()):
         for j, (v, c) in enumerate(((once, RUST_L), (live, TEAL))):
@@ -753,7 +665,7 @@ def long_answers():
           xlabel="Position in the answer  (tokens)", ylabel="τ  (simulated DFlash, depth 7)")
     b.grid(color=GRID, lw=.6)
     panel(b, "b", "Long reasoning answers, five unseen adapters")
-    save(fig, "fig9_long")
+    save(fig, "fig9_long_wide")
     return {short[k]: round(s["new"][k]["all"], 3) for k, *_ in lines}
 
 # ---------------------------------------------------------------- 9. shifting work
@@ -814,7 +726,7 @@ def shift():
                                                arm=SHIFT_ARMS[k.split("/")[1]], adapter=a, tau=round(x["all"], 3),
                                                tau_first_half=round(x["first"], 3), tau_second_half=round(x["second"], 3))
                                           for k, v in s.items() for a, x in v["style"].items()])
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw=dict(wspace=.22))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 2.484), gridspec_kw=dict(wspace=.22))
     lines = [("frozen_s0", GRAY, "-", 1.2, "frozen"), ("once_s0", RUST_L, "-", 1.4, "trained once on short chat"),
              ("late_s0", RUST, "-", 1.4, "retrained at each stage end"),
              ("tts", "#b98316", (0, (3, 2)), 1.3, "TTS-style"),
@@ -836,7 +748,7 @@ def shift():
         panel(ax, "ab"[d == "eagle"], f"{name}: live {100 * (live / once - 1):+.1f}% over trained once")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(.5, .0), ncol=3, frameon=False,
                handlelength=2.4, labelspacing=.3, columnspacing=1.6)
-    save(fig, "fig10_shift")
+    save(fig, "fig10_shift_wide")
     return {k: round(v["all"], 3) for k, v in s.items()}
 
 SHIFT_SERVE_ARMS = {"frozen": "Frozen public", "once": "Trained once on short chat", "live": "Live (FleetSpec)",
@@ -937,7 +849,7 @@ def live_sharing():
                     tau_all=round(v["all"], 3), tau_new="", tau_first25="", tau_remora="", tau_heldout="")
                for k, v in s["shift"].items()])
     gain = lambda a, b: 100 * (a / b - 1)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(width_ratios=[1.55, 1], wspace=.28))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 2.392), gridspec_kw=dict(width_ratios=[1.55, 1], wspace=.28))
     W = .36
     groups = [("Fleet\nEAGLE-3", "fleet", "eagle"), ("Fleet\nDFlash", "fleet", "dflash"),
               ("Shifting work\nEAGLE-3", "shift", "eagle"), ("Shifting work\nDFlash", "shift", "dflash")]
@@ -972,7 +884,7 @@ def live_sharing():
     b.tick_params(axis="x", length=0)
     b.grid(axis="y", color=GRID, lw=.6, zorder=0)
     panel(b, "b", "A new adapter's first 25 requests")
-    save(fig, "fig11_sharing")
+    save(fig, "fig11_sharing_wide")
     return {k: {m: round(x, 3) for m, x in v.items() if m != "stages"} for k, v in {**s["fleet"], **s["shift"]}.items()}
 
 # ---------------------------------------------------------------- 11. one trainer feeding a fleet of servers
@@ -1189,7 +1101,7 @@ def multilora():
                                   short_ms_per_token=round(1e3 * r["short"]["tpot50"], 1), waiting_at_end=r["waiting"]))
     write_csv("multilora_throughput.csv", rows)
     write_csv("multilora_load.csv", rates)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=.28, width_ratios=[1, 1.05]))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 2.392), gridspec_kw=dict(wspace=.28, width_ratios=[1, 1.05]))
     bars = [("vllm", "trained once", RUST_L), ("vllm", "live", RUST), ("ours", "trained once", TEAL_L), ("ours", "live", TEAL)]
     summary = {}
     for g, rank in enumerate(("256", "64")):
@@ -1221,13 +1133,13 @@ def multilora():
     b.grid(color=GRID, lw=.6)
     b.legend(loc="upper left", frameon=False, fontsize=6.5, handlelength=1.8, labelspacing=.25)
     panel(b, "b", "Short requests at steady traffic")
-    save(fig, "fig15_multilora")
+    save(fig, "fig15_multilora_wide")
     return {" ".join(k): round(v) for k, v in summary.items()}
 
 def curves():
     """Training and held-out loss: the one-time DFlash training that live learning starts from, and the live trainer's loss."""
     d = read(ROOT / "probe/pool/out_curve/dhist0_curve.json")
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=.25))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 2.392), gridspec_kw=dict(wspace=.25))
     tr = np.array(d["train"]); k = 10; sm = np.convolve(tr, np.ones(k) / k, mode="valid")
     a.plot(d["step"], tr, color=GRAY_L, lw=.6)
     a.plot(np.array(d["step"][k - 1:]), sm, color=GRAY, lw=1.6, label="training batches (10-step mean)")
@@ -1262,7 +1174,7 @@ def curves():
     panel(b, "b", "Live training on the shifting stream")
     for ax in (a, b):
         ax.grid(color=GRID, lw=.6)
-    save(fig, "fig16_curves")
+    save(fig, "fig16_curves_wide")
     write_csv("training_curves.csv", [dict(kind="one-time", step=s, train=t, held_out_seen="", held_out_unseen="") for s, t in zip(d["step"], d["train"])]
               + [dict(kind="one-time held-out", step=s, train="", held_out_seen=x, held_out_unseen=y) for s, x, y in zip(d["val_step"], d["val_seen"], d["val_unseen"])])
     write_csv("live_training_loss.csv", rows)
@@ -1463,34 +1375,8 @@ def trace():
             "mm1": [(l, round((s_gain - 1) / (s_gain - r), 3)) for l, r, _ in pts]}
 
 
-def wide(width=10.0, shrink=0.92):
-    """Full-page-width copies of the main-text figures for fleetspec_main_v2.tex, saved as <name>_wide:
-    the same plots drawn wider and a little shorter, so they fill the page at about the same height."""
-    global save
-    subplots, plain = plt.subplots, save
-
-    def wider(*args, figsize=(7.2, 3.0), **kwargs):
-        return subplots(*args, figsize=(width, figsize[1] * shrink), **kwargs)
-
-    plt.subplots, save = wider, (lambda fig, name: plain(fig, name + "_wide"))
-    try:
-        for make in (sharing, serving, timeline, depth, long_answers, shift, live_sharing, multilora, curves):
-            make()
-    finally:
-        plt.subplots, save = subplots, plain
-
-
-def blog():
-    """Write index.html: blog.html with its figures inlined, so the page is one self-contained file."""
-    import base64
-    html = (OUT / "blog.html").read_text()
-    def inline(m):
-        data = base64.b64encode((OUT / m.group(1)).read_bytes()).decode()
-        return f'src="data:image/png;base64,{data}"'
-    (OUT / "index.html").write_text(re.sub(r'src="(figures/fig\d_\w+\.png)"', inline, html))
-
 if __name__ == "__main__":
-    system(); method()
+    method()
     meds = problem(); print("survey medians (own-task prompts)", {k: round(v, 3) for k, v in meds.items()})
     print("teacher summary", teachers())
     print("pooling", sharing())
@@ -1508,9 +1394,6 @@ if __name__ == "__main__":
     print("training curves", curves())
     print("real traffic", trace())
     print("mechanism", mech())
-    wide()
-    system(numbered=True)
-    blog()
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:
             json.dump(SNAP, file, separators=(",", ":"))

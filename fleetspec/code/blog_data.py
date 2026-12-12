@@ -1,4 +1,4 @@
-"""Embed the data behind the blog's charts into blog.html (between the blog-data script tags), then write index.html.
+"""Embed the data behind the blog's charts into index.html, between the blog-data script tags.
 
 Uses the same measurements as figures.py, so the blog and the papers show the same numbers.
 """
@@ -260,11 +260,10 @@ if __name__ == "__main__":
                 sharing=sharing(), teachers=teachers(), full=full_load(), split=split_tau(),
                 depth=depth(), livesharing=live_sharing(), eight=eight_gpus(), many=many_adapters(),
                 trace=real_trace(), mech=mechanism())
-    path = F.OUT / "blog.html"
+    path = F.OUT / "index.html"
     blob = json.dumps(data, separators=(",", ":"))
     html, n = re.subn(r'(<script id="blog-data" type="application/json">).*?(</script>)',
                       lambda m: m.group(1) + blob + m.group(2), path.read_text(), flags=re.S)
-    assert n == 1, "blog.html needs one <script id=\"blog-data\" type=\"application/json\"> block"
+    assert n == 1, "index.html needs one <script id=\"blog-data\" type=\"application/json\"> block"
     path.write_text(html)
-    F.blog()
-    print("embedded", len(blob) // 1024, "KB of chart data; wrote index.html")
+    print("embedded", len(blob) // 1024, "KB of chart data")
