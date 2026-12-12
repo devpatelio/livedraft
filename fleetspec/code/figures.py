@@ -1184,10 +1184,10 @@ def curves():
 
 # ---------------------------------------------------------------- real serving trace (WildChat)
 
-TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_co", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Ad_k3", "Ad3_live_fix", "A_none",
+TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_share", "A_share_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Ad_k3", "Ad3_live_fix", "Ad3_share", "A_none",
                     "A05_fix", "A05_live", "A08_fix", "A08_live",
                     "Ae_k1", "Ae_k2", "Ae_k4", "Ae_k5", "Ad_k2", "Ad_k4", "Ad_k5", "Ad_fix"),  # the depth sweep; Ad_fix is depth 7
-              "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_k5", "Cd_k5_r2", "Cd5_sep_fix", "Cd5_co")}
+              "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_k5", "Cd_k5_r2", "Cd5_sep_fix", "Cd5_sep_fix_r3", "Cd5_co")}
 TRACE_ARMS = {"A_fix": "fix", "Apre_fix": "pfix", "A_live": "live", "Apre_live": "plive"}
 TRACE_COLOR = {"fix": RUST, "pfix": "#b49ad1", "live": TEAL, "plive": "#6b3fa0"}
 TRACE_LABEL = {"fix": "trained once", "pfix": "pre-warmed", "live": "live", "plive": "pre-warmed + live"}
@@ -1352,18 +1352,24 @@ def trace():
     axe.set(xlim=(.3, 1.0), ylim=(0, 80), xticks=[.4, .6, .8, 1.0], xlabel="utilisation ρ, trained once",
             ylabel="mean latency cut (%)")
     axe.grid(color=GRID, lw=.6); panel(axe, "e", "Queueing model")
-    # (f) trainer placement on trace A
-    p50 = lambda tag: R[tag]["e2e_p50"]
-    rows = [("EAGLE-3", [("trained once", p50("A_fix"), RUST), ("live, shared GPU", p50("A_co"), TEAL_L), ("live, second GPU", p50("A_live"), TEAL)]),
-            ("DFlash", [("trained once", p50("Ad_k3"), RUST), ("live, second GPU", p50("Ad3_live_fix"), TEAL)])]
+    # (f) trainer placement on trace A; a dot is the same arm on the second sample of the trace
+    rows = [("EAGLE-3", [("trained once", "A_fix", "A_fix_s1", RUST), ("live, shared GPU", "A_share", "A_share_s1", TEAL_L),
+                         ("live, second GPU", "A_live", "A_live_s1", TEAL)]),
+            ("DFlash", [("trained once", "Ad_k3", None, RUST), ("live, shared GPU", "Ad3_share", None, TEAL_L),
+                        ("live, second GPU", "Ad3_live_fix", None, TEAL)])]
     y = 0; yt, yl = [], []
     for g, bars in rows:
         yt.append(y); yl.append(g); y -= 1
-        for lab, v, c in bars:
-            axf.barh(y, v, color=c, height=.72, lw=0); axf.text(v + .5, y, f"{v:.1f}", va="center", fontsize=FS - .2)
+        for lab, tag, second, c in bars:
+            v = R[tag]["e2e_p50"]; end = v
+            axf.barh(y, v, color=c, height=.72, lw=0)
+            if second:
+                w = R[second]["e2e_p50"]; end = max(v, w)
+                axf.scatter([w], [y], color=INK, s=7, zorder=3, ec="white", lw=.4)
+            axf.text(end + 1, y, f"{v:.1f}", va="center", fontsize=FS - .2)
             yt.append(y); yl.append(lab); y -= 1
         y -= .4
-    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 29), ylim=(y + .6, .6), xlabel="median latency (s)")
+    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 40), ylim=(y + .6, .6), xlabel="median latency (s)")
     axf.tick_params(axis="y", labelsize=FS, length=0); axf.grid(color=GRID, lw=.6, axis="x")
     for t in axf.get_yticklabels():
         if t.get_text() in ("EAGLE-3", "DFlash"): t.set_fontweight("bold"); t.set_fontsize(FS + .4); t.set_color(INK)
@@ -1374,6 +1380,63 @@ def trace():
                                                 if not isinstance(v, list)}} for k, r in R.items()])
     return {"capacity_gain": round(s_gain, 4), "points": [(l, round(r, 3), round(x, 3)) for l, r, x in pts],
             "mm1": [(l, round((s_gain - 1) / (s_gain - r), 3)) for l, r, _ in pts]}
+
+# ---------------------------------------------------------------- against Aurora's released system
+
+AURORA_RUNS = {"prompts": {"ours frozen": "ld/Pf_ld", "ours live": "ld/Pl_ld", "Aurora frozen": "aur/Pf_aur",
+                           "Aurora live, sync 50": "aur/Pl_aur3", "Aurora live, sync 200": "aur/Pl_aur_i200b"},
+               "wildchat": {"ours frozen": "ld/Vm_fix", "ours live": "ld/Vm_live", "ours live, run 2": "ld/Vm_live_fix",
+                            "ours shared GPU": "ld/Vm_co", "ours shared GPU, run 2": "ld/Vm_co_fix", "Aurora frozen": "aur/Sm_fix",
+                            "Aurora live": "aur/Sm_live", "Aurora live, run 2": "aur/Sm_live3"}}
+
+def aurora_inputs():
+    """Per-run summaries of FleetSpec on vLLM and Aurora on its SGLang build, from the same public EAGLE-3 drafter:
+    Aurora's 15,000 prompts with 8 in flight, and the WildChat prompts at 70% of each engine's capacity."""
+    key = "trace/aurora"
+    if key in SNAP:
+        return SNAP[key]
+    out = {}
+    for part, runs in AURORA_RUNS.items():
+        out[part] = {}
+        for name, path in runs.items():
+            d = json.loads((ROOT / "probe" / path.replace("/", "/logs/rp_")).with_suffix(".json").read_text())
+            ok = [r for r in d["requests"] if r["error"] is None and r["done"] is not None and r["first_token"] is not None]
+            e2e = np.array([r["done"] - r["sent"] for r in ok]); ttft = np.array([r["first_token"] - r["sent"] for r in ok])
+            row = {"requests": len(d["requests"]), "ok": len(ok)}
+            if "verify" in ok[0]:  # SGLang reports verification steps per request, vLLM as a server counter
+                v = [r for r in ok if r["verify"]]; row["tau"] = sum(r["tokens"] for r in v) / sum(r["verify"] for r in v)
+            else:
+                m = d["metrics"][-1]; row["tau"] = m["spec_decode_num_accepted_tokens"] / m["spec_decode_num_drafts"] + 1
+            row.update(itl_p50=float(np.median([(r["done"] - r["first_token"]) / (r["tokens"] - 1) * 1e3 for r in ok if r["tokens"] > 1])),
+                       e2e_p50=float(np.median(e2e)), e2e_p99=float(np.percentile(e2e, 99)), ttft_p99=float(np.percentile(ttft, 99)))
+            if part == "prompts":  # Aurora's metric: prompt and output tokens over the request's time
+                row["request_tok_s"] = float(np.mean([r["prompt_tokens"] + r["tokens"] for r in ok] / e2e))
+            out[part][name] = row
+    SNAP[key] = out
+    return out
+
+def aurora():
+    """Figure: on Aurora's own prompts, what each system's live drafter gains in tau and in speed per request,
+    relative to the same public drafter kept frozen on the same engine."""
+    D = aurora_inputs(); P = D["prompts"]
+    rows = [("FleetSpec", "ours live", "ours frozen", TEAL), ("Aurora,\nsync every 50", "Aurora live, sync 50", "Aurora frozen", GRAY),
+            ("Aurora,\nsync every 200", "Aurora live, sync 200", "Aurora frozen", GRAY)]
+    fig, axes = plt.subplots(1, 2, figsize=(3.45, 1.3), sharey=True, gridspec_kw={"wspace": .16})
+    out = {}
+    for ax, key, letter, title in zip(axes, ("tau", "request_tok_s"), "ab", ("Tokens per step", "Speed per request")):
+        out[key] = []
+        for y, (lab, live, once, c) in enumerate(rows):
+            g = 100 * (P[live][key] / P[once][key] - 1); out[key].append(round(g, 1))
+            ax.barh(-y, g, color=c, height=.62, lw=0)
+            ax.text(g + (.7 if g > 0 else -.7), -y, f"{g:+.1f}%".replace("-", "−"), va="center", ha="left" if g > 0 else "right", fontsize=6.2)
+        ax.axvline(0, color=INK, lw=.7); ax.set(yticks=[0, -1, -2], yticklabels=[r[0] for r in rows])
+        ax.tick_params(axis="y", length=0, labelsize=6.4); ax.set_axisbelow(True); ax.grid(color=GRID, lw=.5, axis="x"); panel(ax, letter, title)
+    axes[0].set_xlim(0, 13); axes[1].set_xlim(-23, 21)
+    fig.supxlabel("change over the frozen drafter (%)", fontsize=8, y=-.19, x=.52)
+    save(fig, "fig19_aurora")
+    write_csv("aurora_runs.csv", [{"workload": part, "run": k, **{c: (round(v, 4) if isinstance(v, float) else v) for c, v in r.items()}}
+                                  for part, runs in D.items() for k, r in runs.items()])
+    return out
 
 
 if __name__ == "__main__":
@@ -1395,6 +1458,7 @@ if __name__ == "__main__":
     print("training curves", curves())
     print("real traffic", trace())
     print("mechanism", mech())
+    print("against Aurora", aurora())
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:
             json.dump(SNAP, file, separators=(",", ":"))

@@ -96,14 +96,17 @@ Qwen3-8B on one H100 with vLLM 0.33, 12 LoRA adapters, three drafted tokens and 
 the server runs: chat, long math, long code, new styles and languages, then chat again. Both drafters start out trained on
 the chat. The trainer has a second GPU, which the numbers do not count.
 
-On real traffic, one GPU is enough. We replayed 52,878 WildChat prompts at their recorded times, to 24 adapters on a server that is
+On real traffic, one GPU is enough for EAGLE-3 on a busy server. We replayed 52,878 WildChat prompts at their recorded times, to 24 adapters on a server that is
 95% busy. Median time per request with EAGLE-3:
 
 | Drafter | GPUs | Median |
 |---|---|---|
 | Trained once | 1 | 24.5 s |
-| livedraft, trainer on the same GPU (`--share`) | 1 | **14.5 s** |
+| livedraft, trainer on the same GPU (`--share`) | 1 | **15.3 s** |
 | livedraft, trainer on a second GPU | 2 | **13.1 s** |
+
+A second sample of the trace gives 24.0, 16.2 and 11.9 s. At 70% load, sharing the GPU leaves the median about 5% higher than not
+training, so give the trainer its own GPU there.
 
 ## Paper, blog and data
 
