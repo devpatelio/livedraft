@@ -242,8 +242,8 @@ def real_trace():
     med = lambda *t: round(mean(R[x]["e2e_p50"] for x in t), 1)
     return {"per_min": A["per_min"], "thinking": A["thinking"], "arrivals": A["arrivals"], "minutes": R["A_fix"]["minutes"],
             "arms": arms, "sweep": sweep, "capacity": [round(cap), round(R["A_live"]["capacity"])],
-            "placement": {"EAGLE-3": [med("C_fix", "C_fix_s1"), med("C_sep", "C_sep_s1"), med("C_co", "C_co_s1")],
-                          "DFlash": [med("Cd_fix"), med("Cd_sep"), med("Cd_co")]}}
+            "placement": {"EAGLE-3": {"once": med("A_fix"), "shared": med("A_co"), "own": med("A_live")},
+                          "DFlash": {"once": med("Ad_k3"), "own": med("Ad3_live_fix")}}}
 
 
 def mechanism():

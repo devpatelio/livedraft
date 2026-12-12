@@ -92,7 +92,8 @@ def write_csv(name, rows):
         writer.writerows(rows)
 
 def save(fig, name):
-    fig.savefig(OUT / "latex" / "figures" / f"{name}.pdf", dpi=220, bbox_inches="tight", pad_inches=0.05, facecolor="white")
+    fig.savefig(OUT / "latex" / "figures" / f"{name}.pdf", dpi=220, bbox_inches="tight", pad_inches=0.05, facecolor="white",
+                metadata={"CreationDate": None})  # so that redrawing an unchanged figure leaves the file unchanged
     plt.close(fig)
 
 def tau(rows):
@@ -1183,9 +1184,10 @@ def curves():
 
 # ---------------------------------------------------------------- real serving trace (WildChat)
 
-TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Ad_fix", "Ad_live", "A_none",
-                    "A05_fix", "A05_live", "A08_fix", "A08_live"),
-              "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_fix", "Cd_sep", "Cd_co")}
+TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_co", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Ad_k3", "Ad3_live_fix", "A_none",
+                    "A05_fix", "A05_live", "A08_fix", "A08_live",
+                    "Ae_k1", "Ae_k2", "Ae_k4", "Ae_k5", "Ad_k2", "Ad_k4", "Ad_k5", "Ad_fix"),  # the depth sweep; Ad_fix is depth 7
+              "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_k5", "Cd_k5_r2", "Cd5_sep_fix", "Cd5_co")}
 TRACE_ARMS = {"A_fix": "fix", "Apre_fix": "pfix", "A_live": "live", "Apre_live": "plive"}
 TRACE_COLOR = {"fix": RUST, "pfix": "#b49ad1", "live": TEAL, "plive": "#6b3fa0"}
 TRACE_LABEL = {"fix": "trained once", "pfix": "pre-warmed", "live": "live", "plive": "pre-warmed + live"}
@@ -1282,7 +1284,7 @@ def trace_inputs():
 
 def trace():
     """Figure: the WildChat trace, the queue it builds, live vs trained-once acceptance, the load sweep against an
-    M/M/1 queue, and trainer placement on the trace with thinned quiet periods. Returns the numbers the text quotes."""
+    M/M/1 queue, and trainer placement. Returns the numbers the text quotes."""
     D = trace_inputs(); R = D["runs"]; A = D["shape"]["A"]
     s_gain = R["A_live"]["capacity"] / R["A_fix"]["capacity"]
     fig = plt.figure(figsize=(7.2, 4.5))
@@ -1345,29 +1347,28 @@ def trace():
                  fontweight="bold" if col == TEAL else "normal")
     for load, r_, red in pts:
         axe.scatter([r_], [100 * red], color=INK, s=18, zorder=3, ec="white", lw=.6)
-        axe.text(r_ + .012, 100 * red - 3.5, f"{load}×", fontsize=FS - .4, ha="left", va="top")
+        axe.text(r_ + .012, 100 * red - 3.5, f"{load:g}×", fontsize=FS - .4, ha="left", va="top")
     axe.text(.32, 76, "M/M/1 prediction (lines)\nmeasured (dots)", fontsize=FS - .4, color=MUTED, va="top")
     axe.set(xlim=(.3, 1.0), ylim=(0, 80), xticks=[.4, .6, .8, 1.0], xlabel="utilisation ρ, trained once",
             ylabel="mean latency cut (%)")
     axe.grid(color=GRID, lw=.6); panel(axe, "e", "Queueing model")
-    # (f) trainer placement on trace C
-    def med(*tags): return mean(R[t]["e2e_p50"] for t in tags)
-    rows = [("EAGLE-3", [("trained once", med("C_fix", "C_fix_s1"), RUST), ("live, own GPU", med("C_sep", "C_sep_s1"), TEAL),
-                         ("live, shared GPU", med("C_co", "C_co_s1"), TEAL_L)]),
-            ("DFlash", [("trained once", med("Cd_fix"), RUST), ("live, own GPU", med("Cd_sep"), TEAL),
-                        ("live, shared GPU", med("Cd_co"), TEAL_L)])]
+    # (f) trainer placement on trace A
+    p50 = lambda tag: R[tag]["e2e_p50"]
+    rows = [("EAGLE-3", [("trained once", p50("A_fix"), RUST), ("live, shared GPU", p50("A_co"), TEAL_L), ("live, second GPU", p50("A_live"), TEAL)]),
+            ("DFlash", [("trained once", p50("Ad_k3"), RUST), ("live, second GPU", p50("Ad3_live_fix"), TEAL)])]
     y = 0; yt, yl = [], []
     for g, bars in rows:
         yt.append(y); yl.append(g); y -= 1
         for lab, v, c in bars:
-            axf.barh(y, v, color=c, height=.72, lw=0); axf.text(v + .3, y, f"{v:.1f}", va="center", fontsize=FS - .2)
+            axf.barh(y, v, color=c, height=.72, lw=0); axf.text(v + .5, y, f"{v:.1f}", va="center", fontsize=FS - .2)
             yt.append(y); yl.append(lab); y -= 1
         y -= .4
-    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 16.5), ylim=(y + .6, .6), xlabel="median latency (s)")
+    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 29), ylim=(y + .6, .6), xlabel="median latency (s)")
     axf.tick_params(axis="y", labelsize=FS, length=0); axf.grid(color=GRID, lw=.6, axis="x")
     for t in axf.get_yticklabels():
         if t.get_text() in ("EAGLE-3", "DFlash"): t.set_fontweight("bold"); t.set_fontsize(FS + .4); t.set_color(INK)
-    panel(axf, "f", "Trainer placement, trace C")
+    for a in (axd, axf): a.set_axisbelow(True)
+    panel(axf, "f", "Trainer placement")
     save(fig, "fig17_trace")
     write_csv("trace_runs.csv", [{"run": k, **{c: (round(v, 4) if isinstance(v, float) else v) for c, v in r.items()
                                                 if not isinstance(v, list)}} for k, r in R.items()])
