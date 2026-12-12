@@ -15,6 +15,7 @@ import torch
 
 from .cuda import as_bfloat16, pin
 from .drafters.common import Example, collate
+from .drafters.low_rank import add_low_rank
 from .practice import Server
 from .requests import Assembler, Piece, Pool, Replay
 from .ring import FINISH, ROWS, START, Ring
@@ -37,6 +38,8 @@ class Options:
     publish: int = option(8, "publish new weights every so many steps")
     piece: int = option(128, "output tokens per piece")
     lr: float = option(3e-5, "learning rate")
+    lora_rank: int = option(0, "train low-rank changes of this rank instead of the whole drafter, which takes less GPU memory; 0 trains it all")
+    lora_lr: float = option(1e-3, "learning rate of the low-rank changes")
     words: int = option(8192, "EAGLE-3: words to swap into its vocabulary per update, at most; 0 leaves it as it is")
     memory_gb: float = option(32.0, "CPU memory for captured traffic")
     max_rows: int = option(20000, "context tokens per backward pass; lower it if the trainer runs out of GPU memory")
@@ -50,6 +53,9 @@ class Trainer:
         self.params = model.trainable()
         for name, w in slots.read().items():
             self.params[name].data.copy_(w)
+        self.published = self.params
+        if opts.lora_rank:
+            self.params, self.published = add_low_rank(model, opts.lora_rank)
         self.vocab = self._predict = None
         if slots.words is not None:
             model.set_vocab_map(slots.read_words())
@@ -62,7 +68,10 @@ class Trainer:
         self.inbox: deque[Piece] = deque()
         self.waiting: list[Piece] = []
         self.steps = self.pieces = self.lost = 0
-        self.opt = torch.optim.AdamW(self.params.values(), lr=opts.lr, betas=(0.9, 0.95), weight_decay=0, fused=device != "cpu")
+        low_rank = [p for n, p in self.params.items() if "lora_" in n]
+        whole = [p for n, p in self.params.items() if "lora_" not in n]
+        groups = [dict(params=ps, lr=lr) for ps, lr in ((whole, opts.lr), (low_rank, opts.lora_lr)) if ps]
+        self.opt = torch.optim.AdamW(groups, betas=(0.9, 0.95), weight_decay=0, fused=device != "cpu")
         block = 256
         blocks = max(4, int(opts.memory_gb * 2**30) // (block * self.width * 2))
         array = np.zeros((blocks * block, self.width), dtype=np.uint16)
@@ -135,7 +144,7 @@ class Trainer:
         self.waiting = []
         loss = self.train(fresh + self.replay.sample(self.opts.replay))
         if loss is not None and self.steps % self.opts.publish == 0:
-            self.slots.publish(self.params, None if self.vocab is None else self.vocab.words)
+            self.slots.publish(self.published, None if self.vocab is None else self.vocab.words)
             self._swap_words()  # after publishing, so that new rows are trained before anyone drafts with them
         elif loss is None:
             self._swap_words()  # there may be nothing to learn because the drafter has none of these words

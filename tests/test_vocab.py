@@ -3,6 +3,7 @@
 import dataclasses
 
 import numpy as np
+import pytest
 import torch
 import torch.nn as nn
 from safetensors.torch import load_file, save_file
@@ -97,11 +98,13 @@ def test_a_drafter_with_the_whole_vocabulary_has_no_words(tmp_path):
     assert inst.stage() and inst.commit() == 1
 
 
-def test_the_drafter_learns_words_it_could_not_draft(tmp_path):
+@pytest.mark.parametrize("rank", [0, 8])
+def test_the_drafter_learns_words_it_could_not_draft(tmp_path, rank):
+    opts = dataclasses.replace(OPTS, lora_rank=rank)
     m, width = make("eagle3")  # can draft even words only
     m.target_head = torch.randn(50, 32)
     slots = WeightSlots.create(tmp_path / "weights", m.trainable(), drafter="d", words=m.words.clone())
-    tr = Trainer(tmp_path, m, slots, OPTS, device="cpu")
+    tr = Trainer(tmp_path, m, slots, opts, device="cpu")
     _, cap = server(tmp_path, width=width)
     for i in range(12):
         serve(cap, f"r{i}", "x", width=width, odd=True)
@@ -111,7 +114,7 @@ def test_the_drafter_learns_words_it_could_not_draft(tmp_path):
     words = slots.read_words()
     assert set(range(1, 40, 2)) <= set(words) and len(set(words)) == 20
     again, _ = make("eagle3")
-    Trainer(tmp_path, again, slots, OPTS, device="cpu")  # a restarted trainer goes on with the same words
+    Trainer(tmp_path, again, slots, opts, device="cpu")  # a restarted trainer goes on with the same words
     assert again.words.tolist() == words.tolist() and (again.target_to_draft[torch.tensor(words)] == torch.arange(20)).all()
 
 

@@ -15,6 +15,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 
 from .common import MLP, Batch, Example, Plan, RMSNorm, apply_rope, inv_freq, pad, target_tensor
 
@@ -80,6 +81,9 @@ class DFlash(nn.Module):
         starts = np.sort(rng.choice(c, min(self.blocks, len(c)), replace=False))
         return Plan(rows=int(starts[-1]), starts=starts)
 
+    def _cross_entropy(self, h, t):
+        return F.cross_entropy(F.linear(h, self.unembed).float(), t, reduction="none")
+
     def loss(self, b: Batch):
         """Summed weighted cross-entropy and the total weight."""
         dev, n, w, R = b.feats.device, len(b.rows), self.k + 1, self.NH // self.NKV
@@ -121,7 +125,10 @@ class DFlash(nn.Module):
         end = b.id_len[:, None, None]
         ids = b.ids[b.id_start[:, None, None] + torch.minimum(want, end - 1)]
         ok = (want < end) & real[:, :, None]
-        ce = F.cross_entropy(F.linear(x[ok].to(self.unembed.dtype), self.unembed).float(), ids[ok], reduction="none")
+        ce = torch.cat([
+            checkpoint(self._cross_entropy, h, t, use_reentrant=False)  # logits for a whole batch would take gigabytes
+            for h, t in zip(x[ok].to(self.unembed.dtype).split(512), ids[ok].split(512))
+        ])
         logp = torch.zeros(ok.shape, device=dev)
         logp[ok] = -ce.detach()
         weight = (logp.cumsum(-1) - logp).exp()[ok]
