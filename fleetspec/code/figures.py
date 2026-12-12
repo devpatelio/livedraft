@@ -1184,13 +1184,13 @@ def curves():
 
 # ---------------------------------------------------------------- real serving trace (WildChat)
 
-TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_share", "A_share_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Apre_share", "A_share_vocab", "Ad_k3", "Ad3_fix_s1", "Ad3_live_fix", "Ad3_live_s1", "Ad3_share", "A_none",
+TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_share", "A_share_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Apre_share", "A_share_vocab", "A_share_vocab_s1", "A_live_vocab", "A_live_vocab_s1", "Ad_k3", "Ad3_fix_s1", "Ad3_live_fix", "Ad3_live_s1", "Ad3_share", "A_none",
                     "A05_fix", "A05_live", "A08_fix", "A08_live",
                     "Ae_k1", "Ae_k2", "Ae_k4", "Ae_k5", "Ad_k2", "Ad_k4", "Ad_k5", "Ad_fix"),  # the depth sweep; Ad_fix is depth 7
               "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_k5", "Cd_k5_r2", "Cd5_sep_fix", "Cd5_sep_fix_r3", "Cd5_co")}
-TRACE_ARMS = {"A_fix": "fix", "Apre_fix": "pfix", "A_live": "live", "Apre_live": "plive"}
-TRACE_COLOR = {"fix": RUST, "pfix": "#b49ad1", "live": TEAL, "plive": "#6b3fa0"}
-TRACE_LABEL = {"fix": "trained once", "pfix": "pre-warmed", "live": "live", "plive": "pre-warmed + live"}
+TRACE_ARMS = {"A_fix": "fix", "Apre_fix": "pfix", "A_share_vocab": "share", "A_live_vocab": "live"}
+TRACE_COLOR = {"fix": RUST, "pfix": "#b49ad1", "share": TEAL_L, "live": TEAL}
+TRACE_LABEL = {"fix": "trained once", "pfix": "pre-warmed", "share": "live, shared GPU", "live": "live, second GPU"}
 
 
 def mech_inputs():
@@ -1312,11 +1312,11 @@ def trace():
     for tag, arm in TRACE_ARMS.items():
         r = R[tag]; mm = np.array(r["minutes"])
         q = np.array([np.nan if v is None else v for v in r["queue"]]); tt = np.array([np.nan if v is None else v for v in r["tau_t"]])
-        kw = dict(color=TRACE_COLOR[arm], lw=1.4 if arm in ("live", "fix") else 1.1, ls="--" if arm == "pfix" else "-",
-                  zorder={"fix": 2, "pfix": 3, "plive": 4, "live": 5}[arm])
+        kw = dict(color=TRACE_COLOR[arm], lw=1.1 if arm == "pfix" else 1.4, ls="--" if arm == "pfix" else "-",
+                  zorder={"fix": 2, "pfix": 3, "share": 4, "live": 5}[arm])
         axq.plot(mm, q, **kw); axt.plot(mm, tt, **kw)
     axq.set(xlim=(0, 144), ylim=(0, 1300), xticks=[0, 40, 80, 120], xlabel="minutes", ylabel="requests waiting")
-    axt.set(xlim=(0, 144), ylim=(1.9, 2.45), xticks=[0, 40, 80, 120], yticks=[1.9, 2.0, 2.1, 2.2, 2.3, 2.4], xlabel="minutes",
+    axt.set(xlim=(0, 144), ylim=(1.9, 2.7), xticks=[0, 40, 80, 120], yticks=[2.0, 2.2, 2.4, 2.6], xlabel="minutes",
             ylabel="tokens per step (τ)")
     panel(axq, "b", "Queue"); panel(axt, "c", "Acceptance, EAGLE-3")
     for a in (axq, axt): a.grid(color=GRID, lw=.6)
@@ -1334,7 +1334,7 @@ def trace():
         rho = f_["tok_s"] / R["A_fix"]["capacity"]; pts.append((load, rho, 1 - l_["e2e_mean"] / f_["e2e_mean"]))
     axd.set(xticks=range(3), xticklabels=["0.5×", "0.8×", "1.0×"], ylim=(0, 29), xlim=(-.6, 2.6),
             xlabel="arrival rate (× trace A)", ylabel="median latency (s)")
-    axd.legend([matplotlib.patches.Patch(color=RUST), matplotlib.patches.Patch(color=TEAL)], ["trained once", "live"],
+    axd.legend([matplotlib.patches.Patch(color=RUST), matplotlib.patches.Patch(color=TEAL)], ["trained once", "live, fixed vocabulary"],
                loc="upper left", frameon=False, fontsize=FS, handlelength=1, handleheight=.8)
     axd.grid(color=GRID, lw=.6, axis="y"); panel(axd, "d", "Load sweep")
     # (e) M/M/1 against the measured reductions
@@ -1353,8 +1353,8 @@ def trace():
             ylabel="mean latency cut (%)")
     axe.grid(color=GRID, lw=.6); panel(axe, "e", "Queueing model")
     # (f) trainer placement on trace A; a dot is the same arm on the second sample of the trace
-    rows = [("EAGLE-3", [("trained once", "A_fix", "A_fix_s1", RUST), ("live, shared GPU", "A_share", "A_share_s1", TEAL_L),
-                         ("live, second GPU", "A_live", "A_live_s1", TEAL)]),
+    rows = [("EAGLE-3", [("trained once", "A_fix", "A_fix_s1", RUST), ("live, shared GPU", "A_share_vocab", "A_share_vocab_s1", TEAL_L),
+                         ("live, second GPU", "A_live_vocab", "A_live_vocab_s1", TEAL)]),
             ("DFlash", [("trained once", "Ad_k3", "Ad3_fix_s1", RUST), ("live, shared GPU", "Ad3_share", None, TEAL_L),
                         ("live, second GPU", "Ad3_live_fix", "Ad3_live_s1", TEAL)])]
     y = 0; yt, yl = [], []

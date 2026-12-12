@@ -231,18 +231,18 @@ def many_adapters():
 
 
 def real_trace():
-    """The WildChat replay: load, queue and tau over time for four EAGLE-3 arms, the load sweep, and trainer placement."""
+    """The WildChat replay: load, queue and tau over time for four EAGLE-3 arms, the load sweep (fixed vocabulary), and trainer placement."""
     d = F.trace_inputs(); R, A = d["runs"], d["shape"]["A"]
     r1 = lambda v: None if v is None else round(v, 1)
     arms = {k: {"queue": [r1(v) for v in R[t]["queue"]], "tau": [None if v is None else round(v, 3) for v in R[t]["tau_t"]]}
-            for k, t in (("once", "A_fix"), ("prewarm", "Apre_fix"), ("live", "A_live"), ("both", "Apre_live"))}
+            for k, t in (("once", "A_fix"), ("prewarm", "Apre_fix"), ("shared", "A_share_vocab"), ("live", "A_live_vocab"))}
     cap = R["A_fix"]["capacity"]
     sweep = [[load, round(R[f"{p}_fix"]["tok_s"] / cap, 3), round(R[f"{p}_fix"]["e2e_p50"], 2), round(R[f"{p}_live"]["e2e_p50"], 2),
               round(1 - R[f"{p}_live"]["e2e_mean"] / R[f"{p}_fix"]["e2e_mean"], 3)] for load, p in ((.5, "A05"), (.8, "A08"), (1, "A"))]
     med = lambda *t: round(mean(R[x]["e2e_p50"] for x in t), 1)
     return {"per_min": A["per_min"], "thinking": A["thinking"], "arrivals": A["arrivals"], "minutes": R["A_fix"]["minutes"],
             "arms": arms, "sweep": sweep, "capacity": [round(cap), round(R["A_live"]["capacity"])],
-            "placement": {"EAGLE-3": {"once": med("A_fix"), "shared": med("A_share"), "own": med("A_live")},
+            "placement": {"EAGLE-3": {"once": med("A_fix"), "shared": med("A_share_vocab"), "own": med("A_live_vocab")},
                           "DFlash": {"once": med("Ad_k3"), "shared": med("Ad3_share"), "own": med("Ad3_live_fix")}}}
 
 

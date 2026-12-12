@@ -102,10 +102,11 @@ On real traffic, one GPU is enough for EAGLE-3 on a busy server. We replayed 52,
 | Drafter | GPUs | Median |
 |---|---|---|
 | Trained once | 1 | 24.5 s |
-| livedraft, trainer on the same GPU (`--share`) | 1 | **15.3 s** |
-| livedraft, trainer on a second GPU | 2 | **13.1 s** |
+| livedraft, trainer on the same GPU (`--share`) | 1 | **8.3 s** |
+| livedraft, trainer on a second GPU | 2 | **5.2 s** |
 
-A second sample of the trace gives 24.0, 16.2 and 11.9 s. At 70% load, sharing the GPU leaves the median about 5% higher than not
+A second sample of the trace gives 24.0, 6.9 and 5.3 s. About half of the one-GPU cut comes from swapping words in the drafter's
+vocabulary (step 2 above); with `--words 0` the one-GPU medians are 15.3 and 16.2 s. At 70% load, measured with `--words 0`, sharing the GPU leaves the median about 5% higher than not
 training, so give the trainer its own GPU there.
 
 ## Paper, blog and data
