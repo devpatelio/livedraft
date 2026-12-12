@@ -7,7 +7,7 @@ import random
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -25,19 +25,23 @@ from .weights import WeightSlots
 log = logging.getLogger("livedraft")
 
 
+def option(default, help: str):
+    return field(default=default, metadata={"help": help})
+
+
 @dataclass
 class Options:
-    fresh: int = 16  # pieces of new traffic per training step
-    replay: int = 16  # pieces of older traffic per training step, equally from every adapter seen
-    every: int = 16  # take a step for every so many new pieces
-    publish: int = 8  # publish new weights every so many steps
-    piece: int = 128  # output tokens per piece
-    lr: float = 3e-5
-    words: int = 8192  # EAGLE-3: words to swap into its vocabulary per update, at most; 0 leaves it as it is
-    memory_gb: float = 32.0  # CPU memory for captured traffic
-    max_rows: int = 20000  # context tokens per backward pass; lower it if the trainer runs out of GPU memory
-    share: str = ""  # address of the server whose GPU the trainer shares; it then trains only while that server has room
-    seed: int = 0
+    fresh: int = option(16, "pieces of new traffic per training step")
+    replay: int = option(16, "pieces of older traffic per training step, equally from every adapter seen")
+    every: int = option(16, "take a step for every so many new pieces")
+    publish: int = option(8, "publish new weights every so many steps")
+    piece: int = option(128, "output tokens per piece")
+    lr: float = option(3e-5, "learning rate")
+    words: int = option(8192, "EAGLE-3: words to swap into its vocabulary per update, at most; 0 leaves it as it is")
+    memory_gb: float = option(32.0, "CPU memory for captured traffic")
+    max_rows: int = option(20000, "context tokens per backward pass; lower it if the trainer runs out of GPU memory")
+    share: str = option("", "address of the server whose GPU the trainer shares; it then trains only while that server has room")
+    seed: int = option(0, "random seed")
 
 
 class Trainer:

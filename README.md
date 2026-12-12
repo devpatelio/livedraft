@@ -38,7 +38,7 @@ pip install "livedraft[server] @ git+https://github.com/devpatelio/livedraft"
 LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
     --speculative-config '{"model": "RedHatAI/Qwen3-8B-speculator.eagle3", "method": "eagle3", "num_speculative_tokens": 3}'
 
-# 2. A trainer, on another GPU
+# 2. A trainer, on another GPU (or on the same one, see below)
 CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft
 
 # 3. Whenever you like: save what it has learned as an ordinary drafter checkpoint
@@ -68,6 +68,7 @@ be started, stopped and restarted in any order; the newest weights stay in share
 | `LIVEDRAFT_RING_GB` | shared memory per server for traffic the trainer has not read yet | 4 |
 | `LIVEDRAFT_LORA_PAGES` | keep LoRA adapters in this many pages of 16 ranks; see [Many adapters?](#many-adapters) | off |
 | `--every` | pieces of new traffic per training step; raise it to 40 if the trainer shares a server's GPU | 16 |
+| `--share` | address of the server whose GPU the trainer shares; it pauses while requests wait or more than 32 run | off |
 | `--memory-gb` | CPU memory for past traffic to replay | 32 |
 
 See `livedraft train --help` for the rest.
@@ -94,6 +95,15 @@ Qwen3-8B on one H100 with vLLM 0.33, 12 LoRA adapters, three drafted tokens and 
 [`lora_kernels`](lora_kernels); averages of two runs. The work changes as
 the server runs: chat, long math, long code, new styles and languages, then chat again. Both drafters start out trained on
 the chat. The trainer has a second GPU, which the numbers do not count.
+
+On real traffic, one GPU is enough. We replayed 52,878 WildChat prompts at their recorded times, to 24 adapters on a server that is
+95% busy. Median time per request with EAGLE-3:
+
+| Drafter | GPUs | Median |
+|---|---|---|
+| Trained once | 1 | 24.5 s |
+| livedraft, trainer on the same GPU (`--share`) | 1 | **14.5 s** |
+| livedraft, trainer on a second GPU | 2 | **13.1 s** |
 
 ## Paper, blog and data
 

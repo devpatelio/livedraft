@@ -88,7 +88,7 @@ def main(argv=None) -> None:
         p.add_argument("--dir", type=Path, default=Path("/dev/shm/livedraft"), help="the servers' LIVEDRAFT_DIR")
     t.add_argument("--device", default="cuda")
     for f in dataclasses.fields(Options):
-        t.add_argument("--" + f.name.replace("_", "-"), type=type(f.default), default=f.default)
+        t.add_argument("--" + f.name.replace("_", "-"), type=type(f.default), default=f.default, help=f.metadata["help"])
     e.add_argument("out", type=Path)
     e.add_argument("--drafter-dir", type=Path)
     a = ap.parse_args(argv)
