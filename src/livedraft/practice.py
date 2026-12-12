@@ -22,6 +22,7 @@ poetry, marketing, business, job applications, email, law, politics, economics, 
 web development, security, machine learning, mathematics, statistics, chemistry, astronomy, geography, languages, philosophy, religion,
 psychology, education, relationships, fashion, home improvement, cars, sports, video games, art, architecture, holidays, nutrition,
 medicine, productivity, leadership, customer service, social media, product descriptions, short stories, speeches""".replace("\n", " ").split(", ")
+ROOM = 32  # a trainer on the same GPU pauses while more requests than this are running; tested with --max-num-seqs 64
 KINDS = ["a short question", "a detailed request", "a request for a longer piece of writing", "a how-to question", "a request to explain or compare something"]
 
 
@@ -38,8 +39,21 @@ class Server:
         all = json.loads(self.get("/v1/models"))["data"]
         return next(m["id"] for m in all if not m.get("parent")), [m["id"] for m in all if m.get("parent")]
 
+    def requests(self) -> tuple[float, float]:
+        """How many requests are waiting, and how many are running."""
+        text = self.get("/metrics")
+        return tuple(sum(float(n) for n in re.findall(rf"^vllm:num_requests_{s}(?:\{{.*\}})? (\S+)$", text, re.M)) for s in ("waiting", "running"))
+
     def busy(self) -> bool:
-        return any(float(n) > 0 for n in re.findall(r"^vllm:num_requests_waiting(?:\{.*\})? (\S+)$", self.get("/metrics"), re.M))
+        return self.requests()[0] > 0
+
+    def crowded(self) -> bool:
+        """Whether a trainer on this server's GPU should leave it alone for now. A server that is gone needs no room."""
+        try:
+            waiting, running = self.requests()
+        except (OSError, ValueError):
+            return False
+        return waiting > 0 or running > ROOM
 
     def ask(self, model: str, text: str, tokens: int, temperature: float, **more) -> str | None:
         """The model's answer, once the server has time. None if it does not answer."""

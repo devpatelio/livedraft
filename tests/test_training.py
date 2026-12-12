@@ -1,5 +1,7 @@
 """Capture, assembly, training and publishing together, on a tiny drafter and made-up servers."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 import torch
@@ -99,3 +101,16 @@ def test_leftovers_of_dead_servers_are_removed(tmp_path):
     assert live_servers(tmp_path) == []
     t, _ = server(tmp_path)
     assert not s.path.exists() and live_servers(tmp_path) == [t.path]
+
+
+def test_a_trainer_that_shares_a_gpu_waits_until_the_server_has_room(tmp_path, monkeypatch):
+    _, width, _, tr = trainer(tmp_path)
+    _, a = server(tmp_path, width=width)
+    serve(a, "r", "x", width=width)
+    a.flush()
+    tr.read()
+    crowded, slept = [True, True, False], []
+    tr.shared = SimpleNamespace(crowded=lambda: crowded.pop(0) if crowded else False)
+    monkeypatch.setattr("livedraft.trainer.time.sleep", slept.append)
+    assert tr.step() is not None
+    assert len(slept) == 2 and not crowded

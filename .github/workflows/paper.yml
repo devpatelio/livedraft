@@ -25,30 +25,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compile the papers
+      - name: Compile the paper
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: |
-            fleetspec/latex/fleetspec_main.tex
-            fleetspec/latex/fleetspec_f2.tex
+          root_file: fleetspec/latex/fleetspec_main.tex
           work_in_root_file_dir: true
 
       - name: Copy the PDFs next to the blog
-        run: |
-          cp fleetspec/latex/fleetspec_main.pdf fleetspec/fleetspec_main.pdf
-          cp fleetspec/latex/fleetspec_f2.pdf fleetspec/fleetspec_f2.pdf
+        run: cp fleetspec/latex/fleetspec_main.pdf fleetspec/fleetspec_main.pdf
 
       - uses: actions/upload-artifact@v4
         with:
-          name: fleetspec-pdfs
-          path: |
-            fleetspec/fleetspec_main.pdf
-            fleetspec/fleetspec_f2.pdf
+          name: fleetspec-pdf
+          path: fleetspec/fleetspec_main.pdf
 
       - name: Commit the rebuilt PDFs
         if: github.event_name != 'pull_request'
         run: |
-          git add fleetspec/fleetspec_main.pdf fleetspec/fleetspec_f2.pdf
+          git add fleetspec/fleetspec_main.pdf
           if git diff --cached --quiet; then
             echo "PDFs already match the LaTeX."
             exit 0
