@@ -13,13 +13,7 @@ Live learning improves the drafts. Adapters also slow the target's side of every
 \item \emph{Loading.} Each adapter is one pinned block of host memory. Its upload starts when a request for it arrives, while the batch keeps decoding.
 \end{itemize}
 
-\begin{figure}[!ht]
-\centering\includegraphics[width=\textwidth]{fig7_depth_wide.pdf}
-\caption{\textbf{More accepted tokens can mean a slower server.} Each point is one vLLM run of a public drafter at draft depth $k$ on the two adapter splits of Section~\ref{sec:setup}. (a) At 64 requests in flight, deeper DFlash drafts raise $\tau$ but lower throughput almost to plain decoding. (b) At 16 in flight the best tested DFlash depth is 7.}
-\label{fig:depth}
-\end{figure}
-
-\paragraph{Adaptive verification with LoRA.} The best draft depth depends on load (Figure~\ref{fig:depth}). At 64 requests in flight, raising DFlash's depth from 3 to 15 increases $\tau$ from 2.42 to 3.20 while throughput falls from 5{,}745 to 3{,}420 tokens per second, and at 16 in flight throughput peaks at depth 7. Checking a draft token that will be rejected wastes time, and with many requests running it slows all of them. vLLM can drop the drafts least likely to be accepted, but not with LoRA: it assigns tokens to adapters on the CPU, which does not know what the GPU dropped. We make that assignment on the GPU, a change we have proposed to vLLM (\href{https://github.com/vllm-project/vllm/pull/73024}{PR~\#73024}). One more change is needed. vLLM learns what a step costs at startup, from batches of one-token requests that each carry an adapter of the largest rank, and reads the cost of those adapters as the cost of tokens. With 9--16 requests running it expects a step to take 36\,ms when it takes 14, and drops good drafts. We charge each step for its requests and for its tokens separately, so that adaptive verification no longer slows a quiet server and still speeds up a busy one (Table~\ref{tab:adaptive}). With both changes, the median time per output token at 2 requests per second is 5.9\,ms, the same as without adaptive verification and against 7.7\,ms with vLLM's cost model, and at 6 requests per second it falls from 11.3 to 10.0\,ms.
+\paragraph{Adaptive verification with LoRA.} Checking a draft token that will be rejected wastes time, and with many requests running it slows all of them. vLLM can drop the drafts least likely to be accepted, but not with LoRA: it assigns tokens to adapters on the CPU, which does not know what the GPU dropped. We make that assignment on the GPU. One more change is needed. vLLM learns what a step costs at startup, from batches of one-token requests that each carry an adapter of the largest rank, and reads the cost of those adapters as the cost of tokens. With 9--16 requests running it expects a step to take 36\,ms when it takes 14, and drops good drafts. We charge each step for its requests and for its tokens separately, so that adaptive verification no longer slows a quiet server and still speeds up a busy one (Table~\ref{tab:adaptive}).
 
 \begin{table}[!ht]
 \centering\small
@@ -57,13 +51,7 @@ Rank-aware / vLLM & $2.6\times$ & $2.5\times$ & & $1.6\times$ & $1.5\times$ & \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[!ht]
-\centering\includegraphics[width=\textwidth]{fig15_multilora_wide.pdf}
-\caption{\textbf{Rank-aware adapter memory keeps a multi-LoRA server fast and responsive.} 256 adapters on one H100, long math answers. (a) Output tokens per second at 64 requests in flight (dots: seeds). (b) Requests arriving at random, 70\% short and 30\% long: median wait for the first token of a short request (log scale; two seeds).}
-\label{fig:multilora}
-\end{figure}
-
-\paragraph{Results.} With 3\% of requests on ranks 128--256, FleetSpec's server with the live drafter delivers 8{,}423 output tokens per second against 3{,}335 for vLLM running the same live drafter and trainer, 2.5$\times$ as much (Figure~\ref{fig:multilora}a, Table~\ref{tab:multilora}). With no adapter above rank 64 the ratio is 1.5$\times$ (9{,}137 against 5{,}984). Against vLLM with the trained-once drafter, the serving changes and live training together give 2.9$\times$ and 1.7$\times$ the throughput. Under random arrivals (Figure~\ref{fig:multilora}b), vLLM with the live drafter keeps up with 2 requests per second but not 3, while FleetSpec keeps up with 6, where a short request's median wait for its first token is 0.09\,s.
+Section~\ref{sec:many} gives the results.
 
 \paragraph{Correctness.} With adapters of every rank up to 256, prompt log-probabilities differ from vLLM's about as much as vLLM's differ from its own when requests are batched in another order (mean 0.028--0.029 against 0.027--0.028). With DFlash and adaptive verification on, 0.39\% of greedy tokens are not plain vLLM's top choice, against 0.43\% for vLLM with DFlash and 0.33\% for plain vLLM itself; all of them are near-ties.
 
