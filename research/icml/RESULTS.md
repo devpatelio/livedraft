@@ -152,6 +152,12 @@ Both arms run compiled, with captured graphs. With the tie in quality (E8) this 
 Limits: one trace, a saturated server, DFlash only, vLLM's own kernels; LoRA on every linear map (fewer maps would cost less; their quality live is not measured).
 No training ran during these runs.
 
+### E9 at normal load
+Trace A at its own pace, first 600 s, 3,494 requests, k 7, rank 8, three runs per arm (range in brackets), shared / per-adapter LoRAs:
+mean ms/token 10.20 [10.14, 10.23] / 11.60 [11.55, 11.65] (+13.7 %); median latency 4.5 / 6.8 s (+49 %); p95 latency 22.6 / 28.8 s (+27 %); tau 3.10 / 3.10. Output tok/s is set by the arrivals (4,277 / 4,238).
+Larger than the 4 to 5 % at saturation because slower steps keep more requests in flight (35 / 39 on average) and bursts hit the 64-request limit more often (requests waiting in 16-18 % / 29-37 % of log samples).
+So this depends on the load and on max_num_seqs. One request in two of the six runs (one per arm) failed with a dropped connection.
+
 ## E10. E8's comparison on the paper's shifting stream: sharing leads by about 1 %
 shiftlora.py runs the paper's own stream, starting drafter, scoring and loss; trained once reproduces its 3.061 (all five stages equal). DFlash, rank 32, tau over all requests, mean of seeds 0 to 2 (change vs trained once):
 | LR | shared | per adapter, same rows | per adapter, paper's specialist recipe | both |
@@ -168,6 +174,9 @@ Reading: the paper's 2.6 to 2.7 % for DFlash is against full specialist drafters
 Limits: simulation, DFlash only; seeds change request order and replay but not the starting drafter, so they vary little; rates compared on the scored stream.
 Running: two other stage orders and rank 8. The result files were first written to probe/pool/out_shift (the reused code resets OUT) and then moved; nothing there was overwritten.
 
-## E11. Second target, Llama-3.1-8B-Instruct (data being prepared)
+## E11. Second target, Llama-3.1-8B-Instruct (running)
 Public DFlash drafter with the same architecture as Qwen's; 21 public adapters with prompts from their own training sets (llama_ids.py, llama_prep.py).
 orca-ORPO was dropped (it answers everything with "the the the", which would inflate tau) and replaced by a Portuguese text-to-SQL adapter.
+Check of the port: tau of the untrained drafter on 128 held-out prompts per adapter, simulator / vLLM: magicoder 3.956 / 4.034, bitext 3.312 / 3.389, medo1 2.326 / 2.333, alpaca4 3.537 / 3.585,
+textflow 4.349 / 4.374, metamath 3.704 / 3.718, gorani 1.625 / 1.631, svg 3.011 / 3.038: the simulator is 0.3 to 2.3 % lower everywhere. vLLM's answers are not token-identical to the cached ones (67-96 % share their first 64 tokens).
+None of the 21 answer sets is degenerate. textflow (edit a text) copies: 55 % of its 8-grams are in the prompt.
