@@ -360,7 +360,9 @@ The WildChat trace agrees that a second GPU is worth more as a server than as a 
 
 \section{Conclusion}
 \label{sec:conclusion}
-One drafter, trained live on the traffic it serves, can speculate for a whole fleet of LoRA adapters. It matches per-adapter drafters because the target's hidden states already identify the adapter, it stays within a few percent of a drafter that knew the stream in advance, and in vLLM it serves a shifting stream at 1.9--2.7$\times$ the throughput of plain multi-LoRA decoding. On real user traffic, training a small LoRA on the drafter beside the server cuts median latency by 70\% for EAGLE-3 and 33\% for DFlash with no hardware beyond the serving GPU. FleetSpec and the \texttt{livedraft} plugin make this a drop-in change for multi-LoRA servers.
+One drafter, trained live on the traffic it serves, can speculate for a whole fleet of LoRA adapters. It matches per-adapter drafters because the target's hidden states already identify the adapter, it stays within a few percent of a drafter that knew the stream in advance, and in vLLM it serves a shifting stream at 1.9--2.7$\times$ the throughput of plain multi-LoRA decoding. On real user traffic, training a small LoRA on the drafter beside the server cuts median latency by 70\% for EAGLE-3 and 33\% for DFlash with no hardware beyond the serving GPU. With 256 adapters of mixed rank, our serving changes deliver 2.5$\times$ the throughput of vLLM with the same live drafter.
+
+A drafter need not be a fixed artifact, trained before deployment and left to age as the work changes. The server already computes the tokens and hidden states that would improve it, and a trainer small enough to share its GPU can turn them into faster answers. The \texttt{livedraft} plugin makes this a drop-in change for vLLM servers.
 
 \paragraph{Reproducibility.}
 Code, data tables and plugin: \url{https://github.com/devpatelio/livedraft}; \texttt{figures.py} rebuilds every figure and table from a stored snapshot.
