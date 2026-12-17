@@ -42,3 +42,17 @@ The gain is uneven: Remora +56 %, TMF +22 %, Threads +19 % lead; several adapter
 REST, DReSD (2502.15572: last hidden state key, static store, no drafter), RASD (2503.03434: retrieval tree fused with a draft tree, not learned),
 CoPyro (2611.27217), Graft (2605.20104: shared token adjacency matrix updated online). Not found: a per-tenant memory that grows while serving, on a
 frozen neural drafter, compared with online drafter training. This is a search result, not proof of priority.
+
+## E5. Recall in the changing fleet (3 seeds; 3,600 requests; stores and pointer learned from the stream)
+Request-weighted tau, all requests (drafter alone | + hidden-key recall | + suffix recall), unguarded refits:
+| | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| trained once | 2.729 / 2.822 / 2.798 | 2.915 / 3.058 / 3.036 | 2.926 / 3.026 / 2.818 (bug, below) |
+| live training | 2.798 / 2.861 / 2.844 | 3.041 / 3.121 / 3.102 | 2.999 / 3.062 / 3.047 |
+Trained once + hidden recall is level with or just above live training on each seed (+0.9 / +0.6 / +0.9 %); live + recall is the best (+2.1 to +2.6 % over live).
+64-dimensional PCA keys (map from history only) keep about 91 % of the gain; 256 dimensions keep it all.
+
+**Bug found and fixed.** The suffix arm lost 3.7 % on seed 2 because one refit (request 3,200) diverged to loss -416,887 and served 200 requests at tau 1.66.
+Pointer.logp capped the bonus in the normaliser but not in the numerator, so bonuses above 30 were rewarded without bound. Reproduced exactly twice; the cap now
+sits in bonus(), test_pointer.py fails on the old code and passes on the new, and the failing data refits to 2.436 -> 2.593. Runs tagged _g used the old pointer
+with a held-out guard (no refit diverged in them); no other run shows a loss out of range. Runs from here on use the fix.

@@ -18,11 +18,11 @@ class Pointer(nn.Module):
     def __init__(s, h=64): super().__init__(); s.mu = nn.Parameter(torch.zeros(NF), False); s.sd = nn.Parameter(torch.ones(NF), False); s.f = nn.Sequential(nn.Linear(NF, h), nn.SiLU(), nn.Linear(h, h), nn.SiLU(), nn.Linear(h, 1)); s.f[-1].bias.data.fill_(-2.)
     def bonus(s, x, ok, tk):
         """summed bonus of each recalled token [n, M, K] and whether it is the first recalled copy of that token"""
-        b = F.softplus(s.f((x - s.mu) / s.sd)[..., 0]) * 4 * ok; M = tk.shape[1]; eq = (tk[:, :, None] == tk[:, None]) & ok[:, None]; tot = (b[:, None] * eq).sum(2)
+        b = F.softplus(s.f((x - s.mu) / s.sd)[..., 0]) * 4 * ok; M = tk.shape[1]; eq = (tk[:, :, None] == tk[:, None]) & ok[:, None]; tot = (b[:, None] * eq).sum(2).clamp(max=20.)      # capped here, so that the loss and the normaliser see the same bonus
         first = ~(eq & torch.ones(M, M, device=tk.device, dtype=torch.bool).tril(-1)[None, :, :, None]).any(2) & ok; return tot, first
     def logp(s, x, ok, tk, lpc, lpt, tg):
         """log-probability of the targets tg [n, K] after the bonus; lpt: the drafter's"""
-        tot, first = s.bonus(x, ok, tk); z = torch.log1p((torch.expm1(tot.clamp(max=30)) * lpc.exp() * first).sum(1)); hit = ((tk == tg[:, None]) & first) * tot; return lpt + hit.sum(1) - z
+        tot, first = s.bonus(x, ok, tk); z = torch.log1p((torch.expm1(tot) * lpc.exp() * first).sum(1)); hit = ((tk == tg[:, None]) & first) * tot; return lpt + hit.sum(1) - z
     @torch.no_grad()
     def choose(s, x, ok, tk, lp1, t1, lpc):
         tot, first = s.bonus(x, ok, tk); v, i = (lpc + tot).masked_fill(~ok, -1e9).max(1); return torch.where(v > lp1, tk.gather(1, i[:, None])[:, 0], t1)
