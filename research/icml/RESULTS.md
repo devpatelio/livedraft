@@ -91,3 +91,22 @@ and none of it carries to unseen adapters. Training only the last layer does not
 src/livedraft/recall.py: per-adapter ring on the GPU, lookup before each draft, pointer inside the captured draft graph. 0.4 GiB for 32 adapters x 64k rows.
 test_recall_server.py: 746 of 746 lookups and drafts equal the simulation's. First smoke run failed (token tensor shape), switched itself off and kept serving;
 fixed. Plain vs recall on trace A at k = 7 and 3, normal load and 4x, running. The pointer was fitted on the simulated stream, whose adapters overlap trace A's.
+
+## E2, third seed
+Transfer +1.87 % [1.61, 2.17]; own traffic +6.74 %; history only -1.19 %; live on others +0.66 %. All three seeds agree. Donor matrix (2 seeds): one donor raises another
+adapter by 3.2 % on average (99 % of pairs positive) and itself by 21.9 %, so transfer is mostly generic rather than between related adapters.
+
+## E6, second fold: the gate fails
+Change vs the untrained drafter, h0 / h1, one seed. 1024 coordinates of the final projection: trained adapters +7.2 / +4.7, unseen -0.4 / +0.2. Dense final projection: +13.9 / +9.7, unseen
+-1.1 / -0.3. Whole drafter: +26.5 / +20.2, unseen +5.2 / +5.3. All-linear LoRA r32 (1.2 % of the parameters): +26.4 / +18.7, unseen +5.3 / +5.3. The rejected-token update is not pursued.
+This tests cross-entropy training of that projection, not the memo's rule itself; the rule edits the same weights, so this is taken as an estimate of its reach.
+
+## E7, recall in vLLM: slower than plain
+Trace A, trained-once DFlash, one run each, 4x load (server saturated, 15,051 requests):
+| k | tau plain / recall | output tok/s plain / recall |
+|---|---|---|
+| 7 | 3.165 / 3.225 (+1.9 %) | 5,538 / 5,244 (-5.3 %) |
+| 3 | 2.541 / 2.582 (+1.6 %) | 6,296 / 5,945 (-5.6 %) |
+Normal load, k 7: tau +2.6 %, mean ms/token 10.5 -> 12.1. Normal load, k 3 is void: two recall jobs, one with the faulty build, shared an output file.
+bench_recall.py: 2.2 ms a step at k 7 and 1.7 ms at k 3 (64 requests), mostly the scan of 64k rows per request and the full-vocabulary normaliser. A hash table on the next
+token keeps +2.4 / +2.8 / +2.0 % (64 ways) in simulation. Even free lookup is worth at most about 2 % here, so recall is not a headline method. Parked.

@@ -12,7 +12,7 @@ unit = lambda x: F.normalize(x.float(), dim=-1).bfloat16()
 
 class Store:
     """Rows of one tenant, grown by add(); arrays double when full."""
-    def __init__(s, K, cap=4096, pmap=None, last=None): s.K, s.n, s.pmap, s.last = K, 0, pmap, last; s.dim = pmap[1].shape[1] if pmap else H; s._new(cap)
+    def __init__(s, K, cap=4096, pmap=None, last=None, ways=None, buckets=4093): s.K, s.n, s.pmap, s.last, s.ways, s.buckets = K, 0, pmap, last, ways, buckets; s.dim = pmap[1].shape[1] if pmap else H; s._new(cap)
     def enc(s, x):
         """keys of raw states: unit vectors, after centring and projecting if the store has a map (mean, basis)"""
         x = x.float(); return unit(x if s.pmap is None else (x - s.pmap[0]) @ s.pmap[1])
@@ -55,6 +55,8 @@ class Store:
             if lim is not None: ok = ok & (s.pid[:n] < lim)[None]
             if skip is not None: ok = ok & (s.pid[:n] != skip)[None]
             if s.last is not None: ok = ok & (torch.arange(n, device="cuda") >= n - s.last)[None]
+            if s.ways:      # hash table: a bucket keeps its latest `ways` rows, whatever their token
+                same = s.nxt[:n, 0][None] % s.buckets == tok[z, None] % s.buckets; ok = ok & (same.flip(1).cumsum(1).flip(1) <= s.ways)
             if how == "hid": sc = (key[z] @ s.key[:n].T).float()
             else:
                 run = ok.clone(); sc = torch.zeros(run.shape, device="cuda")

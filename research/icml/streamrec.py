@@ -4,11 +4,12 @@ requests already served, and does nothing before the first refit. Every request 
 suffix keys), so one run gives both.
 GUARD=1: gradient clipping, and a refit goes live only if it beats the pointer in use and the drafter alone on held-out served rows; the unguarded
 fit on the same rows is scored too, for diagnosis. KEY=pca<d>|rp<d>: smaller hidden keys, map from the history only. SHARE=1: one store for all
-tenants. LAST=<n>: search only a tenant's latest n rows. FREEZE=<r>: no refit after request r. once: the drafter never changes. live: FleetSpec's updates, as in fleetx.py."""
+tenants. LAST=<n>: search only a tenant's latest n rows. FREEZE=<r>: no refit after request r. WAYS=<w>: a hash table on the
+next token (4093 buckets per store) that keeps the latest w rows of each bucket. once: the drafter never changes. live: FleetSpec's updates, as in fleetx.py."""
 import json, random, sys, time, collections
 from common import *
 import fleet_stream, torch.nn.functional as F, dfl, recall_lib as RL, pointer as PT; from dfl import DF, fetch
-arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, M, EV = 7, 3600, int(E("M", 4)), int(E("EV", 200)); TAG = E("TAG", ""); GUARD, KEY, SHARE, LAST, FREEZE = int(E("GUARD", 0)), E("KEY", ""), int(E("SHARE", 0)), int(E("LAST", 0)) or None, int(E("FREEZE", 0)) or NR; OUT = out("streamrec"); S, H, N, HR, AL, upd = fleet_stream.build(seed, NR); t0 = time.time()
+arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, M, EV = 7, 3600, int(E("M", 4)), int(E("EV", 200)); TAG = E("TAG", ""); GUARD, KEY, SHARE, LAST, FREEZE, WAYS = int(E("GUARD", 0)), E("KEY", ""), int(E("SHARE", 0)), int(E("LAST", 0)) or None, int(E("FREEZE", 0)) or NR, int(E("WAYS", 0)) or None; OUT = out("streamrec"); S, H, N, HR, AL, upd = fleet_stream.build(seed, NR); t0 = time.time()
 for n in AL: dfl.load(n)
 
 
@@ -21,7 +22,7 @@ def keymap():
 
 
 torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); ps = list(m.parameters()); m.load_state_dict({k: v.float() for k, v in torch.load(W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()}); tr = random.Random(900 + seed)
-opt = torch.optim.AdamW(ps, lr=3e-5, betas=(0.9, 0.95), weight_decay=0, fused=True); by = collections.defaultdict(list); PM = keymap(); ST = collections.defaultdict(lambda: RL.Store(K, pmap=PM, last=LAST)); sid = (lambda t: "*") if SHARE else (lambda t: t); pid = collections.Counter()
+opt = torch.optim.AdamW(ps, lr=3e-5, betas=(0.9, 0.95), weight_decay=0, fused=True); by = collections.defaultdict(list); PM = keymap(); ST = collections.defaultdict(lambda: RL.Store(K, pmap=PM, last=LAST, ways=WAYS)); sid = (lambda t: "*") if SHARE else (lambda t: t); pid = collections.Counter()
 for x in HR: by[x[0]].append(x); ST[sid(x[0])].add(*fetch([x])[0], 0)
 HOW = ("hid", "sfx"); P_ = {h: None for h in HOW}; buf = {h: collections.deque(maxlen=800) for h in HOW}; res, guard = [], []; acc = lambda p, t: ((p == t) & (t >= 0)).long().cumprod(1).sum(1).cpu().numpy(); steps = 0
 
@@ -58,5 +59,5 @@ for i in range(0, NR, 8):
             ho = cat(bs[::8]); tr_ = cat([b for q, b in enumerate(bs) if q % 8]); new, l = PT.fit(tr_, steps=1500, seed=seed, clip=1.); raw, lr_ = PT.fit(tr_, steps=1500, seed=seed); sc = [PT.alen(p, ho, ho["t1"], ho["lp1"]) for p in (None, P_[w] or None, new, raw)]
             guard.append([i + 8, w, l, lr_, *sc]); best = max((sc[0], 0), (sc[1], 1), (sc[2], 2))[1]; P_[w] = (None, P_[w], new)[best]; print(f"    refit {w} loss {l:.3f} unguarded {lr_:.3f} | held-out none {sc[0]:.3f} old {sc[1]:.3f} new {sc[2]:.3f} unguarded {sc[3]:.3f} -> {('none', 'old', 'new')[best]}", flush=True)
         z = res[-EV:]; print(f"  {arm} s{seed} req {i + 8} drafter {tau([r[4:6] for r in z]):.3f} hid {tau([r[6:8] for r in z]):.3f} sfx {tau([r[8:10] for r in z]):.3f} rows {sum(s.n for s in ST.values())} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
-torch.save({w: p.state_dict() for w, p in P_.items() if p}, OUT + f"{arm}{TAG}_s{seed}.ptr.pt"); torch.save(PM, OUT + f"{arm}{TAG}_s{seed}.map.pt"); json.dump(dict(arm=arm, seed=seed, H=H, N=N, upd=upd, stream=res, steps=steps, guard=guard, conf=dict(GUARD=GUARD, KEY=KEY, SHARE=SHARE, LAST=LAST, FREEZE=FREEZE, M=M), rows=sum(s.n for s in ST.values())), open(OUT + f"{arm}{TAG}_s{seed}.json", "w")); g = lambda c, f: tau([r[c:c + 2] for r in res if f(r)])
+torch.save({w: p.state_dict() for w, p in P_.items() if p}, OUT + f"{arm}{TAG}_s{seed}.ptr.pt"); torch.save(PM, OUT + f"{arm}{TAG}_s{seed}.map.pt"); json.dump(dict(arm=arm, seed=seed, H=H, N=N, upd=upd, stream=res, steps=steps, guard=guard, conf=dict(GUARD=GUARD, KEY=KEY, SHARE=SHARE, LAST=LAST, FREEZE=FREEZE, WAYS=WAYS, M=M), rows=sum(s.n for s in ST.values())), open(OUT + f"{arm}{TAG}_s{seed}.json", "w")); g = lambda c, f: tau([r[c:c + 2] for r in res if f(r)])
 for nm, f in dict(all=lambda r: 1, known=lambda r: r[0] in H, arrivals=lambda r: r[0] in N, first25=lambda r: r[0] in N and r[3] < 25).items(): a = g(4, f); print(f"[streamrec] {arm}{TAG} s{seed} {nm:9s} drafter {a:.3f} | hid {g(6, f):.3f} ({100 * (g(6, f) / a - 1):+.1f}%) | sfx {g(8, f):.3f} ({100 * (g(8, f) / a - 1):+.1f}%)", flush=True)

@@ -1,0 +1,64 @@
+"""lorafleet.py <arm> <seed>: one shared LoRA on the drafter, one per adapter, or both, all trained live in the changing fleet (fleet_stream.py).
+Every arm starts from the same history-trained DFlash, sees the same rows in the same order (8 newest requests + 24 replayed equally over the adapters
+now in use, per 8 requests) and runs the same forward and backward passes; only what the gradient may change differs. Rank-32 LoRA on every linear map.
+shared  one LoRA                                  own   a LoRA per adapter, zero at arrival, trained on its own rows
+both    shared + per-adapter LoRA, trained together
+A per-adapter LoRA steps only when the batch holds rows of its adapter; its gradient is averaged and clipped over those rows. LR from the environment."""
+import collections, json, random, sys, time
+from common import *
+import torch.nn as nn, fleet_stream, dfl; from dfl import DF, fetch, micro
+arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)); OUT = out("lorafleet"); S, H, N, HR, AL, upd = fleet_stream.build(seed, 3600); S = S[:NR]; t0 = time.time()
+for n in AL: dfl.load(n)
+torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); m.load_state_dict({k: v.float() for k, v in torch.load(W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()}); m.requires_grad_(False); tr = random.Random(900 + seed)
+
+
+class Banks(nn.Module):
+    """a frozen linear map plus the LoRAs of the active banks"""
+    on = ()
+    def __init__(s, base): super().__init__(); s.base = base; s.A0 = torch.randn(RK, base.in_features, device="cuda") / RK ** 0.5 / 8; s.P = {}
+    def add(s, b): s.P[b] = (nn.Parameter(s.A0.clone()), nn.Parameter(torch.zeros(s.base.out_features, RK, device="cuda"))); return s.P[b]
+    def forward(s, x):
+        y = s.base(x)
+        for b in Banks.on: A, B = s.P[b]; y = y + (x @ A.T.to(x.dtype)) @ B.T.to(x.dtype)
+        return y
+
+
+mods = []
+for par in [m] + [q for l in m.layers for q in (l.self_attn, l.mlp)]:
+    for n, c in list(par.named_children()):
+        if isinstance(c, nn.Linear): b = Banks(c); setattr(par, n, b); mods.append(b)
+OPT = {}
+
+
+def use(a):
+    """make the banks that serve adapter a active"""
+    Banks.on = dict(shared=("*",), own=(a,), both=("*", a))[arm]
+    for b in Banks.on:
+        if b not in OPT: OPT[b] = torch.optim.AdamW([p for q in mods for p in q.add(b)], lr=LR, betas=(0.9, 0.95), weight_decay=0, fused=True)
+
+
+def train(rows):
+    by_ = collections.defaultdict(list); cnt = collections.Counter(); tot = 0.
+    for x in rows: by_[x[0]].append(x)
+    for o in OPT.values(): o.zero_grad(set_to_none=True)
+    for a, xs in by_.items():
+        use(a)
+        for g in micro(fetch(xs), 8):
+            with torch.autocast("cuda", dtype=torch.bfloat16): l, c = m.loss(g, K)
+            l.backward(); tot += float(l.detach())
+            for b in Banks.on: cnt[b] += c
+    for b, c in cnt.items(): G = [p.grad for p in OPT[b].param_groups[0]["params"]]; torch._foreach_div_(G, c); torch.nn.utils.clip_grad_norm_(G, 1., foreach=True); OPT[b].step()
+    return tot / max(sum(c for b, c in cnt.items() if arm != "both" or b == "*"), 1e-9)
+
+
+rows = collections.defaultdict(list); res = []; cur = {}
+for x in HR: rows[x[0]].append(x)
+for i in range(0, NR, 8):
+    new = []
+    for t, a, p, j, c in S[i:i + 8]:
+        if cur.get(t, t) != a: rows.pop(cur.get(t, t), None)        # a new version: the old adapter's rows leave replay
+        cur[t] = a; use(a); res.append([t, a, i, c, *score_row(m, K, a, p, j)]); rows[a].append((a, p, j)); new.append((a, p, j))
+    ks = list(rows); l = train(new + [tr.choice(rows[k]) for k in tr.choices(ks, k=BS - len(new))])
+    if i % 400 == 0: print(f"  {arm} lr{LR:g} s{seed} req {i} loss {l:.3f} banks {len(OPT)} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
+json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}.json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
+print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)
