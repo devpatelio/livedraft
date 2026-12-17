@@ -169,7 +169,7 @@ def attach(runner, path: str, rows: int, adapters: int) -> Recall:
         n, total = batch.num_reqs, batch.num_tokens
         stores = torch.tensor([info[q][0] for q in batch.req_ids], dtype=torch.long, pin_memory=True).to(r.device, non_blocking=True)
         slots = batch.idx_mapping[:n].long()
-        r.step(stores, slots, batch.query_start_loc[: n + 1].long(), batch.input_ids[:total], batch.positions[:total].long(), aux[-1][:total], rejected[:n].long(), sampled[slots])
+        r.step(stores, slots, batch.query_start_loc[: n + 1].long(), batch.input_ids[:total], batch.positions[:total].long(), aux[-1][:total], rejected[:n].long(), sampled[slots].reshape(n))
 
     @functools.wraps(propose)
     def recalling(*args, **kw):
