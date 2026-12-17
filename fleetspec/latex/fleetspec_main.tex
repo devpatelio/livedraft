@@ -300,6 +300,8 @@ Live, shared GPU & 2{,}950 & 2{,}458 & -- & --\\
 
 \paragraph{Pre-warming helps new adapters on a real server.} With practice answers prepared in advance, pre-warming raises throughput on the new adapters by 9.8\% for EAGLE-3 (2{,}010 to 2{,}207 tokens per second) and 2.5\% for DFlash (2{,}291 to 2{,}348) over live training with the same trainer, and each of the pre-warmed runs is faster than each of the live runs (Appendix Table~\ref{tab:shiftservefull}). In these runs the practice answers cost the server nothing. When a saturated server writes them itself, they compete with user traffic and can slow the whole stream by 1--8\%, so pre-warming is best done when the server has spare capacity.
 
+\paragraph{Serving one live drafter or twelve.} Does sharing still help when specialists draft just as well? In a separate eager-mode vLLM experiment on the shifting stream, we give one shared drafter or twelve live specialists 200 updates in total. With the specialist updates divided evenly, sharing raises output throughput by 22.5\% for EAGLE-3 and 20.7\% for DFlash, although mean $\tau$ differs by less than 0.5\% in both cases. The gain holds in every paired run. This comparison measures the cost of serving and updating separate weights in our implementation. Appendix~\ref{app:livebanks} gives the timings and a replay on identical answers.
+
 \subsection{Real traffic}
 \label{sec:trace}
 
@@ -452,6 +454,35 @@ Specialist per target & $3{\cdot}10^{-5}$ & $+23.3\%$ & --\\
 \section{Additional experiments and details}
 \label{app:more}
 This appendix holds the experiments and details that support the main text but are not needed to follow it.
+
+\subsection{Serving shared and per-adapter live drafters}
+\label{app:livebanks}
+
+\begin{table}[!ht]
+\centering\small
+\caption{One shared drafter versus twelve specialists on the shifting stream. Means over three paired blocks for EAGLE-3 and two for DFlash. Gain is the ratio of mean shared to specialist throughput minus one. The final column gives the range of gains across paired blocks.}
+\label{tab:livebanks}
+\begin{tabular}{llrrrr}
+\toprule
+Drafter & Live training & $\tau$ & Output tokens/s & Gain & Paired range\\
+\midrule
+EAGLE-3 & Shared & 2.417 & 601.1 & -- & --\\
+ & Specialists, by traffic & 2.422 & 487.8 & 23.2\% & 22.3--24.1\%\\
+ & Specialists, even split & 2.422 & 490.8 & 22.5\% & 22.2--23.0\%\\
+\midrule
+DFlash & Shared & 3.129 & 781.5 & -- & --\\
+ & Specialists, even split & 3.114 & 647.3 & 20.7\% & 20.5--21.0\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Matched workload.} We serve the same 1{,}651 requests with 16 in flight on one H100 and train on a second H100. We rotate the order of the EAGLE-3 runs and alternate the DFlash order. Each request generates its recorded number of tokens, continuing past the end-of-sequence token if necessary, for 1{,}015{,}631 output tokens per run. Generated text can differ across runs. We use eager execution, disable prefix caching and set draft depth to 5 for EAGLE-3 and 7 for DFlash. Table~\ref{tab:livebanks} compares runs within this harness only. Table~\ref{tab:shiftserve} uses a different serving and training configuration.
+
+\paragraph{Update allocation.} Each run starts from the same history-trained weights for its architecture and an empty replay buffer. We train the drafter directly with AdamW at $3\times10^{-5}$, releasing updates as requests finish. Each update draws 256 supervised labels from one adapter, for 51{,}200 labels per run. The shared drafter and traffic-weighted specialists receive matching per-adapter budgets. The even split gives each specialist 16 or 17 updates. Equal label counts need not entail equal context lengths or GPU time.
+
+\paragraph{What the timer includes.} We time through the last response, including live feature capture and weight installation during serving. A single worker routes mixed batches to the specialists. The trainer keeps inactive specialists' weights and optimizer states in host memory. All runs complete 200 updates, but some finish too late to affect serving. For DFlash, 147 and 153 specialist updates were used by the last response, versus 199 in each shared run. Including the remaining training time raises the paired DFlash gains to 36.1\% and 38.9\%. These timings do not isolate routing from weight transfers or training delays.
+
+\paragraph{Holding the answers fixed.} We also replay the saved EAGLE-3 answers once with this 200-update schedule. The trained-once drafter reaches $\tau=2.383$, the shared live drafter 2.404, and the traffic-weighted and evenly allocated specialists 2.394 and 2.390. Even on identical prefixes the shared advantage is only 0.4--0.6\% under this recipe. The larger gap in Figure~\ref{fig:sharing} uses a different update schedule and batch composition.
 
 \subsection{Split streams on a real server}
 Figure~\ref{fig:serve} gives the served throughput of the two split streams of Section~\ref{sec:serve}.
