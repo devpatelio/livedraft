@@ -131,9 +131,26 @@ LR 1e-3, tau on all requests, shared / per adapter / both: seed 3 2.952 / 2.951 
 Rank 8 (seeds 0 / 1 / 2): shared 2.787 / 3.023 / 2.982, per adapter 2.793 / 3.042 / 2.990, both 2.804 / 3.053 / 2.998. Per-adapter LoRAs lose nothing against rank 32
 (2.794 / 3.044 / 2.990); the shared LoRA loses 0.3 to 0.8 %.
 
-## E9. What a batched LoRA per adapter on the drafter costs in vLLM (running)
+## E9. What a batched LoRA per adapter on the drafter costs in vLLM: 4 to 5 % of throughput
 src/livedraft/draft_lora.py: vLLM's multi-LoRA kernels on every linear map of DFlash and on its fused context projection, inside the compiled model and the captured graphs.
 B = 0, so drafts equal the plain drafter's and the speed difference is the cost. test_draft_lora.py: equal to a row-by-row reference at ranks 8 and 32.
 Control that the LoRAs are applied (random B, size n; tau of Remora / Threads / base model, one process): 0: 2.313 / 1.749 / 2.307; 0.05: 2.263 / 1.765 / 2.307;
 0.2: 2.137 / 1.683 / 2.307; 0.5: 1.546 / 1.384 / 2.307; 1: 1.001 / 1.000 / 2.307. On the trace server n = 1 gives tau 1.02 (plain 3.10). A first control at n = 0.05 was too weak to
 show anything and was misread for a while as the LoRAs not being applied.
+
+Trace A, 300 s of schedule at 4x load (server saturated), 7,625 requests, 32 adapters loaded, three runs per cell in mixed order, commit 66134d9ea4. Mean (SD) over the runs:
+| k | drafter | tau | output tok/s | change | mean ms/token |
+|---|---|---|---|---|---|
+| 7 | one shared, no LoRA | 3.125 (0.018) | 5,542 (50) | | 14.35 |
+| 7 | + LoRA per adapter, rank 8 | 3.145 (0.009) | 5,295 (44) | -4.5 % | 15.15 |
+| 7 | + LoRA per adapter, rank 32 | 3.121 (0.019) | 5,281 (28) | -4.7 % | 15.05 |
+| 3 | one shared, no LoRA | 2.528 (0.004) | 6,267 (36) | | 11.55 |
+| 3 | + LoRA per adapter, rank 8 | 2.531 (0.004) | 5,993 (52) | -4.4 % | 12.08 |
+| 3 | + LoRA per adapter, rank 32 | 2.532 (0.011) | 6,027 (43) | -3.8 % | 12.03 |
+Every LoRA run is slower than every shared run at the same k. Rank hardly matters, so the cost looks like the extra kernel calls and not the size of the LoRAs (not profiled).
+Both arms run compiled, with captured graphs. With the tie in quality (E8) this makes sharing about 4 to 5 % faster than the strongest per-adapter design tried here.
+Limits: one trace, a saturated server, DFlash only, vLLM's own kernels; LoRA on every linear map (fewer maps would cost less; their quality live is not measured).
+No training ran during these runs.
+
+## E10. E8's comparison on the paper's shifting stream (running)
+shiftlora.py; arms, learning rates 3e-4 / 1e-3 / 3e-3, seeds 0 to 2.
