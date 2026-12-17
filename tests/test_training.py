@@ -1,5 +1,6 @@
 """Capture, assembly, training and publishing together, on a tiny drafter and made-up servers."""
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
@@ -114,3 +115,62 @@ def test_a_trainer_that_shares_a_gpu_waits_until_the_server_has_room(tmp_path, m
     monkeypatch.setattr("livedraft.trainer.time.sleep", slept.append)
     assert tr.step() is not None
     assert len(slept) == 2 and not crowded
+
+
+def feed(tr, cap, n, width, k=0):
+    for i in range(n):
+        serve(cap, f"f{k}-{i}", "x", width=width)
+    cap.flush()
+    tr.read()
+
+
+def test_adapt_then_freeze_publishes_its_last_step_and_stops_the_capture(tmp_path):
+    m, width = make("eagle3")
+    slots = WeightSlots.create(tmp_path / "weights", m.trainable(), drafter="d")
+    tr = Trainer(tmp_path, m, slots, replace(OPTS, stop_after=3), device="cpu")
+    s = ServerDir.create(tmp_path, rows=4096, width=width)
+    s.announce()
+    cap, k = Capture(s.ring, root=tmp_path), 0
+    while not tr.done():
+        feed(tr, cap, 1, width, k := k + 1)
+        tr.step()
+    assert tr.steps == 3 and slots.latest == 2  # after step 2, and the last one
+    assert torch.equal(slots.read()["fc.weight"], m.trainable()["fc.weight"].detach().to(slots.read()["fc.weight"].dtype))
+    seen = tr.pieces
+    feed(tr, cap, 5, width, k + 1)
+    while tr.inbox:
+        tr.inbox.popleft()
+        seen += 1
+    assert seen == tr.pieces and not cap.uids
+
+
+def test_bursts_wait_for_their_time_and_publish_once(tmp_path, monkeypatch):
+    m, width = make("eagle3")
+    slots = WeightSlots.create(tmp_path / "weights", m.trainable(), drafter="d")
+    tr = Trainer(tmp_path, m, slots, replace(OPTS, period=100.0, burst=5), device="cpu")
+    _, cap = server(tmp_path, width=width)
+    now = [0.0]
+    monkeypatch.setattr("livedraft.trainer.time.monotonic", lambda: now[0])
+    feed(tr, cap, 6, width)
+    assert tr.step() is None and tr.steps == 0
+    now[0] = 101.0
+    losses = [tr.step() for _ in range(7)]
+    assert sum(l is not None for l in losses) == 5 and tr.steps == 5 and slots.latest == 1
+    now[0] = 150.0
+    feed(tr, cap, 6, width, 1)
+    assert tr.step() is None
+    now[0] = 201.0
+    assert tr.step() is not None
+
+
+def test_words_only_leaves_the_weights_alone(tmp_path):
+    m, width = make("eagle3")
+    slots = WeightSlots.create(tmp_path / "weights", m.trainable(), drafter="d")
+    tr = Trainer(tmp_path, m, slots, replace(OPTS, words_only=1), device="cpu")
+    before = {k: v.clone() for k, v in slots.read().items()}
+    _, cap = server(tmp_path, width=width)
+    for i in range(8):
+        feed(tr, cap, 1, width, i)
+        tr.step()
+    assert tr.steps >= 4 and slots.latest == tr.steps // OPTS.publish
+    assert all(torch.equal(before[k], v) for k, v in slots.read().items())

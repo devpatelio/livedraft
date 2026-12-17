@@ -117,7 +117,7 @@ def attach(runner, root: Path, *, drafter: str, checkpoint: dict, width: int, me
     server = ServerDir.create(root, rows=int(ring_gb * 2**30) // (width * 2), width=width, **meta)
     pin(server.ring.feats)
     pin(server.ring.toks)
-    state = runner.livedraft = SimpleNamespace(installer=installer, server=server, capture=Capture(server.ring, every), ready=False)
+    state = runner.livedraft = SimpleNamespace(installer=installer, server=server, capture=Capture(server.ring, every, root), ready=False)
 
     def capturing(call):
         """Serving must not depend on capture: the first error turns it off."""

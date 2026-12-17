@@ -33,6 +33,6 @@ def score_row(m, K, a, part, j):
     with torch.autocast("cuda", dtype=torch.bfloat16): return [int(x) for x in tau_from_acc(m.acc(fetch([(a, part, j)])[0], K))]
 
 
-def tau(ts): return sum(a for a, _ in ts) / sum(b for _, b in ts)
+def tau(ts): return sum(a for a, _ in ts) / sum(b for _, b in ts) if ts else float("nan")
 def gmean(v): v = list(v); return math.exp(sum(map(math.log, v)) / len(v)) if v else float("nan")
 def lr_at(i, n, lr): return lr * min(1, (i + 1) / 20) * (0.5 + 0.5 * math.cos(math.pi * i / n))

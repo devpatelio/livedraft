@@ -4,11 +4,12 @@ now in use, per 8 requests) and runs the same forward and backward passes; only 
 shared  one LoRA                                  own   a LoRA per adapter, zero at arrival, trained on its own rows
 both    shared + per-adapter LoRA, trained together
 A per-adapter LoRA steps only when the batch holds rows of its adapter; its gradient is averaged and clipped over those rows. LR from the environment; STOP=n freezes the LoRA after n requests (adapt, then freeze);
-EVERY=n trains on one batch in n; BURST=n runs the same batches late, together, every n requests."""
+EVERY=n trains on one batch in n; BURST=n runs the same batches late, together, every n requests.
+COND=x uses the fleet that keeps its incumbents (fleet_stream.steady); STOP=0 is the drafter trained once."""
 import collections, json, random, sys, time
 from common import *
 import torch.nn as nn, fleet_stream, dfl; from dfl import DF, fetch, micro
-arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK, STOP = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)), int(E("STOP", 10 ** 9)); OUT = out("lorafleet"); S, H, N, HR, AL, upd = fleet_stream.build(seed, 3600); S = S[:NR]; t0 = time.time()
+arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK, STOP = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)), int(E("STOP", 10 ** 9)); OUT = out("steady" if E("COND") else "lorafleet"); COND = E("COND"); S, H, N, HR, AL, upd = fleet_stream.steady(seed, COND) if COND else fleet_stream.build(seed, 3600); S = S[:NR]; NR = len(S); t0 = time.time()
 for n in AL: dfl.load(n)
 CK = W + f"fleetx_hist_s{seed}.pt"
 while not os.path.exists(CK):
@@ -56,7 +57,7 @@ def train(rows):
     return tot / max(sum(c for b, c in cnt.items() if arm != "both" or b == "*"), 1e-9)
 
 
-EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
+EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = (f"_u{COND}" if COND else "") + (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
 rows = collections.defaultdict(list); res = []; cur = {}
 for x in HR: rows[x[0]].append(x)
 for i in range(0, NR, 8):

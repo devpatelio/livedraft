@@ -10,6 +10,7 @@ import hashlib
 import queue
 import threading
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -23,9 +24,13 @@ def adapter_key(name: str | None) -> int:
     return 0 if name is None else int.from_bytes(hashlib.blake2b(name.encode(), digest_size=7).digest(), "big")
 
 
+PAUSED = "paused"  # while the trainer keeps a file of this name in LIVEDRAFT_DIR, servers capture no new requests
+
+
 class Capture:
-    def __init__(self, ring: Ring, every: int = 1):
+    def __init__(self, ring: Ring, every: int = 1, root=None):
         self.ring, self.every = ring, every
+        self.paused = None if root is None else Path(root) / PAUSED
         self.feats = as_bfloat16(ring.feats)
         self.toks = torch.from_numpy(ring.toks)
         self.uids: dict[str, int] = {}
@@ -37,6 +42,8 @@ class Capture:
 
     def start(self, req_id: str, prompt_len: int, adapter: str | None) -> None:
         if req_id.startswith("_"):  # vLLM's own warmup requests
+            return
+        if self.paused is not None and self.paused.exists():
             return
         uid = self._next_uid
         self._next_uid += 1

@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .capture import PAUSED
 from .cuda import as_bfloat16, pin
 from .drafters.common import Example, collate
 from .drafters.low_rank import add_low_rank
@@ -45,6 +46,10 @@ class Options:
     max_rows: int = option(20000, "context tokens per backward pass; lower it if the trainer runs out of GPU memory")
     share: str = option("", "address of the server whose GPU the trainer shares; it then trains only while that server has room")
     seed: int = option(0, "random seed")
+    stop_after: int = option(0, "adapt, then freeze: after this many steps publish, stop capturing and quit; 0 never stops")
+    period: float = option(0.0, "train in bursts that start every so many seconds, and publish once at the end of each; 0 trains all the time")
+    burst: int = option(32, "steps per burst, if period is set")
+    words_only: int = option(0, "EAGLE-3: 1 swaps words into the vocabulary at the usual pace but trains nothing")
 
 
 class Trainer:
@@ -68,6 +73,7 @@ class Trainer:
         self.inbox: deque[Piece] = deque()
         self.waiting: list[Piece] = []
         self.steps = self.pieces = self.lost = 0
+        self._left, self._next_burst = 0, None
         low_rank = [p for n, p in self.params.items() if "lora_" in n]
         whole = [p for n, p in self.params.items() if "lora_" not in n]
         groups = [dict(params=ps, lr=lr) for ps, lr in ((whole, opts.lr), (low_rank, opts.lora_lr)) if ps]
@@ -138,17 +144,57 @@ class Trainer:
             self.waiting.append(p)
             if self.vocab is not None:
                 self.vocab.see(p.req.tokens(p.req.prompt + p.end)[p.req.prompt + p.start :])
+        if self.opts.period:
+            return self._burst_step()
         if len(self.waiting) < self.opts.every:
             return None
+        if self.opts.words_only:
+            self.waiting = []
+            self.steps += 1
+            if self.steps % self.opts.publish == 0:
+                self._swap_words()  # nothing will train these rows, so publish them as predicted
+                self._publish()
+            return 0.0
         fresh = self.rng.sample(self.waiting, min(self.opts.fresh, len(self.waiting)))
         self.waiting = []
         loss = self.train(fresh + self.replay.sample(self.opts.replay))
         if loss is not None and self.steps % self.opts.publish == 0:
-            self.slots.publish(self.published, None if self.vocab is None else self.vocab.words)
+            self._publish()
             self._swap_words()  # after publishing, so that new rows are trained before anyone drafts with them
         elif loss is None:
             self._swap_words()  # there may be nothing to learn because the drafter has none of these words
         return loss
+
+    def _publish(self) -> None:
+        self.slots.publish(self.published, None if self.vocab is None else self.vocab.words)
+
+    def _burst_step(self) -> float | None:
+        """One step of a burst: its fresh pieces come from all traffic since the last burst that is still in memory."""
+        now = time.monotonic()
+        if self._next_burst is None:
+            self._next_burst = now + self.opts.period
+        self.waiting = [p for p in self.waiting if not p.req.dead]
+        if not self._left:
+            if now < self._next_burst or len(self.waiting) < self.opts.fresh:
+                return None
+            self._left = self.opts.burst
+            self._next_burst = max(self._next_burst + self.opts.period, now)
+            self._swap_words()
+        loss = self.train(self.rng.sample(self.waiting, min(self.opts.fresh, len(self.waiting))) + self.replay.sample(self.opts.replay))
+        self._left -= 1
+        if not self._left:
+            self.waiting = []
+            self._publish()
+        return loss
+
+    def done(self) -> bool:
+        """Whether an adapt-then-freeze trainer has finished. Publishes its last steps and tells the servers to stop capturing."""
+        if not self.opts.stop_after or self.steps < self.opts.stop_after:
+            return False
+        if self.steps % self.opts.publish:
+            self._publish()
+        (self.root / PAUSED).touch()
+        return True
 
     def _swap_words(self) -> None:
         pairs = self.vocab.update(self.opts.words) if self.vocab is not None else []
@@ -224,7 +270,7 @@ class Trainer:
 
         threading.Thread(target=reader, daemon=True, name="livedraft-reader").start()
         busy, seen, recent = 0.0, -1, deque(maxlen=16)
-        while not failed:
+        while not failed and not self.done():
             self._wait_for_room()  # before choosing what to train on, so that it is the newest traffic
             t = time.perf_counter()
             loss = self.step()
@@ -239,4 +285,6 @@ class Trainer:
                     "step %d, version %d, loss %.3f, %d pieces from %d adapters, %.2f s/step",
                     self.steps, self.slots.latest, sum(recent) / len(recent), self.pieces, len(self.replay.by), busy / self.steps,
                 )
-        raise failed[0]
+        if failed:
+            raise failed[0]
+        log.info("stopped after %d steps; version %d stays", self.steps, self.slots.latest)
