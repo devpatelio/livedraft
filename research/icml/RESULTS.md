@@ -211,3 +211,19 @@ lorafleet.py STOP=n: the shared live LoRA (rank 32, LR 1e-3) stops training afte
 Live vs frozen on adapters first seen after the stop: +1.2 to +5.4 % (Qwen), +1.6 to +6.4 % (Llama). On adapters already seen before it: +0.2 to +4.4 % (Qwen; one of six intervals contains 0), +0.4 to +1.5 % (Llama).
 A drafter frozen after a third of the stream keeps 6 to 39 % of the live gain. Limits: new adapters arrive until request 2,760 and versions change, by design; a fleet that stops changing would need less. One freeze, no scheduled retraining tested.
 Repeat noise: before the stop the runs are the same computation; GPU rounding makes single step counts differ after the first update, but pooled tau agrees within 0.05 %.
+
+## E13. Prompts or adapters? Same prompts, three ways of answering them (Llama-3.1-8B, factorial.py, ana_factorial.py)
+2,256 prompts from the own data of 6 adapters, none in the starting drafter's history, answered greedily (coupled) each domain by its own adapter, (crossed) by a random one of the 6, balanced within domain, (fixed) all by the base model.
+One shared live LoRA against six LoRAs grouped by adapter, by prompt domain or at random, and 36 for adapter x domain. Same rows, order and passes in every arm. "Random" is the cost of splitting the data six ways without learning anything from the split.
+Change in tau vs shared, each arm at the better of 3e-4 and 1e-3, seeds 0 / 1 / 2, 95 % paired bootstrap:
+| stream | shared vs trained once | by adapter | by domain | adapter x domain | random |
+|---|---|---|---|---|---|
+| coupled | +5.1 % | -0.09 / -0.03 / +0.03 (all contain 0) | same as by adapter | same | -2.8 / -2.7 / -2.7 |
+| crossed | +2.5 % | -0.72 / -0.72 / -0.48 | -0.27 / -0.33 / -0.34 | -0.93 / -0.89 / -0.80 | -1.6 / -1.5 / -1.5 |
+| fixed | +2.3 % | one target: same as shared | -0.13 / -0.12 / -0.37 (first two contain 0) | same as by domain | -1.4 / -1.2 / -1.3 |
+(Widths about +-0.2.) Crossed, by adapter vs by domain at the same rate: -0.47, -0.42, -0.38 at 1e-3 and -0.45, -0.40, -0.14 (contains 0) at 3e-4.
+Reading: splitting costs 1.2 to 2.8 %, and what a group shares pays some or all of it back. Prompt domain pays back more than adapter identity, but no grouping beats one shared LoRA on any of the three streams at the better rate.
+At 3e-4 grouping by adapter does win on coupled (+0.6 %), as in E8 and E11: an untuned rate again favours splitting.
+Suggests, not shown: the sign changes between E8, E10 and E11 come from how much data each adapter has and how closely its prompts follow it.
+Limits: one assignment of prompts to adapters and one starting drafter (seeds change order, replay and random groups); known domain labels; about 380 requests per group; tau of the three streams is not comparable because the answers differ; simulation, DFlash.
+Also running: E12's middle option, the same training in bursts every 240, 600 or 1,200 requests, and one batch in 2 or 4.

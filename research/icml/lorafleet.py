@@ -3,7 +3,8 @@ Every arm starts from the same history-trained DFlash, sees the same rows in the
 now in use, per 8 requests) and runs the same forward and backward passes; only what the gradient may change differs. Rank-32 LoRA on every linear map.
 shared  one LoRA                                  own   a LoRA per adapter, zero at arrival, trained on its own rows
 both    shared + per-adapter LoRA, trained together
-A per-adapter LoRA steps only when the batch holds rows of its adapter; its gradient is averaged and clipped over those rows. LR from the environment; STOP=n freezes the LoRA after n requests (adapt, then freeze)."""
+A per-adapter LoRA steps only when the batch holds rows of its adapter; its gradient is averaged and clipped over those rows. LR from the environment; STOP=n freezes the LoRA after n requests (adapt, then freeze);
+EVERY=n trains on one batch in n; BURST=n runs the same batches late, together, every n requests."""
 import collections, json, random, sys, time
 from common import *
 import torch.nn as nn, fleet_stream, dfl; from dfl import DF, fetch, micro
@@ -55,6 +56,7 @@ def train(rows):
     return tot / max(sum(c for b, c in cnt.items() if arm != "both" or b == "*"), 1e-9)
 
 
+EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
 rows = collections.defaultdict(list); res = []; cur = {}
 for x in HR: rows[x[0]].append(x)
 for i in range(0, NR, 8):
@@ -63,7 +65,11 @@ for i in range(0, NR, 8):
         if cur.get(t, t) != a: rows.pop(cur.get(t, t), None)        # a new version: the old adapter's rows leave replay
         cur[t] = a; use(a); res.append([t, a, i, c, *score_row(m, K, a, p, j)]); rows[a].append((a, p, j)); new.append((a, p, j))
     if i >= STOP: continue                                         # adapt, then freeze
-    ks = list(rows); l = train(new + [tr.choice(rows[k]) for k in tr.choices(ks, k=BS - len(new))])
+    ks = list(rows); wait.append(new + [tr.choice(rows[k]) for k in tr.choices(ks, k=BS - len(new))])
+    if (i // 8) % EVERY: wait.pop()                                  # train on one batch in EVERY
+    if i + 8 >= NR or (i + 8) % BURST == 0:                          # BURST=n: hold the same batches back and run them together every n requests
+        for b in wait: l = train(b)
+        wait.clear()
     if i % 400 == 0: print(f"  {arm} lr{LR:g} s{seed} req {i} loss {l:.3f} banks {len(OPT)} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
-json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + (f"_stop{STOP}" if STOP < NR else "") + ".json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
-print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} stop {STOP if STOP < NR else None} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)
+json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + (f"_stop{STOP}" if STOP < NR else "") + TAG + ".json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
+print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} stop {STOP if STOP < NR else None}{TAG} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)
