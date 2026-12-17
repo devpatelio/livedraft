@@ -1,0 +1,51 @@
+drafter,arm,in_flight,run,tokens_per_s,tau
+none,plain decoding,16,1,1245,
+none,plain decoding,16,2,1236,
+none,plain decoding,16,3,1245,
+EAGLE-3,frozen public,16,1,2389,2.388
+EAGLE-3,frozen public,16,2,2392,2.375
+EAGLE-3,frozen public,16,3,2434,2.385
+EAGLE-3,trained once,16,1,2398,2.412
+EAGLE-3,trained once,16,2,2431,2.409
+EAGLE-3,trained once,16,3,2414,2.399
+EAGLE-3,"live, shared GPU",16,1,2453,2.492
+EAGLE-3,"live, shared GPU",16,2,2461,2.501
+EAGLE-3,"live, shared GPU",16,3,2460,2.489
+EAGLE-3,"live, second GPU",16,1,2633,2.584
+EAGLE-3,"live, second GPU",16,2,2672,2.604
+EAGLE-3,"live, second GPU",16,3,2661,2.597
+EAGLE-3,"live, shared GPU, every 40",16,1,2370,2.628
+DFlash,frozen public,16,1,2802,2.834
+DFlash,frozen public,16,2,2825,2.848
+DFlash,frozen public,16,3,2833,2.835
+DFlash,trained once,16,1,3102,3.089
+DFlash,trained once,16,2,3088,3.09
+DFlash,trained once,16,3,3077,3.107
+DFlash,"live, shared GPU",16,1,2951,3.173
+DFlash,"live, shared GPU",16,2,2950,3.186
+DFlash,"live, shared GPU",16,3,2948,3.187
+DFlash,"live, second GPU",16,1,3320,3.296
+DFlash,"live, second GPU",16,2,3284,3.263
+DFlash,"live, second GPU",16,3,3317,3.279
+DFlash,"live, shared GPU, every 40",16,1,2437,3.265
+none,plain decoding,64,1,3062,
+none,plain decoding,64,2,3074,
+none,plain decoding,64,3,3073,
+EAGLE-3,frozen public,64,1,5380,2.224
+EAGLE-3,frozen public,64,2,5459,2.234
+EAGLE-3,frozen public,64,3,5395,2.227
+EAGLE-3,trained once,64,1,5375,2.214
+EAGLE-3,trained once,64,2,5368,2.225
+EAGLE-3,trained once,64,3,5413,2.213
+EAGLE-3,"live, second GPU",64,1,5886,2.38
+EAGLE-3,"live, second GPU",64,2,5824,2.376
+EAGLE-3,"live, second GPU",64,3,5853,2.38
+DFlash,frozen public,64,1,5247,2.334
+DFlash,frozen public,64,2,5230,2.329
+DFlash,frozen public,64,3,5194,2.34
+DFlash,trained once,64,1,5655,2.534
+DFlash,trained once,64,2,5626,2.528
+DFlash,trained once,64,3,5677,2.521
+DFlash,"live, second GPU",64,1,6022,2.667
+DFlash,"live, second GPU",64,2,6026,2.664
+DFlash,"live, second GPU",64,3,5990,2.659

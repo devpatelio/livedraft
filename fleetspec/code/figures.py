@@ -56,6 +56,12 @@ def _reduce(rel, data):
         keep = {k: data[k] for k in ("full_tok", "full_s", "tau", "tick", "swaps", "new", "old", "stage") if k in data}
         keep["log"] = [[r[0], round(r[3], 2)] for r in data["log"]]
         return keep
+    if rel.startswith("probe/novel/out/"):
+        return {k: data[k] for k in ("arm", "lr", "seed", "overall_tau", "merged_tau", "trainable_m") if k in data}
+    if rel.startswith("probe/ld/mem/"):
+        return next(l for l in data.splitlines() if l.startswith("RESULT"))
+    if rel.startswith("probe/ld/logs/sv_"):
+        return int(re.search(r"GPU KV cache size: ([\d,]+) tokens", data)[1].replace(",", ""))
     if rel.startswith("probe/ld/"):
         keep = {k: data[k] for k in ("rate", "full_tok", "full_s", "tau") if k in data}
         if data.get("rate"):
@@ -1021,6 +1027,26 @@ def plugin_throughput():
             gain[f"{d}/T={temp}"] = round(100 * (m("live") / m("trained once") - 1), 1)
     return gain
 
+FINAL_ARMS = {"public": "frozen public", "once": "trained once", "share160": "live, shared GPU", "own40": "live, second GPU",
+              "share40": "live, shared GPU, every 40"}
+
+def final_throughput():
+    """The shifting stream with the plugin's final settings (rank-32 updates, greedy), at 16 and 64 requests in flight, three
+    runs each. At 64 a trainer that shares the GPU never runs, so those arms are only at 16; every 40 was run once."""
+    rows = []
+    for c in (16, 64):
+        for d, a, drafter, arm in [("plain", "", "none", "plain decoding")] + [(d, f"_{a}", n, arm) for d, n in (("eagle3", "EAGLE-3"),
+                                   ("dflash", "DFlash")) for a, arm in FINAL_ARMS.items() if c == 16 or "share" not in a]:
+            for r in range(1, 2 if a == "_share40" else 4):
+                x = read(LD / f"out_shift_{d}{a}_c{c}_r{r}.json")
+                rows.append(dict(drafter=drafter, arm=arm, in_flight=c, run=r, tokens_per_s=x["full_tok"] / x["full_s"],
+                                 tau=round(x["tau"], 3) if a else ""))
+    write_csv("plugin_throughput_final.csv", [{**r, "tokens_per_s": round(r["tokens_per_s"])} for r in rows])
+    mean_of = {}
+    for r in rows:
+        mean_of.setdefault(f'{r["drafter"]}, {r["arm"]}, {r["in_flight"]}', []).append(r["tokens_per_s"])
+    return {k: round(mean(v)) for k, v in mean_of.items()}
+
 def plugin_latency():
     """Time per request under Poisson arrivals at a fixed offered load, 64 requests at most in flight."""
     DR = {"dflash": "DFlash", "eagle": "EAGLE-3"}
@@ -1184,13 +1210,27 @@ def curves():
 
 # ---------------------------------------------------------------- real serving trace (WildChat)
 
-TRACE_RUNS = {"A": ("A_fix", "A_fix_s1", "A_share", "A_share_s1", "A_live", "A_live_s1", "Apre_fix", "Apre_live", "Apre_share", "A_share_vocab", "A_share_vocab_s1", "A_live_vocab", "A_live_vocab_s1", "Ad_k3", "Ad3_fix_s1", "Ad3_live_fix", "Ad3_live_s1", "Ad3_share", "A_none",
-                    "A05_fix", "A05_live", "A08_fix", "A08_live",
+# every arm of the trace study: the runs on the trace and on its second sample. Live trainers train rank-32 updates. On the
+# serving GPU ("shared") a step waits for 40 new pieces with EAGLE-3 and 160 with DFlash; on a second GPU ("own"), for 40
+TRACE_SETS = {
+    "EAGLE-3": {"once": ["A_fix", "A_fix_s1"], "shared": ["A_share_lora_lr3e4", "A_share_lora_lr3e4_s1"],
+                "own": ["A_own_lora_lr3e4", "A_own_lora_lr3e4_s1"]},
+    "DFlash": {"once": ["Ad_k3", "Lt_once", "Ad3_fix_s1", "Lt_once_s1"], "shared": ["Ad3_share_lora_e160", "Ad3_share_lora_e160_s1"],
+               "own": ["Ad3_lora_own", "Ad3_lora_own_s1"]}}
+TRACE_LOADS = {"EAGLE-3": {.5: {"once": "A05_fix", "shared": "A05_share_lora"}, .8: {"once": "A08_fix", "shared": "A08_share_lora"}},
+               "DFlash": {.5: {"once": "Ad3_fix_k05", "shared": "Ad3_share_lora_k05_e160"},
+                          .8: {"once": "Ad3_fix_k08", "shared": "Ad3_share_lora_k08_e160"}}}
+TRACE_RUNS = {"A": ("A_none", *(t for d in TRACE_SETS.values() for runs in d.values() for t in runs),
+                    *(t for d in TRACE_LOADS.values() for runs in d.values() for t in runs.values()),
+                    "A_share_lora_e160", "A_share_lora_e160_s1", "Lt_lora32", "Lt_lora32_s1", "Ad3_share_lora_k05", "Ad3_share_lora_k08",  # the other pace
+                    "A_share_vocab", "A_share_vocab_s1", "A_share", "A_share_s1",  # the whole drafter; with the released words
+                    "Lt_bf16", "Lt_bf16_s1", "Lt_cpu", "Lt_cpu_s1",  # the whole drafter with lighter optimizers
                     "Ae_k1", "Ae_k2", "Ae_k4", "Ae_k5", "Ad_k2", "Ad_k4", "Ad_k5", "Ad_fix"),  # the depth sweep; Ad_fix is depth 7
-              "C": ("C_fix", "C_fix_s1", "C_sep", "C_sep_s1", "C_co", "C_co_s1", "Cd_k5", "Cd_k5_r2", "Cd5_sep_fix", "Cd5_sep_fix_r3", "Cd5_co")}
-TRACE_ARMS = {"A_fix": "fix", "Apre_fix": "pfix", "A_share_vocab": "share", "A_live_vocab": "live"}
-TRACE_COLOR = {"fix": RUST, "pfix": "#b49ad1", "share": TEAL_L, "live": TEAL}
-TRACE_LABEL = {"fix": "trained once", "pfix": "pre-warmed", "share": "live, shared GPU", "live": "live, second GPU"}
+              "C": ("C_fix", "C_fix_s1", "C_co", "C_co_s1", "LtC_once", "LtC_once_s1", "LtC_lora32", "LtC_lora32_s1",
+                    "LtC_bf16", "LtC_bf16_s1", "LtC_cpu", "LtC_cpu_s1")}
+TRACE_ARMS = {"A_fix": "once", "A_share_lora_lr3e4": "shared", "A_own_lora_lr3e4": "own"}
+TRACE_COLOR = {"once": RUST, "shared": TEAL_L, "own": TEAL}
+TRACE_LABEL = {"once": "trained once", "shared": "live, trainer on the serving GPU", "own": "live, trainer on a second GPU"}
 
 
 def mech_inputs():
@@ -1200,6 +1240,9 @@ def mech_inputs():
     if key in SNAP:
         return SNAP[key]
     mech, out_dir = ROOT / "probe/mech", Path("/dev/shm/dev_patel_pool/mech_out")
+    if not out_dir.exists():  # it was kept in memory and is gone; the snapshot has what the figure needs
+        SNAP[key] = json.load(gzip.open(SNAP_PATH, "rt"))[key]
+        return SNAP[key]
     tr = json.loads((mech / "trunc.json").read_text()); probe = tr.pop("_probe")
     t = lambda req: sum(a for a, _ in req) / sum(b for _, b in req)
     ada = json.loads((out_dir / "B40_shared_L2-18-33_all_s0.json").read_text())
@@ -1284,11 +1327,11 @@ def trace_inputs():
 
 def trace():
     """Figure: the WildChat trace, the queue it builds, live vs trained-once acceptance, the load sweep against an
-    M/M/1 queue, and trainer placement. Returns the numbers the text quotes."""
+    M/M/1 queue, and every arm's median. Returns the numbers the text quotes."""
     D = trace_inputs(); R = D["runs"]; A = D["shape"]["A"]
-    s_gain = R["A_live"]["capacity"] / R["A_fix"]["capacity"]
+    s_gain = R["A_share_lora_lr3e4"]["capacity"] / R["A_fix"]["capacity"]
     fig = plt.figure(figsize=(7.2, 4.5))
-    gs = fig.add_gridspec(2, 3, hspace=.78, wspace=.5, left=.07, right=.99, top=.86, bottom=.1)
+    gs = fig.add_gridspec(2, 3, hspace=.78, wspace=.58, left=.07, right=.99, top=.86, bottom=.1)
     FS = 6.6  # annotation size
     # (a) the trace: arrivals, adapter first requests, share with thinking
     sub = gs[0, 0].subgridspec(2, 1, height_ratios=[3.4, 1], hspace=.1)
@@ -1312,82 +1355,115 @@ def trace():
     for tag, arm in TRACE_ARMS.items():
         r = R[tag]; mm = np.array(r["minutes"])
         q = np.array([np.nan if v is None else v for v in r["queue"]]); tt = np.array([np.nan if v is None else v for v in r["tau_t"]])
-        kw = dict(color=TRACE_COLOR[arm], lw=1.1 if arm == "pfix" else 1.4, ls="--" if arm == "pfix" else "-",
-                  zorder={"fix": 2, "pfix": 3, "share": 4, "live": 5}[arm])
+        kw = dict(color=TRACE_COLOR[arm], lw=1.4, zorder={"once": 2, "shared": 4, "own": 5}[arm])
         axq.plot(mm, q, **kw); axt.plot(mm, tt, **kw)
     axq.set(xlim=(0, 144), ylim=(0, 1300), xticks=[0, 40, 80, 120], xlabel="minutes", ylabel="requests waiting")
     axt.set(xlim=(0, 144), ylim=(1.9, 2.7), xticks=[0, 40, 80, 120], yticks=[2.0, 2.2, 2.4, 2.6], xlabel="minutes",
             ylabel="tokens per step (τ)")
     panel(axq, "b", "Queue"); panel(axt, "c", "Acceptance, EAGLE-3")
     for a in (axq, axt): a.grid(color=GRID, lw=.6)
-    handles = [matplotlib.lines.Line2D([], [], color=TRACE_COLOR[a], lw=1.6, ls="--" if a == "pfix" else "-") for a in TRACE_COLOR]
-    fig.legend(handles, [TRACE_LABEL[a] for a in TRACE_COLOR], loc="upper center", bbox_to_anchor=(.68, 1.0), ncol=4,
-               frameon=False, fontsize=FS + .4, handlelength=2.2, columnspacing=1.6)
-    # (d) load sweep
+    handles = [matplotlib.lines.Line2D([], [], color=TRACE_COLOR[a], lw=1.6) for a in TRACE_COLOR]
+    fig.legend(handles, [TRACE_LABEL[a] for a in TRACE_COLOR], loc="upper center", bbox_to_anchor=(.67, 1.0), ncol=3,
+               frameon=False, fontsize=FS + .4, handlelength=1.8, columnspacing=1.1)
+    # (d) acceptance at every load, both drafters; the latencies of EAGLE-3's runs go to panel (e)
     axd = fig.add_subplot(gs[1, 0]); axe = fig.add_subplot(gs[1, 1]); axf = fig.add_subplot(gs[1, 2])
-    sweep = [(.5, "A05"), (.8, "A08"), (1.0, "A")]; pts = []
-    for k, (load, p) in enumerate(sweep):
-        f_, l_ = R[f"{p}_fix"], R[f"{p}_live"]
-        for dx, v, c in ((-.19, f_["e2e_p50"], RUST), (.19, l_["e2e_p50"], TEAL)):
-            axd.bar(k + dx, v, width=.36, color=c, lw=0)
-            axd.text(k + dx, v + .5, f"{v:.1f}", ha="center", va="bottom", fontsize=FS - .4)
-        rho = f_["tok_s"] / R["A_fix"]["capacity"]; pts.append((load, rho, 1 - l_["e2e_mean"] / f_["e2e_mean"]))
-    axd.set(xticks=range(3), xticklabels=["0.5×", "0.8×", "1.0×"], ylim=(0, 29), xlim=(-.6, 2.6),
-            xlabel="arrival rate (× trace A)", ylabel="median latency (s)")
-    axd.legend([matplotlib.patches.Patch(color=RUST), matplotlib.patches.Patch(color=TEAL)], ["trained once", "live, fixed vocabulary"],
-               loc="upper left", frameon=False, fontsize=FS, handlelength=1, handleheight=.8)
-    axd.grid(color=GRID, lw=.6, axis="y"); panel(axd, "d", "Load sweep")
+    loads = {d: {**sw, 1.0: {arm: TRACE_SETS[d][arm][0] for arm in ("once", "shared")}} for d, sw in TRACE_LOADS.items()}
+    gains = {}; ticks = []
+    for j, (d, sw) in enumerate(loads.items()):
+        for k, (load, runs) in enumerate(sw.items()):
+            x0 = j * 3.5 + k; once, live = (R[runs[a]]["tau"] for a in ("once", "shared")); gains[f"{d} {load:g}x"] = round(100 * (live / once - 1), 1)
+            axd.bar(x0 - .2, once, width=.37, color=RUST, lw=0); axd.bar(x0 + .2, live, width=.37, color=TEAL_L, lw=0)
+            axd.text(x0 + .04, live + .04, f"+{100 * (live / once - 1):.0f}%", ha="center", va="bottom", fontsize=FS - .6)
+            ticks.append((x0, f"{load:g}×"))
+        axd.text(j * 3.5 + 1, 3.12, d, ha="center", fontsize=FS, fontweight="bold")
+    axd.set(xticks=[t for t, _ in ticks], xticklabels=[l for _, l in ticks], ylim=(0, 3.4), yticks=[0, 1, 2, 3], xlabel="arrival rate (× trace A)",
+            ylabel="tokens per step (τ)")
+    axd.tick_params(axis="x", labelsize=FS); axd.grid(color=GRID, lw=.6, axis="y"); panel(axd, "d", "Acceptance by load")
+    pts = []
+    for load, runs in loads["EAGLE-3"].items():
+        once, live = R[runs["once"]], R[runs["shared"]]
+        pts.append((load, once["tok_s"] / R["A_fix"]["capacity"], 1 - live["e2e_mean"] / once["e2e_mean"]))
     # (e) M/M/1 against the measured reductions
     rho = np.linspace(.3, .995, 300)
-    for s, lw, a in ((1.04, .9, .5), (s_gain, 1.7, 1), (1.15, .9, .5)):
+    for s, lw, a in ((1.05, .9, .5), (s_gain, 1.7, 1), (1.3, .9, .5)):
         axe.plot(rho, 100 * (s - 1) / (s - rho), color=TEAL, lw=lw, alpha=a)
-    for s, lab, col, r0, dy, va in ((1.15, "s = 1.15", MUTED, .5, 2.5, "bottom"), (s_gain, f"s = {s_gain:.2f}", TEAL, .6, 2.5, "bottom"),
-                                    (1.04, "s = 1.04", MUTED, .68, -2.5, "top")):
+    for s, lab, col, r0, dy, va in ((1.3, "s = 1.30", MUTED, .5, 2.5, "bottom"), (s_gain, f"s = {s_gain:.2f}", TEAL, .62, -4, "top"),
+                                    (1.05, "s = 1.05", MUTED, .68, -2.5, "top")):
         axe.text(r0, 100 * (s - 1) / (s - r0) + dy, lab, fontsize=FS - .3, color=col, ha="center", va=va,
                  fontweight="bold" if col == TEAL else "normal")
     for load, r_, red in pts:
         axe.scatter([r_], [100 * red], color=INK, s=18, zorder=3, ec="white", lw=.6)
-        axe.text(r_ + .012, 100 * red - 3.5, f"{load:g}×", fontsize=FS - .4, ha="left", va="top")
-    axe.text(.32, 76, "M/M/1 prediction (lines)\nmeasured (dots)", fontsize=FS - .4, color=MUTED, va="top")
-    axe.set(xlim=(.3, 1.0), ylim=(0, 80), xticks=[.4, .6, .8, 1.0], xlabel="utilisation ρ, trained once",
+        axe.text(r_ + (.015 if load < 1 else -.015), 100 * red + 1, f"{load:g}×", fontsize=FS - .4, ha="left" if load < 1 else "right", va="bottom")
+    axe.text(.32, 95, "lines: M/M/1\ndots: measured", fontsize=FS - .4, color=MUTED, va="top")
+    axe.set(xlim=(.3, 1.0), ylim=(0, 100), xticks=[.4, .6, .8, 1.0], xlabel="utilisation ρ, trained once",
             ylabel="mean latency cut (%)")
-    axe.grid(color=GRID, lw=.6); panel(axe, "e", "Queueing model")
-    # (f) trainer placement on trace A; a dot is the same arm on the second sample of the trace
-    rows = [("EAGLE-3", [("trained once", "A_fix", "A_fix_s1", RUST), ("live, shared GPU", "A_share_vocab", "A_share_vocab_s1", TEAL_L),
-                         ("live, second GPU", "A_live_vocab", "A_live_vocab_s1", TEAL)]),
-            ("DFlash", [("trained once", "Ad_k3", "Ad3_fix_s1", RUST), ("live, shared GPU", "Ad3_share", None, TEAL_L),
-                        ("live, second GPU", "Ad3_live_fix", "Ad3_live_s1", TEAL)])]
+    axe.grid(color=GRID, lw=.6); panel(axe, "e", "Latency cut, EAGLE-3")
+    # (f) every arm on one H100, or two: the mean over runs, a dot per run
+    arms = (("trained once", "once", RUST), ("live, shared GPU", "shared", TEAL_L), ("live, second GPU", "own", TEAL))
     y = 0; yt, yl = [], []
-    for g, bars in rows:
-        yt.append(y); yl.append(g); y -= 1
-        for lab, tag, second, c in bars:
-            v = R[tag]["e2e_p50"]; end = v
-            axf.barh(y, v, color=c, height=.72, lw=0)
-            if second:
-                w = R[second]["e2e_p50"]; end = max(v, w)
-                axf.scatter([w], [y], color=INK, s=7, zorder=3, ec="white", lw=.4)
-            axf.text(end + 1, y, f"{v:.1f}", va="center", fontsize=FS - .2)
+    for d, sets in TRACE_SETS.items():
+        yt.append(y); yl.append(d); y -= 1
+        for lab, arm, c in arms:
+            v = [R[t]["e2e_p50"] for t in sets[arm]]
+            axf.barh(y, np.mean(v), color=c, height=.74, lw=0)
+            axf.scatter(v, [y] * len(v), color=INK, s=5, zorder=3, ec="white", lw=.3)
+            axf.text(max(v) + 1, y, f"{np.mean(v):.1f}", va="center", fontsize=FS - .6)
             yt.append(y); yl.append(lab); y -= 1
-        y -= .4
-    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 40), ylim=(y + .6, .6), xlabel="median latency (s)")
-    axf.tick_params(axis="y", labelsize=FS, length=0); axf.grid(color=GRID, lw=.6, axis="x")
+        y -= .3
+    axf.set(yticks=yt, yticklabels=yl, xlim=(0, 30), ylim=(y + .6, .6), xlabel="median latency (s)")
+    axf.tick_params(axis="y", labelsize=FS - .6, length=0); axf.grid(color=GRID, lw=.6, axis="x")
     for t in axf.get_yticklabels():
-        if t.get_text() in ("EAGLE-3", "DFlash"): t.set_fontweight("bold"); t.set_fontsize(FS + .4); t.set_color(INK)
+        if t.get_text() in ("EAGLE-3", "DFlash"): t.set_fontweight("bold"); t.set_fontsize(FS); t.set_color(INK)
     for a in (axd, axf): a.set_axisbelow(True)
-    panel(axf, "f", "Trainer placement")
+    panel(axf, "f", "Median latency")
     save(fig, "fig17_trace")
     write_csv("trace_runs.csv", [{"run": k, **{c: (round(v, 4) if isinstance(v, float) else v) for c, v in r.items()
                                                 if not isinstance(v, list)}} for k, r in R.items()])
     return {"capacity_gain": round(s_gain, 4), "points": [(l, round(r, 3), round(x, 3)) for l, r, x in pts],
-            "mm1": [(l, round((s_gain - 1) / (s_gain - r), 3)) for l, r, _ in pts]}
+            "mm1": [(l, round((s_gain - 1) / (s_gain - r), 3)) for l, r, _ in pts], "tau_gain_pct": gains,
+            "medians": {d: {arm: round(mean(R[t]["e2e_p50"] for t in runs), 2) for arm, runs in sets.items()} for d, sets in TRACE_SETS.items()}}
+
+# ---------------------------------------------------------------- the low-rank trainer
+
+# label, rank (0: the whole drafter), optimizer, simulated runs (arm, learning rate), trace runs
+TRAINERS = (("Whole drafter", 0, "adamw", ("baseline_full", "0.0001"), None),
+            ("Whole drafter, 16-bit AdamW", 0, "bf16", None, "bf16"), ("Whole drafter, AdamW on the CPU", 0, "cpu", None, "cpu"),
+            ("LoRA, rank 208", 208, "adamw", ("light_lora_r208", "0.001"), None),
+            ("LoRA, rank 32", 32, "adamw", ("light_lora_r32", "0.001"), "lora32"), ("LoRA, rank 16", 16, "adamw", ("light_lora_r16", "0.003"), None))
+
+def lora():
+    """Figure and table: what training a LoRA on the frozen DFlash drafter, instead of the whole drafter, does to tau (simulated
+    shifting stream, depth 7, three seeds at each trainer's best learning rate, merged weights), to the trainer's GPU memory
+    (one profiled trainer, depth 3), and to the KV cache and latency of the server it shares a GPU with (a step per 40 pieces)."""
+    R = trace_inputs()["runs"]; rows = []
+    for label, rank, opt, sim, run in TRAINERS:
+        m = re.search(r"whole process ([\d.]+) GiB \| ([\d.]+) s/step, ([\d.]+) CPU-s/step", read(LD / f"mem/light_{rank}_{opt}.log"))
+        x = [read(ROOT / f"probe/novel/out/dflash_shift_{sim[0]}_reach_lr{sim[1]}_s{k}.json") for k in range(3)] if sim else []
+        taus = [d.get("merged_tau", d["overall_tau"]) for d in x]
+        p50 = lambda pre: " / ".join(f"{R[f'{pre}_{run}{z}']['e2e_p50']:.2f}" for z in ("", "_s1")) if run else ""
+        rows.append(dict(trainer=label, weights_m=x[0]["trainable_m"] if x else "", gpu_gib=float(m[1]), s_per_step=float(m[2]), cpu_s_per_step=float(m[3]),
+                         tau=round(mean(taus), 3) if taus else "", taus=" ".join(f"{t:.4f}" for t in taus),
+                         kv_tokens=read(LD / f"logs/sv_Lt_{run}.log") if run else "", p50_trace_a=p50("Lt"), p50_trace_c=p50("LtC")))
+    write_csv("lora_trainer.csv", rows)
+    bars = [r for r in rows if r["tau"]]; y = -np.arange(len(bars)); c = [GRAY if "Whole" in r["trainer"] else TEAL for r in bars]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(3.45, 1.35), sharey=True, gridspec_kw={"wspace": .12})
+    a.barh(y, [r["tau"] for r in bars], color=c, height=.64, lw=0); b.barh(y, [r["gpu_gib"] for r in bars], color=c, height=.64, lw=0)
+    for yy, r in zip(y, bars):
+        a.text(r["tau"] + .06, yy, f"{r['tau']:.2f}", va="center", fontsize=6.2); b.text(r["gpu_gib"] + .6, yy, f"{r['gpu_gib']:.1f}", va="center", fontsize=6.2)
+    a.set(yticks=y, yticklabels=[r["trainer"] for r in bars], xlim=(0, 4.2), xticks=[0, 1, 2, 3], xlabel="tokens per step (τ)")
+    b.set(xlim=(0, 35), xticks=[0, 10, 20, 30], xlabel="trainer memory (GiB)")
+    for ax, l, t in ((a, "a", "Acceptance"), (b, "b", "GPU memory")):
+        ax.tick_params(axis="y", length=0, labelsize=6.4); ax.tick_params(axis="x", labelsize=6.4); ax.xaxis.label.set_size(7)
+        ax.set_axisbelow(True); ax.grid(color=GRID, lw=.5, axis="x"); panel(ax, l, t)
+    save(fig, "fig20_lora")
+    return rows
 
 # ---------------------------------------------------------------- against Aurora's released system
 
-AURORA_RUNS = {"prompts": {"ours frozen": "ld/Pf_ld", "ours live": "ld/Pl_ld", "Aurora frozen": "aur/Pf_aur",
-                           "Aurora live, sync 50": "aur/Pl_aur3", "Aurora live, sync 200": "aur/Pl_aur_i200b"},
-               "wildchat": {"ours frozen": "ld/Vm_fix", "ours live": "ld/Vm_live", "ours live, run 2": "ld/Vm_live_fix",
-                            "ours shared GPU": "ld/Vm_co", "ours shared GPU, run 2": "ld/Vm_co_fix", "Aurora frozen": "aur/Sm_fix",
-                            "Aurora live": "aur/Sm_live", "Aurora live, run 2": "aur/Sm_live3"}}
+AURORA_RUNS = {"prompts": {"ours frozen": "ld/Pf_ld", "ours frozen, run 2": "ld/aurl_frozen_r2", "ours live": "ld/aurl2_own40_r1", "ours live, run 2": "ld/aurl2_own40_r2",
+                           "Aurora frozen": "aur/Pf_aur", "Aurora live, sync 50": "aur/Pl_aur3", "Aurora live, sync 200": "aur/Pl_aur_i200b"},
+               "wildchat": {"ours frozen": "ld/Vm_fix", "ours live": "ld/base702_own40", "ours shared GPU": "ld/base702_share160",
+                            "Aurora frozen": "aur/Sm_fix", "Aurora live": "aur/Sm_live", "Aurora live, run 2": "aur/Sm_live3"}}
 
 def aurora_inputs():
     """Per-run summaries of FleetSpec on vLLM and Aurora on its SGLang build, from the same public EAGLE-3 drafter:
@@ -1411,14 +1487,17 @@ def aurora_inputs():
                        e2e_p50=float(np.median(e2e)), e2e_p99=float(np.percentile(e2e, 99)), ttft_p99=float(np.percentile(ttft, 99)))
             if part == "prompts":  # Aurora's metric: prompt and output tokens over the request's time
                 row["request_tok_s"] = float(np.mean([r["prompt_tokens"] + r["tokens"] for r in ok] / e2e))
+                row["output_tok_s"] = sum(r["tokens"] for r in ok) / (max(r["done"] for r in ok) - min(r["sent"] for r in ok))
             out[part][name] = row
     SNAP[key] = out
     return out
 
 def aurora():
     """Figure: on Aurora's own prompts, what each system's live drafter gains in tau and in speed per request,
-    relative to the same public drafter kept frozen on the same engine."""
-    D = aurora_inputs(); P = D["prompts"]
+    relative to the same public drafter kept frozen on the same engine (our arms: means of two runs)."""
+    D = aurora_inputs(); P = dict(D["prompts"])
+    for arm in ("ours frozen", "ours live"):
+        P[arm] = {k: np.mean([P[r][k] for r in (arm, f"{arm}, run 2")]) for k in ("tau", "request_tok_s", "output_tok_s")}
     rows = [("FleetSpec", "ours live", "ours frozen", TEAL), ("Aurora,\nsync every 50", "Aurora live, sync 50", "Aurora frozen", GRAY),
             ("Aurora,\nsync every 200", "Aurora live, sync 200", "Aurora frozen", GRAY)]
     fig, axes = plt.subplots(1, 2, figsize=(3.45, 1.3), sharey=True, gridspec_kw={"wspace": .16})
@@ -1431,7 +1510,8 @@ def aurora():
             ax.text(g + (.7 if g > 0 else -.7), -y, f"{g:+.1f}%".replace("-", "−"), va="center", ha="left" if g > 0 else "right", fontsize=6.2)
         ax.axvline(0, color=INK, lw=.7); ax.set(yticks=[0, -1, -2], yticklabels=[r[0] for r in rows])
         ax.tick_params(axis="y", length=0, labelsize=6.4); ax.set_axisbelow(True); ax.grid(color=GRID, lw=.5, axis="x"); panel(ax, letter, title)
-    axes[0].set_xlim(0, 13); axes[1].set_xlim(-23, 21)
+    out["output_tok_s"] = [round(100 * (P[live]["output_tok_s"] / P[once]["output_tok_s"] - 1), 1) for _, live, once, _ in rows]
+    axes[0].set_xlim(0, 13); axes[1].set_xlim(-23, 24)
     fig.supxlabel("change over the frozen drafter (%)", fontsize=8, y=-.19, x=.52)
     save(fig, "fig19_aurora")
     write_csv("aurora_runs.csv", [{"workload": part, "run": k, **{c: (round(v, 4) if isinstance(v, float) else v) for c, v in r.items()}}
@@ -1453,10 +1533,12 @@ if __name__ == "__main__":
     print("live sharing", live_sharing())
     print("fleet scaling", fleet_scaling())
     print("plugin throughput gain (%)", plugin_throughput())
+    print("final throughput (tokens/s)", final_throughput())
     print("plugin latency change (%)", plugin_latency())
     print("multi-LoRA serving", multilora())
     print("training curves", curves())
     print("real traffic", trace())
+    print("low-rank trainer", lora())
     print("mechanism", mech())
     print("against Aurora", aurora())
     if RAW:

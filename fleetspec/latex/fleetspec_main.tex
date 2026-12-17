@@ -49,7 +49,7 @@
 \makeatother
 \printAffiliationsAndNotice{\raggedright}
 \begin{abstract}
-Servers that host many LoRA adapters on one base model can speed up generation with speculative decoding, in which a small drafter model proposes several tokens and the adapted model checks them in a single forward pass. A drafter trained once falls behind because each adapter changes what the model writes and the mix of adapters keeps changing, and the target's side of each step is slow because serving engines size the memory of every adapter for the largest rank they accept. We present FleetSpec, which keeps one drafter for all adapters and trains it continually on their live traffic, and which serves the adapters with memory in proportion to their rank and with adaptive verification. One shared drafter serves the adapters about as well as one drafter per adapter, and on a replayed stream that moves from short chat to long math, long code and four new adapters, continual training raises the tokens accepted per verification step by 7.3\% and 13.8\% over the same drafter trained once (for the DFlash and EAGLE-3 drafters), within 2.3\% and 0.5\% of a drafter trained in advance on every stage. In vLLM on one H100 GPU, with the trainer on a second GPU, the live drafter serves this stream at 1.9$\times$ to 2.65$\times$ the throughput of multi-LoRA decoding without speculation, and with 256 adapters of mixed rank our serving changes deliver 2.5$\times$ the throughput of vLLM running the same live drafter. With EAGLE-3, live training needs no extra hardware: replaying 2.4 hours of real user traffic with 24 adapters on a server that is 95\% busy, a trainer that shares the serving GPU and runs only while the server has room cuts median end-to-end latency by 69\%, and a trainer with a GPU of its own cuts it by 78\%.
+Servers that host many LoRA adapters on one base model can speed up generation with speculative decoding, in which a small drafter model proposes several tokens and the adapted model checks them in a single forward pass. A drafter trained once falls behind because each adapter changes what the model writes and the mix of adapters keeps changing, and the target's side of each step is slow because serving engines size the memory of every adapter for the largest rank they accept. We present FleetSpec, which keeps one drafter for all adapters and trains it continually on their live traffic, and which serves the adapters with memory in proportion to their rank and with adaptive verification. One shared drafter serves the adapters about as well as one drafter per adapter, and on a replayed stream that moves from short chat to long math, long code and four new adapters, continual training raises the tokens accepted per verification step by 7.3\% and 13.8\% over the same drafter trained once (for the DFlash and EAGLE-3 drafters), within 2.3\% and 0.5\% of a drafter trained in advance on every stage. In vLLM on one H100 GPU, with the trainer on a second GPU, the live drafter serves this stream at 1.9$\times$ to 2.7$\times$ the throughput of multi-LoRA decoding without speculation, and with 256 adapters of mixed rank our serving changes deliver 2.5$\times$ the throughput of vLLM running the same live drafter. On real traffic FleetSpec needs no extra hardware. Its trainer learns only a small LoRA on the drafter, which for DFlash takes 57\% less GPU memory than training the whole drafter and gives up 0.6\% of the tokens per step, so it fits on the serving GPU beside the model. Replaying 2.4 hours of user requests to 24 adapters on one busy GPU, live training cuts median end-to-end latency by 70\% for EAGLE-3 and 33\% for DFlash over the same drafters trained once.
 \end{abstract}
 
 \section{Introduction}
@@ -71,8 +71,8 @@ We study these questions on Qwen3-8B \citep{qwen3} with 46 public LoRA adapters 
 \begin{itemize}[leftmargin=*]
 \item \textbf{One shared drafter serves many adapters if it learns from the adapted targets.} One pooled EAGLE-3 drafter reaches 0.9997$\times$ the $\tau$ of 16 per-adapter drafters (95\% interval 0.996--1.003) and trails them by 2.2\% on a harder set of ten targets. A drafter trained on the adapted model's outputs beats one trained on the base model's outputs by 20.2\% (geometric mean over eight adapters, greedy decoding), and the ranking reverses on all eight when the adapter is turned off. With the same total training, one shared live drafter beats one live drafter per adapter by 2.6--3.6\% on shifting work (Section~\ref{sec:share}).
 \item \textbf{Continual training follows changing work.} On a stream that shifts four times, live training raises $\tau$ by 7.3\% (DFlash) and 13.8\% (EAGLE-3) over training once, comes within 2.3\% and 0.5\% of a drafter trained in advance on every stage, and stays within 1\% of a short-chat drafter when short chat returns. Pre-warming raises EAGLE-3's $\tau$ on new adapters from 1.77 to 2.02 (Section~\ref{sec:shift}).
-\item \textbf{Multi-LoRA speculative decoding becomes several times faster than plain multi-LoRA serving.} In vLLM the live drafter serves the shifting stream at 2.65$\times$ (DFlash) and 2.20$\times$ (EAGLE-3) the throughput of decoding without a drafter at 16 requests in flight (1.94$\times$ and 1.88$\times$ at 64), and 5.7\% and 11.7\% above the same drafter trained once, with the trainer on a second GPU. With 256 adapters, rank-aware adapter memory and adaptive verification deliver 2.5$\times$ the throughput of vLLM running the same live drafter (1.5$\times$ when no adapter exceeds rank 64) and keep up with 3$\times$ the request rate (Section~\ref{sec:serving}). The \texttt{livedraft} plugin implements the system for vLLM (Appendix~\ref{app:plugin}).
-\item \textbf{On real traffic, live training pays for itself on one GPU.} We replay user traffic at its recorded arrival times on a server that is 95\% busy. A trainer on the same GPU, which pauses whenever the server is crowded, cuts EAGLE-3's median latency by 69\%, and a trainer on a second GPU cuts it by 78\% (means over two samples of the trace). Capacity gains of 13--20\% cut latency this much because waiting grows steeply near saturation (Section~\ref{sec:trace}).
+\item \textbf{Multi-LoRA speculative decoding becomes several times faster than plain multi-LoRA serving.} In vLLM the live drafter, with its trainer on a second GPU, serves the shifting stream at 2.66$\times$ (DFlash) and 2.14$\times$ (EAGLE-3) the throughput of decoding without a drafter at 16 requests in flight (1.96$\times$ and 1.91$\times$ at 64), and 7.1\% and 10.0\% above the same drafter trained once. With 256 adapters, rank-aware adapter memory and adaptive verification deliver 2.5$\times$ the throughput of vLLM running the same live drafter (1.5$\times$ when no adapter exceeds rank 64) and keep up with 3$\times$ the request rate (Section~\ref{sec:serving}). The \texttt{livedraft} plugin implements the system for vLLM (Appendix~\ref{app:plugin}).
+\item \textbf{On real traffic, one GPU is enough.} Training a rank-32 LoRA on the DFlash drafter instead of the whole drafter cuts the trainer's memory from 27.5 to 11.7\,GiB and $\tau$ by only 0.6\%, so the trainer fits beside the server (Section~\ref{sec:live}). On user traffic replayed at its recorded arrival times, this shared-GPU trainer, which pauses whenever the server is crowded, cuts median latency by 70\% for EAGLE-3 and 33\% for DFlash, and a trainer on a second GPU cuts it by 80\% and 40\%. Capacity gains of this size cut latency so much because waiting grows steeply near saturation (Section~\ref{sec:trace}).
 \end{itemize}
 
 \section{Background}
@@ -107,9 +107,17 @@ where $q_\theta$ is the drafter's predicted distribution with parameters $\theta
 \label{sec:live}
 FleetSpec starts from a drafter trained once on stored outputs of the adapters it knows (the \emph{history}) and keeps training it while it serves (Algorithm~\ref{alg:live}). Training once is not enough because it transfers poorly to adapters the drafter has not seen: held-out loss on new prompts from the eight training adapters falls from 2.07 to 1.51 nats per token within the first epoch, but on eight other adapters it falls only from 2.19 to 2.05 (Figure~\ref{fig:curves}a).
 
-For every finished request the server saves the tokens and the target hidden states it already computed. Long answers are cut into 128-token pieces so that training can begin before they finish. Each update mixes the 8 most recent pieces with 24 stored pieces drawn by first choosing an adapter uniformly at random and then a piece of that adapter's stored traffic, so an adapter with little traffic still appears in most batches. The trainer takes one AdamW step per batch at a constant learning rate of $3\times10^{-5}$, the better of two rates in a ten-target test (Appendix Table~\ref{tab:interference}). Every 16 updates it publishes the weights, and the server replaces its drafter weights between two decoding steps, which takes about 1\,ms. The simulations and the serving runs of Tables~\ref{tab:shiftserve} and~\ref{tab:serve} use these values. The released plugin, which serves the WildChat trace, mixes 16 recent with 16 replayed pieces and publishes every 8 updates. The trainer's loss follows the traffic, falling when long math and code arrive and rising while new style adapters are served (Figure~\ref{fig:curves}b).
+For every finished request the server saves the tokens and the target hidden states it already computed. Long answers are cut into 128-token pieces so that training can begin before they finish. Each update mixes the 8 most recent pieces with 24 stored pieces drawn by first choosing an adapter uniformly at random and then a piece of that adapter's stored traffic, so an adapter with little traffic still appears in most batches. The trainer takes one AdamW step per batch at a constant learning rate of $3\times10^{-5}$, the better of two rates in a ten-target test (Appendix Table~\ref{tab:interference}). Every 16 updates it publishes the weights, and the server replaces its drafter weights between two decoding steps, which takes about 1\,ms. The simulations and the split streams (Table~\ref{tab:serve}) use these values. The \texttt{livedraft} plugin, which serves Table~\ref{tab:shiftserve} and the WildChat trace, mixes 16 recent with 16 replayed pieces and publishes every 8 updates. The trainer's loss follows the traffic, falling when long math and code arrive and rising while new style adapters are served (Figure~\ref{fig:curves}b).
 
-\paragraph{Sharing the serving GPU.} The trainer can have a GPU of its own or use the serving GPU. When it shares, the server leaves it a fifth of the GPU's memory, and the trainer reads the server's queue before every update and between the parts of an update. It pauses while any request waits or more than 32 requests run, half of the server's 64 slots, so it trains in the gaps that real traffic leaves.
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig20_lora.pdf}
+\caption{\textbf{A LoRA learns almost as much as the whole drafter in less than half the memory.} Live training of DFlash. (a)~$\tau$ on the simulated shifting stream at each trainer's best learning rate, mean of three seeds (each within 0.004 of its mean). (b)~GPU memory of the trainer process.}
+\label{fig:lora}
+\end{figure}
+
+\paragraph{Training a LoRA on the drafter.} Training all 1.05B weights of the DFlash drafter takes 27.5\,GiB, and on a shared GPU that memory comes out of the server's KV cache. The \texttt{livedraft} plugin instead freezes the drafter and trains a rank-32 LoRA on its linear layers, merging it into the weights it publishes, so the server still runs an ordinary drafter. The trainer then needs 11.7\,GiB, 57\% less, and $\tau$ on the shifting stream is 3.346 against 3.367 (Figure~\ref{fig:lora}). Ranks 16 and 208 give 3.338 and 3.351. EAGLE-3's output layer is trained whole, because its rows change words when its vocabulary follows the traffic (Appendix~\ref{app:vocab}). Appendix~\ref{app:lora} compares further trainers.
+
+\paragraph{Sharing the serving GPU.} The trainer can have a GPU of its own or use the serving GPU, where the server keeps 80\% of the memory. When it shares, it reads the server's queue before every update and between the parts of an update. It pauses while any request waits or more than 32 requests run, half of the server's 64 slots, so it trains in the gaps that real traffic leaves. It takes a step for every 40 new pieces, or for every 160 when DFlash, whose steps are the more expensive, shares the GPU.
 
 \begin{algorithm}[t]
 \caption{FleetSpec live training (trainer side).}
@@ -266,20 +274,21 @@ In a simulated stream of 1{,}785 requests in which the eight adapters missing fr
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
-\caption{The shifting stream served in vLLM: output tokens per second on one H100, means of three runs (two for frozen and plain at 64). Plain decoding uses no drafter. Live training runs on a second H100.}
+\caption{The shifting stream served in vLLM: output tokens per second on one H100, means of three runs. Live arms train a rank-32 LoRA. On a shared GPU the trainer takes a step per 160 new pieces; at 64 in flight the server is always full, so it never runs.}
 \label{tab:shiftserve}
 \begin{tabular}{lcccc}\toprule
  & \multicolumn{2}{c}{16 in flight} & \multicolumn{2}{c}{64 in flight}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Drafter & DFlash & EAGLE-3 & DFlash & EAGLE-3\\\midrule
-Plain decoding & \multicolumn{2}{c}{1{,}218} & \multicolumn{2}{c}{3{,}009}\\
-Frozen public & 2{,}765 & 2{,}387 & 5{,}174 & 5{,}326\\
-Trained once & 3{,}052 & 2{,}401 & 5{,}683 & 5{,}335\\
-\textbf{Live (FleetSpec)} & \textbf{3{,}227} & \textbf{2{,}682} & \textbf{5{,}851} & \textbf{5{,}663}\\
-\quad over plain & $2.65\times$ & $2.20\times$ & $1.94\times$ & $1.88\times$\\\bottomrule
+Plain decoding & \multicolumn{2}{c}{1{,}242} & \multicolumn{2}{c}{3{,}070}\\
+Frozen public & 2{,}820 & 2{,}405 & 5{,}223 & 5{,}411\\
+Trained once & 3{,}089 & 2{,}414 & 5{,}653 & 5{,}386\\
+Live, shared GPU & 2{,}950 & 2{,}458 & -- & --\\
+\textbf{Live, second GPU} & \textbf{3{,}307} & \textbf{2{,}655} & \textbf{6{,}013} & \textbf{5{,}854}\\
+\quad over plain & $2.66\times$ & $2.14\times$ & $1.96\times$ & $1.91\times$\\\bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Live training raises throughput.} Served in vLLM at 16 requests in flight with the trainer on a second GPU, the live drafter delivers 2.65$\times$ (DFlash) and 2.20$\times$ (EAGLE-3) the throughput of plain multi-LoRA decoding and 5.7\% and 11.7\% more than the same drafter trained once (Table~\ref{tab:shiftserve}). At 64 requests in flight the gains over training once are smaller (3.0\% and 6.1\%), probably because each verification step costs more in a fuller batch, so extra accepted tokens save less time.
+\paragraph{Live training raises throughput when the trainer has its own GPU.} At 16 requests in flight, with the trainer on a second GPU, the live drafter delivers 2.66$\times$ (DFlash) and 2.14$\times$ (EAGLE-3) the throughput of plain multi-LoRA decoding and 7.1\% and 10.0\% more than the same drafter trained once (Table~\ref{tab:shiftserve}). At 64 in flight it gains 6.4\% and 8.7\% over training once. On the serving GPU the drafter still improves, with $\tau$ rising from 3.10 to 3.18 for DFlash and from 2.41 to 2.49 for EAGLE-3, but in this closed loop requests are always running, so the trainer's time slows them: EAGLE-3 gains 1.8\% and DFlash loses 4.5\%. Sharing suits real traffic, which leaves gaps.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{fig6_timeline.pdf}
@@ -296,37 +305,33 @@ Trained once & 3{,}052 & 2{,}401 & 5{,}683 & 5{,}335\\
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig17_trace.pdf}
-\caption{\textbf{Live training on real traffic, with and without a second GPU.} Draft depth 3 on one H100. Panels (b)--(e) show EAGLE-3. (a)~Requests per minute in the WildChat trace (2-minute bins); teal ticks mark each adapter's first request, light lines simulated days, and the strip the share of requests with thinking. (b)~Requests waiting and (c)~$\tau$, 4-minute means; the pre-warmed drafter is dashed. (d)~Median end-to-end latency at 0.5$\times$, 0.8$\times$ and 1.0$\times$ the trace's arrival rate, with the trainer on a second GPU and the draft vocabulary fixed. (e)~Reduction in mean latency in the runs of (d) against the trained-once server's utilisation, with the M/M/1 prediction of Equation~\ref{eq:mm1} for the measured capacity gain $s{=}1.07$ (thin lines: $s{=}1.04$, $1.15$). (f)~Median latency on the full trace by where the trainer runs (dots: second sample of the trace).}
+\caption{\textbf{Live training on real traffic, with and without a second GPU.} Draft depth 3 on one H100. Panels (b), (c) and (e) show EAGLE-3. (a)~Requests per minute in the WildChat trace (2-minute bins); teal ticks mark each adapter's first request, light lines simulated days, and the strip the share of requests with thinking. (b)~Requests waiting and (c)~$\tau$, 4-minute means. (d)~$\tau$ at 0.5$\times$, 0.8$\times$ and 1$\times$ the trace's arrival rate, trained once and live on the serving GPU; labels give the gain. (e)~Reduction in mean latency with the trainer on the serving GPU against the trained-once server's utilisation, with the M/M/1 prediction of Equation~\ref{eq:mm1} for the measured capacity gain $s{=}1.15$ (thin lines: $s{=}1.05$, $1.30$). (f)~Median latency on the full trace, mean over runs on two samples of the trace (dots: runs).}
 \label{fig:trace}
 \end{figure*}
 
-\paragraph{On a busy server, EAGLE-3's trainer needs no GPU of its own.} On the WildChat trace, a trainer that shares the serving GPU cuts EAGLE-3's median end-to-end latency from 24.5\,s to 8.3\,s and the 99th percentile of time to first token from 197\,s to 50\,s (Figure~\ref{fig:trace}f, Appendix Table~\ref{tab:tracefull}). On a second sample of the trace the median falls from 24.0\,s to 6.9\,s, so the cut is 69\% on average. At the busiest peak the queue holds 315 requests instead of 1{,}244 (Figure~\ref{fig:trace}b). The trainer works only in the gaps the traffic leaves and takes 1{,}344 updates where a trainer with its own GPU takes 8{,}400, yet it keeps 74\% of the gain in $\tau$ (2.388 against 2.510, from 2.046 trained once).
+\paragraph{Live training cuts latency without a second GPU.} On the WildChat trace, live training on the serving GPU cuts EAGLE-3's median end-to-end latency from 24.2\,s to 7.3\,s, 70\% below the same drafter trained once, and DFlash's from 6.9\,s to 4.6\,s, 33\% below (Figure~\ref{fig:trace}f, Appendix Table~\ref{tab:tracefull}). These are means over two samples of the trace. On the first sample, the 99th percentile of EAGLE-3's time to first token falls from 197\,s to 37\,s, and the longest queue from 1{,}414 requests to 316. With a GPU of its own the trainer brings the medians to 4.8\,s and 4.1\,s, 80\% and 40\% below training once. The live drafter is ahead from the first minutes and stays ahead as 14 adapters and new kinds of work arrive (Figure~\ref{fig:trace}c). On trace C, which has deeper quiet periods, sharing the GPU cuts DFlash's median by 17\%, from 5.0\,s to 4.2\,s.
 
-\paragraph{About half of this cut comes from a vocabulary that follows the traffic.} Live training also changes which 32{,}000 tokens EAGLE-3 can draft (Appendix~\ref{app:vocab}), while the drafter trained once keeps the tokens it was released with. If we hold the vocabulary fixed and train only the weights, the median falls to 15.3\,s on one GPU (16.2\,s on the second sample), a cut of 35\%, and to 13.1\,s (11.9\,s) with a second GPU, a cut of 48\%. We have not tested a drafter trained once with a vocabulary chosen from past traffic. The load sweep, the pre-warmed runs, trace C and the comparison with Aurora below all use the fixed vocabulary.
+\paragraph{The live drafter drafts better at every load.} At 0.5$\times$, 0.8$\times$ and 1$\times$ the trace's arrival rate, sharing the serving GPU raises $\tau$ by 16--18\% for EAGLE-3 and by 4--5\% for DFlash (Figure~\ref{fig:trace}d). What this buys depends on how busy the server is, because the trainer also takes time from it. EAGLE-3's median falls by 70\% at full load, 27\% at 0.8$\times$ and 3\% at 0.5$\times$. DFlash starts from a faster drafter and gains less per step, so its median falls by 33\% at full load and is unchanged, within 1.3\%, at the two lighter loads, where few requests wait.
 
-\paragraph{The benefit of sharing depends on load.} When we replay the same prompts without adapters at 70\% of capacity, where few requests wait, sharing raises $\tau$ by 5.4\% over the frozen public drafter but leaves the median 5\% higher and the 99th percentile about the same, while a trainer on its own GPU lowers them by 8\% and 10\% (Appendix~\ref{app:aurora}).
-
-\paragraph{A second GPU for the trainer adds more, and DFlash needs it.} With its own GPU the trainer brings EAGLE-3's median to 5.2\,s (5.3\,s on the second sample), and the live drafter is ahead from the first minutes as 14 adapters and new kinds of work arrive (Figure~\ref{fig:trace}c). DFlash drafts over the full vocabulary and is faster to begin with: trained once it has a median of 6.1\,s, and training it live on a second GPU cuts that to 4.0\,s (from 7.3\,s to 4.4\,s on the second sample), 37\% on average. Sharing the serving GPU does not work for DFlash, whose trainer updates 1.05B parameters, 2.6$\times$ as many as EAGLE-3's. To make room for it the server keeps 76{,}320 tokens of KV cache instead of 203{,}248, and the median rises to 33.4\,s.
-
-\paragraph{Training on past traffic recovers part of the gain.} A drafter pre-warmed live on the seven weeks before the trace, which saw 22 of its 24 adapters, has a median of 14.1\,s with no trainer. With the vocabulary fixed in both, that is 78\% of the $\tau$ gain of live training (2.166), and training it live as well on a second GPU brings the median to 11.7\,s (2.216). On the serving GPU, training the pre-warmed drafter further raises $\tau$ to 2.185 but leaves the median at 14.1\,s. Those weeks resemble the trace closely, which favours training in advance. When new adapters bring kinds of work that the history lacks, training once raises EAGLE-3's $\tau$ on them by 1.2\% and live training by 15.6\% (Section~\ref{sec:long}). A live trainer does not need to know in advance which of the two cases it will meet.
+\paragraph{Vocabulary gives about half of EAGLE-3's cut.} Live training also changes which 32{,}000 tokens EAGLE-3 can draft, while the drafter trained once keeps the tokens it was released with. In runs that train the whole drafter on the serving GPU, the median falls by 69\% when the vocabulary follows the traffic and by 35\% when it stays fixed. DFlash drafts over the full vocabulary, so all of its gain comes from the weights.
 
 \paragraph{Why a small capacity gain cuts latency so much.} With open-loop arrivals a faster drafter cannot raise throughput; it shortens the time requests wait. If the server is an M/M/1 queue with arrival rate $\lambda$ and service rate $\mu$, the mean time in the system is $W = 1/(\mu-\lambda)$, and a drafter that raises the service rate to $s\mu$ reduces it by
 \begin{equation}
 1-\frac{W'}{W} = \frac{s-1}{s-\rho},\qquad \rho = \lambda/\mu .
 \label{eq:mm1}
 \end{equation}
-We measure the service rate as the median output rate while more than 50 requests wait. With the vocabulary fixed it is 5{,}088 tokens per second trained once and 5{,}452 live, so $s = 1.07$, close to the 7.5\% gain in $\tau$. The trace runs the trained-once server at $\rho = 0.95$, where Equation~\ref{eq:mm1} predicts a 58\% reduction in mean latency and we measure 49\%; with the arrivals thinned to $\rho = 0.76$ and $0.47$ it predicts 23\% and 12\% and we measure 19\% and 9\% (Figure~\ref{fig:trace}e). The $\tau$ gain is the same at every load; only what it buys changes. With the vocabulary following the traffic, the live server reaches 6{,}089 tokens per second ($s = 1.20$), for which the equation predicts a 79\% reduction at full load and we measure 84\%. Read the other way, at a latency target $W^*$ a server carries at most $\mu - 1/W^*$, so the live drafter carries $(s-1)\mu/(\mu - 1/W^*) \geq 7\%$ more traffic per GPU at the same latency.
+We measure the service rate as the median output rate while more than 50 requests wait. For EAGLE-3 it is 5{,}088 tokens per second trained once and 5{,}866 live on the same GPU, so $s = 1.15$, close to the 16\% gain in $\tau$. The trace runs the trained-once server at $\rho = 0.95$, where Equation~\ref{eq:mm1} predicts a 75\% reduction in mean latency and we measure 76\%. With the arrivals thinned to $\rho = 0.76$ and $0.47$ it predicts 39\% and 22\% and we measure 26\% and 10\% (Figure~\ref{fig:trace}e), since the equation does not charge for the trainer's time. Read the other way, at a latency target $W^*$ a server carries at most $\mu - 1/W^*$, so the live drafter carries $(s-1)\mu/(\mu - 1/W^*) \geq 15\%$ more traffic per GPU at the same latency.
 
 \subsection{Comparison with Aurora}
 \label{sec:aurora}
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{fig19_aurora.pdf}
-\caption{\textbf{Both systems learn, but only FleetSpec gets faster.} Live training against the same public EAGLE-3 drafter kept frozen on the same engine, over 15{,}000 of Aurora's prompts with 8 requests in flight. (a)~Change in $\tau$. (b)~Change in mean tokens per second per request, Aurora's own metric. Aurora sends new weights to its server every 50 training steps (its example setting) or every 200.}
+\caption{\textbf{Both systems learn, but only FleetSpec gets faster.} Live training against the same public EAGLE-3 drafter kept frozen on the same engine, over 15{,}000 of Aurora's prompts with 8 requests in flight. (a)~Change in $\tau$. (b)~Change in mean tokens per second per request, Aurora's own metric. Both vLLM arms are means of two runs. Aurora sends new weights to its server every 50 training steps (its example setting) or every 200.}
 \label{fig:aurora}
 \end{figure}
 
-We run Aurora's released system on its own SGLang build and FleetSpec on vLLM, both without adapters, from the same public EAGLE-3 drafter at depth 3, with one GPU for serving and one for training. We compare each system with the frozen drafter on its own engine, so the engines' different speeds do not enter. On 15{,}000 of Aurora's own prompts, both drafters learn: $\tau$ rises by 6.2\% with FleetSpec and by 6.9--7.9\% with Aurora (Figure~\ref{fig:aurora}). FleetSpec turns this into 10.0\% more tokens per second per request. Aurora ends 11.1\% below its frozen drafter when it updates the server every 50 training steps, and 8.4\% below when it updates every 200. Each Aurora update waits for the requests in flight to finish and holds back new ones, which takes 11\% of the run at 50 steps and 3\% at 200, and each decoding step is slower while the server copies out training data. FleetSpec installs weights between two decoding steps without stopping requests. Aurora's authors report that a pretrained drafter overtakes the frozen one after some training, so a longer stream or a faster link between its server and trainer may narrow this gap (Appendix~\ref{app:aurora}).
+We run Aurora's released system on its own SGLang build and FleetSpec on vLLM, both without adapters, from the same public EAGLE-3 drafter at depth 3, with one GPU for serving and one for training. We compare each system with the frozen drafter on its own engine, so the engines' different speeds do not enter. On 15{,}000 of Aurora's own prompts, both drafters learn: $\tau$ rises by 7.7\% with FleetSpec and by 6.9--7.9\% with Aurora (Figure~\ref{fig:aurora}). FleetSpec turns this into 11.9\% more tokens per second per request by Aurora's metric, which counts prompt tokens, and 7.2\% more generated tokens per second overall. Aurora ends 11.1\% and 15.0\% below its frozen drafter on the two metrics when it updates the server every 50 training steps, and 8.4\% and 6.6\% below when it updates every 200. Each Aurora update waits for the requests in flight to finish and holds back new ones, for a median of 7\,s here. That takes 11\% of the run at 50 steps and 3\% at 200, and each decoding step is slower while the server copies out training data. FleetSpec installs weights between two decoding steps without stopping requests. Aurora's authors report that a pretrained drafter overtakes the frozen one after some training, so a longer stream or a faster link between its server and trainer may narrow this gap. On longer WildChat answers at 70\% of capacity, FleetSpec lowers the median latency of the frozen drafter by 18\% with a second GPU and by 13\% on the serving GPU alone (Appendix~\ref{app:aurora}).
 
 \subsection{Serving many adapters}
 \label{sec:many}
@@ -343,19 +348,19 @@ With 256 adapters and 3\% of requests on ranks 128--256, FleetSpec's server with
 \label{sec:cost}
 When one trainer feeds seven servers, each on its own H100, the gain per server is 8.9\% for EAGLE-3 and 4.4\% for DFlash, which is not enough to make up for the eighth GPU: seven live servers and a trainer deliver 4.9\% and 8.8\% less than eight servers with drafters trained once. With the trainer sharing one server's GPU, eight live servers deliver 4.6\% more than eight trained-once servers for EAGLE-3 and are within 0.5\% for DFlash (Appendix Figure~\ref{fig:fleet}). At the fleet level, live training therefore raises throughput only for EAGLE-3 and only when the trainer does not need a GPU of its own.
 
-The WildChat trace agrees. A second GPU is worth more as a server than as a trainer: a second trained-once replica (our 0.5$\times$ run) gives a median latency of 3.1\,s, against 5.2\,s with a trainer on that GPU. With one GPU there is no such choice to make, and near saturation an EAGLE-3 server is faster with a trainer sharing its GPU than without one. With the trace's quiet periods thinned to about a quarter of their arrivals, sharing cuts EAGLE-3's median from 9.2\,s to 8.0\,s, against 6.8\,s with a GPU for the trainer. For DFlash, sharing raises the median there from 7.1\,s to 10.0\,s, while a trainer with its own GPU lowers it to 5.7\,s.
+The WildChat trace agrees that a second GPU is worth more as a server than as a trainer. With half of the trace's requests, which is what each of two servers would receive, EAGLE-3 trained live on the serving GPU has a median of 3.0\,s, against 4.8\,s for one server with a trainer on the second GPU. With one GPU there is no such choice to make, and near saturation a trainer that shares it lowers the median for both drafters.
 
 \section{Discussion}
 \label{sec:discussion}
 \paragraph{Why sharing works, and where live training helps.} Two results differed from what we expected: per-adapter parameters added nothing to the shared drafter, and live training helped most with new kinds of work rather than with new adapters. Both follow from Section~\ref{sec:why}. The target's middle and late layers already say which adapter is active, so a shared drafter that reads them can tell tenants apart without being told; what it lacks for new work is practice turning those states into the right tokens, and that practice is what live traffic supplies. The same reading explains why pooling needs large batches that mix tenants.
 
-\paragraph{Where the gain goes, and what it costs.} Under closed-loop load the drafter's gain shows up as throughput; on real, open-loop traffic it shows up as latency, and near saturation a small gain in capacity becomes a large cut in waiting time (Equation~\ref{eq:mm1}). That makes the trainer's placement the economic question. A spare GPU is worth more as a server than as a trainer, so live training pays where the trainer shares a GPU the fleet already has: there, EAGLE-3 gains 4.6\% in fleet throughput and cuts median latency on real traffic by 69\%, while DFlash's 1.05B-parameter trainer breaks even across a fleet and makes a single busy server several times slower. A lighter trainer for block drafters, for instance one that updates only the layers that read the target, is the natural next step.
+\paragraph{Where the gain goes, and what it costs.} Under closed-loop load the drafter's gain shows up as throughput; on real, open-loop traffic it shows up as latency, and near saturation a small gain in capacity becomes a large cut in waiting time (Equation~\ref{eq:mm1}). That makes the trainer's placement the economic question. A spare GPU is worth more as a server than as a trainer, so live training pays where the trainer shares a GPU the fleet already has: there, EAGLE-3 gains 4.6\% in fleet throughput, and on real traffic at full load the median falls by 70\% for EAGLE-3 and 33\% for DFlash. Training a LoRA keeps the trainer small enough to leave the server its KV cache. The trade-off is GPU time. On a server with little queueing, or one kept full in a closed loop, the trainer's time offsets much of the better drafting, and the trainer should step less often or use another GPU. If the traffic to come resembles traffic already served, training on that in advance can capture much of the same gain; live training is for work that moves away from it.
 
 \paragraph{Limitations.} All experiments use one target model, Qwen3-8B, with drafters designed for it, and, apart from the WildChat trace, streams replayed in prescribed orders. In that trace only the prompts and their timing are real. We have not tested much larger or mixture-of-experts targets, thousands of active adapters, or adapters that change the target far more than ours do. Most offline comparisons use one training seed, with bootstrap intervals over prompts only; the long-answer study rests on 44 answers, and most measurements use greedy decoding. Rank-aware memory does not support adapters that change the embedding or output layers, and pooling traffic across tenants requires permission to use their data together. Apart from the comparison with Aurora's released system, which covers one model and one hardware setup, our comparisons with other online drafter trainers use our own implementations of their training rules.
 
 \section{Conclusion}
 \label{sec:conclusion}
-One drafter, trained live on the traffic it serves, can speculate for a whole fleet of LoRA adapters. It matches per-adapter drafters because the target's hidden states already identify the adapter, it stays within a few percent of a drafter that knew the stream in advance, and in vLLM it serves a shifting stream at 1.9--2.65$\times$ the throughput of plain multi-LoRA decoding. On real user traffic at 95\% load it cuts EAGLE-3's median latency by 69\% with no hardware beyond the serving GPU. FleetSpec and the \texttt{livedraft} plugin make this a drop-in change for multi-LoRA servers.
+One drafter, trained live on the traffic it serves, can speculate for a whole fleet of LoRA adapters. It matches per-adapter drafters because the target's hidden states already identify the adapter, it stays within a few percent of a drafter that knew the stream in advance, and in vLLM it serves a shifting stream at 1.9--2.7$\times$ the throughput of plain multi-LoRA decoding. On real user traffic, training a small LoRA on the drafter beside the server cuts median latency by 70\% for EAGLE-3 and 33\% for DFlash with no hardware beyond the serving GPU. FleetSpec and the \texttt{livedraft} plugin make this a drop-in change for multi-LoRA servers.
 
 \paragraph{Reproducibility.}
 Code, data tables and plugin: \url{https://github.com/devpatelio/livedraft}; \texttt{figures.py} rebuilds every figure and table from a stored snapshot.
@@ -387,6 +392,8 @@ DFlash loss & 32 start positions per sequence, $w_i=e^{-(i-1)/4}$ & Not tuned.\\
 EAGLE-3 loss & 3 unrolled steps, $w_i=1$ & EAGLE-3's training-time test \citep{eagle}.\\
 Live learning rate & $3\times10^{-5}$, constant & The lower rate did better in a ten-target training test: $+20.6\%$ at $3\times10^{-5}$ versus $+15.3\%$ at $10^{-4}$ over frozen (Table~\ref{tab:interference}).\\
 Live batch & 8 recent + 24 replayed pieces of 128 tokens; plugin: 16 + 16 & Not tuned.\\
+Plugin trainer & LoRA of rank 32 (16 in the MLPs); learning rate $3\times10^{-4}$ (EAGLE-3), $10^{-3}$ (DFlash) & DFlash: best of three or four rates for each rank in simulation (Appendix~\ref{app:lora}). EAGLE-3: $10^{-3}$ does about as well on the trace, with medians of 7.0 and 7.8\,s against 7.4 and 7.2\,s.\\
+Plugin pace & A step per 40 new pieces; DFlash on the serving GPU: 160. On the shifting stream and in Appendix~\ref{app:aurora}, 160 for both when sharing & Chosen from these runs. On the trace, EAGLE-3 at 160 has a median of 9.0\,s instead of 7.3\,s. DFlash at 40 does as well at full load (4.7\,s) but is 9\% and 15\% slower than trained once at 0.8$\times$ and 0.5$\times$; on the shifting stream it costs 21\% of throughput.\\
 Replay rule & Equal over adapters & Ties the other rules on average and protects rare adapters (Appendix~\ref{app:more}, Figure~\ref{fig:replay}).\\
 Publication & Every 16 updates (plugin: 8); installed between engine steps & Not tuned. An install costs about 1\,ms (Appendix~\ref{app:more}).\\
 Sharing the GPU & Pause while any request waits or more than 32 run & Not tuned.\\
@@ -404,23 +411,17 @@ Serving & vLLM 0.33, H100, 16 or 64 requests in flight, greedy & Tuned LoRA kern
 
 \begin{table}[!ht]
 \centering\small
-\caption{The shifting-work stream of Table~\ref{tab:shift}, served in vLLM: output tokens/s on one H100. Live arms train on a second H100. Means of three timing runs, except two for frozen and plain at 64 concurrent requests and one for advance-trained EAGLE-3 at 64. DFlash uses $k{=}7$ at 16 and $k{=}3$ at 64; EAGLE-3 uses $k{=}5$ and $k{=}3$. The faster trainer batches its pieces. \emph{New adapters only} is the fourth stage.}
+\caption{Practice answers and advance training on the shifting stream, served in vLLM: output tokens/s on one H100 at 16 requests in flight, means of three runs. The live arms train the whole drafter on a second H100, so they are compared with each other and not with Table~\ref{tab:shiftserve}. \emph{New adapters only} is the fourth stage.}
 \label{tab:shiftservefull}
-\begin{tabular}{lcccc}
+\begin{tabular}{lcc}
 \toprule
- & \multicolumn{2}{c}{16 concurrent} & \multicolumn{2}{c}{64 concurrent}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Drafter & DFlash & EAGLE-3 & DFlash & EAGLE-3\\
+Drafter & DFlash & EAGLE-3\\
 \midrule
-Plain multi-LoRA decoding & \multicolumn{2}{c}{1{,}218} & \multicolumn{2}{c}{3{,}009}\\
-Frozen public & 2{,}765 & 2{,}387 & 5{,}174 & 5{,}326\\
-Trained once on short chat & 3{,}052 & 2{,}401 & 5{,}683 & 5{,}335\\
-\textbf{Live (FleetSpec)} & \textbf{3{,}227} & \textbf{2{,}682} & \textbf{5{,}851} & \textbf{5{,}663}\\
-\quad over plain & $2.65\times$ & $2.20\times$ & $1.94\times$ & $1.88\times$\\
-Live, faster trainer & 3{,}277 & 2{,}693 & -- & --\\
-\textbf{Live + pre-warm, faster trainer} & \textbf{3{,}294} & \textbf{2{,}781} & -- & --\\
-\quad new adapters only: live $\to$ pre-warmed & $2{,}291\to2{,}348$ & $2{,}010\to2{,}207$ & -- & --\\
-\emph{Advance-trained on all five stages} & 3{,}349 & 2{,}732 & -- & 5{,}813\\
+Trained once on short chat & 3{,}052 & 2{,}401\\
+Live & 3{,}277 & 2{,}693\\
+\textbf{Live + pre-warm} & \textbf{3{,}294} & \textbf{2{,}781}\\
+\quad new adapters only: live $\to$ pre-warmed & $2{,}291\to2{,}348$ & $2{,}010\to2{,}207$\\
+\emph{Advance-trained on all five stages} & 3{,}349 & 2{,}732\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -538,7 +539,7 @@ This section gives the details behind Section~\ref{sec:long}. In an offline repl
 We then turn thinking on and generate long greedy answers (up to 16K tokens, cut where they begin to loop) to DAPO math and LiveCodeBench problems. A DFlash drafter trained once on half A's short answers is trained for three more passes on 50 long answers from four of those adapters and the base model, and every arm is scored on 44 long answers from five half-B adapters neither drafter has seen (Appendix Table~\ref{tab:long}). Live arms train at $3\times10^{-5}$ on finished 128-token pieces of answers still in flight; the TTS-style baseline, after \citet{tts}, trains a per-request copy on its last 32 tokens and then discards it. Acceptance collapses with length for every drafter trained on short answers, even one that saw these five adapters' short answers (2.43 past 8K). Trained once on \emph{other} adapters' long answers, the drafter reaches 3.68, 42\% above frozen. Adapter outputs are not needed at all: trained on 50 long answers from the base model alone, the drafter reaches 3.72 (3.88 past 8K; 356 rather than 289 optimizer steps, as base answers are longer), so familiar work can be covered from base-model outputs generated before any tenant arrives. From the short-trained drafter, with no one collecting long answers, it raises $\tau$ from 2.96 to 3.56 (2.40 to 3.71 past 8K), about 3\% below the long-trained drafter. From the long-trained drafter it still adds 2.1\%, on all five adapters in both seeds, with the margin growing from 1.4\% to 3.2\% over the stream; TTS-style training lowers overall $\tau$ by 1.5\% there because it restarts on every request.
 
 \subsection{Charging the trainer}
-We run up to eight servers on eight H100s, each serving its own shifting-work stream, while one trainer learns from hidden states the servers capture live (Figure~\ref{fig:fleet}). From one to seven servers per trainer, the gain per server goes from 10.2\% to 8.9\% for EAGLE-3 and from 1.7\% to 4.4\% for DFlash, whose capture cost falls as each server saves fewer requests. A trainer GPU of its own needs a gain above $1/N$, so seven live servers and a trainer deliver 4.9\% and 8.8\% less than eight trained-once servers. With the trainer on one server's GPU, eight live servers deliver 4.6\% more for EAGLE-3 (the same in two runs) and are within 0.5\% for DFlash; a trainer 2--5$\times$ faster per step raises EAGLE-3 to 6.7--7.2\% over four runs and leaves DFlash even ($-0.3\%$ to $+0.6\%$). Packaged as a plugin for a plain \texttt{vllm serve}, live learning adds 7.4\% (EAGLE-3) and 2.5\% (DFlash) at 64 concurrent requests, 6--8\% and about 3\% under random sampling, and cuts mean time per request by up to 34\% under load (Appendix~\ref{app:plugin}).
+We run up to eight servers on eight H100s, each serving its own shifting-work stream, while one trainer learns from hidden states the servers capture live (Figure~\ref{fig:fleet}). From one to seven servers per trainer, the gain per server goes from 10.2\% to 8.9\% for EAGLE-3 and from 1.7\% to 4.4\% for DFlash, whose capture cost falls as each server saves fewer requests. A trainer GPU of its own needs a gain above $1/N$, so seven live servers and a trainer deliver 4.9\% and 8.8\% less than eight trained-once servers. With the trainer on one server's GPU, eight live servers deliver 4.6\% more for EAGLE-3 (the same in two runs) and are within 0.5\% for DFlash; a trainer 2--5$\times$ faster per step raises EAGLE-3 to 6.7--7.2\% over four runs and leaves DFlash even ($-0.3\%$ to $+0.6\%$). Packaged as a plugin for a plain \texttt{vllm serve}, live learning adds 8.7\% (EAGLE-3) and 6.4\% (DFlash) at 64 concurrent requests, 6--8\% and about 3\% under random sampling, and cuts mean time per request by up to 34\% under load (Appendix~\ref{app:plugin}).
 
 \begin{figure}[!ht]
 \centering\includegraphics[width=0.82\textwidth]{fig12_fleet.pdf}
@@ -547,7 +548,27 @@ We run up to eight servers on eight H100s, each serving its own shifting-work st
 \end{figure}
 \subsection{A vocabulary that follows the traffic}
 \label{app:vocab}
-EAGLE-3 drafts only 32{,}000 of the target's words, chosen in advance, and 4.8\% of the tokens in our long math answers are not among them (subscripts, for example, and Chinese words in the reasoning). The plugin counts the words in the traffic and gives frequent missing ones the rows of words nobody uses, so the vocabulary changes but never grows. EvoSpec \citep{evospec} also adapts the draft vocabulary online; we have not compared the two. On a stock vLLM server at 16 concurrent requests this adds 2.6\% to the throughput of live learning over the whole stream (2{,}727 to 2{,}797 tokens/s) and 6.4\% on long math (means of three runs; every run beats every run without it). On the WildChat trace it adds far more: $\tau$ rises from 2.16 to 2.39 with the trainer on the serving GPU and from 2.20 to 2.51 with its own (Section~\ref{sec:trace}).
+EAGLE-3 drafts only 32{,}000 of the target's words, chosen in advance, and 4.8\% of the tokens in our long math answers are not among them (subscripts, for example, and Chinese words in the reasoning). The plugin counts the words in the traffic and gives frequent missing ones the rows of words nobody uses, so the vocabulary changes but never grows. EvoSpec \citep{evospec} also adapts the draft vocabulary online; we have not compared the two. On a stock vLLM server at 16 concurrent requests this adds 2.6\% to the throughput of live learning over the whole stream (2{,}727 to 2{,}797 tokens/s) and 6.4\% on long math (means of three runs; every run beats every run without it). On the WildChat trace it adds far more: $\tau$ rises from 2.16 to 2.39 when the whole drafter is trained on the serving GPU (Section~\ref{sec:trace}).
+
+\subsection{Training a LoRA instead of the whole drafter}
+\label{app:lora}
+Table~\ref{tab:lora} compares ways of training the DFlash drafter live. In simulation, each trainer learns from the same shifting stream at its best learning rate, and a LoRA is scored after merging. Rank 32 gives up 0.6\% of $\tau$ for 57\% less memory, and a higher rank recovers little. The whole drafter can also be trained in less memory by keeping the optimizer's state in 16 bits or on the CPU (\texttt{fleetspec/code/optimizers.py} in our repository; these are not plugin options). On the WildChat trace with the trainer on the serving GPU and a step per 40 pieces, all three trainers beat training once on every sample, with medians 27--37\% lower on trace A and 14--25\% lower on trace C. They are within about 10\% of one another, and CPU state is the fastest on trace C. They differ in what they take from the server: 16-bit state leaves it 137{,}008 tokens of KV cache against 202{,}752 with the LoRA, and CPU state takes 8.5$\times$ the CPU time per step. The LoRA is the lightest in both.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Trainers for the DFlash drafter. Memory and time are for one profiled trainer at depth 3. $\tau$: simulated shifting stream, depth 7, mean of three seeds. KV cache and median latency: the server that shares its GPU with the trainer, on two samples each of traces A and C. Trained once, the medians are 7.2 / 7.0\,s and 5.1 / 5.0\,s.}
+\label{tab:lora}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}\toprule
+Trainer & GPU (GiB) & s/step & CPU-s/step & $\tau$ & KV cache (tokens) & A, p50 (s) & C, p50 (s)\\\midrule
+Whole drafter & 27.5 & 1.55 & 1.55 & 3.367 & -- & -- & --\\
+\quad 16-bit AdamW & 23.5 & 1.57 & 1.57 & -- & 137{,}008 & 4.7 / 5.1 & 4.1 / 4.2\\
+\quad AdamW on the CPU & 13.9 & 3.01 & 11.75 & -- & 192{,}640 & 4.5 / 4.9 & 3.8 / 3.9\\
+LoRA, rank 208 & 14.2 & 1.42 & 1.42 & 3.351 & -- & -- & --\\
+\textbf{LoRA, rank 32} & 11.7 & 1.39 & 1.39 & 3.346 & 202{,}752 & 4.7 / 4.7 & 4.1 / 4.3\\
+LoRA, rank 16 & 11.6 & 1.36 & 1.36 & 3.338 & -- & -- & --\\\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Additional controls}
 In a fixed-batch H100 probe with 64 requests, 24 public adapters and three repetitions, median throughput changes from 2,135 to 6,159 tokens/s when enabling EAGLE-3 at depth three. After tuning the plain and speculative kernel configurations separately, the corresponding pair is 3,647 and 7,189 tokens/s. The ratio falls from 2.88 to 1.97 as both implementations get faster. Most of the untuned gap is wasted work in vLLM's small-batch LoRA kernel default, which vLLM has since fixed (\href{https://github.com/vllm-project/vllm/pull/61087}{PR~\#61087}); with the fix alone the ratio is 2.02. Our serving runs use tuned settings throughout, so the fix does not affect them. An independent drafter-side conditioning probe on a smaller group of style and public adapters found nearly identical greedy acceptance for French (1.869 shared, 1.871 with per-adapter feature modulation) and Remora (4.584 and 4.576).
@@ -555,72 +576,71 @@ In a fixed-batch H100 probe with 64 requests, 24 public adapters and three repet
 
 \section{The WildChat trace}
 \label{app:trace}
-\paragraph{Building the trace.} From WildChat-1M we keep the first user turn of each conversation with its timestamp, drop exact duplicates and near-duplicates, keep at most 25 prompts per template and drop prompts longer than 2{,}048 tokens. Among gap-free seven-week windows we take the one with the largest day/night swing in arrivals, 8 February to 28 March 2024. Overlaying its seven weeks emulates a user base seven times larger with the same daily and weekly rhythm, and compressing time by 168$\times$ gives a 2.4-hour replay with a simulated day every 20.6 minutes. Each user is assigned to one of 28 tenants by the kind (chat, code, math, writing, role-play and others) and language of what they send, and each tenant to the public adapter whose training data best match its traffic, 24 adapters in all. Math and code tenants request thinking with a budget of 8{,}192 output tokens (14\% of requests); the rest use 2{,}048. A tenant enters when its first user does, so 10 adapters are present at the start and 14 arrive during the run. Trace A has 52{,}878 requests, 2{,}800--4{,}718 per 10 minutes. The placement study uses a version whose quiet periods are thinned to 27\% of their arrivals (37{,}201 requests), an amplified day/night cycle in which the trainer has idle time to use.
+\paragraph{Building the trace.} From WildChat-1M we keep the first user turn of each conversation with its timestamp, drop exact duplicates and near-duplicates, keep at most 25 prompts per template and drop prompts longer than 2{,}048 tokens. Among gap-free seven-week windows we take the one with the largest day/night swing in arrivals, 8 February to 28 March 2024. Overlaying its seven weeks emulates a user base seven times larger with the same daily and weekly rhythm, and compressing time by 168$\times$ gives a 2.4-hour replay with a simulated day every 20.6 minutes. Each user is assigned to one of 28 tenants by the kind (chat, code, math, writing, role-play and others) and language of what they send, and each tenant to the public adapter whose training data best match its traffic, 24 adapters in all. Math and code tenants request thinking with a budget of 8{,}192 output tokens (14\% of requests); the rest use 2{,}048. A tenant enters when its first user does, so 10 adapters are present at the start and 14 arrive during the run. Trace A has 52{,}878 requests, 2{,}800--4{,}718 per 10 minutes. Trace C is a version whose quiet periods are thinned to 27\% of their arrivals (37{,}201 requests), an amplified day/night cycle in which the trainer has idle time to use.
 
-\paragraph{Serving and measurement.} Each arm runs vLLM with the \texttt{livedraft} plugin on one H100 (80\% of GPU memory, except 55\% for DFlash with a trainer on the same GPU and for every DFlash arm on trace C, so that the trainer fits). The trainer takes one step for every 40 new pieces at most. Requests are sent at their recorded times by a replay client that streams the answers, and requests not finished after 30 minutes count as timed out. Every arm with a drafter completes at least 99.5\% of its requests. $\tau$ is one plus the accepted draft tokens per verification step over the whole run, from vLLM's counters. Saturated output rate is the median rate between consecutive samples of vLLM's counters (about 2\,s apart) during which more than 50 requests wait; utilisation $\rho$ is the run's mean output rate divided by the trained-once server's saturated rate. The runs at 0.5$\times$ and 0.8$\times$ replay random subsets of half and of 80\% of trace A's requests at their original times. The pre-warmed drafter was trained live, with the same trainer, on the seven weeks of WildChat traffic immediately before the window, which reach 22 of the 24 adapters.
+\paragraph{Serving and measurement.} Each arm runs vLLM with the \texttt{livedraft} plugin on one H100 (80\% of GPU memory; 78\% and 67\% beside the trainers of Table~\ref{tab:lora} that keep optimizer state on the CPU and in 16 bits). The trainer takes at most one step for every 40 new pieces, or for every 160 with DFlash on the serving GPU. Requests are sent at their recorded times by a replay client that streams the answers, and requests not finished after 30 minutes count as timed out. Every arm with a drafter completes at least 99.5\% of its requests. $\tau$ is one plus the accepted draft tokens per verification step over the whole run, from vLLM's counters. Saturated output rate is the median rate between consecutive samples of vLLM's counters (about 2\,s apart) during which more than 50 requests wait; utilisation $\rho$ is the run's mean output rate divided by the trained-once server's saturated rate. The runs at 0.5$\times$ and 0.8$\times$ replay random subsets of half and of 80\% of trace A's requests at their original times.
 
 \paragraph{Draft depth.} We chose each drafter's depth with the trained-once drafters. On trace A, EAGLE-3's median latency at depths 1 to 5 is 75.7, 29.5, 24.5, 60.3 and 118.6\,s, and DFlash's at depths 2, 3, 4, 5 and 7 is 13.1, 6.1, 7.3, 9.0 and 17.0\,s, so both run at depth 3. On trace C, DFlash is fastest at depth 5.
 
 \begin{table}[!ht]
 \centering\small
-\caption{WildChat runs at each drafter's best depth. Latencies in seconds; ms/token is the median time between output tokens after the first. s1: second seed of the trace (a different sample of prompts within each template); (2): mean of two runs. $\dagger$: the draft vocabulary follows the traffic, the plugin's default; the other EAGLE-3 rows keep the released vocabulary.}
+\caption{WildChat runs at each drafter's best depth. Latencies in seconds; ms/token is the median time between output tokens after the first. A slash separates the two samples of the trace, which draw different prompts within each template. Live trainers train a rank-32 LoRA and take a step every 40 new pieces, or every 160 with DFlash on the serving GPU. The third block changes one choice at a time. $\dagger$: trains the whole drafter and keeps the released vocabulary.}
 \label{tab:tracefull}
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{llcccccc}\toprule
 Trace & Arm & $\tau$ & ms/token & E2E p50 & E2E mean & TTFT p50 & TTFT p99\\\midrule
-A & no drafter & -- & 19.7 & 1{,}301 & 1{,}180 & 1{,}287 & 1{,}800\\
-A & EAGLE-3 trained once & 2.046 & 11.7 & 24.5 & 51.4 & 14.36 & 196.8\\
-A & \quad s1 & 2.047 & 11.6 & 24.0 & 48.6 & 12.19 & 187.4\\
-A & EAGLE-3 pre-warmed & 2.166 & 11.1 & 14.1 & 29.7 & 2.96 & 104.6\\
-A & \textbf{EAGLE-3 live$^\dagger$, trainer shares GPU} & 2.388 & 10.5 & 8.3 & 13.7 & 0.13 & 49.6\\
-A & \quad s1 & 2.392 & 10.2 & 6.9 & 10.6 & 0.11 & 22.0\\
-A & EAGLE-3 live$^\dagger$, trainer on own GPU & 2.510 & 9.4 & 5.2 & 8.3 & 0.08 & 14.1\\
-A & \quad s1 & 2.513 & 9.4 & 5.3 & 8.5 & 0.08 & 15.3\\
-A & EAGLE-3 live, trainer shares GPU & 2.159 & 11.2 & 15.3 & 31.1 & 3.28 & 105.7\\
-A & \quad s1 & 2.161 & 11.2 & 16.2 & 32.9 & 4.77 & 129.3\\
-A & EAGLE-3 live, trainer on own GPU & 2.200 & 10.8 & 13.1 & 26.3 & 1.59 & 92.1\\
-A & \quad s1 & 2.195 & 10.7 & 11.9 & 23.6 & 0.38 & 72.9\\
-A & EAGLE-3 pre-warmed + live, shares GPU & 2.185 & 11.1 & 14.1 & 28.8 & 2.21 & 102.8\\
-A & EAGLE-3 pre-warmed + live, own GPU & 2.216 & 10.6 & 11.7 & 23.6 & 0.65 & 79.5\\
-A & DFlash trained once & 2.505 & 9.8 & 6.1 & 9.8 & 0.08 & 24.0\\
-A & \quad s1 & 2.500 & 10.0 & 7.3 & 11.8 & 0.08 & 31.8\\
-A & DFlash live, trainer shares GPU & 2.630 & 11.0 & 33.4 & 57.7 & 24.20 & 198.2\\
-A & DFlash live, trainer on own GPU & 2.677 & 8.7 & 4.0 & 6.8 & 0.07 & 7.4\\
-A & \quad s1 & 2.684 & 8.8 & 4.4 & 7.2 & 0.08 & 11.5\\
-A 0.8$\times$ & EAGLE-3 trained once / live & 2.038 / 2.186 & 10.0 / 9.1 & 5.0 / 3.9 & 9.0 / 7.3 & 0.07 / 0.06 & 14.7 / 5.9\\
-A 0.5$\times$ & EAGLE-3 trained once / live & 2.045 / 2.187 & 7.6 / 7.1 & 3.1 / 2.9 & 6.1 / 5.5 & 0.05 / 0.05 & 0.2 / 0.2\\\midrule
-C & EAGLE-3 trained once (2) & 2.036 & 10.7 & 9.2 & 25.3 & 0.08 & 104.6\\
-C & EAGLE-3 live, trainer on own GPU (2) & 2.180 & 9.6 & 6.8 & 14.9 & 0.07 & 60.6\\
-C & EAGLE-3 live, trainer shares GPU (2) & 2.166 & 10.2 & 8.0 & 17.1 & 0.10 & 66.3\\
-C & DFlash trained once (2) & 2.863 & 8.9 & 7.1 & 26.8 & 0.08 & 116.2\\
-C & DFlash live, trainer on own GPU (2) & 3.074 & 7.8 & 5.7 & 19.2 & 0.07 & 92.1\\
-C & DFlash live, trainer shares GPU & 3.034 & 10.7 & 10.0 & 30.6 & 0.15 & 130.2\\\bottomrule
+A & no drafter & -- & 19.7 & 1{,}300.7 & 1{,}180.1 & 1{,}286.52 & 1{,}800.0\\
+A & EAGLE-3 trained once & 2.046 / 2.047 & 11.7 / 11.6 & 24.5 / 24.0 & 51.4 / 48.6 & 14.36 / 12.19 & 196.8 / 187.4\\
+A & \textbf{EAGLE-3 live, shared GPU} & 2.372 / 2.366 & 10.4 / 10.4 & 7.4 / 7.2 & 12.2 / 11.6 & 0.10 / 0.10 & 37.2 / 36.1\\
+A & EAGLE-3 live, second GPU & 2.466 / 2.465 & 9.3 / 9.3 & 4.7 / 4.8 & 7.9 / 7.9 & 0.07 / 0.07 & 14.6 / 12.5\\
+A & DFlash trained once & 2.505 / 2.500 & 9.8 / 10.0 & 6.1 / 7.3 & 9.8 / 11.8 & 0.08 / 0.08 & 24.0 / 31.8\\
+A & \quad repeated & 2.502 / 2.502 & 10.3 / 10.1 & 7.2 / 7.0 & 11.2 / 11.4 & 0.09 / 0.08 & 30.6 / 33.2\\
+A & \textbf{DFlash live, shared GPU} & 2.628 / 2.624 & 9.3 / 9.3 & 4.7 / 4.6 & 7.6 / 7.5 & 0.09 / 0.09 & 11.4 / 11.5\\
+A & DFlash live, second GPU & 2.662 / 2.658 & 8.8 / 8.8 & 4.1 / 4.1 & 6.9 / 6.9 & 0.07 / 0.07 & 7.6 / 8.2\\\midrule
+A 0.8$\times$ & EAGLE-3 trained once & 2.038 & 10.0 & 5.0 & 9.0 & 0.07 & 14.7\\
+A 0.8$\times$ & EAGLE-3 live, shared GPU & 2.406 & 9.1 & 3.7 & 6.6 & 0.08 & 1.0\\
+A 0.8$\times$ & DFlash trained once & 2.500 & 8.4 & 3.3 & 6.0 & 0.06 & 0.7\\
+A 0.8$\times$ & DFlash live, shared GPU & 2.635 & 8.2 & 3.3 & 5.9 & 0.08 & 0.5\\
+A 0.5$\times$ & EAGLE-3 trained once & 2.045 & 7.6 & 3.1 & 6.1 & 0.05 & 0.2\\
+A 0.5$\times$ & EAGLE-3 live, shared GPU & 2.401 & 7.6 & 3.0 & 5.5 & 0.07 & 0.3\\
+A 0.5$\times$ & DFlash trained once & 2.515 & 6.8 & 2.7 & 4.9 & 0.05 & 0.3\\
+A 0.5$\times$ & DFlash live, shared GPU & 2.626 & 6.8 & 2.7 & 4.9 & 0.07 & 0.3\\\midrule
+A & EAGLE-3 live, shared GPU, every 160 & 2.279 / 2.279 & 10.6 / 10.6 & 9.2 / 8.9 & 14.8 / 14.4 & 0.12 / 0.12 & 48.3 / 45.9\\
+A & EAGLE-3 live, shared GPU, whole drafter & 2.389 / 2.392 & 10.5 / 10.2 & 8.3 / 6.9 & 13.7 / 10.6 & 0.13 / 0.11 & 49.6 / 22.0\\
+A & \quad and released vocabulary & 2.159 / 2.161 & 11.2 / 11.2 & 15.3 / 16.2 & 31.1 / 32.9 & 3.28 / 4.77 & 105.7 / 129.3\\
+A & DFlash live, shared GPU, every 40 & 2.641 / 2.637 & 9.7 / 9.7 & 4.7 / 4.7 & 7.6 / 7.6 & 0.10 / 0.10 & 10.1 / 10.7\\
+A 0.8$\times$ & DFlash live, shared GPU, every 40 & 2.640 & 9.0 & 3.6 & 6.3 & 0.09 & 0.5\\
+A 0.5$\times$ & DFlash live, shared GPU, every 40 & 2.644 & 7.7 & 3.1 & 5.5 & 0.08 & 0.3\\\midrule
+C & EAGLE-3 trained once & 2.033 / 2.039 & 10.7 / 10.6 & 9.3 / 9.1 & 25.9 / 24.7 & 0.08 / 0.08 & 110.6 / 98.6\\
+C & EAGLE-3 live, shared GPU$^\dagger$ & 2.162 / 2.169 & 10.2 / 10.2 & 7.9 / 8.0 & 16.3 / 17.8 & 0.10 / 0.10 & 61.0 / 71.6\\
+C & DFlash trained once & 2.849 / 2.858 & 8.6 / 8.4 & 5.1 / 5.0 & 10.4 / 9.8 & 0.07 / 0.07 & 45.8 / 40.2\\
+C & DFlash live, shared GPU, every 40 & 3.058 / 3.060 & 9.2 / 9.2 & 4.1 / 4.3 & 6.9 / 7.0 & 0.10 / 0.10 & 9.3 / 11.9\\\bottomrule
 \end{tabular}
 \end{table}
 
 \section{Comparison with Aurora: setup and higher load}
 \label{app:aurora}
-\paragraph{Setup.} Both systems serve Qwen3-8B on one H100 and train on a second, from the same public EAGLE-3 drafter at depth 3, with greedy decoding, at most 64 requests running, 80\% of GPU memory and no prefix cache. FleetSpec keeps the draft vocabulary fixed. Aurora follows its example configuration for an external server with a pretrained drafter (commit \texttt{8f7f663}): updates every 50 steps, learning rate $10^{-5}$ and training data sent over TCP. We use gradient checkpointing and a 256\,GB store (96\,GB in run 1 at 70\% load) so that its trainer fits our traffic. We also let its weight updates wait up to 30 minutes for running requests instead of one, and in the runs on Aurora's prompts we turn off SGLang's prefix-cache flush after each update, which otherwise stops the server. Aurora's prompts are the first 3{,}000 from each of its five domains, sent domain by domain. Following its paper, speed per request is prompt plus output tokens over the request's total time, averaged over requests.
+\paragraph{Setup.} Both systems serve Qwen3-8B on one H100 and train on a second, from the same public EAGLE-3 drafter at depth 3, with greedy decoding, at most 64 requests running, 80\% of GPU memory and no prefix cache. FleetSpec uses the plugin's final settings: a rank-32 LoRA at learning rate $3\times10^{-4}$, one step per 40 new pieces on a second GPU and per 160 on the serving GPU, and a draft vocabulary that follows the traffic. Aurora follows its example configuration for an external server with a pretrained drafter (commit \texttt{8f7f663}): updates every 50 steps, learning rate $10^{-5}$ and training data sent over TCP. We use gradient checkpointing and a 256\,GB store (96\,GB in run 1 at 70\% load) so that its trainer fits our traffic. We also let its weight updates wait up to 30 minutes for running requests instead of one, and in the runs on Aurora's prompts we turn off SGLang's prefix-cache flush after each update, which otherwise stops the server. Aurora's prompts are the first 3{,}000 from each of its five domains, sent domain by domain. Following its paper, speed per request is prompt plus output tokens over the request's total time, averaged over requests.
 
-\paragraph{Higher load.} We also replay the WildChat prompts without adapters, slowed so that each engine runs at 70\% of its own capacity (Table~\ref{tab:aurora}). FleetSpec with a trainer GPU lowers the median by 7--9\% and the 99th percentile by 9--11\%. Sharing the serving GPU keeps the gain in $\tau$, with a median 5\% higher and a 99th percentile within 2\% of the frozen drafter. Aurora's $\tau$ rises by 5--6\%, but its median is 3--7$\times$ and its 99th percentile 6--7$\times$ the frozen drafter's, because answers here are long and each update waits for them. Its trainer stopped early in both runs, after 550 and 850 steps, when the store dropped samples it had not yet read; the server kept the last weights it had received.
+\paragraph{Higher load.} We also replay the WildChat prompts without adapters, slowed so that each engine runs at 70\% of its own capacity (Table~\ref{tab:aurora}). FleetSpec with a trainer GPU raises $\tau$ by 17.8\% and lowers the median by 18\% and the 99th percentile by 20\%. Sharing the serving GPU raises $\tau$ by 15.6\% and lowers the median by 13\% and the 99th percentile by 15\%. Aurora's $\tau$ rises by 5--6\%, but its median is 3--7$\times$ and its 99th percentile 6--7$\times$ the frozen drafter's, because answers here are long and each update waits for them while new requests are held: a median of 69 and 144\,s in the two runs and at most 325\,s. Aurora's default gives up on an update after one minute, so these waits reflect the longer limit we set to let updates complete. Its trainer stopped early in both runs, after 550 and 850 steps, when the store dropped samples it had not yet read; the server kept the last weights it had received.
 
 \begin{table}[!ht]
 \centering\small
-\caption{FleetSpec on vLLM and Aurora on SGLang from the same public EAGLE-3 drafter, without adapters. Latencies in seconds; Speed is mean tokens per second per request. Compare each live row with the frozen row of the same engine. Own and shared GPU say where the trainer runs; a slash separates two runs.}
+\caption{FleetSpec on vLLM and Aurora on SGLang from the same public EAGLE-3 drafter, without adapters. Latencies in seconds; Speed is mean prompt and output tokens per second per request, and Output is generated tokens per second over the whole run (fixed by the arrivals at 70\% load). Compare each live row with the frozen row of the same engine. Own and shared GPU say where the trainer runs; a slash separates two runs, and other rows are one run.}
 \label{tab:aurora}
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{llccccc}\toprule
-Workload & Arm & $\tau$ & Speed & E2E p50 & E2E p99 & TTFT p99\\\midrule
-Aurora's prompts, & vLLM, frozen & 2.401 & 411.8 & 1.12 & 5.3 & 0.03\\
-8 in flight & \textbf{FleetSpec} & 2.550 & 453.0 & 1.05 & 5.1 & 0.04\\
- & SGLang, frozen & 2.397 & 272.5 & 1.58 & 7.3 & 0.05\\
- & Aurora, update every 50 & 2.585 & 242.1 & 1.83 & 10.4 & 6.86\\
- & Aurora, update every 200 & 2.562 & 249.5 & 1.73 & 8.2 & 0.46\\\midrule
-WildChat prompts, & vLLM, frozen & 1.926 & -- & 5.27 & 38.3 & 8.50\\
-70\% load & \textbf{FleetSpec}, own GPU & 2.033 / 2.032 & -- & 4.82 / 4.91 & 34.2 / 34.9 & 3.76 / 3.24\\
- & \textbf{FleetSpec}, shared GPU & 2.029 / 2.030 & -- & 5.52 / 5.55 & 38.7 / 38.8 & 4.35 / 4.83\\
- & SGLang, frozen & 1.928 & -- & 6.93 & 51.0 & 6.13\\
- & Aurora, update every 50 & 2.030 / 2.039 & -- & 21.30 / 50.90 & 344.8 / 291.2 & 328.3 / 274.9\\\bottomrule
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{llcccccc}\toprule
+Workload & Arm & $\tau$ & Speed & Output & E2E p50 & E2E p99 & TTFT p99\\\midrule
+Aurora's prompts, & vLLM, frozen & 2.401 / 2.402 & 411.8 / 411.9 & 2{,}337 / 2{,}339 & 1.12 / 1.12 & 5.3 / 5.3 & 0.03 / 0.03\\
+8 in flight & \textbf{FleetSpec} & 2.587 / 2.586 & 461.0 / 460.5 & 2{,}509 / 2{,}505 & 1.04 / 1.04 & 5.0 / 5.0 & 0.03 / 0.04\\
+ & SGLang, frozen & 2.397 & 272.5 & 1{,}684 & 1.58 & 7.3 & 0.05\\
+ & Aurora, update every 50 & 2.585 & 242.1 & 1{,}431 & 1.83 & 10.4 & 6.86\\
+ & Aurora, update every 200 & 2.562 & 249.5 & 1{,}573 & 1.73 & 8.2 & 0.46\\\midrule
+WildChat prompts, & vLLM, frozen & 1.926 & -- & -- & 5.27 & 38.3 & 8.50\\
+70\% load & \textbf{FleetSpec}, own GPU & 2.270 & -- & -- & 4.33 & 30.8 & 0.82\\
+ & \textbf{FleetSpec}, shared GPU & 2.226 & -- & -- & 4.59 & 32.6 & 0.97\\
+ & SGLang, frozen & 1.928 & -- & -- & 6.93 & 51.0 & 6.13\\
+ & Aurora, update every 50 & 2.030 / 2.039 & -- & -- & 21.30 / 50.90 & 344.8 / 291.2 & 328.3 / 274.9\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -644,25 +664,25 @@ These measurements use the 16 public adapters with their own held-out prompts, g
 \label{app:plugin}
 The plugin (\url{https://github.com/devpatelio/livedraft}) packages FleetSpec's capture, training and weight installation for vLLM~0.33 with EAGLE-3 and DFlash drafters. With \texttt{LIVEDRAFT\_DIR} set, the server copies the target hidden states and tokens of captured requests into a shared-memory ring and installs new drafter weights between two decode steps. A separate \texttt{livedraft train} process cuts the traffic into 128-token pieces, takes each step on 16 new and 16 replayed pieces drawn equally across adapters, and publishes every 8 steps; several servers can feed and use one trainer. DFlash's loss weights each token by the drafter's own estimate of the chance that the tokens before it are accepted, which adds 0.8\% to throughput (3{,}306 to 3{,}333 tokens/s at 16 concurrent requests, means of three runs). The package also ships our tuned LoRA kernel settings and their benchmark.
 
-On the shifting-work stream at 64 concurrent requests, with the trainer on a second H100, live learning delivers 7.4\% (EAGLE-3) and 2.5\% (DFlash) more output tokens per second than the same drafter trained once (Table~\ref{tab:plugin}), and the gain holds under random sampling. With requests arriving at random times it cuts mean time per request by 10--34\% for EAGLE-3 and 5--18\% for DFlash, more as load grows (Figure~\ref{fig:latency}). A trainer can share the GPU of a lone server only if it pauses: without the pause rule of Section~\ref{sec:live} that server is 10--13\% slower than trained once at the lightest load and falls far behind at 3{,}500 tokens/s. \texttt{livedraft train --share} applies the rule, and Section~\ref{sec:trace} gives its results. Throughput gains run 0.7--1.9 points below acceptance gains, which bounds what capture and weight installs cost the server.
+Table~\ref{tab:shiftserve} gives the plugin's throughput under greedy decoding. The gain holds under random sampling (Table~\ref{tab:plugin}). Table~\ref{tab:plugin} and Figures~\ref{fig:latency} and~\ref{fig:time} were measured while the plugin trained the whole drafter rather than a LoRA. With requests arriving at random times it cuts mean time per request by 10--34\% for EAGLE-3 and 5--18\% for DFlash, more as load grows (Figure~\ref{fig:latency}). A trainer can share the GPU of a lone server only if it pauses: without the pause rule of Section~\ref{sec:live} that server is 10--13\% slower than trained once at the lightest load and falls far behind at 3{,}500 tokens/s. \texttt{livedraft train --share} applies the rule, and Section~\ref{sec:trace} gives its results. Throughput gains run 0.7--1.2 points below acceptance gains, which bounds what capture and weight installs cost the server.
 
-\paragraph{Tests.} All 106 unit tests pass (pytest, about 8\,s on CPU): capture (8), request assembly (9), the shared-memory ring (7), the drafters (4; packed loss and gradients match an unpacked reference), training (7; the drafter learns from served traffic, resumes from published weights and pauses for a crowded server), weight publication (5), the vLLM hooks (9; weights installed only between steps, capture errors never reach a request), the command line (3), installation (6), the kernel settings (9), the live vocabulary (11), pre-warming and the server's load (9) and rank-aware adapter memory (19; Appendix~\ref{app:multilora}).
+\paragraph{Tests.} All 118 unit tests pass (pytest, about 8\,s on CPU): capture (8), request assembly (9), the shared-memory ring (7), the drafters (8; packed loss and gradients match an unpacked reference), training (7; the drafter learns from served traffic, resumes from published weights and pauses for a crowded server), weight publication (5), the vLLM hooks (9; weights installed only between steps, capture errors never reach a request), the command line (3), installation (6), the kernel settings (9), the live vocabulary (12), low-rank training (7), pre-warming and the server's load (9) and rank-aware adapter memory (19; Appendix~\ref{app:multilora}).
 
 \begin{table}[!ht]
 \centering\small
-\caption{The plugin on a plain \texttt{vllm serve}: full-load output throughput (tokens/s), shifting-work stream at 64 concurrent requests ($k{=}3$), means of two runs; the trainer's GPU is not charged. $\tau$ gains in parentheses.}
+\caption{The plugin under random sampling: full-load output throughput (tokens/s), shifting-work stream at 64 concurrent requests ($k{=}3$), means of two runs; the trainer's GPU is not charged. $\tau$ gains in parentheses.}
 \label{tab:plugin}
-\begin{tabular}{llccc}
+\begin{tabular}{llcc}
 \toprule
-Drafter & & Greedy & $T{=}0.7$ & $T{=}1.0$\\
+Drafter & & $T{=}0.7$ & $T{=}1.0$\\
 \midrule
-EAGLE-3 & trained once & 5{,}362 & 4{,}998 & 4{,}904\\
- & \textbf{live} & \textbf{5{,}757} & \textbf{5{,}394} & \textbf{5{,}208}\\
- & gain & $+7.4\%$ ($+8.8\%$) & $+7.9\%$ ($+8.7\%$) & $+6.2\%$ ($+7.4\%$)\\
+EAGLE-3 & trained once & 4{,}998 & 4{,}904\\
+ & \textbf{live} & \textbf{5{,}394} & \textbf{5{,}208}\\
+ & gain & $+7.9\%$ ($+8.7\%$) & $+6.2\%$ ($+7.4\%$)\\
 \midrule
-DFlash & trained once & 5{,}722 & 5{,}368 & 5{,}174\\
- & \textbf{live} & \textbf{5{,}864} & \textbf{5{,}527} & \textbf{5{,}320}\\
- & gain & $+2.5\%$ ($+4.4\%$) & $+3.0\%$ ($+3.8\%$) & $+2.8\%$ ($+3.5\%$)\\
+DFlash & trained once & 5{,}368 & 5{,}174\\
+ & \textbf{live} & \textbf{5{,}527} & \textbf{5{,}320}\\
+ & gain & $+3.0\%$ ($+3.8\%$) & $+2.8\%$ ($+3.5\%$)\\
 \bottomrule
 \end{tabular}
 \end{table}

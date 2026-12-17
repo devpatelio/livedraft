@@ -39,17 +39,20 @@ LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
     --speculative-config '{"model": "RedHatAI/Qwen3-8B-speculator.eagle3", "method": "eagle3", "num_speculative_tokens": 3}'
 
 # 2. A trainer, on another GPU (or on the same one, see below)
-CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft
+CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft --lora-rank 32 --lora-lr 3e-4 --every 40 --max-rows 10000
 
 # 3. Whenever you like: save what it has learned as an ordinary drafter checkpoint
 livedraft export --dir /dev/shm/livedraft my-drafter
 ```
 
-Only one GPU? An EAGLE-3 trainer can share it. Leave it a fifth of the memory, and it trains only while the server has room:
+For DFlash, use `--lora-lr 1e-3`.
+
+Only one GPU? The trainer can share it. Leave it a fifth of the memory, and it trains only while the server has room:
 
 ```bash
 LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B --gpu-memory-utilization 0.8 --speculative-config ...
-livedraft train --dir /dev/shm/livedraft --share http://localhost:8000 --every 40 --max-rows 10000
+livedraft train --dir /dev/shm/livedraft --share http://localhost:8000 \
+    --lora-rank 32 --lora-lr 3e-4 --every 40 --max-rows 10000
 ```
 
 On a busy server, three drafted tokens was the best of the five depths we tried with EAGLE-3; with five, the median request took
@@ -67,7 +70,8 @@ be started, stopped and restarted in any order; the newest weights stay in share
 | `LIVEDRAFT_SAMPLE` | learn from one in this many requests; with N servers, N is a good choice | 1 |
 | `LIVEDRAFT_RING_GB` | shared memory per server for traffic the trainer has not read yet | 4 |
 | `LIVEDRAFT_LORA_PAGES` | keep LoRA adapters in this many pages of 16 ranks; see [Many adapters?](#many-adapters) | off |
-| `--every` | pieces of new traffic per training step; raise it to 40 if the trainer shares a server's GPU | 16 |
+| `--every` | pieces of new traffic per training step; we use 40, or 160 when a DFlash trainer shares the server's GPU | 16 |
+| `--lora-rank` | train small changes of this rank instead of the whole drafter, which takes less GPU memory and time; we use 32 | 0 (off) |
 | `--share` | address of the server whose GPU the trainer shares; it pauses while requests wait or more than 32 run | off |
 | `--memory-gb` | CPU memory for past traffic to replay | 32 |
 
@@ -96,18 +100,21 @@ Qwen3-8B on one H100 with vLLM 0.33, 12 LoRA adapters, three drafted tokens and 
 the server runs: chat, long math, long code, new styles and languages, then chat again. Both drafters start out trained on
 the chat. The trainer has a second GPU, which the numbers do not count.
 
-On real traffic, one GPU is enough for EAGLE-3 on a busy server. We replayed 52,878 WildChat prompts at their recorded times, to 24 adapters on a server that is
-95% busy. Median time per request with EAGLE-3:
+The numbers above train the whole drafter. With `--lora-rank 32`, 64 requests always running and temperature 0, the gains are
+**+8.7%** for EAGLE-3 and **+6.4%** for DFlash (averages of three runs).
 
-| Drafter | GPUs | Median |
-|---|---|---|
-| Trained once | 1 | 24.5 s |
-| livedraft, trainer on the same GPU (`--share`) | 1 | **8.3 s** |
-| livedraft, trainer on a second GPU | 2 | **5.2 s** |
+On real traffic, one GPU is enough. We replayed 52,878 WildChat prompts at their recorded times, to 24 adapters on a server
+that is 95% busy. Median time per request, averaged over two samples of the traffic:
 
-A second sample of the trace gives 24.0, 6.9 and 5.3 s. About half of the one-GPU cut comes from swapping words in the drafter's
-vocabulary (step 2 above); with `--words 0` the one-GPU medians are 15.3 and 16.2 s. At 70% load, measured with `--words 0`, sharing the GPU leaves the median about 5% higher than not
-training, so give the trainer its own GPU there.
+| Drafter | GPUs | EAGLE-3 | DFlash |
+|---|---|---|---|
+| Trained once | 1 | 24.2 s | 6.9 s |
+| livedraft, trainer on the same GPU (`--share`) | 1 | **7.3 s** | **4.6 s** |
+| livedraft, trainer on a second GPU | 2 | **4.8 s** | **4.1 s** |
+
+On the same GPU, livedraft drafts better at every load we tried: 16–18% more tokens per step for EAGLE-3 and 4–5% for DFlash. The
+time saved depends on how busy the server is. With 80% and 50% of that traffic, EAGLE-3's median is 27% and 3% lower, and DFlash's
+is the same. On a server that always has more than 32 requests running, a trainer that shares its GPU never runs.
 
 ## Paper, blog and data
 
@@ -132,8 +139,8 @@ training, so give the trainer its own GPU there.
 
 ## Good to know
 
-- **The trainer needs GPU time.** An EAGLE-3 trainer can share the server's GPU with `--share`. A DFlash drafter has 2.6
-  times the weights to train and needs a GPU of its own: in our tests, sharing made requests slower than not training at all.
+- **The trainer needs GPU time.** With `--lora-rank 32` a DFlash trainer takes 11.7 GiB instead of 27.5, small
+  enough to share the server's GPU with `--share`. Use `--every 160` there for DFlash; with 40, requests were slower at light load.
 - **Captured traffic** (token ids and hidden states) stays in shared memory and in the trainer's memory. Whoever can read
   `LIVEDRAFT_DIR` can read it. It is not written to disk.
 - **All adapters share one drafter**, so one tenant's traffic shapes the drafts of another. Drafts never change what the
