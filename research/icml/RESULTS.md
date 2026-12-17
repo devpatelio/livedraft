@@ -252,3 +252,22 @@ All 11 adapters seen are faster with the drafter: 1.60x (style_chinese) to 2.90x
 - **E2**: against the frozen drafter, other tenants' traffic gives only +0.61 / +1.06 / +0.66 %; the larger +1.42 to +1.87 % is against continued training on history, which itself loses 0.6 to 1.2 %. "Own traffic" admits six held-out tenants at once: it is the effect of including the group. Not a headline.
 - **E9** measures the cost of applying LoRAs whose output is zero, not trained specialists.
 - **E13**: every stream mixes domains, so it separates ways of grouping, not prompt diversity from target diversity.
+
+## E15. A fleet that keeps its incumbents: what new adapters add to the value of live training (simulation, DFlash, fleet_stream.steady, ana_steady.py)
+Answers the review's first point. 1,392 requests; the schedule is drawn before any prompt, the six adapters of the history share incumbent traffic equally from start to end, and the code stops if one runs out. Six adapters absent from the history arrive one per sixth of the stream
+and together send a fixed share of requests ("back 0.6": 60 % in the middle third only, then the old fleet alone). Shared LoRA, rank 32, LR 1e-3. Change in tau over the whole stream against the drafter trained once, seeds 0 / 1 / 2:
+| requests from new adapters | Qwen live | Qwen burst every 240 | Qwen stop at half | Llama live | Llama burst every 240 | Llama stop at half |
+|---|---|---|---|---|---|---|
+| 0 | +1.27 / +0.65 / +1.29 | +1.06 / +0.58 / +1.08 | +0.99 / +0.54 / +1.09 | +1.70 / +2.98 / +3.06 | +1.36 / +2.51 / +2.48 | +1.25 / +2.18 / +2.20 |
+| 5 % | +0.91 / +0.49 / +0.82 | +0.81 / +0.41 / +0.78 | +0.49 / +0.42 / +0.64 | +0.73 / +1.73 / +1.91 | +0.62 / +1.32 / +1.64 | +0.48 / +1.16 / +1.60 |
+| 15 % | +1.30 / +0.69 / +0.69 | +1.05 / +0.48 / +0.53 | +0.98 / +0.39 / +0.56 | +1.20 / +1.46 / +1.88 | +0.98 / +1.25 / +1.65 | +0.91 / +1.16 / +1.49 |
+| 30 % | +1.74 / +1.43 / +1.18 | +1.29 / +1.18 / +1.06 | +1.23 / +0.77 / +0.94 | +1.78 / +1.37 / +1.90 | +1.49 / +1.17 / +1.57 | +1.32 / +1.06 / +1.50 |
+| 60 % | +3.36 / +2.85 / +2.16 | +2.54 / +1.86 / +1.66 | +2.29 / +1.22 / +1.87 | +2.82 / +1.51 / +2.58 | +2.18 / +1.12 / +2.08 | +1.90 / +1.15 / +1.98 |
+| back 0.6 | +1.05 / +0.61 / +0.99 | +0.83 / +0.43 / +0.74 | +0.91 / +0.46 / +0.75 | +1.26 / +1.90 / +2.08 | +0.78 / +1.45 / +1.73 | +0.80 / +1.26 / +1.53 |
+All intervals exclude 0. One refresh at half time keeps less (Qwen +0.2 to +1.4, Llama +0.3 to +1.5).
+Reading:
+- Live training helps a fleet with no new adapters too, and the gain is still larger in the last third (Qwen +1.0 to +2.1, Llama +2.6 to +5.5). So it is not only about arrivals.
+- On Qwen the gain grows from 15 % new requests on and roughly doubles to triples at 60 %. On Llama it shows no trend: incumbents gain as much as new adapters.
+- Bursts every 240 requests keep 65 to 98 % of the live gain; stopping at half keeps 43 to 93 %. Differences to live are 0.0 to 1.6 points, so refresh is the policy to beat.
+- After the old mixture returns, live training still leads the frozen drafter on it (last third +0.7 to +1.5 Qwen, +1.8 to +4.3 Llama): no sign of forgetting.
+Limits: the history is short (128 prompts per adapter), so gains at 0 % partly mean "more data helps"; the seven-week history (PLAN_warm.md) tests that. Streams with different shares hold different requests, so compare gains, not tau. Equal incumbent rates, three seeds, one rate.
