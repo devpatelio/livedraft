@@ -172,11 +172,30 @@ Each arm at its best rate, against shared, seeds 0 / 1 / 2 (95 % paired bootstra
 Shared beats the same-row per-adapter LoRAs at every rate and seed. At 1e-3 the gap is in long math (-1.2 %), long code (-1.9 %) and returning chat (-1.2 %), and absent in the first chat stage and the style adapters.
 Reading: the paper's 2.6 to 2.7 % for DFlash is against full specialist drafters; against the best per-adapter LoRA here it is about 1 %, and on the changing fleet (E8) it is 0.
 Limits: simulation, DFlash only; seeds change request order and replay but not the starting drafter, so they vary little; rates compared on the scored stream.
-Running: two other stage orders and rank 8. The result files were first written to probe/pool/out_shift (the reused code resets OUT) and then moved; nothing there was overwritten.
+The result files were first written to probe/pool/out_shift (the reused code resets OUT) and then moved; nothing there was overwritten.
 
-## E11. Second target, Llama-3.1-8B-Instruct (running)
+### E10, two other stage orders and rank 8 (LR 1e-3; per adapter = same rows)
+- Two permuted stage orders (shiftlora.py STAGES=1,3,2,4,0 and 3,2,1,0,4; seed 0 only): per adapter vs shared -1.03 [-1.18, -0.88] and -0.92 [-1.07, -0.76]. Trained once is 3.061 in both, as it must be.
+- Rank 8, seeds 0 / 1 / 2: per adapter vs shared -0.77 [-0.92, -0.61], -0.74 [-0.88, -0.60], -0.80 [-0.97, -0.62]. Against rank 32 shared loses 0.7 %, per adapter 0.4 %.
+So sharing's lead of about 1 % on this stream does not come from the stage order or from rank 32.
+
+## E11. Second target, Llama-3.1-8B-Instruct: one LoRA per adapter is slightly better than sharing
 Public DFlash drafter with the same architecture as Qwen's; 21 public adapters with prompts from their own training sets (llama_ids.py, llama_prep.py).
 orca-ORPO was dropped (it answers everything with "the the the", which would inflate tau) and replaced by a Portuguese text-to-SQL adapter.
 Check of the port: tau of the untrained drafter on 128 held-out prompts per adapter, simulator / vLLM: magicoder 3.956 / 4.034, bitext 3.312 / 3.389, medo1 2.326 / 2.333, alpaca4 3.537 / 3.585,
 textflow 4.349 / 4.374, metamath 3.704 / 3.718, gorani 1.625 / 1.631, svg 3.011 / 3.038: the simulator is 0.3 to 2.3 % lower everywhere. vLLM's answers are not token-identical to the cached ones (67-96 % share their first 64 tokens).
 None of the 21 answer sets is degenerate. textflow (edit a text) copies: 55 % of its 8-grams are in the prompt.
+
+E8's comparison on Llama (ana_llama.py; 3,600 requests, 18 tenants, rank 32). Change in tau vs trained once, seeds 0 / 1 / 2:
+| LR | shared | per adapter | both |
+|---|---|---|---|
+| 3e-4 | +3.51 / +2.76 / +2.03 | +4.58 / +3.76 / +3.07 | +4.93 / +4.03 / +3.34 |
+| 1e-3 | +4.59 / +3.76 / +2.85 | +5.27 / +3.98 / +3.42 | +5.51 / +4.10 / +3.48 |
+| 3e-3 | +2.96 / +1.54 / +0.73 | +0.26 / -1.69 / -1.79 | -1.52 / -3.66 / -3.88 |
+At 1e-3, best of the three for every arm and seed, with 95 % paired bootstrap:
+- per adapter vs shared: +0.65 [0.50, 0.80], +0.22 [0.08, 0.35], +0.55 [0.42, 0.69]. Without textflow +0.64, +0.15, +0.57.
+- both vs shared: +0.88, +0.33, +0.62 (no interval contains 0).
+- first 25 requests of an arriving tenant, per adapter vs shared: +0.27, +0.13, -0.16 (all intervals contain 0); both vs shared +0.56, +0.50, +0.31 (the last contains 0).
+Reading: live training helps on a second target (+2.9 to +4.6 % for one shared LoRA). Sharing is not better in draft quality: it loses 0.2 to 0.7 % here, ties on Qwen's changing fleet (E8) and wins 1 % on Qwen's shifting stream (E10).
+The case for sharing is therefore cost (E9, measured on Qwen only), not quality.
+Limits: simulation, DFlash, three rates compared on the scored stream, seeds share one pool of 21 adapters.
