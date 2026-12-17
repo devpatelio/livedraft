@@ -56,3 +56,38 @@ Trained once + hidden recall is level with or just above live training on each s
 Pointer.logp capped the bonus in the normaliser but not in the numerator, so bonuses above 30 were rewarded without bound. Reproduced exactly twice; the cap now
 sits in bonus(), test_pointer.py fails on the old code and passes on the new, and the failing data refits to 2.436 -> 2.593. Runs tagged _g used the old pointer
 with a held-out guard (no refit diverged in them); no other run shows a loss out of range. Runs from here on use the fix.
+
+### Variants of the hidden-key pointer (change over the drafter alone, all requests, seeds 0 / 1 / 2)
+| drafter | keys, store, pointer | |
+|---|---|---|
+| once | 4096 d, all rows, refit every 200 | +3.3 / +4.9 / +3.4 |
+| once | 256 d | +3.3 / +4.9 / +3.3 |
+| once | 64 d | +3.0 / +4.5 / +3.0 |
+| once | one store shared by all tenants | +3.4 / +5.0 / +3.4 |
+| once | 4096 d, latest 16k rows per tenant | +2.2 / +3.9 / +2.4 |
+| once | 64 d, 64k rows, pointer frozen after request 400 | +2.6 / +3.3 / +2.4 |
+| once | 64 d, 16k rows, pointer frozen | +1.8 / +1.6 / +1.6 |
+| live | 64 d, 64k rows, pointer frozen | +1.8 / +1.8 / +1.6 |
+A shared store is no better than private ones: recall gives no cross-tenant transfer, and isolation is free. The cheap configuration (160 bytes a row, frozen
+pointer) gives up about a third of the gain of the best one, and once + cheap recall no longer clearly beats live training
+(2.800 / 3.011 / 2.998 vs 2.799 / 3.041 / 3.001).
+
+## E6. Can the final projection alone learn enough? (gate for the rejected-token update; fold h0, one seed; h1 running)
+Same data, steps and loss; change vs the untrained public drafter. One learning rate per arm except `down`, so small differences between arms mean little.
+| trainable | params | step | adapters trained on | unseen public |
+|---|---|---|---|---|
+| final MLP projection, 256 coordinates | 1.0 M | 0.24 s | +2.8 | -0.2 |
+| final MLP projection, 1024 coordinates | 4.2 M | 0.24 s | +7.2 | -0.4 |
+| final MLP projection, dense (best LR) | 50 M | 0.24 s | +13.9 | -1.1 |
+| last MLP | 151 M | 0.25 s | +15.4 | 0.0 |
+| last layer | 193 M | 0.27 s | +15.6 | +0.3 |
+| Q+V LoRA, r 32, every layer | 2.1 M | 0.32 s | +21.1 | +5.2 |
+| Q+O LoRA | 2.6 M | 0.32 s | +22.5 | +5.2 |
+| all linear maps, LoRA | 12.9 M | 0.38 s | +26.4 | +5.3 |
+Reading: with the memo's own parameterisation (1024 coordinates) the final projection gets about a quarter of the gain on trained adapters, dense about half,
+and none of it carries to unseen adapters. Training only the last layer does not either; 2 M parameters spread over all layers do.
+
+## E7. Recall in vLLM
+src/livedraft/recall.py: per-adapter ring on the GPU, lookup before each draft, pointer inside the captured draft graph. 0.4 GiB for 32 adapters x 64k rows.
+test_recall_server.py: 746 of 746 lookups and drafts equal the simulation's. First smoke run failed (token tensor shape), switched itself off and kept serving;
+fixed. Plain vs recall on trace A at k = 7 and 3, normal load and 4x, running. The pointer was fitted on the simulated stream, whose adapters overlap trace A's.
