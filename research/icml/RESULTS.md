@@ -125,3 +125,15 @@ At 3e-4 per adapter beats shared on every seed (+0.27, +1.00, +0.48), so a compa
 Reading: in draft quality sharing does not beat a per-adapter LoRA trained live on the same compute; it equals it with 1 LoRA instead of 18-21. Combining them adds 0.2-0.3 %.
 This is simulation: the cost of batching per-adapter drafter LoRAs in vLLM has not been measured. The learning rates were compared on the scored streams themselves.
 The smoke job lfsmoke_both failed only while printing (80 requests hold no arrivals).
+
+### E8, seeds 3 and 4, and rank 8
+LR 1e-3, tau on all requests, shared / per adapter / both: seed 3 2.952 / 2.951 / 2.964, seed 4 2.825 / 2.827 / 2.838 (trained once 2.826, 2.762). The tie holds over five seeds.
+Rank 8 (seeds 0 / 1 / 2): shared 2.787 / 3.023 / 2.982, per adapter 2.793 / 3.042 / 2.990, both 2.804 / 3.053 / 2.998. Per-adapter LoRAs lose nothing against rank 32
+(2.794 / 3.044 / 2.990); the shared LoRA loses 0.3 to 0.8 %.
+
+## E9. What a batched LoRA per adapter on the drafter costs in vLLM (running)
+src/livedraft/draft_lora.py: vLLM's multi-LoRA kernels on every linear map of DFlash and on its fused context projection, inside the compiled model and the captured graphs.
+B = 0, so drafts equal the plain drafter's and the speed difference is the cost. test_draft_lora.py: equal to a row-by-row reference at ranks 8 and 32.
+Control that the LoRAs are applied (random B, size n; tau of Remora / Threads / base model, one process): 0: 2.313 / 1.749 / 2.307; 0.05: 2.263 / 1.765 / 2.307;
+0.2: 2.137 / 1.683 / 2.307; 0.5: 1.546 / 1.384 / 2.307; 1: 1.001 / 1.000 / 2.307. On the trace server n = 1 gives tau 1.02 (plain 3.10). A first control at n = 0.05 was too weak to
+show anything and was misread for a while as the LoRAs not being applied.
