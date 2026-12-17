@@ -1,5 +1,5 @@
 """serve_exp.py <tag> <plain|recall|bank<rank>> <k> [limit_s] [speed]: serve a trace with vLLM and the plugin of commit $COMMIT, replay it, write a summary. A queue
-job: server and replay run on the job's GPU. TRACE (default A), DRAFTER (once_dflash_k7), PTR (pointer file), ROWS (positions per adapter).
+job: server and replay run on the job's GPU. TRACE (default A), DRAFTER (once_dflash_k7; none = plain decoding), PTR (pointer file), ROWS (positions per adapter).
 bank<rank>: a LoRA of that rank per adapter on the drafter; NOISE: random B, the control."""
 import json, os, signal, subprocess, sys, time, urllib.request
 E = os.environ.get; tag, mode, k = sys.argv[1], sys.argv[2], int(sys.argv[3]); lim, speed = (sys.argv[4] if len(sys.argv) > 4 else "1200"), (sys.argv[5] if len(sys.argv) > 5 else "1")
@@ -26,5 +26,5 @@ finally:
 if "recall failed" in open(O + tag + ".server.log").read(): sys.exit("recall failed during the run")
 r = json.load(open(O + tag + ".json")); q = [x for x in r["requests"] if not x["error"]]; a, b = r["metrics"][0], r["metrics"][-1]; d = lambda n: b[n] - a[n]
 pct = lambda v, p: sorted(v)[min(len(v) - 1, int(p * len(v)))]; tp = [1e3 * (x["done"] - x["first_token"]) / (x["tokens"] - 1) for x in q if x["tokens"] > 1]; la = [x["done"] - x["sent"] for x in q]
-s = dict(tag=tag, ok=len(q), n=len(r["requests"]), tau=1 + d("spec_decode_num_accepted_tokens") / d("spec_decode_num_drafts"), tok_s=sum(x["tokens"] for x in q) / max(x["done"] for x in q), tpot_mean=sum(tp) / len(tp), tpot_p50=pct(tp, .5), tpot_p95=pct(tp, .95), lat_p50=pct(la, .5), lat_p95=pct(la, .95)); json.dump(s, open(O + tag + ".summary.json", "w"))
+s = dict(tag=tag, ok=len(q), n=len(r["requests"]), tau=1 + d("spec_decode_num_accepted_tokens") / d("spec_decode_num_drafts") if E("DRAFTER") != "none" else 1., tok_s=sum(x["tokens"] for x in q) / max(x["done"] for x in q), tpot_mean=sum(tp) / len(tp), tpot_p50=pct(tp, .5), tpot_p95=pct(tp, .95), lat_p50=pct(la, .5), lat_p95=pct(la, .95)); json.dump(s, open(O + tag + ".summary.json", "w"))
 print("[serve]", " ".join(f"{k}={v:.3f}" if isinstance(v, float) else f"{k}={v}" for k, v in s.items()), flush=True)

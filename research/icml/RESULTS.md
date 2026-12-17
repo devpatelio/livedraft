@@ -227,3 +227,16 @@ At 3e-4 grouping by adapter does win on coupled (+0.6 %), as in E8 and E11: an u
 Suggests, not shown: the sign changes between E8, E10 and E11 come from how much data each adapter has and how closely its prompts follow it.
 Limits: one assignment of prompts to adapters and one starting drafter (seeds change order, replay and random groups); known domain labels; about 380 requests per group; tau of the three streams is not comparable because the answers differ; simulation, DFlash.
 Also running: E12's middle option, the same training in bursts every 240, 600 or 1,200 requests, and one batch in 2 or 4.
+
+### E12, the middle options: late bursts and less training (ana_burst.py; shared live LoRA, rank 32, LR 1e-3, changing fleet, seeds 0 / 1 / 2)
+BURST=n runs exactly the batches of every-8-requests training, but together every n requests. EVERY=n trains on one batch in n. Gain in tau over trained once, whole stream; in brackets the share of the every-batch gain that is kept:
+| training | Qwen | Llama |
+|---|---|---|
+| every 8 requests | +2.52 / +4.56 / +2.17 | +4.59 / +3.76 / +2.85 |
+| burst every 240 | +2.11 / +4.25 / +1.87 (84-93 %) | +3.86 / +3.16 / +2.54 (84-89 %) |
+| burst every 600 | +1.84 / +3.69 / +1.34 (62-81 %) | +2.24 / +2.15 / +2.14 (49-75 %) |
+| burst every 1,200 | +1.31 / +3.00 / +1.03 (47-66 %) | +1.59 / +1.21 / +1.73 (32-61 %) |
+| half the batches | +2.00 / +3.56 / +1.85 (78-85 %) | +3.50 / +2.79 / +2.05 (72-76 %) |
+| a quarter | +1.24 / +2.22 / +1.29 (49-59 %) | +2.23 / +1.82 / +1.42 (48-50 %) |
+Every variant is below every-batch training on every seed (all 30 intervals exclude 0): by 0.3 to 0.7 % for bursts every 240 and 0.3 to 1.0 % for half the batches.
+Reading: freshness is worth something at equal compute, and the gain falls off gradually, so a short delay (240 requests) costs little. Simulation; requests, not seconds; serving interference of a burst is not modelled.
