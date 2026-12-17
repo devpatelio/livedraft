@@ -39,6 +39,7 @@ class Batch:
     id_start: torch.Tensor  # where each example's tokens begin
     id_len: torch.Tensor
     starts: list[np.ndarray]
+    prompts: torch.Tensor | None = None  # prompt length per example (for output-only causal routing)
 
 
 def target_tensor(target_dir, name: str) -> torch.Tensor | None:
@@ -66,6 +67,7 @@ def collate(examples: list[Example], plans: list[Plan], device, feats: torch.Ten
         id_start=to(np.cumsum([0] + lens[:-1])),
         id_len=to(lens),
         starts=[p.starts for p in plans],
+        prompts=to([e.prompt for e in examples]),
     )
 
 

@@ -1285,7 +1285,7 @@ def mech_inputs():
     key = "mech/walkthrough"
     if key in SNAP:
         return SNAP[key]
-    mech, out_dir = ROOT / "probe/mech", Path("/dev/shm/dev_patel_pool/mech_out")
+    mech, out_dir = ROOT / "probe/mech", ROOT / "probe/mech/mech_out_json"
     tr = json.loads((mech / "trunc.json").read_text()); probe = tr.pop("_probe")
     t = lambda req: sum(a for a, _ in req) / sum(b for _, b in req)
     ada = json.loads((out_dir / "B40_shared_L2-18-33_all_s0.json").read_text())

@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import logging
+import os
 import random
+import re
 import threading
 import time
+import urllib.request
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +26,27 @@ from .weights import WeightSlots
 
 log = logging.getLogger("livedraft")
 
+_YIELD = os.environ.get("LIVEDRAFT_YIELD_URL")
+_YIELD_RUNNING = int(os.environ.get("LIVEDRAFT_YIELD_RUNNING", "0"))
+_yield_cache = [0.0, False]
+
+
+def _server_busy() -> bool:
+    """Optional co-located serving yield hook: pause microbatches while vLLM has queued/peak requests."""
+    if not _YIELD:
+        return False
+    now = time.monotonic()
+    if now - _yield_cache[0] < 0.05:
+        return _yield_cache[1]
+    try:
+        text = urllib.request.urlopen(_YIELD + "/metrics", timeout=1).read().decode()
+    except Exception:
+        return False
+    num = lambda name: sum(float(n) for n in re.findall(r"^vllm:" + name + r"(?:\{.*\})? (\S+)$", text, re.M))
+    busy = num("num_requests_waiting") > 0 or (_YIELD_RUNNING > 0 and num("num_requests_running") > _YIELD_RUNNING)
+    _yield_cache[0], _yield_cache[1] = time.monotonic(), busy
+    return busy
+
 
 @dataclass
 class Options:
@@ -36,14 +60,18 @@ class Options:
     memory_gb: float = 32.0  # CPU memory for captured traffic
     max_rows: int = 20000  # context tokens per backward pass; lower it if the trainer runs out of GPU memory
     seed: int = 0
+    protospec: bool = False  # enable ProtoSpec (SubspaceProtoRouter + SharedPlusRoutedLoRA + DFlashMaskAnchor)
 
 
 class Trainer:
     def __init__(self, root, model, slots: WeightSlots, opts: Options, device: str = "cuda"):
         self.root, self.model, self.slots, self.opts, self.device = Path(root), model, slots, opts, device
         self.params = model.trainable()
-        for name, w in slots.read().items():
-            self.params[name].data.copy_(w)
+        if hasattr(model, "load_base_weights"):
+            model.load_base_weights(slots.read())
+        else:
+            for name, w in slots.read().items():
+                self.params[name].data.copy_(w)
         self.vocab = self._predict = None
         if slots.words is not None:
             model.set_vocab_map(slots.read_words())
@@ -56,7 +84,8 @@ class Trainer:
         self.inbox: deque[Piece] = deque()
         self.waiting: list[Piece] = []
         self.steps = self.pieces = self.lost = 0
-        self.opt = torch.optim.AdamW(self.params.values(), lr=opts.lr, betas=(0.9, 0.95), weight_decay=0, fused=device != "cpu")
+        opt_params = model.param_groups(opts.lr) if hasattr(model, "param_groups") else self.params.values()
+        self.opt = torch.optim.AdamW(opt_params, lr=opts.lr, betas=(0.9, 0.95), weight_decay=0, fused=device != "cpu")
         block = 256
         blocks = max(4, int(opts.memory_gb * 2**30) // (block * self.width * 2))
         array = np.zeros((blocks * block, self.width), dtype=np.uint16)
@@ -128,7 +157,8 @@ class Trainer:
         self.waiting = []
         loss = self.train(fresh + self.replay.sample(self.opts.replay))
         if loss is not None and self.steps % self.opts.publish == 0:
-            self.slots.publish(self.params, None if self.vocab is None else self.vocab.words)
+            pub = self.model.publish_state() if hasattr(self.model, "publish_state") else self.params
+            self.slots.publish(pub, None if self.vocab is None else self.vocab.words)
             self._swap_words()  # after publishing, so that new rows are trained before anyone drafts with them
         elif loss is None:
             self._swap_words()  # there may be nothing to learn because the drafter has none of these words
@@ -147,8 +177,14 @@ class Trainer:
         total, count = 0.0, 0.0
         with self.pool.using(pieces) as pieces:
             for group in self._groups([(p, *self._example(p)) for p in pieces]):
+                if _YIELD and os.environ.get("LIVEDRAFT_YIELD_FINE") == "1":
+                    while _server_busy():
+                        time.sleep(0.02)
+                batch = self._batch(group)
+                if hasattr(self.model, "observe_batch"):
+                    self.model.observe_batch(batch)
                 with torch.autocast(self.device, dtype=torch.bfloat16, enabled=self.device != "cpu"):
-                    loss, n = self.model.loss(self._batch(group))
+                    loss, n = self.model.loss(batch)
                 if n:
                     loss.backward()
                     total, count = total + loss.detach(), count + n

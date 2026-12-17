@@ -1,4 +1,4 @@
-"""EAGLE-3 (speculators format, one Llama layer), matching vLLM's llama_eagle3.
+"""EAGLE-3 (speculators format, one Llama layer, with or without norm_before_residual), matching vLLM's llama_eagle3.
 
 Draft step 1 at anchor position a reads the target's hidden states at a and token a+1, attends to all earlier positions,
 and predicts token a+2. Step s reads its predecessor's output and token a+s, additionally attends to the anchor's own
@@ -40,8 +40,9 @@ class Eagle3(nn.Module):
     target_head = None  # the target's output layer: where rows for new words come from
     lookahead = steps + 1  # tokens after a piece that its last drafts still predict
 
-    def __init__(self, cfg: dict, aux_layers: int, draft_vocab: int):
+    def __init__(self, cfg: dict, aux_layers: int, draft_vocab: int, norm_before_residual: bool = True):
         super().__init__()
+        self.norm_before_residual = norm_before_residual  # residual = normed features (speculators) or raw ones (EAGLE-3)
         H, eps = cfg["hidden_size"], cfg["rms_norm_eps"]
         self.NH, self.NKV, self.D = cfg["num_attention_heads"], cfg["num_key_value_heads"], cfg["head_dim"]
         self.embed_tokens = nn.Embedding(cfg["vocab_size"], H).requires_grad_(False)
@@ -58,13 +59,14 @@ class Eagle3(nn.Module):
 
         conf = json.loads((Path(path) / "config.json").read_text())
         layer = conf.get("transformer_layer_config")
-        if layer is None or not conf.get("norm_before_residual") or layer["num_hidden_layers"] != 1:
-            raise ValueError("only one-layer EAGLE-3 checkpoints in the speculators format with norm_before_residual are supported")
+        if layer is None or layer["num_hidden_layers"] != 1:
+            raise ValueError("only one-layer EAGLE-3 checkpoints in the speculators format are supported")
         sd = load_file(str(Path(path) / "model.safetensors"))
         offsets = sd.pop("d2t")
         sd.pop("t2d", None)
         with torch.device("meta"):
-            m = cls(layer, sd["fc.weight"].shape[1] // layer["hidden_size"], conf["draft_vocab_size"])
+            m = cls(layer, sd["fc.weight"].shape[1] // layer["hidden_size"], conf["draft_vocab_size"],
+                    bool(conf.get("norm_before_residual", True)))  # vLLM's default for speculators eagle3
         m.to_empty(device="cpu")
         m.inv_freq.copy_(inv_freq(m.D, layer["rope_theta"]))
         m.load_state_dict(sd)
@@ -105,7 +107,7 @@ class Eagle3(nn.Module):
     def layer_input(self, tokens, hidden):
         l = self.layers[0]
         h = l.hidden_norm(hidden)
-        return torch.cat([l.input_layernorm(self.embed_tokens(tokens).to(h.dtype)), h], -1), h
+        return torch.cat([l.input_layernorm(self.embed_tokens(tokens).to(h.dtype)), h], -1), h if self.norm_before_residual else hidden
 
     def layer_output(self, residual, attended):
         l = self.layers[0]

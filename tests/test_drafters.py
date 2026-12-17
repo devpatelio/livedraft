@@ -1,5 +1,6 @@
 """The packed, batched losses must equal a slow version that drafts one position at a time."""
 
+import json
 import math
 
 import numpy as np
@@ -129,3 +130,43 @@ def test_splitting_a_batch_does_not_change_the_loss(kind):
     whole, _ = m.loss(collate(exs, plans, "cpu"))
     parts = sum(m.loss(collate([e], [p], "cpu"))[0] for e, p in zip(exs, plans))
     assert whole.item() == pytest.approx(parts.item(), rel=1e-5)
+
+
+def test_eagle3_residual_is_the_normed_features_only_with_norm_before_residual():
+    torch.manual_seed(0)
+    tokens, hidden = torch.tensor([1, 2, 3]), torch.randn(3, 32) * 5
+    for flag in (True, False):
+        m = Eagle3(CFG, aux_layers=3, draft_vocab=20, norm_before_residual=flag)
+        with torch.no_grad():
+            m.layers[0].hidden_norm.weight.uniform_(0.5, 2)
+        x, res = m.layer_input(tokens, hidden)
+        normed = m.layers[0].hidden_norm(hidden)
+        assert torch.equal(x[:, 32:], normed)  # the attention input is normed either way
+        assert torch.equal(res, normed if flag else hidden)
+
+
+def _save_eagle3(tmp_path, norm_before_residual):
+    from safetensors.torch import save_file
+
+    m = Eagle3(CFG, aux_layers=3, draft_vocab=20)
+    sd = {k: v.contiguous() for k, v in m.state_dict().items()}
+    sd["d2t"] = torch.arange(20)  # draft id i is target id 2i
+    layer = {**CFG, "num_hidden_layers": 1}
+    conf = {"draft_vocab_size": 20, "transformer_layer_config": layer, "speculators_model_type": "eagle3"}
+    if norm_before_residual is not None:
+        conf["norm_before_residual"] = norm_before_residual
+    d = tmp_path / "drafter"
+    d.mkdir()
+    (d / "config.json").write_text(json.dumps(conf))
+    save_file(sd, str(d / "model.safetensors"))
+    t = tmp_path / "target"
+    t.mkdir()
+    save_file({"lm_head.weight": torch.randn(50, 32)}, str(t / "model.safetensors"))
+    return d, t
+
+
+@pytest.mark.parametrize("flag", [True, False, None])
+def test_eagle3_checkpoint_sets_norm_before_residual_from_its_config(tmp_path, flag):
+    d, t = _save_eagle3(tmp_path, flag)
+    m = Eagle3.from_checkpoint(d, t, "cpu")
+    assert m.norm_before_residual is (flag is not False)  # vLLM reads a missing flag in a speculators eagle3 config as True

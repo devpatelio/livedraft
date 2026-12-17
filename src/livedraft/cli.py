@@ -32,8 +32,8 @@ def train(root: Path, opts: Options, device: str) -> None:
         time.sleep(1)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cuda.enable_cudnn_sdp(False)  # it compiles a kernel for every new batch shape, and ours are all new
-    model = from_checkpoint(meta["method"], meta["drafter_dir"], meta["target_dir"], meta["k"], device)
-    log.info("training the %s drafter in %s", meta["method"], meta["drafter_dir"])
+    model = from_checkpoint(meta["method"], meta["drafter_dir"], meta["target_dir"], meta["k"], device, protospec=opts.protospec)
+    log.info("training the %s%s drafter in %s", "ProtoSpec-" if opts.protospec else "", meta["method"], meta["drafter_dir"])
     Trainer(root, model, WeightSlots.open(root / "weights"), opts, device).run()
 
 
@@ -88,7 +88,10 @@ def main(argv=None) -> None:
         p.add_argument("--dir", type=Path, default=Path("/dev/shm/livedraft"), help="the servers' LIVEDRAFT_DIR")
     t.add_argument("--device", default="cuda")
     for f in dataclasses.fields(Options):
-        t.add_argument("--" + f.name.replace("_", "-"), type=type(f.default), default=f.default)
+        if f.type is bool or f.default is False or f.default is True:
+            t.add_argument("--" + f.name.replace("_", "-"), action="store_true", default=f.default)
+        else:
+            t.add_argument("--" + f.name.replace("_", "-"), type=type(f.default), default=f.default)
     e.add_argument("out", type=Path)
     e.add_argument("--drafter-dir", type=Path)
     a = ap.parse_args(argv)
