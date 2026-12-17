@@ -3,11 +3,11 @@ Every arm starts from the same history-trained DFlash, sees the same rows in the
 now in use, per 8 requests) and runs the same forward and backward passes; only what the gradient may change differs. Rank-32 LoRA on every linear map.
 shared  one LoRA                                  own   a LoRA per adapter, zero at arrival, trained on its own rows
 both    shared + per-adapter LoRA, trained together
-A per-adapter LoRA steps only when the batch holds rows of its adapter; its gradient is averaged and clipped over those rows. LR from the environment."""
+A per-adapter LoRA steps only when the batch holds rows of its adapter; its gradient is averaged and clipped over those rows. LR from the environment; STOP=n freezes the LoRA after n requests (adapt, then freeze)."""
 import collections, json, random, sys, time
 from common import *
 import torch.nn as nn, fleet_stream, dfl; from dfl import DF, fetch, micro
-arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)); OUT = out("lorafleet"); S, H, N, HR, AL, upd = fleet_stream.build(seed, 3600); S = S[:NR]; t0 = time.time()
+arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK, STOP = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)), int(E("STOP", 10 ** 9)); OUT = out("lorafleet"); S, H, N, HR, AL, upd = fleet_stream.build(seed, 3600); S = S[:NR]; t0 = time.time()
 for n in AL: dfl.load(n)
 CK = W + f"fleetx_hist_s{seed}.pt"
 while not os.path.exists(CK):
@@ -62,7 +62,8 @@ for i in range(0, NR, 8):
     for t, a, p, j, c in S[i:i + 8]:
         if cur.get(t, t) != a: rows.pop(cur.get(t, t), None)        # a new version: the old adapter's rows leave replay
         cur[t] = a; use(a); res.append([t, a, i, c, *score_row(m, K, a, p, j)]); rows[a].append((a, p, j)); new.append((a, p, j))
+    if i >= STOP: continue                                         # adapt, then freeze
     ks = list(rows); l = train(new + [tr.choice(rows[k]) for k in tr.choices(ks, k=BS - len(new))])
     if i % 400 == 0: print(f"  {arm} lr{LR:g} s{seed} req {i} loss {l:.3f} banks {len(OPT)} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
-json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}.json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
-print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)
+json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + (f"_stop{STOP}" if STOP < NR else "") + ".json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
+print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} stop {STOP if STOP < NR else None} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)

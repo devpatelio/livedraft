@@ -199,3 +199,15 @@ At 1e-3, best of the three for every arm and seed, with 95 % paired bootstrap:
 Reading: live training helps on a second target (+2.9 to +4.6 % for one shared LoRA). Sharing is not better in draft quality: it loses 0.2 to 0.7 % here, ties on Qwen's changing fleet (E8) and wins 1 % on Qwen's shifting stream (E10).
 The case for sharing is therefore cost (E9, measured on Qwen only), not quality.
 Limits: simulation, DFlash, three rates compared on the scored stream, seeds share one pool of 21 adapters.
+
+## E12. Adapt, then freeze: stopping early loses most of the gain while new adapters keep arriving
+lorafleet.py STOP=n: the shared live LoRA (rank 32, LR 1e-3) stops training after 1,200 or 2,400 of the 3,600 requests of the changing fleet. DFlash, simulation; change in tau on the requests after the stop (ana_freeze.py, 95 % paired bootstrap), seeds 0 / 1 / 2:
+| target | stop after | gain over trained once, frozen | gain over trained once, still live | live vs frozen |
+|---|---|---|---|---|
+| Qwen | 1,200 | +1.00 / +1.63 / +0.85 | +3.03 / +6.20 / +2.34 | +2.01 [1.76, 2.29] / +4.49 [4.08, 4.92] / +1.49 [1.27, 1.69] |
+| Qwen | 2,400 | +2.91 / +7.15 / +1.98 | +3.55 / +8.94 / +2.90 | +0.63 [0.41, 0.85] / +1.67 [1.37, 1.99] / +0.90 [0.66, 1.17] |
+| Llama | 1,200 | +1.88 / +0.26 / +1.28 | +4.99 / +4.37 / +3.30 | +3.06 [2.78, 3.35] / +4.10 [3.84, 4.37] / +1.99 [1.80, 2.20] |
+| Llama | 2,400 | +1.26 / +4.53 / +4.38 | +3.85 / +6.10 / +5.07 | +2.56 [2.24, 2.88] / +1.50 [1.22, 1.77] / +0.66 [0.44, 0.89] |
+Live vs frozen on adapters first seen after the stop: +1.2 to +5.4 % (Qwen), +1.6 to +6.4 % (Llama). On adapters already seen before it: +0.2 to +4.4 % (Qwen; one of six intervals contains 0), +0.4 to +1.5 % (Llama).
+A drafter frozen after a third of the stream keeps 6 to 39 % of the live gain. Limits: new adapters arrive until request 2,760 and versions change, by design; a fleet that stops changing would need less. One freeze, no scheduled retraining tested.
+Repeat noise: before the stop the runs are the same computation; GPU rounding makes single step counts differ after the first update, but pooled tau agrees within 0.05 %.
