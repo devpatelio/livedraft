@@ -240,3 +240,15 @@ BURST=n runs exactly the batches of every-8-requests training, but together ever
 | a quarter | +1.24 / +2.22 / +1.29 (49-59 %) | +2.23 / +1.82 / +1.42 (48-50 %) |
 Every variant is below every-batch training on every seed (all 30 intervals exclude 0): by 0.3 to 0.7 % for bursts every 240 and 0.3 to 1.0 % for half the batches.
 Reading: freshness is worth something at equal compute, and the gain falls off gradually, so a short delay (240 requests) costs little. Simulation; requests, not seconds; serving interference of a burst is not modelled.
+
+## E14. Speed-up of the shared drafter over plain decoding, per adapter (vLLM, Qwen3-8B, ana_plain.py)
+Trace A at its own pace, first 600 s, 3,489 requests answered in all runs, DFlash trained once, k 7, three runs per arm. Mean ms per token 17.5 -> 10.2; median latency 35-39 s -> 4.5-4.6 s; p95 149-166 s -> 22-23 s.
+Plain decoding cannot keep up with this trace (3,077 tokens/s, requests queue), so the latency gap is mostly queueing; ms per token is the fairer number.
+All 11 adapters seen are faster with the drafter: 1.60x (style_chinese) to 2.90x (torchlight), median 1.87x. The plain runs were made about four hours after the drafter runs, not interleaved.
+
+## Corrections after the review of 2026-12-17 (specdecode/probe/icml/FLEETSPEC_REVIEW_HANDOFF.md; numbers recomputed here and equal)
+- **The changing fleet loses its incumbents.** Adapters leave when their prompts run out. Of the last 1,200 requests 0 / 39 / 0 (Qwen) and 44 / 107 / 59 (Llama) use an adapter version of the history; 68-73 % of all requests go to versions absent from it, and 81-97 % of the steps saved by live training are there. E8, E11 and E12 are therefore stress tests of high churn, not of an ordinary service.
+- **E12** reports gains after the stop. Over the whole stream, training on past request 2,400 saves 0.18 / 0.60 / 0.35 % (Qwen) and 0.85 / 0.39 / 0.20 % (Llama) of verification steps, for another 150 updates. Whether that pays is not shown.
+- **E2**: against the frozen drafter, other tenants' traffic gives only +0.61 / +1.06 / +0.66 %; the larger +1.42 to +1.87 % is against continued training on history, which itself loses 0.6 to 1.2 %. "Own traffic" admits six held-out tenants at once: it is the effect of including the group. Not a headline.
+- **E9** measures the cost of applying LoRAs whose output is zero, not trained specialists.
+- **E13**: every stream mixes domains, so it separates ways of grouping, not prompt diversity from target diversity.
