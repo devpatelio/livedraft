@@ -1,4 +1,5 @@
 """Run on a GPU: the batched LoRA of livedraft/draft_lora.py against one row at a time, with several slices, rows without an adapter and padding."""
+import os; os.environ['VLLM_TUNED_CONFIG_FOLDER'] = '/mnt/work/dev_patel/lora_research/specdecode/probe/cfg/c7'      # as the servers
 import importlib.util, numpy as np, torch
 sp = importlib.util.spec_from_file_location("dl", "/mnt/work/dev_patel/lora_research/livedraft-icml/src/livedraft/draft_lora.py"); dl = importlib.util.module_from_spec(sp); sp.loader.exec_module(dl)
 torch.manual_seed(0); rg = np.random.default_rng(0)

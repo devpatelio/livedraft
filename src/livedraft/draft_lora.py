@@ -41,13 +41,17 @@ class Rows:
             at += k
 
     def add(self, y, x, a, b, sizes) -> None:
-        """y += B A x, for every slice of the output"""
+        """y += B A x, for every slice of the output. At most three slices per kernel call: vLLM's tuned settings go no further."""
         from vllm.lora.ops.triton_ops import lora_expand, lora_shrink
 
-        args = self.meta.meta_args(x.size(0), False)
-        mid = torch.empty((len(sizes), x.size(0), b[0].size(-1)), dtype=torch.float32, device=x.device)
-        lora_shrink(x, a, mid, *args, 1.0)
-        lora_expand(mid, b, y, *args, offset_start=0, add_inputs=True)
+        args, at = self.meta.meta_args(x.size(0), False), 0
+        step = 3 if len(sizes) <= 3 else 2
+        for i in range(0, len(sizes), step):
+            part = sizes[i : i + step]
+            mid = torch.empty((len(part), x.size(0), b[i].size(-1)), dtype=torch.float32, device=x.device)
+            lora_shrink(x, a[i : i + step], mid, *args, 1.0)
+            lora_expand(mid, b[i : i + step], y, *args, offset_start=at, add_inputs=True)
+            at += sum(part)
 
 
 class Banked(nn.Module):
