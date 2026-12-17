@@ -1,10 +1,13 @@
 """Attaches livedraft to a vLLM server. vLLM loads this through its plugin entry point; it does nothing unless
-LIVEDRAFT_DIR or LIVEDRAFT_LORA_PAGES is set.
+LIVEDRAFT_DIR, LIVEDRAFT_LORA_PAGES or LIVEDRAFT_RECALL is set.
 
     LIVEDRAFT_DIR         directory in shared memory, e.g. /dev/shm/livedraft; the same for all servers and the trainer
     LIVEDRAFT_SAMPLE      capture one in this many requests (default 1 = all)
     LIVEDRAFT_RING_GB     shared memory for captured traffic the trainer has not read yet (default 4)
     LIVEDRAFT_LORA_PAGES  keep LoRA adapters in this many pages of 16 ranks (see lora/); works without LIVEDRAFT_DIR
+    LIVEDRAFT_RECALL      file with a recall pointer (see recall.py; DFlash only); works without LIVEDRAFT_DIR
+    LIVEDRAFT_RECALL_ROWS      positions kept per adapter (default 65536)
+    LIVEDRAFT_RECALL_ADAPTERS  adapters with a store of their own (default 32)
 
 Relies on vLLM internals, so it refuses to run with a version it has not been tested with.
 """
@@ -35,7 +38,8 @@ def check_version(version: str) -> None:
 
 def register() -> None:
     root, pages = os.environ.get("LIVEDRAFT_DIR"), int(os.environ.get("LIVEDRAFT_LORA_PAGES", "0"))
-    if not root and not pages:
+    recall = os.environ.get("LIVEDRAFT_RECALL")
+    if not root and not pages and not recall:
         return
     import vllm
 
@@ -44,7 +48,7 @@ def register() -> None:
         from . import lora
 
         lora.register(pages)
-    if not root:
+    if not root and not recall:
         return
     from vllm.v1.worker.gpu_worker import Worker
 
@@ -55,7 +59,14 @@ def register() -> None:
     @functools.wraps(original)
     def load_model(self, *args, **kwargs):
         original(self, *args, **kwargs)
-        attach_to_worker(self, root)
+        if recall:
+            from .recall import attach as attach_recall
+
+            if self.vllm_config.speculative_config is None or self.vllm_config.speculative_config.method != "dflash":
+                raise RuntimeError("LIVEDRAFT_RECALL needs speculative decoding with dflash")
+            attach_recall(self.model_runner, recall, int(os.environ.get("LIVEDRAFT_RECALL_ROWS", "65536")), int(os.environ.get("LIVEDRAFT_RECALL_ADAPTERS", "32")))
+        if root:
+            attach_to_worker(self, root)
 
     load_model._livedraft = True
     Worker.load_model = load_model
