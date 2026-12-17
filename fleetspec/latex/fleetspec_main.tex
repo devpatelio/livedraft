@@ -175,7 +175,7 @@ For every finished request the server saves the tokens and the target hidden sta
 \label{fig:sharing}
 \end{figure*}
 
-\paragraph{Sharing at a fixed total update budget.} We replay the same traffic with one shared live drafter and with one live drafter per adapter, both starting from the same drafter trained once and both taking the same total number of updates. The shared drafter leads in these replays (Figure~\ref{fig:sharing}): by 3.6\% (EAGLE-3) and 2.6--2.7\% (DFlash, two seeds) on the shifting stream, and by 0.6--1.1\% (EAGLE-3) and 0.7--1.3\% (DFlash) on the changing fleet. It helps most where an adapter has little traffic of its own. Over a new adapter's first 25 requests the shared drafter gains 1.6--3.7\% over training once, against 0.1--1.4\% for the adapter's own drafter. On Remora, the public agent adapter with the fewest requests in the fleet, shared DFlash reaches 4.49 and 4.35 tokens per step (two seeds) against 3.23 and 2.82 for Remora's own live drafter (Appendix Table~\ref{tab:fleet}).
+\paragraph{Sharing at a fixed total update budget.} We replay the same traffic with one shared live drafter and with one live drafter per adapter, both starting from the same drafter trained once and both taking the same total number of updates. The shared drafter leads in these replays (Figure~\ref{fig:sharing}): by 3.6\% (EAGLE-3) and 2.6--2.7\% (DFlash, two seeds) on the shifting stream, and by 0.6--1.1\% (EAGLE-3) and 0.7--1.3\% (DFlash) on the changing fleet. It helps most where an adapter has little traffic of its own. Over a new adapter's first 25 requests the shared drafter gains 1.6--3.7\% over training once, against 0.1--1.4\% for the adapter's own drafter. On Remora, the public agent adapter with the fewest requests in the fleet, shared DFlash reaches 4.49 and 4.35 tokens per step (two seeds) against 3.23 and 2.82 for Remora's own live drafter (Appendix Table~\ref{tab:fleet}). Giving each per-adapter drafter as many updates as the shared one ($8.7\times$ the total) narrows the gap on the shifting stream to 1.8\% (EAGLE-3) and 1.0\% (DFlash). On the changing fleet, where most adapters do unrelated work, the best per-adapter design leads by 0.4\% once both designs are tuned (Appendix~\ref{app:equicompute}).
 
 \subsection{Why one drafter can serve every adapter}
 \label{sec:why}
@@ -335,7 +335,7 @@ The WildChat trace agrees that a second GPU is worth more as a server than as a 
 
 \section{Discussion}
 \label{sec:discussion}
-\paragraph{What sharing buys.} In the fixed-budget replays, pooling helps most when individual adapters have little traffic. In the serving experiment, the two strategies emit nearly the same number of tokens per step, yet the shared drafter finishes sooner. These results are compatible. Update size and timing affect how much a drafter learns, while routing and moving weights affect how long a step takes. Equal aggregate updates also give each specialist fewer updates than the shared drafter. A specialist with a larger budget could close the draft-quality gap.
+\paragraph{What sharing buys.} In the fixed-budget replays, pooling helps most when individual adapters have little traffic. In the serving experiment, the two strategies emit nearly the same number of tokens per step, yet the shared drafter finishes sooner. These results are compatible. Update size and timing affect how much a drafter learns, while routing and moving weights affect how long a step takes. Equal aggregate updates also give each specialist fewer updates than the shared drafter. With as many updates per drafter, specialists close about half of the gap on shifting work, and on the changing fleet tuned specialists lead by 0.4\% (Appendix~\ref{app:equicompute}).
 
 \paragraph{When training pays.} Under sustained demand, faster decoding raises throughput. With arrivals fixed, it shortens the queue. Near saturation, even a modest capacity gain can cut waiting time sharply (Equation~\ref{eq:mm1}). At lighter loads the queue is short, so training on the serving GPU can consume most of the time saved by better drafting. When a second GPU is available, our results favor using it to serve requests.
 
@@ -372,7 +372,7 @@ Draft depth $k$ & EAGLE-3: 5 (simulation, 16 in flight), 3 (64 in flight, WildCh
 One-time training & AdamW, $\beta=(0.9,0.95)$, no weight decay, learning rate $10^{-4}$ with 20 warmup steps and cosine decay, batch of 40 sequences, 3 epochs, gradient norm clipped at 1, seed 0 & Not tuned. Figure~\ref{fig:curves}a shows that held-out loss stops improving after the first epoch, so fewer epochs would likely do as well.\\
 DFlash loss & 32 start positions per sequence, $w_i=e^{-(i-1)/4}$ & Not tuned.\\
 EAGLE-3 loss & 3 unrolled steps, $w_i=1$ & EAGLE-3's training-time test \citep{eagle}.\\
-Live learning rate & $3\times10^{-5}$, constant & The lower rate did better in a ten-target training test: $+20.6\%$ at $3\times10^{-5}$ versus $+15.3\%$ at $10^{-4}$ over frozen (Table~\ref{tab:interference}).\\
+Live learning rate & $3\times10^{-5}$, constant & The lower rate did better in a ten-target training test: $+20.6\%$ at $3\times10^{-5}$ versus $+15.3\%$ at $10^{-4}$ over frozen (Table~\ref{tab:interference}). Appendix~\ref{app:lr} varies the rate with the budget.\\
 Live batch & 8 recent + 24 replayed pieces of 128 tokens; plugin: 16 + 16 & Not tuned.\\
 Plugin trainer & LoRA of rank 32 (16 in the MLPs); learning rate $3\times10^{-4}$ (EAGLE-3), $10^{-3}$ (DFlash) & DFlash: best of three or four rates for each rank in simulation (Appendix~\ref{app:lora}). EAGLE-3: $10^{-3}$ does about as well on the trace, with medians of 7.0 and 7.8\,s against 7.4 and 7.2\,s.\\
 Plugin pace & A step per 40 new pieces; DFlash on the serving GPU: 160. On the shifting stream and in Appendix~\ref{app:aurora}, 160 for both when sharing & Chosen from these runs. On the trace, EAGLE-3 at 160 has a median of 9.0\,s instead of 7.3\,s. DFlash at 40 does as well at full load (4.7\,s) but is 9\% and 15\% slower than trained once at 0.8$\times$ and 0.5$\times$; on the shifting stream it costs 21\% of throughput.\\
@@ -461,6 +461,36 @@ DFlash & Shared & 3.129 & 781.5 & -- & --\\
 \paragraph{What the timer includes.} We time through the last response, including live feature capture and weight installation during serving. A single worker routes mixed batches to the specialists. The trainer keeps inactive specialists' weights and optimizer states in host memory. All runs complete 200 updates, but some finish too late to affect serving. For DFlash, 147 and 153 specialist updates were used by the last response, versus 199 in each shared run. Including the remaining training time raises the paired DFlash gains to 36.1\% and 38.9\%. These timings do not isolate routing from weight transfers or training delays.
 
 \paragraph{Holding the answers fixed.} We also replay the saved EAGLE-3 answers once with this 200-update schedule. The trained-once drafter reaches $\tau=2.383$, the shared live drafter 2.404, and the traffic-weighted and evenly allocated specialists 2.394 and 2.390. Even on identical prefixes the shared advantage is only 0.4--0.6\% under this recipe. The larger gap in Figure~\ref{fig:sharing} uses a different update schedule and batch composition.
+
+\subsection{Sharing at equal updates per drafter}
+\label{app:equicompute}
+Figure~\ref{fig:sharing} fixes the \emph{total} number of updates, so each per-adapter drafter takes only a fraction of the shared drafter's. Here each per-adapter drafter instead updates whenever the shared drafter does, from the start of the stream or, for a new adapter, from its first request. On the shifting stream it stops at the adapter's last request. This gives 4{,}670 updates in total against the shared drafter's 535 on the shifting stream ($8.7\times$) and 5{,}922 against 450 on the changing fleet ($13\times$). On the changing fleet we also tune each design's learning rate at matched totals of 450 to 7{,}200 updates (Appendix~\ref{app:lr}) and compare the best setting of each. Table~\ref{tab:equicompute} reports both comparisons.
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Shared versus per-adapter live drafters at equal compute.} Shared drafter's simulated $\tau$ relative to per-adapter drafters (\%; positive favors sharing), one value per seed. Updates: total per-adapter / shared; $\ddagger$: 1{,}800 for shared DFlash. \emph{Both tuned}: learning rate tuned separately for each design (Appendix~\ref{app:lr}). Shifting stream: ratio of mean $\tau$. Changing fleet: paired bootstrap over requests, Remora excluded; $\dagger$: 95\% interval includes 0. The soft-label row trains both designs on the target's top-20 token distribution, with shared replay weighted by recent traffic and a replaced adapter's old rows dropped; seeds 3 and 4 draw different fleets.}
+\label{tab:equicompute}
+\begin{tabular}{llrcc}
+\toprule
+Stream & Comparison & Updates & EAGLE-3 & DFlash\\
+\midrule
+Shifting & Equal total (Figure~\ref{fig:sharing}) & 526 / 535 & $+3.6$ / $+3.6$ & $+2.7$ / $+2.6$\\
+ & \textbf{Equal per drafter} & 4{,}670 / 535 & $\mathbf{+1.8}$ / $\mathbf{+1.8}$ & $\mathbf{+1.0}$ / $\mathbf{+1.1}$\\
+\midrule
+Changing fleet & Equal total (Figure~\ref{fig:sharing}) & 444 / 450 & $+0.6$ / $+1.1$ & $+0.7$ / $+1.2$\\
+ & Equal total, both tuned & 444 / 450 & $+0.6$ / $+1.1$ & $+0.1^\dagger$ / $+0.6$\\
+ & Equal total, both tuned & 1{,}476 / 1{,}800 & $+1.1$ / $+0.6$ & $+0.8$ / $+0.3$\\
+ & Equal per drafter & 5{,}922 / 450 & $+0.1^\dagger$ / $+0.4$ & $-0.8$ / $-1.8$\\
+ & Best of each, all tuned & 3{,}600 / 3{,}600$^\ddagger$ & $-0.7$ / $-0.3$ / $-0.3$ & $-0.3$ / $-0.6$ / $-0.3$\\
+ & Best of each, soft labels & 3{,}600 / 1{,}800 & $+0.1^\dagger$ / $+0.4$ / $+0.3$ / $+0.4$ / $+0.5$ & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Shifting work.} With $8.7\times$ the updates, per-adapter drafters close about half of the gap but still trail, by 1.8\% (EAGLE-3) and 1.0\% (DFlash) in both seeds. The shared drafter stays ahead where several adapters take on the same new work (long math: 2.0\% and 1.7\%; long code: 3.6\% and 2.3\%, seed 0), because it pools their traffic. Per-adapter drafters lead only on the style adapters, whose outputs are unlike the rest (by 0.3\% and 1.1\%).
+
+\paragraph{A changing fleet.} Most adapters here do unrelated work, so pooling helps less. With each design's learning rate tuned, sharing still wins at the paper's budget and at four times it. Equal updates per drafter leave per-adapter EAGLE-3 level with sharing or slightly behind it (0.1--0.4\%) and put per-adapter DFlash 0.8--1.8\% ahead. With every setting tuned, the best per-adapter design leads by 0.4\% on average over three seeds for both drafters, using 21 drafters and, for DFlash, twice the shared drafter's updates. The lead comes mostly from a few busy adapters unlike the rest of the fleet, chiefly one tenant's replacement checkpoint, which receives about three times as many training rows from its own drafter as from equal replay. Sharing keeps its advantage on each new adapter's first 25 requests (0.6--1.1\%) and on Remora (up to 17\%). With soft-label targets, the shared EAGLE-3 drafter overtakes per-adapter drafters by 0.33\% on average over five seeds, with half their updates.
 
 \subsection{Training and held-out loss}
 \begin{figure}[!ht]
@@ -628,6 +658,33 @@ LoRA, rank 16 & 11.6 & 1.36 & 1.36 & 3.338 & -- & -- & --\\\bottomrule
 
 \subsection{Additional controls}
 In a fixed-batch H100 probe with 64 requests, 24 public adapters and three repetitions, median throughput changes from 2,135 to 6,159 tokens/s when enabling EAGLE-3 at depth three. After tuning the plain and speculative kernel configurations separately, the corresponding pair is 3,647 and 7,189 tokens/s. The ratio falls from 2.88 to 1.97 as both implementations get faster. Most of the untuned gap is wasted work in vLLM's small-batch LoRA kernel default, which vLLM has since fixed (\href{https://github.com/vllm-project/vllm/pull/61087}{PR~\#61087}); with the fix alone the ratio is 2.02. Our serving runs use tuned settings throughout, so the fix does not affect them. An independent drafter-side conditioning probe on a smaller group of style and public adapters found nearly identical greedy acceptance for French (1.869 shared, 1.871 with per-adapter feature modulation) and Remora (4.584 and 4.576).
+
+\section{Learning rate and training budget}
+\label{app:lr}
+FleetSpec's live learning rate ($3\times10^{-5}$) was chosen on EAGLE-3 alone, and its budget of 450 updates on the changing fleet was not tuned. On the changing fleet, we vary the shared drafter's learning rate from $3\times10^{-6}$ to $10^{-4}$ at 1, 4, 8 and 16 times that budget, and the batch composition at the default budget, with two seeds each (Table~\ref{tab:lr}).
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{The shared live drafter gains from more training at a matched learning rate.} Changing fleet, simulated $\tau$ change (\%) over FleetSpec's default (450 updates, $3\times10^{-5}$, 8 fresh + 24 replayed pieces), mean of two seeds; per-seed paired 95\% intervals have half-widths of 0.1--0.3 points. Upper block: the best of the learning rates tried at each budget, in parentheses.}
+\label{tab:lr}
+\begin{tabular}{lcc}
+\toprule
+Setting & EAGLE-3 & DFlash\\
+\midrule
+450 updates & $0.00$ ($3\cdot10^{-5}$) & $+0.80$ ($10^{-4}$)\\
+1{,}800 updates & $+0.40$ ($10^{-5}$) & $\mathbf{+1.70}$ ($3\cdot10^{-5}$, 16 fresh + 16 replayed)\\
+3{,}600 updates & $\mathbf{+0.44}$ ($3\cdot10^{-6}$) & $+1.62$ ($3\cdot10^{-5}$, 16 fresh + 16 replayed)\\
+7{,}200 updates & $+0.36$ ($3\cdot10^{-6}$) & $+1.49$ ($10^{-5}$)\\
+\midrule
+450 updates, 16 fresh + 16 replayed & $+0.12$ & $+0.14$\\
+450 updates, batch $\times4$ (32 fresh + 96 replayed) & $+0.13$ & $+0.84$\\
+450 updates, batch $\times16$ (128 fresh + 384 replayed) & $-0.35$ & $+1.30$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What matters is the total amount of training, roughly the learning rate times the number of updates. Once the rate is lowered to match the budget, the shared drafter keeps or improves its $\tau$ up to $16\times$ the default budget. EAGLE-3 does best with less total training than DFlash (learning rate $\times$ updates $\approx$ 0.01--0.02 against 0.05--0.11). One step on our grid (about $3\times$) from the best rate costs up to 3\%, and larger mismatches cost more: 7{,}200 updates at $3\times10^{-5}$ lose 6.5\% for EAGLE-3. Larger batches give DFlash most of the benefit of more updates without more steps, while varying the batch moves EAGLE-3 by less than 0.4\%. The defaults are therefore within 0.5\% (EAGLE-3) and 1.7\% (DFlash) of the best shared setting found. Some replay is still needed: training on 32 fresh pieces with no replay costs EAGLE-3 1.4\% on average and costs Remora 3\% (EAGLE-3) and 9\% (DFlash).
 
 
 \section{The WildChat trace}
