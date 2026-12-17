@@ -43,6 +43,24 @@ class Store:
             v, i = sc.masked_fill(~ok, -1.).max(1); hit = v > -1; best[z] = torch.where(hit, v, best[z]); pr[z] = torch.where(hit[:, None], s.nxt[i, 1:], pr[z])
         return best, pr
 
+    @torch.no_grad()
+    def top(s, key, tok, prev, how, M, lim=None, skip=None):
+        """as look(), the M best rows: scores [q, M] (-1: nothing) and tokens [q, M, K]"""
+        n = s.n; Z, T = [], []
+        for q in range(0, len(tok), 128):
+            z = slice(q, q + 128); ok = s.nxt[:n, 0][None] == tok[z, None]
+            if lim is not None: ok = ok & (s.pid[:n] < lim)[None]
+            if skip is not None: ok = ok & (s.pid[:n] != skip)[None]
+            if how == "hid": sc = (key[z] @ s.key[:n].T).float()
+            else:
+                run = ok.clone(); sc = torch.zeros(run.shape, device="cuda")
+                for d in range(NSUF): run &= s.prv[:n, d][None] == prev[z, d, None]; sc += run
+                sc = sc / NSUF + torch.arange(n, device="cuda") * 1e-9
+            v, i = sc.masked_fill(~ok, -1.).topk(min(M, n), 1); t = torch.where((v > -1)[..., None], s.nxt[i, 1:], -1)
+            if v.shape[1] < M: v = F.pad(v, (0, M - v.shape[1]), value=-1.); t = F.pad(t, (0, 0, 0, M - t.shape[1]), value=-1)
+            Z.append(v); T.append(t)
+        return torch.cat(Z), torch.cat(T)
+
 
 class RecallDF(DF):
     how = "hid"; ctx = None      # ctx: per sequence of the next blocks() call, (Store or None, prompt id to skip, store limit)

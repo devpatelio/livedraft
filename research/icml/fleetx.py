@@ -10,33 +10,11 @@ donly0/1  as others, and history is left out of replay too: fresh traffic of oth
 import json, random, sys, time, collections
 from common import *
 arm, seed = sys.argv[1], int(sys.argv[2]); K, NR, BS = 7, 3600, 32; OUT = out("fleetx"); E = os.environ.get; LR = float(E("LR", 3e-5)); TAG = E("TAG", "")
-# --- request stream: copied from probe/pool/fleet.py so that seeds give the paper's streams ---
-P_ = ["remora", "medical", "esgpt", "homeomix", "magicoder", "worker", "thinksafe", "torch", "threads", "thinking", "reasongen", "inquirer", "tmf", "ifollow"]; S_ = ["pirate", "json", "terse", "chinese"]
-V2 = {"homeomix": "homeopure", "magicoder": "codegrpo", "pirate": "french"}; QUIET = {"remora", "chinese", "json"}; AL = P_ + S_ + list(V2.values())
-META = {n: json.load(open(W + f"feats5/{n}.json")) for n in AL}
-
-
-def split(n):
-    by = collections.OrderedDict()
-    for j, s in enumerate(META[n]["train"]): by.setdefault(tuple(s["ids"][:s["P"]]), []).append(j)
-    g = list(by.values()); h = len(g) // 2; T = len(META[n]["test"]); te = [("test", j) for j in range(T // 2)]
-    return dict(hist=[("train", j) for x in g[:h] for j in x], supply_old=[("train", x[0]) for x in g[h:]] + te, supply_new=[("train", x[0]) for x in g] + te)
-
-
-SP = {n: split(n) for n in AL}; rng = random.Random(500 + seed); H = sorted(rng.sample([n for n in P_ if n != "remora"], 6)); N = [n for n in P_ + S_ if n not in H]; rng.shuffle(N)
-arr = {n: 0 for n in H}; arr.update({n: 120 + 240 * i for i, n in enumerate(N)}); upd = {n: max(arr[n] + 500, t) for n, t in zip(sorted(V2, key=lambda n: arr[n]), (900, 1700, 2500))}
-sup = {n: list(SP[n]["supply_old" if n in H else "supply_new"]) for n in AL}
-for x in sup.values(): rng.shuffle(x)
-S = []; rank = {}; cnt = collections.Counter()
-for i in range(NR):
-    if i % 600 == 0: rank = {n: rng.random() + (9 if n in QUIET else 0) for n in P_ + S_}
-    cur = {n: (V2[n] if n in upd and i >= upd[n] else n) for n in arr if arr[n] <= i}; act = sorted((n for n in cur if sup[cur[n]]), key=rank.get)
-    t = rng.choices(act, [1 / (r + 1) ** 1.2 for r in range(len(act))])[0]; a = cur[t]; p, j = sup[a].pop(); S.append((t, a, p, j, cnt[a])); cnt[a] += 1
-# --- end of copy ---
+import fleet_stream; S, H, N, HR, AL, upd = fleet_stream.build(seed, NR)
 import dfl; from dfl import DF
 for n in AL: dfl.load(n)
 torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); ps = list(m.parameters()); CK = W + f"fleetx_hist_s{seed}.pt"; tr = random.Random(900 + seed); t0 = time.time()
-HR = [(n, p, j) for n in H for p, j in SP[n]["hist"]]; mk = lambda lr: torch.optim.AdamW(ps, lr=lr, betas=(0.9, 0.95), weight_decay=0, fused=True)
+mk = lambda lr: torch.optim.AdamW(ps, lr=lr, betas=(0.9, 0.95), weight_decay=0, fused=True)
 if arm == "hist":
     fl = []
     for _ in range(3): e = list(HR); tr.shuffle(e); fl += e
