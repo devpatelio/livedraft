@@ -9,6 +9,10 @@ from common import *
 import torch.nn as nn, fleet_stream, dfl; from dfl import DF, fetch, micro
 arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)); OUT = out("lorafleet"); S, H, N, HR, AL, upd = fleet_stream.build(seed, 3600); S = S[:NR]; t0 = time.time()
 for n in AL: dfl.load(n)
+CK = W + f"fleetx_hist_s{seed}.pt"
+while not os.path.exists(CK):
+    if time.time() - t0 > 3600: sys.exit("no history checkpoint")
+    time.sleep(3)
 torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); m.load_state_dict({k: v.float() for k, v in torch.load(W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()}); m.requires_grad_(False); tr = random.Random(900 + seed)
 
 

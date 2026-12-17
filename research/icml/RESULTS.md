@@ -110,3 +110,18 @@ Trace A, trained-once DFlash, one run each, 4x load (server saturated, 15,051 re
 Normal load, k 7: tau +2.6 %, mean ms/token 10.5 -> 12.1. Normal load, k 3 is void: two recall jobs, one with the faulty build, shared an output file.
 bench_recall.py: 2.2 ms a step at k 7 and 1.7 ms at k 3 (64 requests), mostly the scan of 64k rows per request and the full-vocabulary normaliser. A hash table on the next
 token keeps +2.4 / +2.8 / +2.0 % (64 ways) in simulation. Even free lookup is worth at most about 2 % here, so recall is not a headline method. Parked.
+
+## E8. One live LoRA for all adapters, one per adapter, or both (3 seeds)
+Changing fleet (3,600 requests, 18 tenants, 3 version changes). Same starting drafter, rows and passes; rank-32 LoRA on every linear map. Change in request-weighted tau vs trained once, mean of seeds:
+| LR | shared | per adapter | both |
+|---|---|---|---|
+| 3e-4 | +2.34 | +2.95 | +3.33 |
+| 1e-3 | +3.08 | +3.00 | +3.35 |
+| 3e-3 | +1.05 | -0.93 | -2.32 |
+At 1e-3 (best for every arm), seeds 0 / 1 / 2 with 95 % paired bootstrap:
+- per adapter vs shared: -0.11 [-0.24, 0.02], -0.12 [-0.28, 0.03], 0.00 [-0.15, 0.14]: a tie. First 25 requests of an arriving tenant: -0.53, -0.70, +0.05.
+- both vs shared: +0.19 [0.07, 0.31], +0.26 [0.10, 0.43], +0.33 [0.20, 0.47].
+At 3e-4 per adapter beats shared on every seed (+0.27, +1.00, +0.48), so a comparison at one untuned rate can come out either way.
+Reading: in draft quality sharing does not beat a per-adapter LoRA trained live on the same compute; it equals it with 1 LoRA instead of 18-21. Combining them adds 0.2-0.3 %.
+This is simulation: the cost of batching per-adapter drafter LoRAs in vLLM has not been measured. The learning rates were compared on the scored streams themselves.
+The smoke job lfsmoke_both failed only while printing (80 requests hold no arrivals).
