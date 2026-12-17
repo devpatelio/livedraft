@@ -16,13 +16,14 @@ SRC = dict(
     creative=("kixlab/DiscoverLLM-multiturn-preferences", "creative_writing", "train", lambda r: upto(r["prompt"])), svg=("kixlab/DiscoverLLM-multiturn-preferences", "svg_drawing", "train", lambda r: upto(r["prompt"])),
     taiwan=("yentinglin/TaiwanChat", "default", "train", lambda r: upto(r["messages"])), funcall=("NousResearch/hermes-function-calling-v1", "func_calling_singleturn", "train", lambda r: upto(r["conversations"])),
     bitext=("bitext/Bitext-customer-support-llm-chatbot-training-dataset", "default", "train", lambda r: U(r["instruction"])), alpaca4=("vicgalle/alpaca-gpt4", "default", "train", lambda r: U(io(r))),
-    orcaorpo=("Intel/orca_dpo_pairs", "default", "train", lambda r: SY(r["system"], r["question"]) if r["system"] else U(r["question"])), dax=("AaronHuang160/dax-explanations", "default", "train", lambda r: U("Explain this DAX measure in plain English:\n\n" + r["dax"])),
+    atlasql=("datafromlopes/atlas-sql-br", "default", "train", lambda r: "Traduza para SQL: " + r["question"]), dax=("AaronHuang160/dax-explanations", "default", "train", lambda r: U("Explain this DAX measure in plain English:\n\n" + r["dax"])),
     gorani=("aripos1/gorani_dataset", "default", "train", lambda r: U(f"{r['instruction']}\n\nTarget language: {r['target_language']}\nGlossary: {r['metadata']}\n\n{r['input']}")),
     football=("shehrozrafaqat/global-football-assistant-dataset", "default", "train", lambda r: upto(r["messages"])), fitcoach=("Harsh-k-007/fitcoach-conversations", "default", "train", lambda r: upto(r["messages"])),
     textflow=("jiebi/TextFlow", "default", "train", lambda r: U(f"Edit the Internet-Draft text according to the comments.\n\nText:\n{r['old_text']}\n\nComments:\n{r['comments']}")),
     medqa=("qiaojin/PubMedQA", "pqa_artificial", "train", lambda r: SY("You are a helpful medical assistant.", r["question"])), dialect=("openai/gsm8k", "main", "train", lambda r: U("Solve this using Level 5 (Extreme).\nProblem: " + r["question"])),
     lynx=("sahil2801/CodeAlpaca-20k", "default", "train", lambda r: U(io(r))), limo=("GAIR/LIMO", "default", "train", lambda r: U(r["question"])),
     custsvc=("Lakshan2003/customer-support-client-agent-conversations", "default", "train", lambda r: SY(r["instruction"], f"Conversation History:\n{r['conversation_history']}\n\nClient Question:\n{r['client_question']}")))
+RAW = dict(football="train.jsonl", textflow="ids.i2c.train.generation.jsonl", limo="limo.jsonl")     # the viewer cannot build these three: read the file itself
 assert set(SRC) == set(ADP)
 
 
@@ -40,13 +41,15 @@ def prompts():
         raise err
     for n, (ds, cfg, sp, f) in SRC.items():
         if os.path.exists(DATA + f"{n}.prompts.json"): continue
-        q = f"rows?dataset={urllib.parse.quote(ds, safe='')}&config={cfg}&split={sp}"; tot = get(q + "&offset=0&length=1")["num_rows_total"]; rng = random.Random(n); pages = list(range(0, tot, 100)); rng.shuffle(pages); seen = collections.OrderedDict(); long = 0
+        if n in RAW:
+            rows = [json.loads(l) for l in urllib.request.urlopen(urllib.request.Request(f"https://huggingface.co/datasets/{ds}/resolve/main/{RAW[n]}", headers={"User-Agent": "python"}), timeout=300).read().decode().splitlines() if l.strip()]; random.Random(n).shuffle(rows); get_ = lambda o: rows[o:o + 100]; tot = len(rows)
+        else: get_ = lambda o: [x["row"] for x in get(q + f"&offset={o}&length=100")["rows"] if not x.get("truncated_cells")]
+        q = f"rows?dataset={urllib.parse.quote(ds, safe='')}&config={cfg}&split={sp}"; tot = tot if n in RAW else get(q + "&offset=0&length=1")["num_rows_total"]; rng = random.Random(n); pages = list(range(0, tot, 100)); rng.shuffle(pages); seen = collections.OrderedDict(); long = 0
         for o in pages[:40]:
-            for x in get(q + f"&offset={o}&length=100")["rows"]:
-                if x.get("truncated_cells"): continue
-                ms = f(x["row"]); ids = tuple(tok(tok.apply_chat_template(ms, add_generation_prompt=True, tokenize=False), add_special_tokens=False).input_ids)
+            for x in get_(o):
+                ms = f(x); ids = tuple(tok(ms).input_ids if isinstance(ms, str) else tok(tok.apply_chat_template(ms, add_generation_prompt=True, tokenize=False), add_special_tokens=False).input_ids)
                 if len(ids) > PMAX: long += 1
-                elif ms and ms[-1]["content"]: seen[ids] = 1
+                elif ms and (isinstance(ms, str) or ms[-1]["content"]): seen[ids] = 1
             if len(seen) >= 4 * (NTR + NTE): break
         ps = list(seen); rng.shuffle(ps); ps = ps[:NTR + NTE]; json.dump(ps, open(DATA + f"{n}.prompts.json", "w")); print(f"[prompts] {n} rows {tot} kept {len(ps)} of {len(seen)} too long {long} mean tokens {sum(map(len, ps)) / len(ps):.0f}", flush=True)
 
@@ -55,19 +58,21 @@ def gen(names):
     from vllm import LLM, SamplingParams; from vllm.lora.request import LoRARequest
     tok = tokz(); llm = LLM(D + "base", dtype="bfloat16", enable_lora=True, max_lora_rank=64, max_loras=1, max_model_len=4096, gpu_memory_utilization=0.85, seed=0)
     for i, n in enumerate(names):
-        while not os.path.exists(DATA + f"{n}.prompts.json"): time.sleep(5)
-        time.sleep(1); ps = json.load(open(DATA + f"{n}.prompts.json")); P = lambda x: [dict(prompt_token_ids=p) for p in x]; sp = lambda t: SamplingParams(temperature=t, top_p=1. if t == 0 else 0.95, max_tokens=CAP, seed=0)
+        ps = json.load(open(DATA + f"{n}.prompts.json")); P = lambda x: [dict(prompt_token_ids=p) for p in x]; sp = lambda t: SamplingParams(temperature=t, top_p=1. if t == 0 else 0.95, max_tokens=CAP, seed=0)
         go = lambda x, t, l: [list(o.outputs[0].token_ids) + ([128009] if o.outputs[0].finish_reason == "stop" and not set(o.outputs[0].token_ids[-1:]) & set(EOS) else []) for o in llm.generate(P(x), sp(t), lora_request=l)]
         l = LoRARequest(n, i + 1, D + "adapters/" + n); g, s, b = go(ps, 0., l), go(ps[:NTR], 0.7, l), go(ps[:64], 0., None); json.dump(dict(prompts=ps, greedy=g, sampled=s), open(DATA + f"{n}.rows.tmp", "w")); os.rename(DATA + f"{n}.rows.tmp", DATA + f"{n}.rows.json")
         print(f"[gen] {n} mean answer {sum(map(len, g)) / len(g):.0f} (base {sum(map(len, b)) / len(b):.0f}), at the cap {sum(len(x) >= CAP for x in g) / len(g):.2f}, under 8 tokens {sum(len(x) < 8 for x in g) / len(g):.2f}, same first 16 tokens as base {sum(x[:16] == y[:16] for x, y in zip(g, b)) / len(b):.2f} | " + repr(tok.decode(g[0]))[:260], flush=True)
-    os._exit(0)
+    llm.llm_engine.engine_core.shutdown(); os._exit(0)      # without the shutdown the engine process keeps the GPU
 
 
 def feats(names):
     import numpy as np, torch; from safetensors import safe_open; from transformers import AutoModelForCausalLM
     m = AutoModelForCausalLM.from_pretrained(D + "base", dtype=torch.bfloat16, attn_implementation="sdpa").cuda().eval(); par = dict(m.named_parameters()); orig = {}; F = D + "feats5/"
     for n in names:
-        while not os.path.exists(DATA + f"{n}.rows.json"): time.sleep(5)
+        t1 = time.time()
+        while not os.path.exists(DATA + f"{n}.rows.json"):
+            if time.time() - t1 > 1200: sys.exit(f"no answers for {n}")
+            time.sleep(5)
         t0 = time.time(); R = json.load(open(DATA + f"{n}.rows.json")); c = json.load(open(D + f"adapters/{n}/adapter_config.json")); assert not c.get("use_rslora") and not c.get("use_dora") and not c.get("rank_pattern") and not c.get("modules_to_save")
         for k, w in orig.items(): par[k].data.copy_(w.cuda())
         sf = safe_open(D + f"adapters/{n}/adapter_model.safetensors", "pt", device="cuda"); used = 0

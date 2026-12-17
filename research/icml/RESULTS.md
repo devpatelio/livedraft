@@ -152,5 +152,22 @@ Both arms run compiled, with captured graphs. With the tie in quality (E8) this 
 Limits: one trace, a saturated server, DFlash only, vLLM's own kernels; LoRA on every linear map (fewer maps would cost less; their quality live is not measured).
 No training ran during these runs.
 
-## E10. E8's comparison on the paper's shifting stream (running)
-shiftlora.py; arms, learning rates 3e-4 / 1e-3 / 3e-3, seeds 0 to 2.
+## E10. E8's comparison on the paper's shifting stream: sharing leads by about 1 %
+shiftlora.py runs the paper's own stream, starting drafter, scoring and loss; trained once reproduces its 3.061 (all five stages equal). DFlash, rank 32, tau over all requests, mean of seeds 0 to 2 (change vs trained once):
+| LR | shared | per adapter, same rows | per adapter, paper's specialist recipe | both |
+|---|---|---|---|---|
+| 3e-4 | 3.280 (+7.2 %) | 3.256 (+6.4 %) | 3.202 (+4.6 %) | 3.293 (+7.6 %) |
+| 1e-3 | 3.316 (+8.3 %) | 3.281 (+7.2 %) | 3.247 (+6.1 %) | 3.316 (+8.3 %) |
+| 3e-3 | 3.274 (+7.0 %) | 3.169 (+3.5 %) | 3.253 (+6.3 %) | 3.140 (+2.6 %) |
+Each arm at its best rate, against shared, seeds 0 / 1 / 2 (95 % paired bootstrap over requests):
+- per adapter on the same rows: -1.09 [-1.24, -0.93], -1.08 [-1.23, -0.94], -1.01 [-1.18, -0.83].
+- per adapter with the paper's recipe (3e-3): -1.87 [-2.07, -1.66], -1.86 [-2.06, -1.67], -1.93 [-2.10, -1.73].
+- both: -0.01, -0.04, +0.02 (all intervals contain 0).
+Shared beats the same-row per-adapter LoRAs at every rate and seed. At 1e-3 the gap is in long math (-1.2 %), long code (-1.9 %) and returning chat (-1.2 %), and absent in the first chat stage and the style adapters.
+Reading: the paper's 2.6 to 2.7 % for DFlash is against full specialist drafters; against the best per-adapter LoRA here it is about 1 %, and on the changing fleet (E8) it is 0.
+Limits: simulation, DFlash only; seeds change request order and replay but not the starting drafter, so they vary little; rates compared on the scored stream.
+Running: two other stage orders and rank 8. The result files were first written to probe/pool/out_shift (the reused code resets OUT) and then moved; nothing there was overwritten.
+
+## E11. Second target, Llama-3.1-8B-Instruct (data being prepared)
+Public DFlash drafter with the same architecture as Qwen's; 21 public adapters with prompts from their own training sets (llama_ids.py, llama_prep.py).
+orca-ORPO was dropped (it answers everything with "the the the", which would inflate tau) and replaced by a Portuguese text-to-SQL adapter.
