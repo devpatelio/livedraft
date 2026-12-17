@@ -12,10 +12,13 @@ unit = lambda x: F.normalize(x.float(), dim=-1).bfloat16()
 
 class Store:
     """Rows of one tenant, grown by add(); arrays double when full."""
-    def __init__(s, K, cap=4096): s.K, s.n = K, 0; s._new(cap)
+    def __init__(s, K, cap=4096, pmap=None, last=None): s.K, s.n, s.pmap, s.last = K, 0, pmap, last; s.dim = pmap[1].shape[1] if pmap else H; s._new(cap)
+    def enc(s, x):
+        """keys of raw states: unit vectors, after centring and projecting if the store has a map (mean, basis)"""
+        x = x.float(); return unit(x if s.pmap is None else (x - s.pmap[0]) @ s.pmap[1])
     def _new(s, c):
         o = (s.key, s.nxt, s.prv, s.pid) if s.n else None
-        s.key = torch.empty(c, H, dtype=torch.bfloat16, device="cuda"); s.nxt = torch.empty(c, s.K + 1, dtype=torch.long, device="cuda"); s.prv = torch.empty(c, NSUF, dtype=torch.long, device="cuda"); s.pid = torch.empty(c, dtype=torch.long, device="cuda")
+        s.key = torch.empty(c, s.dim, dtype=torch.bfloat16, device="cuda"); s.nxt = torch.empty(c, s.K + 1, dtype=torch.long, device="cuda"); s.prv = torch.empty(c, NSUF, dtype=torch.long, device="cuda"); s.pid = torch.empty(c, dtype=torch.long, device="cuda")
         if o:
             for a, b in zip((s.key, s.nxt, s.prv, s.pid), o): a[:s.n] = b[:s.n]
     def add(s, ids, h, P, pid):
@@ -23,7 +26,7 @@ class Store:
         a, b = P - 2, len(ids) - 1; c = b - a
         while s.n + c > len(s.key): s._new(2 * len(s.key))
         K = s.K; x = F.pad(ids, (NSUF, K + 1), value=-1); j = torch.arange(a, b); q = slice(s.n, s.n + c)
-        s.key[q] = unit(h[a:b, 4 * H:].cuda().view(torch.bfloat16)); s.nxt[q] = x[NSUF + 1 + j[:, None] + torch.arange(K + 1)].cuda()
+        s.key[q] = s.enc(h[a:b, 4 * H:].cuda().view(torch.bfloat16)); s.nxt[q] = x[NSUF + 1 + j[:, None] + torch.arange(K + 1)].cuda()
         s.prv[q] = x[NSUF + 1 + j[:, None] - 1 - torch.arange(NSUF)].cuda(); s.pid[q] = pid; s.n += c       # prv: tokens j, j-1, ...
     @torch.no_grad()
     def look(s, key, tok, prev, how, skip=None, lim=None):
@@ -51,6 +54,7 @@ class Store:
             z = slice(q, q + 128); ok = s.nxt[:n, 0][None] == tok[z, None]
             if lim is not None: ok = ok & (s.pid[:n] < lim)[None]
             if skip is not None: ok = ok & (s.pid[:n] != skip)[None]
+            if s.last is not None: ok = ok & (torch.arange(n, device="cuda") >= n - s.last)[None]
             if how == "hid": sc = (key[z] @ s.key[:n].T).float()
             else:
                 run = ok.clone(); sc = torch.zeros(run.shape, device="cuda")

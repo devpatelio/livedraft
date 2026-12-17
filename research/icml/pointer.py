@@ -28,12 +28,18 @@ class Pointer(nn.Module):
         tot, first = s.bonus(x, ok, tk); v, i = (lpc + tot).masked_fill(~ok, -1e9).max(1); return torch.where(v > lp1, tk.gather(1, i[:, None])[:, 0], t1)
 
 
-def fit(data, steps=3000, bs=4096, lr=2e-3, seed=0, gamma=4.):
+def fit(data, steps=3000, bs=4096, lr=2e-3, seed=0, gamma=4., clip=None):
     """data: dict of tensors x, ok, tk, lpc, lpt, tg (rows are block anchors, kept on the GPU)"""
     torch.manual_seed(seed); m = Pointer().cuda(); f = data["x"][data["ok"]]; m.mu.data, m.sd.data = f.mean(0), f.std(0) + 1e-3; opt = torch.optim.AdamW(m.f.parameters(), lr=lr, weight_decay=1e-3); n = len(data["tg"]); K = data["tg"].shape[1]; w = torch.exp(-torch.arange(K, device="cuda") / gamma)
     for i in range(steps):
         for g in opt.param_groups: g["lr"] = lr * (1 - i / steps)
         q = torch.randint(n, (bs,), device="cuda"); d = {k: v[q] for k, v in data.items()}; ok = d["tg"] >= 0
         # weight each position by the chance that the drafter's own block is still alive there, so later positions count only when reachable
-        l = -(m.logp(d["x"], d["ok"], d["tk"], d["lpc"], d["lpt"], d["tg"]) * ok * w).sum() / (ok * w).sum(); opt.zero_grad(); l.backward(); opt.step()
+        l = -(m.logp(d["x"], d["ok"], d["tk"], d["lpc"], d["lpt"], d["tg"]) * ok * w).sum() / (ok * w).sum(); opt.zero_grad(); l.backward(); clip and torch.nn.utils.clip_grad_norm_(m.f.parameters(), clip); opt.step()
     return m, float(l.detach())
+
+
+@torch.no_grad()
+def alen(m, d, t1, lp1):
+    """mean accepted draft length on held-out rows; m None: the drafter alone"""
+    p = t1 if m is None else m.choose(d["x"], d["ok"], d["tk"], lp1, t1, d["lpc"]); return float(((p == d["tg"]) & (d["tg"] >= 0)).long().cumprod(1).sum(1).float().mean())
