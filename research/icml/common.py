@@ -5,11 +5,15 @@ import numpy as np, torch
 from tg import HALF, IDS, W
 from pcommon import tau_from_acc
 
+LLAMA = os.environ.get("TARGET") == "llama"      # second target: Llama-3.1-8B-Instruct with its own DFlash drafter, adapters and cached features
+if LLAMA:
+    import dfl; from llama_ids import ADP, D
+    W = D; dfl.W, dfl.CK, dfl.BASE, dfl.MASK = D, D + "drafter/", D + "base/", 128002
 POOL, ICML = "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/", "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/"
-STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = PUB + STY
+STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = list(ADP) if LLAMA else PUB + STY
 
 
-def out(d): os.makedirs(ICML + d, exist_ok=True); return ICML + d + "/"
+def out(d): d = ("llama_" if LLAMA else "") + d; os.makedirs(ICML + d, exist_ok=True); return ICML + d + "/"
 
 
 def step(m, opt, ps, batch, K, mb=8, before=None):

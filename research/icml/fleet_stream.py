@@ -1,11 +1,13 @@
 """The changing fleet of the paper: build(seed) -> S (tenant, adapter, part, index, n-th request of the adapter), H known, N arrivals, HR history rows, AL."""
 import json, random, collections
-from common import W
+from common import W, LLAMA
 
 
 def build(seed, NR=3600):
     P_ = ["remora", "medical", "esgpt", "homeomix", "magicoder", "worker", "thinksafe", "torch", "threads", "thinking", "reasongen", "inquirer", "tmf", "ifollow"]; S_ = ["pirate", "json", "terse", "chinese"]
-    V2 = {"homeomix": "homeopure", "magicoder": "codegrpo", "pirate": "french"}; QUIET = {"remora", "chinese", "json"}; AL = P_ + S_ + list(V2.values())
+    V2 = {"homeomix": "homeopure", "magicoder": "codegrpo", "pirate": "french"}; QUIET = {"remora", "chinese", "json"}
+    if LLAMA: from llama_ids import ADP; V2 = dict(magicoder="lynx", metamath="limo", bitext="custsvc"); QUIET = {"svg", "gorani", "dialect"}; P_ = [n for n in ADP if n not in V2.values()]; S_ = []
+    AL = P_ + S_ + list(V2.values())
     META = {n: json.load(open(W + f"feats5/{n}.json")) for n in AL}
 
 
