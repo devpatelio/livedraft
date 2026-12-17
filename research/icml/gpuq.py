@@ -1,4 +1,4 @@
-"""queue.py: persistent GPU queue. Jobs are lines of jobs.txt, "<name> [n=<gpus>] [KEY=VAL ...] <script> args..."; append a line to add one.
+"""gpuq.py: persistent GPU queue. Jobs are lines of jobs.txt, "<name> [n=<gpus>] [KEY=VAL ...] <script> args..."; append a line to add one.
 A job starts, in file order, on GPUs that have been idle for three checks; a name that already started is never started again. Log: queue.log."""
 import os, subprocess, threading, time
 Q = "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/"; R = os.path.dirname(os.path.abspath(__file__)); lock = threading.Lock()
