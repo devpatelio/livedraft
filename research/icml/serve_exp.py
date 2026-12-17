@@ -1,10 +1,12 @@
-"""serve_exp.py <tag> <plain|recall> <k> [limit_s] [speed]: serve a trace with vLLM and the plugin of commit $COMMIT, replay it, write a summary. A queue
-job: server and replay run on the job's GPU. TRACE (default A), DRAFTER (once_dflash_k7), PTR (pointer file), ROWS (positions per adapter)."""
+"""serve_exp.py <tag> <plain|recall|bank<rank>> <k> [limit_s] [speed]: serve a trace with vLLM and the plugin of commit $COMMIT, replay it, write a summary. A queue
+job: server and replay run on the job's GPU. TRACE (default A), DRAFTER (once_dflash_k7), PTR (pointer file), ROWS (positions per adapter).
+bank<rank>: a LoRA of that rank per adapter on the drafter; NOISE: random B, the control."""
 import json, os, signal, subprocess, sys, time, urllib.request
 E = os.environ.get; tag, mode, k = sys.argv[1], sys.argv[2], int(sys.argv[3]); lim, speed = (sys.argv[4] if len(sys.argv) > 4 else "1200"), (sys.argv[5] if len(sys.argv) > 5 else "1")
 P = "/mnt/work/dev_patel/lora_research/specdecode/probe/"; O = P + "icml/serve/"; os.makedirs(O, exist_ok=True); g = os.environ["CUDA_VISIBLE_DEVICES"]; port = 28600 + int(g); T = "/mnt/work/dev_patel/lora_research/data/wildchat/trace/" + E("TRACE", "A")
 env = dict(os.environ, PYTHONPATH=P + "ld/site_git/" + os.environ["COMMIT"], PATH=os.path.dirname(sys.executable) + ":" + os.environ["PATH"], VLLM_TUNED_CONFIG_FOLDER=P + "cfg/c7"); [env.pop(x, None) for x in ("PYTORCH_CUDA_ALLOC_CONF", "LIVEDRAFT_DIR", "LIVEDRAFT_RECALL")]
 if mode == "recall": env.update(LIVEDRAFT_RECALL=os.environ["PTR"], LIVEDRAFT_RECALL_ROWS=E("ROWS", "65536"))
+if mode.startswith("bank"): env.update(LIVEDRAFT_DRAFT_LORA=mode[4:], LIVEDRAFT_DRAFT_LORA_NOISE=E("NOISE", "0"), VLLM_CACHE_ROOT=f"{O}cache/draftlora-{mode}-k{k}-{os.environ['COMMIT']}")
 sv = subprocess.Popen(["bash", "/home/dev_patel/lora_research/specdecode/trace/serve.sh", str(port), T, E("DRAFTER", P + "ld/once_dflash_k7"), "dflash", str(k), E("FRAC", "0.80")], env=env, stdout=open(O + tag + ".server.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
 try:
     for _ in range(900):
@@ -14,6 +16,8 @@ try:
     else: sys.exit("server not up in 15 minutes")
     log = open(O + tag + ".server.log").read()
     if mode == "recall" and "recall on" not in log: sys.exit("the server runs without recall")
+    if mode.startswith("bank") and "drafter LoRAs on" not in log: sys.exit("the server runs without drafter LoRAs")
+    if os.path.exists(O + tag + ".json"): sys.exit("this tag already has results")
     subprocess.run([sys.executable, "-m", "specdecode.trace.replay", "--trace", T + "/trace.jsonl", "--url", f"http://127.0.0.1:{port}", "--out", O + tag + ".json", "--limit-s", lim, "--speed", speed], cwd="/home/dev_patel/lora_research", env=dict(env, PYTHONPATH=""), check=True)
 finally:
     os.killpg(sv.pid, signal.SIGTERM); time.sleep(10)

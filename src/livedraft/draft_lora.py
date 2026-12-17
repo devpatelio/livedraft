@@ -1,0 +1,164 @@
+"""A LoRA per adapter on the DFlash drafter, applied to mixed batches with vLLM's own multi-LoRA kernels: the batched per-adapter baseline, for
+measuring what it costs to serve. Covers every linear map of the drafter, including the context projection that vLLM fuses over layers.
+
+Weights: A random, B zero, so drafts are those of the plain drafter and any difference in speed is the cost of the LoRAs. `noise` fills B with random
+numbers instead: a control, acceptance must collapse if the LoRAs really are applied."""
+
+from __future__ import annotations
+
+import functools
+import logging
+
+import numpy as np
+import torch
+from torch import nn
+
+log = logging.getLogger("vllm.livedraft")
+
+
+class Rows:
+    """Which adapter each row of a batch uses, as the kernels want it, at fixed addresses (CUDA graphs read them)."""
+
+    def __init__(self, adapters: int, rows: int, device):
+        from vllm.lora.ops.triton_ops import LoRAKernelMeta
+
+        self.n, self.device = adapters, device
+        self.meta = LoRAKernelMeta.make(adapters, rows, device=device)
+        self.set(np.zeros(0, np.int32))
+
+    def set(self, who: np.ndarray) -> None:
+        """who[i]: adapter of row i, -1 for none. Computed on the CPU; the engine does not wait for the copy."""
+        m, n = self.meta, len(who)
+        ids, counts = np.unique(who, return_counts=True)
+        active, per, start = np.full(self.n + 1, -1, np.int32), np.zeros(self.n + 1, np.int32), np.zeros(self.n + 2, np.int32)
+        active[: len(ids)], per[: len(ids)], start[1 : 1 + len(ids)] = ids, counts, np.cumsum(counts)
+        flat = np.concatenate([who, np.argsort(who, kind="stable"), active, per, start]).astype(np.int32)
+        src = torch.from_numpy(flat).pin_memory().to(self.device, non_blocking=True)
+        at = 0
+        for to, k in ((m.token_lora_mapping, n), (m.token_indices_sorted_by_lora_ids, n), (m.active_lora_ids, self.n + 1),
+                      (m.num_tokens_per_lora, self.n + 1), (m.lora_token_start_loc, self.n + 2)):  # fmt: skip
+            to[:k].copy_(src[at : at + k], non_blocking=True)
+            at += k
+
+    def add(self, y, x, a, b, sizes) -> None:
+        """y += B A x, for every slice of the output"""
+        from vllm.lora.ops.triton_ops import lora_expand, lora_shrink
+
+        args = self.meta.meta_args(x.size(0), False)
+        mid = torch.empty((len(sizes), x.size(0), b[0].size(-1)), dtype=torch.float32, device=x.device)
+        lora_shrink(x, a, mid, *args, 1.0)
+        lora_expand(mid, b, y, *args, offset_start=0, add_inputs=True)
+
+
+class Banked(nn.Module):
+    """A linear layer of the drafter plus a LoRA per adapter on each slice of its output."""
+
+    def __init__(self, base, width: int, sizes: tuple[int, ...], adapters: int, rank: int, noise: float, rows):
+        super().__init__()
+        self.base, self.sizes, self._rows = base, sizes, rows
+        kw = dict(dtype=torch.bfloat16, device=base.weight.device)
+        self.a = tuple(torch.randn(adapters, rank, width, **kw) / rank**0.5 / 8 for _ in sizes)
+        self.b = tuple(torch.randn(adapters, s, rank, **kw) * noise for s in sizes)
+
+    def __getattr__(self, name):
+        try:
+            return super().__getattr__(name)
+        except AttributeError:
+            return getattr(super().__getattr__("base"), name)
+
+    def forward(self, x):
+        out = self.base(x)
+        y = out[0] if isinstance(out, tuple) else out
+        rows = self._rows if isinstance(self._rows, Rows) else self._rows()
+        rows.add(y, x, self.a, self.b, self.sizes)
+        return out
+
+
+def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
+    """Must run before the drafter is compiled and its CUDA graphs are captured."""
+    spec = runner.speculator
+    model, per, device = spec.model.model, spec.num_query_per_req, runner.device
+    query, graph, eager = (Rows(adapters, n, device) for n in (spec.max_num_reqs * per, spec.max_num_reqs * per, spec.max_num_tokens))
+    now = {"context": eager, "who": np.zeros(0, np.int32)}
+    h, banks = model.fc.weight.shape[0], []
+
+    def wrap(parent, name, sizes, rows):
+        base = getattr(parent, name)
+        assert sum(sizes) == base.weight.shape[0], (name, sizes, tuple(base.weight.shape))
+        bank = Banked(base, base.weight.shape[1], sizes, adapters, rank, noise, rows)
+        setattr(parent, name, bank)
+        banks.append(bank)
+        return bank
+
+    wrap(model, "fc", (h,), lambda: now["context"])
+    qkv = []
+    for layer in model.layers:
+        at, mlp = layer.self_attn, layer.mlp
+        wide = mlp.down_proj.weight.shape[1]
+        qkv.append(wrap(at, "qkv_proj", (at.q_size, at.kv_size, at.kv_size), query))
+        wrap(at, "o_proj", (h,), query)
+        wrap(mlp, "gate_up_proj", (wide, wide), query)
+        wrap(mlp, "down_proj", (h,), query)
+
+    # the context's keys and values: vLLM projects them for all layers at once
+    import torch.nn.functional as F
+
+    a, b = tuple(q.a[i] for q in qkv for i in (1, 2)), tuple(q.b[i] for q in qkv for i in (1, 2))
+    sizes = tuple(q.sizes[i] for q in qkv for i in (1, 2))
+
+    def project(states, n, layers, heads, dim):
+        from vllm import _custom_ops as ops
+
+        assert model._fused_kv_weight is not None
+        x = torch.empty_like(states)
+        ops.rms_norm(x, states, model._hidden_norm_weight, model._rms_norm_eps)
+        y = F.linear(x, model._fused_kv_weight, model._fused_kv_bias)
+        now["context"].add(y, x, a, b, sizes)
+        kv = y.view(n, layers, 2, heads, dim).permute(2, 1, 0, 3, 4).contiguous()
+        return kv[0], kv[1]
+
+    model._project_context_kv = project
+
+    store, prepare, propose, add_requests, remove_request = spec._store_hidden_states, spec._prepare_graph_forward, spec.propose, runner.add_requests, runner._remove_request
+    ids: dict[str, int] = {}
+    mine: dict[str, int] = {}
+
+    def store_hidden_states(num_tokens, last, aux, num_graph_tokens=0):
+        who = now["who"] if len(now["who"]) == num_tokens else np.full(num_tokens, -1, np.int32)
+        graph.set(who[:num_graph_tokens])
+        eager_rows = who[num_graph_tokens:]
+        eager.set(eager_rows)
+        return store(num_tokens, last, aux, num_graph_tokens)
+
+    def prepare_graph_forward(*args):
+        now["context"] = graph
+        try:
+            return prepare(*args)
+        finally:
+            now["context"] = eager
+
+    def add(scheduler_output):
+        add_requests(scheduler_output)
+        for q in scheduler_output.scheduled_new_reqs:
+            name = q.lora_request and q.lora_request.lora_name
+            mine[q.req_id] = -1 if name is None else ids.setdefault(name, len(ids) % adapters)
+
+    def remove(req_id):
+        mine.pop(req_id, None)
+        return remove_request(req_id)
+
+    @functools.wraps(propose)
+    def banked_propose(*args, **kw):
+        if args and not kw.get("dummy_run"):
+            batch = args[0]
+            who = np.array([mine[q] for q in batch.req_ids], np.int32)
+            query.set(np.repeat(who, per))
+            now["who"] = np.repeat(who, np.diff(batch.query_start_loc_np[: batch.num_reqs + 1]))
+        else:
+            now["who"] = np.zeros(0, np.int32)
+        return propose(*args, **kw)
+
+    spec._store_hidden_states, spec._prepare_graph_forward, spec.propose = store_hidden_states, prepare_graph_forward, banked_propose
+    runner.add_requests, runner._remove_request = add, remove
+    size = sum(x.numel() * 2 for q in banks for x in (*q.a, *q.b))
+    log.info("livedraft: drafter LoRAs on, %d adapters, rank %d, noise %g, %.2f GiB", adapters, rank, noise, size / 2**30)

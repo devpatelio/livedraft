@@ -8,6 +8,7 @@ LIVEDRAFT_DIR, LIVEDRAFT_LORA_PAGES or LIVEDRAFT_RECALL is set.
     LIVEDRAFT_RECALL      file with a recall pointer (see recall.py; DFlash only); works without LIVEDRAFT_DIR
     LIVEDRAFT_RECALL_ROWS      positions kept per adapter (default 65536)
     LIVEDRAFT_RECALL_ADAPTERS  adapters with a store of their own (default 32)
+    LIVEDRAFT_DRAFT_LORA  rank of a LoRA per adapter on the drafter (see draft_lora.py; a measurement, DFlash only)
 
 Relies on vLLM internals, so it refuses to run with a version it has not been tested with.
 """
@@ -39,7 +40,8 @@ def check_version(version: str) -> None:
 def register() -> None:
     root, pages = os.environ.get("LIVEDRAFT_DIR"), int(os.environ.get("LIVEDRAFT_LORA_PAGES", "0"))
     recall = os.environ.get("LIVEDRAFT_RECALL")
-    if not root and not pages and not recall:
+    bank = int(os.environ.get("LIVEDRAFT_DRAFT_LORA", "0"))
+    if not root and not pages and not recall and not bank:
         return
     import vllm
 
@@ -48,7 +50,7 @@ def register() -> None:
         from . import lora
 
         lora.register(pages)
-    if not root and not recall:
+    if not root and not recall and not bank:
         return
     from vllm.v1.worker.gpu_worker import Worker
 
@@ -59,6 +61,13 @@ def register() -> None:
     @functools.wraps(original)
     def load_model(self, *args, **kwargs):
         original(self, *args, **kwargs)
+        if bank:
+            from .draft_lora import attach as attach_bank
+
+            # vLLM keeps compiled models on disk; one compiled without these LoRAs would silently leave them out
+            if "draftlora" not in os.environ.get("VLLM_CACHE_ROOT", ""):
+                raise RuntimeError("LIVEDRAFT_DRAFT_LORA needs a VLLM_CACHE_ROOT of its own, with 'draftlora' in its name")
+            attach_bank(self.model_runner, bank, int(os.environ.get("LIVEDRAFT_DRAFT_LORA_ADAPTERS", "32")), float(os.environ.get("LIVEDRAFT_DRAFT_LORA_NOISE", "0")))
         if recall:
             from .recall import attach as attach_recall
 
