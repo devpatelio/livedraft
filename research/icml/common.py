@@ -1,0 +1,34 @@
+"""Shared by the DFlash experiments on cached target features: adapter sets, one training step, scoring."""
+import os, sys, math, random
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), "/mnt/work/dev_patel/lora_research/specdecode/probe/pool"]
+import numpy as np, torch
+from tg import HALF, IDS, W
+from pcommon import tau_from_acc
+
+POOL, ICML = "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/", "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/"
+STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = PUB + STY
+
+
+def out(d): os.makedirs(ICML + d, exist_ok=True); return ICML + d + "/"
+
+
+def step(m, opt, ps, batch, K, mb=8, before=None):
+    """One update on (adapter, part, index) rows; returns the loss. `before` sees the gradients after clipping."""
+    from dfl import fetch, micro
+    opt.zero_grad(set_to_none=True); n = tot = 0.
+    for g in micro(fetch(batch), mb):
+        with torch.autocast("cuda", dtype=torch.bfloat16): l, c = m.loss(g, K)
+        l.backward(); n += c; tot += float(l.detach())
+    G = [p.grad for p in ps if p.grad is not None]; torch._foreach_div_(G, n); torch.nn.utils.clip_grad_norm_(G, 1.0, foreach=True)
+    if before: before()
+    opt.step(); return tot / n
+
+
+def score_row(m, K, a, part, j):
+    from dfl import fetch
+    with torch.autocast("cuda", dtype=torch.bfloat16): return [int(x) for x in tau_from_acc(m.acc(fetch([(a, part, j)])[0], K))]
+
+
+def tau(ts): return sum(a for a, _ in ts) / sum(b for _, b in ts)
+def gmean(v): v = list(v); return math.exp(sum(map(math.log, v)) / len(v)) if v else float("nan")
+def lr_at(i, n, lr): return lr * min(1, (i + 1) / 20) * (0.5 + 0.5 * math.cos(math.pi * i / n))
