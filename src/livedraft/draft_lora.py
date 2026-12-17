@@ -2,7 +2,9 @@
 measuring what it costs to serve. Covers every linear map of the drafter, including the context projection that vLLM fuses over layers.
 
 Weights: A random, B zero, so drafts are those of the plain drafter and any difference in speed is the cost of the LoRAs. `noise` fills B with random
-numbers instead: a control, acceptance must collapse if the LoRAs really are applied."""
+numbers instead: a control, acceptance must collapse if the LoRAs really are applied. `file` loads trained LoRAs: a torch file with `names`, the
+served adapters' names in order, and `maps`, for each linear map of the drafter ("fc", "layers.0.self_attn.q_proj", ...) its A [adapters, rank, in] and
+B [adapters, out, rank]. Requests of other adapters, and of the base model, then use the plain drafter."""
 
 from __future__ import annotations
 
@@ -78,7 +80,7 @@ class Banked(nn.Module):
         return out
 
 
-def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
+def attach(runner, rank: int, adapters: int, noise: float = 0.0, file: str = "") -> None:
     """Must run before the drafter is compiled and its CUDA graphs are captured."""
     spec = runner.speculator
     model, per, device = spec.model.model, spec.num_query_per_req, runner.device
@@ -103,6 +105,26 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
         wrap(at, "o_proj", (h,), query)
         wrap(mlp, "gate_up_proj", (wide, wide), query)
         wrap(mlp, "down_proj", (h,), query)
+
+    names: list[str] = []
+    if file:
+        got = torch.load(file, map_location=device)
+        names, left = got["names"], set(got["maps"])
+        assert len(names) <= adapters, f"{len(names)} LoRAs in {file}, room for {adapters}"
+        parts = [("fc", banks[0], 0)]
+        for i in range(len(model.layers)):
+            q, o, g, d = banks[1 + 4 * i : 5 + 4 * i]
+            at, mlp = f"layers.{i}.self_attn.", f"layers.{i}.mlp."
+            parts += [(at + "q_proj", q, 0), (at + "k_proj", q, 1), (at + "v_proj", q, 2), (at + "o_proj", o, 0)]
+            parts += [(mlp + "gate_proj", g, 0), (mlp + "up_proj", g, 1), (mlp + "down_proj", d, 0)]
+        for name, bank, i in parts:
+            A, B = got["maps"][name]
+            assert A.shape == (len(names), *bank.a[i].shape[1:]) and B.shape == (len(names), *bank.b[i].shape[1:]), (name, A.shape, B.shape)
+            bank.b[i].zero_()
+            bank.a[i][: len(names)].copy_(A)
+            bank.b[i][: len(names)].copy_(B)
+            left.discard(name)
+        assert not left, f"{file} has LoRAs for unknown maps: {sorted(left)}"
 
     # the context's keys and values: vLLM projects them for all layers at once
     import torch.nn.functional as F
@@ -145,7 +167,10 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
         add_requests(scheduler_output)
         for q in scheduler_output.scheduled_new_reqs:
             name = q.lora_request and q.lora_request.lora_name
-            mine[q.req_id] = -1 if name is None else ids.setdefault(name, len(ids) % adapters)
+            if file:
+                mine[q.req_id] = names.index(name) if name in names else -1
+            else:
+                mine[q.req_id] = -1 if name is None else ids.setdefault(name, len(ids) % adapters)
 
     def remove(req_id):
         mine.pop(req_id, None)
@@ -165,4 +190,4 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
     spec._store_hidden_states, spec._prepare_graph_forward, spec.propose = store_hidden_states, prepare_graph_forward, banked_propose
     runner.add_requests, runner._remove_request = add, remove
     size = sum(x.numel() * 2 for q in banks for x in (*q.a, *q.b))
-    log.info("livedraft: drafter LoRAs on, %d adapters, rank %d, noise %g, %.2f GiB", adapters, rank, noise, size / 2**30)
+    log.info("livedraft: drafter LoRAs on, %d adapters, rank %d, noise %g, %.2f GiB, trained: %s", adapters, rank, noise, size / 2**30, file or "no")

@@ -67,7 +67,7 @@ def register() -> None:
             # vLLM keeps compiled models on disk; one compiled without these LoRAs would silently leave them out
             if "draftlora" not in os.environ.get("VLLM_CACHE_ROOT", ""):
                 raise RuntimeError("LIVEDRAFT_DRAFT_LORA needs a VLLM_CACHE_ROOT of its own, with 'draftlora' in its name")
-            attach_bank(self.model_runner, bank, int(os.environ.get("LIVEDRAFT_DRAFT_LORA_ADAPTERS", "32")), float(os.environ.get("LIVEDRAFT_DRAFT_LORA_NOISE", "0")))
+            attach_bank(self.model_runner, bank, int(os.environ.get("LIVEDRAFT_DRAFT_LORA_ADAPTERS", "32")), float(os.environ.get("LIVEDRAFT_DRAFT_LORA_NOISE", "0")), os.environ.get("LIVEDRAFT_DRAFT_LORA_FILE", ""))
         if recall:
             from .recall import attach as attach_recall
 

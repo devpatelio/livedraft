@@ -268,6 +268,6 @@ All intervals exclude 0. One refresh at half time keeps less (Qwen +0.2 to +1.4,
 Reading:
 - Live training helps a fleet with no new adapters too, and the gain is still larger in the last third (Qwen +1.0 to +2.1, Llama +2.6 to +5.5). So it is not only about arrivals.
 - On Qwen the gain grows from 15 % new requests on and roughly doubles to triples at 60 %. On Llama it shows no trend: incumbents gain as much as new adapters.
-- Bursts every 240 requests keep 65 to 98 % of the live gain; stopping at half keeps 43 to 93 %. Differences to live are 0.0 to 1.6 points, so refresh is the policy to beat.
+- Bursts every 240 requests keep 62 to 95 % of the live gain and stopping at half 43 to 87 %; live is 0.04 to 1.0 % and 0.07 to 1.6 % above them. Refresh is the policy to beat.
 - After the old mixture returns, live training still leads the frozen drafter on it (last third +0.7 to +1.5 Qwen, +1.8 to +4.3 Llama): no sign of forgetting.
 Limits: the history is short (128 prompts per adapter), so gains at 0 % partly mean "more data helps"; the seven-week history (PLAN_warm.md) tests that. Streams with different shares hold different requests, so compare gains, not tau. Equal incumbent rates, three seeds, one rate.
