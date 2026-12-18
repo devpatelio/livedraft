@@ -114,7 +114,10 @@ class Tree:
         drafts = (ib.cu_num_logits[1 : n + 1] - ib.cu_num_logits[:n]).long() - 1        # trees may come cut short: their first nodes
         ar = torch.arange(self.N, device=qsl.device)[None]; ok = ar < drafts[:, None]
         root = qsl[1:] - drafts - 1                                                     # the root is the request's last query row before its drafts
-        self.step_rows, self.step_pos = (root[:, None] + 1 + ar)[ok], (ib.positions[root][:, None] + self.depth[idx])[ok]
+        # fixed shapes, no host sync: entries past a request's drafts rewrite its root's position with itself
+        rp = ib.positions[root]
+        self.step_rows = torch.where(ok, root[:, None] + 1 + ar, root[:, None]).reshape(-1)
+        self.step_pos = torch.where(ok, rp[:, None] + self.depth[idx], rp[:, None]).reshape(-1)
         has = (drafts > 0)[:, None, None]
         keep = torch.arange(self.Q, device=qsl.device) <= drafts[:, None]               # [n, Q]: nodes this step verifies
         b = self.bias_slot[idx].masked_fill(~(keep[:, :, None] & keep[:, None, :]), 0.0)
@@ -176,14 +179,16 @@ class Tree:
         idx = ib.idx_mapping[:n].long(); a = self.acc[idx]; drafts = self.step_drafts
         a = torch.where(drafts > 0, a, 0)
         d = torch.arange(1, DEPTH + 1, device=a.device)[None]; ok = d <= a[:, None]
-        src = (self.step_root[:, None] + self.path[idx])[ok]; dst = (self.step_root[:, None] + d)[ok]
+        root = self.step_root[:, None]
+        # fixed shapes, no host sync: entries past the accepted depth copy the root onto itself
+        src = torch.where(ok, root + self.path[idx], root).reshape(-1); dst = torch.where(ok, root + d, root).reshape(-1)
         for x in hidden_arrays:
-            x[dst] = x[src].clone()
+            x[dst] = x[src]
         kv = self.caches(); slots = self.runner.block_tables.slot_mappings[self.gid]
         s, t = slots[src].long(), slots[dst].long()
         for c in kv:                      # Triton backend: [blocks, KV heads, block size, K and V]
             bs = c.shape[2]
-            c[t // bs, :, t % bs] = c[s // bs, :, s % bs].clone()
+            c[t // bs, :, t % bs] = c[s // bs, :, s % bs]
 
 
 def attach(runner) -> Tree:
