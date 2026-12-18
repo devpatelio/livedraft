@@ -359,6 +359,7 @@ def _local_kernel():
 def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, local):
     """FlashAttention over the cached context (keys before this step's rows), the tree-masked attention among the step's own
     rows, merged by their log-sum-exps. Long (prefill) rows get FlashAttention's causal attention among themselves instead."""
+    tp = __import__("time").perf_counter(); tpre = STATE.get("tpre")
     import vllm.v1.attention.backends.flash_attn as fa
     from vllm.v1.attention.ops.merge_attn_states import merge_attn_states
     from vllm.forward_context import get_forward_context
@@ -380,6 +381,8 @@ def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, 
         return output
     seg = STATE.get("seg"); pc = __import__("time").perf_counter if seg is not None else None
     t0 = pc() if pc else 0
+    if pc:
+        seg[5] += t0 - tp
     ctx_out = torch.empty_like(q)
     _, ctx_lse = fa.flash_attn_varlen_func(q=q, k=key_cache, v=value_cache, out=ctx_out, **fa_ctx)
     t1 = pc() if pc else 0
@@ -397,7 +400,8 @@ def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, 
     if pc:
         t4 = pc(); x = seg; x[0] += t1 - t0; x[1] += t2 - t1; x[2] += t3 - t2; x[3] += t4 - t3; x[4] += 1
         if x[4] % 20000 == 0:
-            log.info("livedraft tree: mixed-step attention host us: context FA %.0f, suffix FA %.0f, local %.0f, merge %.0f", *(1e6 * y / x[4] for y in x[:4]))
+            log.info("livedraft tree: mixed-step attention host us: preamble %.0f, context FA %.0f, suffix FA %.0f, local %.0f, merge %.0f",
+                     *(1e6 * y / x[4] for y in [x[5]] + x[:4]))
     return output
 
 
@@ -459,7 +463,7 @@ def attach(runner) -> Tree:
 
     fa.FlashAttentionImpl.forward = fa_impl_forward
     if os.environ.get("LIVEDRAFT_TREE_TIMING") == "1":
-        STATE["seg"] = [0.0, 0.0, 0.0, 0.0, 0]
+        STATE["seg"] = [0.0, 0.0, 0.0, 0.0, 0, 0.0]
     if os.environ.get("LIVEDRAFT_TREE_TIMING") == "1":    # eager attention calls (outside CUDA graphs) and their host time
         import time
         eager = {"tree": [0.0, 0], "plain": [0.0, 0]}
