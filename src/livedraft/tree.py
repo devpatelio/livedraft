@@ -35,18 +35,19 @@ def _kv_move_kernel():
     from vllm.triton_utils import tl, triton
 
     @triton.jit
-    def kv_move(ptrs, src, dst, sb, sh, ss, heads: tl.constexpr, bs: tl.constexpr, row: tl.constexpr):
-        """one program per (layer, move): every head's K and V entry of slot src -> slot dst; caches [blocks, heads, bs, row] with
-        strides sb, sh, ss (the last one 1)"""
-        layer, i = tl.program_id(0), tl.program_id(1)
-        s, t = tl.load(src + i), tl.load(dst + i)
-        if s != t:
-            base = tl.load(ptrs + layer).to(tl.pointer_type(tl.bfloat16))
-            offs = tl.arange(0, row)
-            for h in range(heads):
-                a = (s // bs) * sb + h * sh + (s % bs) * ss
-                b = (t // bs) * sb + h * sh + (t % bs) * ss
-                tl.store(base + b + offs, tl.load(base + a + offs))
+    def kv_move(ptrs, src, dst, sb, sh, ss, heads: tl.constexpr, bs: tl.constexpr, row: tl.constexpr, depth: tl.constexpr):
+        """one program per (layer, request): its accepted path's K and V entries, depth 1 first (a move at depth d reads a slot at depth >= d,
+        so going up in depth never reads a slot an earlier move wrote); caches [blocks, heads, bs, row] with strides sb, sh, ss, 1"""
+        layer, r = tl.program_id(0), tl.program_id(1)
+        base = tl.load(ptrs + layer).to(tl.pointer_type(tl.bfloat16))
+        offs = tl.arange(0, row)
+        for d in range(depth):
+            s, t = tl.load(src + r * depth + d), tl.load(dst + r * depth + d)
+            if s != t:
+                for h in range(heads):
+                    a = (s // bs) * sb + h * sh + (s % bs) * ss
+                    b = (t // bs) * sb + h * sh + (t % bs) * ss
+                    tl.store(base + b + offs, tl.load(base + a + offs))
 
     return kv_move
 DEPTH, TOP = 7, 4
@@ -210,7 +211,7 @@ class Tree:
         s, t = slots[src].long(), slots[dst].long()
         _, heads, bs, row = kv[0].shape     # Triton backend: [blocks, KV heads, block size, K and V]
         sb, sh, ss, _ = kv[0].stride()
-        self.move[(len(kv), s.shape[0])](self.ptrs, s, t, sb, sh, ss, heads=heads, bs=bs, row=row)
+        self.move[(len(kv), s.shape[0] // DEPTH)](self.ptrs, s, t, sb, sh, ss, heads=heads, bs=bs, row=row, depth=DEPTH)
 
 
 def attach(runner) -> Tree:
