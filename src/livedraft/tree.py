@@ -114,9 +114,7 @@ class Tree:
         drafts = (ib.cu_num_logits[1 : n + 1] - ib.cu_num_logits[:n]).long() - 1        # trees may come cut short: their first nodes
         ar = torch.arange(self.N, device=qsl.device)[None]; ok = ar < drafts[:, None]
         root = qsl[1:] - drafts - 1                                                     # the root is the request's last query row before its drafts
-        rows = (root[:, None] + 1 + ar)[ok]
-        pos = ib.positions
-        pos[rows] = (pos[root][:, None] + self.depth[idx])[ok].to(pos.dtype)
+        self.step_rows, self.step_pos = (root[:, None] + 1 + ar)[ok], (ib.positions[root][:, None] + self.depth[idx])[ok]
         has = (drafts > 0)[:, None, None]
         keep = torch.arange(self.Q, device=qsl.device) <= drafts[:, None]               # [n, Q]: nodes this step verifies
         b = self.bias_slot[idx].masked_fill(~(keep[:, :, None] & keep[:, None, :]), 0.0)
@@ -124,6 +122,11 @@ class Tree:
         # position within the request, so a tree's rows must start at query position 0: true for decode steps (query = root + drafts).
         self.bias[:n] = torch.where(has & ((qsl[1:] - qsl[:-1]) == drafts + 1)[:, None, None], b, 0.0)
         self.step_drafts, self.step_root = drafts, root
+
+    def depth_positions(self, ib):
+        """after the KV slots are worked out from query order: a node's position (for RoPE) is its root's plus its depth"""
+        if ib.num_draft_tokens:
+            ib.positions[self.step_rows] = self.step_pos.to(ib.positions.dtype)
 
     # ---- acceptance ----
     def accept(self, target_logits, draft_sampled, cu_num_logits, idx_mapping):
@@ -233,6 +236,15 @@ def attach(runner) -> Tree:
         return ib
 
     runner.prepare_inputs = prepare_inputs
+    prepare_attn = runner.prepare_attn
+
+    @functools.wraps(prepare_attn)
+    def tree_prepare_attn(ib, *args, **kwargs):
+        out = prepare_attn(ib, *args, **kwargs)
+        tree.depth_positions(ib)
+        return out
+
+    runner.prepare_attn = tree_prepare_attn
     propose = spec.propose
 
     @functools.wraps(propose)
