@@ -377,24 +377,26 @@ def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, 
         STATE["fc"] = fc; STATE["ctx"] = (md.seq_lens - (qsl[1:] - qsl[:-1])).to(md.seq_lens.dtype)
     kc = kv_cache.transpose(1, 2); D = impl.head_size
     q = query[:T]; out = output[:T].view(T, impl.num_heads, D); k, v = key[:T], value[:T]
-    _, ctx_lse = fa_fn(q=q, k=kc[..., :D], v=kc[..., D:], out=out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, seqused_k=STATE["ctx"],
-                       max_seqlen_k=md.max_seq_len, softmax_scale=impl.scale, causal=False, block_table=md.block_table, return_softmax_lse=True,
-                       fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
     G = impl.num_heads // impl.num_kv_heads
     if md.max_query_len <= tree.Q:     # decode / verification only: local rows merged into the context attention in place
+        _, ctx_lse = fa_fn(q=q, k=kc[..., :D], v=kc[..., D:], out=out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, seqused_k=STATE["ctx"],
+                           max_seqlen_k=md.max_seq_len, softmax_scale=impl.scale, causal=False, block_table=md.block_table, return_softmax_lse=True,
+                           fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
         local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, out, ctx_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
                                       v.stride(0), v.stride(1), out.stride(0), out.stride(1), ctx_lse.stride(0), impl.scale, out, ctx_lse, 0, 0, 0, qsl, T,
                                       G=G, D=D, Q=tree.Q, QP=16, MERGE=True, LONG=False, num_warps=4)
         return output
-    sfx = torch.empty_like(q)
-    _, sfx_lse = fa_fn(q=q, k=k, v=v, out=sfx, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl, max_seqlen_k=md.max_query_len,
+    ctx_out = torch.empty_like(q)
+    _, ctx_lse = fa_fn(q=q, k=kc[..., :D], v=kc[..., D:], out=ctx_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, seqused_k=STATE["ctx"],
+                       max_seqlen_k=md.max_seq_len, softmax_scale=impl.scale, causal=False, block_table=md.block_table, return_softmax_lse=True,
+                       fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
+    loc_out = torch.empty_like(q)
+    _, loc_lse = fa_fn(q=q, k=k, v=v, out=loc_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl, max_seqlen_k=md.max_query_len,
                        softmax_scale=impl.scale, causal=True, return_softmax_lse=True, fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
-    if STATE.get("rtok_fc") is not fc:    # once per forward pass: each token's request
-        STATE["rtok_fc"] = fc; STATE["rtok"] = (torch.searchsorted(qsl, torch.arange(T, device=qsl.device, dtype=qsl.dtype), right=True) - 1).to(torch.int32)
-    local[(n + triton_cdiv(T, 16), impl.num_kv_heads)](
-        q, k, v, tree.bias, qsl, out, ctx_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1), v.stride(0), v.stride(1), out.stride(0), out.stride(1),
-        ctx_lse.stride(0), impl.scale, sfx, sfx_lse, sfx.stride(0), sfx.stride(1), sfx_lse.stride(0), STATE["rtok"], T,
-        G=G, D=D, Q=tree.Q, QP=16, MERGE=True, LONG=True, num_warps=4)
+    local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, loc_out, loc_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
+                                  v.stride(0), v.stride(1), loc_out.stride(0), loc_out.stride(1), loc_lse.stride(0), impl.scale, loc_out, loc_lse, 0, 0, 0, qsl, T,
+                                  G=G, D=D, Q=tree.Q, QP=16, MERGE=False, LONG=False, num_warps=4)
+    STATE["merge"](out, ctx_out, ctx_lse, loc_out, loc_lse)
     return output
 
 
@@ -452,7 +454,8 @@ def attach(runner) -> Tree:
     import vllm.v1.attention.backends.flash_attn as fa
     from vllm.forward_context import get_forward_context
     fa_forward, local = fa.FlashAttentionImpl.forward, _local_kernel()
-    STATE["fa_fn"], STATE["get_fc"] = fa.flash_attn_varlen_func, get_forward_context
+    from vllm.v1.attention.ops.merge_attn_states import merge_attn_states
+    STATE["fa_fn"], STATE["get_fc"], STATE["merge"] = fa.flash_attn_varlen_func, get_forward_context, merge_attn_states
 
     @functools.wraps(fa_forward)
     def fa_impl_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, *args, **kwargs):
