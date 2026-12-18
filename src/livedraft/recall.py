@@ -10,6 +10,8 @@ The file given to load() holds the key map (mean, basis) and the pointer's weigh
 
 from __future__ import annotations
 
+import os
+
 import torch
 import torch.nn.functional as F
 
@@ -128,15 +130,179 @@ class Recall:
         return x.scatter_add(1, mine.clamp(min=0), add)
 
 
-def attach(runner, path: str, rows: int, adapters: int) -> Recall:
+try:
+    import triton
+    import triton.language as tl
+
+    @triton.jit
+    def _row_stats(X, stride, V, TOP, ARG, LSE, BLOCK: tl.constexpr):
+        """One pass over a row of logits: its maximum, the first index of it, and its log-sum-exp (float32)."""
+        row = tl.program_id(0)
+        m = tl.full((), -1e30, tl.float32)
+        s = tl.full((), 0.0, tl.float32)
+        arg = tl.full((), 0, tl.int64)
+        for start in range(0, V, BLOCK):
+            offs = start + tl.arange(0, BLOCK)
+            x = tl.load(X + row.to(tl.int64) * stride + offs, mask=offs < V, other=-float("inf")).to(tl.float32)
+            bm = tl.max(x, 0)
+            ba = tl.argmax(x, 0)
+            new = tl.maximum(m, bm)
+            s = s * tl.exp(m - new) + tl.sum(tl.exp(x - new), 0)
+            arg = tl.where(bm > m, start + ba.to(tl.int64), arg)
+            m = new
+        tl.store(TOP + row, m)
+        tl.store(ARG + row, arg)
+        tl.store(LSE + row, m + tl.log(s))
+except ImportError:  # pragma: no cover
+    _row_stats = None
+
+
+def row_stats(logits):
+    """(max, argmax, logsumexp) of each row in one read of the logits; what vLLM's argmax alone costs."""
+    n, V = logits.shape
+    top = torch.empty(n, dtype=torch.float32, device=logits.device)
+    lse = torch.empty_like(top)
+    arg = torch.empty(n, dtype=torch.int64, device=logits.device)
+    if _row_stats is None or not logits.is_cuda:
+        x = logits.float()
+        top, arg = x.max(-1)
+        return top, arg, x.logsumexp(-1)
+    _row_stats[(n,)](logits, logits.stride(0), V, top, arg, lse, BLOCK=4096, num_warps=8)
+    return top, arg, lse
+
+
+class FastRecall(Recall):
+    """Recall at O(1) cost per step. The store of an adapter is a hash table on the token a stored row continues with: `buckets` buckets of `ways`
+    rows each, every bucket keeping its latest rows, so a lookup reads `ways` rows instead of scanning the store. The pointer then needs only the
+    drafter's logits of its own best token and of the recalled ones, and the log-normaliser, which one pass over the logits gives together with the
+    argmax that vLLM would compute anyway; the logits are never cast, copied or written."""
+
+    def __init__(self, mean, basis, pointer: dict, *, k: int, slots: int, length: int, adapters: int, ways: int = 32, buckets: int = 4093,
+                 m: int = 4, depth: int | None = None, device="cuda"):
+        self.k, self.m, self.length, self.depth, self.ways, self.buckets = k, m, length, depth or k, ways, buckets
+        self.rows = ways * buckets
+        self.mean, self.basis = mean.to(device).float(), basis.to(device).float()
+        self.basis16, self.shift = self.basis.bfloat16(), (self.mean @ self.basis)  # keys in one bf16 product: (x - mean) B = x B - mean B
+        self.p = {name: w.to(device).float() for name, w in pointer.items()}
+        d = self.basis.shape[1]
+        new = lambda *shape, fill=0, dtype=torch.int32: torch.full(shape, fill, dtype=dtype, device=device)
+        self.live_key, self.live_tok = new(slots, length, d, dtype=torch.bfloat16), new(slots, length, fill=-1)
+        self.live_len = new(slots, dtype=torch.long)
+        self.key = new(adapters, self.rows + 1, d, dtype=torch.bfloat16)  # the extra row takes writes that must not count
+        self.tok = new(adapters, self.rows + 1, k + 1, fill=-1)
+        self.head = new(adapters, buckets + 1, dtype=torch.long)  # next way to write in each bucket
+        self.stored = new(adapters, dtype=torch.long)
+        self.hit_tok, self.hit_score = new(slots, m, k, fill=-1), new(slots, m, fill=-1, dtype=torch.float32)
+        self.ways_ix = torch.arange(ways, device=device)
+        self.ids: dict[str | None, int] = {}
+        self.device = device
+
+    @classmethod
+    def load(cls, path, **kw) -> "FastRecall":
+        f = torch.load(path, map_location="cpu", weights_only=True)
+        return cls(f["mean"], f["basis"], f["pointer"], m=f.get("m", 4), depth=f.get("k"), **kw)
+
+    @torch.no_grad()
+    def step(self, stores, slots, starts, tokens, positions, states, rejected, sampled) -> None:
+        self._lookup(stores, slots, starts, tokens, positions, states, rejected, sampled, self.live_key, self.live_tok, self.live_len, self.key, self.tok,
+                     self.hit_tok, self.hit_score, self.shift, self.basis16)
+
+    def _lookup_eager(self, stores, slots, starts, tokens, positions, states, rejected, sampled, live_key, live_tok, live_len, skey, stok, hit_tok, hit_score, shift, basis16):
+        n, total = len(slots), len(tokens)
+        row = torch.arange(total, device=tokens.device)
+        who = torch.searchsorted(starts[1:].contiguous(), row, right=True).clamp(max=n - 1)
+        last = starts[1:] - 1 - rejected
+        keys = F.normalize((states.bfloat16() @ basis16).float() - shift, dim=-1).bfloat16()
+        key = keys[last]
+        live_key[slots[who], positions] = keys
+        live_tok[slots[who], positions] = tokens.int()
+        end = positions[last] + 1
+        live_tok[slots, end.clamp(max=self.length - 1)] = sampled.int()
+        live_len[slots] = end + 1
+        s = sampled.int()
+        at = (s.long() % self.buckets)[:, None] * self.ways + torch.arange(self.ways, device=tokens.device)  # [n, ways]
+        st = stores[:, None]
+        score = (skey[st, at].float() * key[:, None].float()).sum(-1).masked_fill(stok[st, at, 0] != s[:, None], -1.0)
+        best, i = score.topk(self.m, 1)
+        hit_score[:n] = best
+        hit_tok[:n] = torch.where((best > -1)[..., None], stok[st, at.gather(1, i), 1:], -1)
+
+    _lookup = _lookup_eager
+
+    @torch.no_grad()
+    def finish(self, slot: int, store: int, prompt_len: int) -> None:
+        self._finish(torch.arange(max(prompt_len - 2, 0), self.length, device=self.device), slot, store, self.live_tok, self.live_key, self.live_len, self.key, self.tok, self.head, self.stored)
+
+    def _finish_eager(self, pos, slot, store, live_tok, live_key, live_len, skey, stok, shead, stored) -> None:
+        end = live_len[slot]
+        text = torch.where(torch.arange(self.length + self.k + 1, device=pos.device) < end, F.pad(live_tok[slot], (0, self.k + 1), value=-1), -1)
+        tok = text[pos[:, None] + 1 + torch.arange(self.k + 1, device=pos.device)]
+        keep = (pos < end - 1) & (tok[:, 0] >= 0)
+        b = torch.where(keep, tok[:, 0].long() % self.buckets, self.buckets)  # dropped rows go to a bucket of their own
+        order = torch.sort(b * self.length + pos).indices  # by bucket, then position
+        sb = b[order]
+        rank = torch.arange(len(sb), device=pos.device) - torch.searchsorted(sb, sb)
+        count = torch.bincount(sb, minlength=self.buckets + 1)
+        head = shead[store]
+        live = (sb < self.buckets) & (rank >= count[sb] - self.ways)  # the latest `ways` rows of each bucket
+        at = torch.where(live, sb * self.ways + (head[sb] + rank) % self.ways, self.rows)
+        skey[store, at] = live_key[slot, pos[order]]
+        stok[store, at] = tok[order]
+        shead[store] = (head + count) % self.ways
+        stored[store] += keep.sum()
+        live_len[slot] = 0
+
+    _finish = _finish_eager
+
+    def select(self, logits):
+        """Draft tokens [n * k] from the drafter's logits [n * k, vocabulary]: the drafter's argmax, or a recalled token where the pointer says so.
+        Equals argmax(raise_logits(logits)). Reads buffers at fixed addresses, so it can be part of a CUDA graph."""
+        n, m = len(logits) // self.k, self.m
+        top, t1, norm = row_stats(logits)
+        mine = self.hit_tok[:n].long().transpose(1, 2).reshape(n * self.k, m)
+        picked = logits.gather(1, mine.clamp(min=0))
+        return self._choose(picked, top, t1, norm, self.hit_tok[:n], self.hit_score[:n], self.p)
+
+    def _choose_eager(self, picked, top, t1, norm, hit_tok, hit_score, p):
+        n, m, k = len(hit_tok), self.m, self.k
+        tok, score = hit_tok.long(), hit_score
+        lpc = (picked.float() - norm[:, None]).view(n, k, m).transpose(1, 2)
+        lp1 = (top - norm).view(n, k)
+        f, ok = features(lp1, t1.view(n, k), lpc, score, tok, self.depth)
+        h = (f - p["mu"]) / p["sd"]
+        for i in (0, 2, 4):
+            h = F.linear(h, p[f"f.{i}.weight"], p[f"f.{i}.bias"])
+            h = F.silu(h) if i < 4 else h
+        bonus = F.softplus(h[..., 0]) * 4 * ok
+        same = (tok[:, :, None] == tok[:, None]) & ok[:, None]
+        total = (bonus[:, None] * same).sum(2).clamp(max=20.0)
+        v, i = (lpc + total).masked_fill(~ok, -1e9).max(1)  # [n, k]
+        pick = torch.where(v > lp1, tok.gather(1, i[:, None])[:, 0], t1.view(n, k))
+        return pick.reshape(n * k)
+
+    def compile(self) -> None:
+        """Fuse the many small operations of a step into a few kernels (the CUDA graph alone leaves ~300 us of tiny kernels)."""
+        self._choose = torch.compile(self._choose_eager, dynamic=True, fullgraph=True)
+        self._lookup = torch.compile(self._lookup_eager, dynamic=True, fullgraph=True)
+
+    _choose = _choose_eager
+
+
+def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall:
     """Hook recall into vLLM's runner. Must run before CUDA graphs are captured. An error turns recall off; the server goes on without it."""
     import functools
     import logging
 
     log = logging.getLogger("vllm.livedraft")
     spec = runner.speculator
-    r = Recall.load(path, k=spec.num_speculative_steps, slots=spec.max_num_reqs, length=spec.max_model_len, adapters=adapters, rows=rows, device=runner.device)
-    spec.use_local_argmax_reduction = False  # it never builds the logits
+    common = dict(k=spec.num_speculative_steps, slots=spec.max_num_reqs, length=spec.max_model_len, adapters=adapters, device=runner.device)
+    if ways:
+        r = FastRecall.load(path, ways=ways, buckets=max(1, rows // ways), **common)
+        if os.environ.get("LIVEDRAFT_RECALL_COMPILE", "1") == "1":
+            r.compile()
+    else:
+        r = Recall.load(path, rows=rows, **common)
+        spec.use_local_argmax_reduction = False  # it never builds the logits
     state = {"on": True}
     info: dict[str, tuple[int, int]] = {}  # request: (store, prompt length)
 
@@ -151,7 +317,19 @@ def attach(runner, path: str, rows: int, adapters: int) -> Recall:
             r.hit_tok.fill_(-1)
 
     compute, propose, add_requests, remove_request = spec.compute_draft_logits, spec.propose, runner.add_requests, runner._remove_request
-    spec.compute_draft_logits = functools.wraps(compute)(lambda *a, **kw: r.raise_logits(compute(*a, **kw)))
+    if ways:
+        sample_draft = spec.sample_draft
+
+        @functools.wraps(sample_draft)
+        def sample(hidden_states, *args, **kw):
+            draft_logits = args[5] if len(args) > 5 else kw.get("draft_logits")
+            if draft_logits is not None:  # sampled drafts: recall does not apply
+                return sample_draft(hidden_states, *args, **kw)
+            return r.select(compute(hidden_states, kw.get("spec_step_idx", 0)))
+
+        spec.sample_draft = sample
+    else:
+        spec.compute_draft_logits = functools.wraps(compute)(lambda *a, **kw: r.raise_logits(compute(*a, **kw)))
 
     def add(scheduler_output):
         add_requests(scheduler_output)
@@ -178,5 +356,5 @@ def attach(runner, path: str, rows: int, adapters: int) -> Recall:
         return propose(*args, **kw)
 
     runner.add_requests, runner._remove_request, spec.propose = add, remove, recalling
-    log.info("livedraft: recall on, %d adapters x %d rows, %.1f GiB", adapters, rows, r.bytes() / 2**30)
+    log.info("livedraft: recall on (%s), %d adapters x %d rows, %.2f GiB", f"fast, {ways} ways" if ways else "scan", adapters, r.rows, r.bytes() / 2**30)
     return r

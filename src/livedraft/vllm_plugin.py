@@ -8,6 +8,7 @@ LIVEDRAFT_DIR, LIVEDRAFT_LORA_PAGES or LIVEDRAFT_RECALL is set.
     LIVEDRAFT_RECALL      file with a recall pointer (see recall.py; DFlash only); works without LIVEDRAFT_DIR
     LIVEDRAFT_RECALL_ROWS      positions kept per adapter (default 65536)
     LIVEDRAFT_RECALL_ADAPTERS  adapters with a store of their own (default 32)
+    LIVEDRAFT_RECALL_WAYS      0: scan the whole store (slow); n: a hash table on the next token with n rows per bucket, and no full-vocabulary pass
     LIVEDRAFT_DRAFT_LORA  rank of a LoRA per adapter on the drafter (see draft_lora.py; a measurement, DFlash only)
 
 Relies on vLLM internals, so it refuses to run with a version it has not been tested with.
@@ -73,7 +74,7 @@ def register() -> None:
 
             if self.vllm_config.speculative_config is None or self.vllm_config.speculative_config.method != "dflash":
                 raise RuntimeError("LIVEDRAFT_RECALL needs speculative decoding with dflash")
-            attach_recall(self.model_runner, recall, int(os.environ.get("LIVEDRAFT_RECALL_ROWS", "65536")), int(os.environ.get("LIVEDRAFT_RECALL_ADAPTERS", "32")))
+            attach_recall(self.model_runner, recall, int(os.environ.get("LIVEDRAFT_RECALL_ROWS", "65536")), int(os.environ.get("LIVEDRAFT_RECALL_ADAPTERS", "32")), int(os.environ.get("LIVEDRAFT_RECALL_WAYS", "0")))
         if root:
             attach_to_worker(self, root)
 
