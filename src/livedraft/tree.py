@@ -29,6 +29,25 @@ import tempfile
 import torch
 
 log = logging.getLogger("vllm.livedraft")
+
+
+def _kv_move_kernel():
+    from vllm.triton_utils import tl, triton
+
+    @triton.jit
+    def kv_move(ptrs, src, dst, heads: tl.constexpr, bs: tl.constexpr, row: tl.constexpr):
+        """one program per (layer, move): every head's K and V entry of slot src -> slot dst; caches [blocks, heads, bs, row]"""
+        layer, i = tl.program_id(0), tl.program_id(1)
+        s, t = tl.load(src + i), tl.load(dst + i)
+        if s != t:
+            base = tl.load(ptrs + layer).to(tl.pointer_type(tl.bfloat16))
+            offs = tl.arange(0, row)
+            for h in range(heads):
+                a = ((s // bs) * heads + h) * bs * row + (s % bs) * row
+                b = ((t // bs) * heads + h) * bs * row + (t % bs) * row
+                tl.store(base + b + offs, tl.load(base + a + offs))
+
+    return kv_move
 DEPTH, TOP = 7, 4
 STATE = {"target": False}
 
@@ -169,6 +188,8 @@ class Tree:
             self.kv = [l.kv_cache if isinstance(l.kv_cache, torch.Tensor) else l.kv_cache[0] for name, l in layers.items() if name not in draft]
             groups = self.runner.kv_cache_config.kv_cache_groups
             self.gid = next(i for i, g in enumerate(groups) if any(nm not in draft for nm in g.layer_names))
+            assert all(c.is_contiguous() and c.dtype == torch.bfloat16 and c.shape == self.kv[0].shape for c in self.kv)
+            self.ptrs = torch.tensor([c.data_ptr() for c in self.kv], dtype=torch.int64, device=self.kv[0].device); self.move = _kv_move_kernel()
             log.info("livedraft tree: %d target KV caches, shape %s, group %d", len(self.kv), tuple(self.kv[0].shape), self.gid)
         return self.kv
 
@@ -186,9 +207,8 @@ class Tree:
             x[dst] = x[src]
         kv = self.caches(); slots = self.runner.block_tables.slot_mappings[self.gid]
         s, t = slots[src].long(), slots[dst].long()
-        for c in kv:                      # Triton backend: [blocks, KV heads, block size, K and V]
-            bs = c.shape[2]
-            c[t // bs, :, t % bs] = c[s // bs, :, s % bs]
+        _, heads, bs, row = kv[0].shape     # Triton backend: [blocks, KV heads, block size, K and V]
+        self.move[(len(kv), s.shape[0])](self.ptrs, s, t, heads=heads, bs=bs, row=row)
 
 
 def attach(runner) -> Tree:
