@@ -222,7 +222,7 @@ def timed(name, spent, fn):
     @functools.wraps(fn)
     def run(*a, **k):
         t = time.perf_counter(); out = fn(*a, **k); x = spent[name]; x[0] += time.perf_counter() - t; x[1] += 1
-        if name == "accept" and x[1] % 2000 == 0:
+        if name == "accept" and x[1] % 500 == 0:
             log.info("livedraft tree: host time per call %s", ", ".join(f"{n} {1e6 * v[0] / max(v[1], 1):.0f} us" for n, v in spent.items()))
         return out
 
