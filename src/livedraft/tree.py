@@ -448,6 +448,21 @@ def attach(runner) -> Tree:
         return fa_tree_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, tree, local)
 
     fa.FlashAttentionImpl.forward = fa_impl_forward
+    if os.environ.get("LIVEDRAFT_TREE_TIMING") == "1":    # eager attention calls (outside CUDA graphs) and their host time
+        import time
+        eager = {"tree": [0.0, 0], "plain": [0.0, 0]}
+        inner = fa.FlashAttentionImpl.forward
+
+        def counted(self, layer, query, key, value, kv_cache, attn_metadata, output, *args, **kwargs):
+            if torch.cuda.is_current_stream_capturing():
+                return inner(self, layer, query, key, value, kv_cache, attn_metadata, output, *args, **kwargs)
+            t = time.perf_counter(); out = inner(self, layer, query, key, value, kv_cache, attn_metadata, output, *args, **kwargs)
+            x = eager["plain" if attn_metadata is None or getattr(layer, "layer_name", "") in draft_names else "tree"]; x[0] += time.perf_counter() - t; x[1] += 1
+            if x[1] % 20000 == 0:
+                log.info("livedraft tree: eager attention calls %s", ", ".join(f"{n} {v[1]} at {1e6 * v[0] / max(v[1], 1):.0f} us" for n, v in eager.items()))
+            return out
+
+        fa.FlashAttentionImpl.forward = counted
     if os.environ.get("LIVEDRAFT_TREE_ATTN_ONLY") == "1":     # cost probe: the tree's attention path under plain chain drafting
         log.info("livedraft tree: attention path only")
         return tree
