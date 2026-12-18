@@ -178,12 +178,9 @@ class Tree:
             x[dst] = x[src].clone()
         kv = self.caches(); slots = self.runner.block_tables.slot_mappings[self.gid]
         s, t = slots[src].long(), slots[dst].long()
-        for c in kv:
+        for c in kv:                      # Triton backend: [blocks, KV heads, block size, K and V]
             bs = c.shape[2]
-            if c.shape[1] == 2:          # [blocks, 2, block size, heads, dim]
-                c[t // bs, :, t % bs] = c[s // bs, :, s % bs].clone()
-            else:                        # [2, blocks, block size, heads, dim]
-                c[:, t // bs, t % bs] = c[:, s // bs, s % bs].clone()
+            c[t // bs, :, t % bs] = c[s // bs, :, s % bs].clone()
 
 
 def attach(runner) -> Tree:
