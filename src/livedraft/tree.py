@@ -169,6 +169,7 @@ class Tree:
         self.bias = torch.zeros(R + 8, self.Q, self.Q, device=dev); self.bias2d = self.bias.view(-1, self.Q)
         self.kv = None
         self.av = bool(spec.speculative_config.enable_adaptive_verification)
+        assert TOP == 4; self.top4 = _top4()
         self.rows_out = torch.zeros((R + 8) * self.N, dtype=torch.long, device=dev); self.pos_out = torch.zeros_like(self.rows_out)
         self.root_out = torch.zeros(R + 8, dtype=torch.long, device=dev); self.drafts_out = torch.zeros_like(self.root_out)
         self.k_prepare, self.k_accept, self.k_rows, self.k_kv = _kernels()
@@ -177,8 +178,7 @@ class Tree:
     def draft(self, hidden, idx_mapping, compute):
         n = hidden.shape[0] // self.N
         h = hidden.view(n, self.N, -1)[:, :DEPTH].reshape(n * DEPTH, -1)
-        lp = compute(h, 0).float().log_softmax(-1).view(n, DEPTH, -1)
-        v, t = lp.topk(TOP, -1)                                                       # [n, DEPTH, TOP]
+        v, t = self.top4(compute(h, 0)); v, t = v.view(n, DEPTH, TOP), t.view(n, DEPTH, TOP)   # [n, DEPTH, TOP]
         score = (v[:, self.cols, self.ranks] * self.on).sum(-1) - 1e-4 * self.lengths   # a prefix always outranks its extensions
         sel = score.topk(self.N, -1).indices                                           # [n, N] candidate paths
         # nodes in score order: ancestor-closed (a prefix outscores its extensions), so any cut keeps the best nodes, and
@@ -255,12 +255,57 @@ def triton_next_pow2(x: int) -> int:
     return 1 << max(0, (x - 1).bit_length())
 
 
+def _top4():
+    from vllm.triton_utils import tl, triton
+
+    @triton.jit
+    def _top4_lse(x, sx, V, part_v, part_i, part_m, part_s, SPLIT: tl.constexpr, BLOCK: tl.constexpr):
+        """one program per (row, vocab split): running max, sum of exp and top 4 over its share of the vocab"""
+        r, sp = tl.program_id(0), tl.program_id(1)
+        chunk = tl.cdiv(V, SPLIT); lo = sp * chunk; hi = tl.minimum(lo + chunk, V)
+        offs = tl.arange(0, BLOCK)
+        m = tl.full((), float("-inf"), tl.float32); s = tl.zeros((), tl.float32)
+        k = tl.arange(0, 8)
+        tv = tl.full((8,), float("-inf"), tl.float32); ti = tl.zeros((8,), tl.int32)
+        for start in range(lo, hi, BLOCK):
+            o = start + offs; msk = o < hi
+            v = tl.load(x + r.to(tl.int64) * sx + o, mask=msk, other=float("-inf")).to(tl.float32)
+            bm = tl.max(v, 0); nm = tl.maximum(m, bm)
+            s = s * tl.exp(m - nm) + tl.sum(tl.exp(v - nm), 0); m = nm
+            # this block's top 4 merged into the running top 4 (slots 4..7 take the new candidates)
+            if bm > tl.min(tl.where(k < 4, tv, float("inf")), 0):
+                for q in range(4):
+                    b = tl.max(v, 0); bi = tl.argmax(v, 0)
+                    tv = tl.where(k == 4 + q, b, tv); ti = tl.where(k == 4 + q, start + bi, ti)
+                    v = tl.where(offs == bi, float("-inf"), v)
+                nv = tl.full((8,), float("-inf"), tl.float32); ni = tl.zeros((8,), tl.int32)
+                for q in range(4):
+                    b = tl.max(tv, 0); bi = tl.argmax(tv, 0)
+                    nv = tl.where(k == q, b, nv); ni = tl.where(k == q, tl.sum(tl.where(k == bi, ti, 0), 0), ni)
+                    tv = tl.where(k == bi, float("-inf"), tv)
+                tv = nv; ti = ni
+        base = (r * SPLIT + sp)
+        tl.store(part_v + base * 4 + k, tv, mask=k < 4); tl.store(part_i + base * 4 + k, ti, mask=k < 4)
+        tl.store(part_m + base, m); tl.store(part_s + base, s)
+
+    def top4_logprobs(x, SPLIT=4, BLOCK=4096):
+        """log-probabilities and ids of each row's 4 likeliest tokens, one pass over the vocabulary"""
+        R, V = x.shape
+        pv = torch.empty(R, SPLIT * 4, device=x.device, dtype=torch.float32); pi = torch.empty(R, SPLIT * 4, device=x.device, dtype=torch.int32)
+        pm = torch.empty(R, SPLIT, device=x.device, dtype=torch.float32); ps = torch.empty_like(pm)
+        _top4_lse[(R, SPLIT)](x, x.stride(0), V, pv, pi, pm, ps, SPLIT=SPLIT, BLOCK=BLOCK, num_warps=8)
+        M = pm.max(-1, keepdim=True).values; lse = M + (ps * (pm - M).exp()).sum(-1, keepdim=True).log()
+        v, j = pv.topk(4, -1); return v - lse, pi.gather(1, j).long()
+
+    return top4_logprobs
+
+
 def _local_kernel():
     from vllm.triton_utils import tl, triton
 
     @triton.jit
     def local(q, k, v, bias, qsl, out, lse, n, sq_t, sq_h, sk_t, sk_h, sv_t, sv_h, so_t, so_h, sl_h, scale,
-              G: tl.constexpr, D: tl.constexpr, Q: tl.constexpr, QP: tl.constexpr):
+              G: tl.constexpr, D: tl.constexpr, Q: tl.constexpr, QP: tl.constexpr, MERGE: tl.constexpr):
         """attention of a short request's new rows to its own new keys: causal, plus its tree bias (ancestors only).
         One program per (request, KV head); requests longer than Q rows are left to FlashAttention."""
         b, h = tl.program_id(0), tl.program_id(1)
@@ -278,9 +323,17 @@ def _local_kernel():
                 sc = tl.where(ok, sc + bb, float("-inf"))
                 m = tl.max(sc, 1); m = tl.where(m == float("-inf"), 0.0, m)
                 p = tl.exp(sc - m[:, None]); l = tl.sum(p, 1); l = tl.where(l == 0.0, 1.0, l)
-                o = tl.dot(p.to(vt.dtype), vt) / l[:, None]
-                tl.store(out + (q0 + i).to(tl.int64)[:, None] * so_t + (h * G + g)[:, None] * so_h + d[None, :], o.to(out.dtype.element_ty), mask=mi[:, None])
-                tl.store(lse + (h * G + g) * sl_h + q0 + i, m + tl.log(l), mask=mi)
+                o = tl.dot(p.to(vt.dtype), vt) / l[:, None]; ll = m + tl.log(l)
+                op = out + (q0 + i).to(tl.int64)[:, None] * so_t + (h * G + g)[:, None] * so_h + d[None, :]
+                if MERGE:      # out holds attention to the context, lse its log-sum-exp: combine in place
+                    lc = tl.load(lse + (h * G + g) * sl_h + q0 + i, mask=mi, other=float("-inf"))
+                    oc = tl.load(op, mask=mi[:, None], other=0.0).to(tl.float32)
+                    mm = tl.maximum(lc, ll); wc = tl.exp(lc - mm); wl = tl.exp(ll - mm)
+                    o = (oc * wc[:, None] + o * wl[:, None]) / (wc + wl)[:, None]
+                    tl.store(op, o.to(out.dtype.element_ty), mask=mi[:, None])
+                else:
+                    tl.store(op, o.to(out.dtype.element_ty), mask=mi[:, None])
+                    tl.store(lse + (h * G + g) * sl_h + q0 + i, ll, mask=mi)
 
     return local
 
@@ -297,24 +350,25 @@ def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, 
     if STATE.get("fc") is not fc:      # once per forward pass: the context length of each request
         STATE["fc"] = fc; STATE["ctx"] = (md.seq_lens - (qsl[1:] - qsl[:-1])).to(md.seq_lens.dtype)
     key_cache, value_cache = kv_cache.transpose(1, 2).split(impl.head_size, dim=-1)
-    q = query[:T]; out = output[:T].view(T, impl.num_heads, impl.head_size)
-    ctx_out = torch.empty_like(q)
-    _, ctx_lse = fa.flash_attn_varlen_func(q=q, k=key_cache, v=value_cache, out=ctx_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len,
-                                           seqused_k=STATE["ctx"], max_seqlen_k=md.max_seq_len, softmax_scale=impl.scale, causal=False,
-                                           block_table=md.block_table, return_softmax_lse=True, fa_version=impl.vllm_flash_attn_version,
-                                           num_splits=md.max_num_splits)
-    k, v = key[:T], value[:T]
-    if md.max_query_len > tree.Q:
-        loc_out = torch.empty_like(q)
-        _, loc_lse = fa.flash_attn_varlen_func(q=q, k=k, v=v, out=loc_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl,
-                                               max_seqlen_k=md.max_query_len, softmax_scale=impl.scale, causal=True, return_softmax_lse=True,
-                                               fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
-    else:
-        loc_out = torch.empty_like(q); loc_lse = torch.empty(impl.num_heads, T, dtype=torch.float32, device=q.device)
+    q = query[:T]; out = output[:T].view(T, impl.num_heads, impl.head_size); k, v = key[:T], value[:T]
     G = impl.num_heads // impl.num_kv_heads
+    fa_ctx = dict(cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, seqused_k=STATE["ctx"], max_seqlen_k=md.max_seq_len, softmax_scale=impl.scale,
+                  causal=False, block_table=md.block_table, return_softmax_lse=True, fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
+    if md.max_query_len <= tree.Q:     # decode / verification only: context attention straight into the output, local rows merged in place
+        _, ctx_lse = fa.flash_attn_varlen_func(q=q, k=key_cache, v=value_cache, out=out, **fa_ctx)
+        local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, out, ctx_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
+                                      v.stride(0), v.stride(1), out.stride(0), out.stride(1), ctx_lse.stride(0), impl.scale,
+                                      G=G, D=impl.head_size, Q=tree.Q, QP=16, MERGE=True, num_warps=4)
+        return output
+    ctx_out = torch.empty_like(q)
+    _, ctx_lse = fa.flash_attn_varlen_func(q=q, k=key_cache, v=value_cache, out=ctx_out, **fa_ctx)
+    loc_out = torch.empty_like(q)
+    _, loc_lse = fa.flash_attn_varlen_func(q=q, k=k, v=v, out=loc_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl,
+                                           max_seqlen_k=md.max_query_len, softmax_scale=impl.scale, causal=True, return_softmax_lse=True,
+                                           fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
     local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, loc_out, loc_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
                                   v.stride(0), v.stride(1), loc_out.stride(0), loc_out.stride(1), loc_lse.stride(0), impl.scale,
-                                  G=G, D=impl.head_size, Q=tree.Q, QP=16, num_warps=4)
+                                  G=G, D=impl.head_size, Q=tree.Q, QP=16, MERGE=False, num_warps=4)
     merge_attn_states(out, ctx_out, ctx_lse, loc_out, loc_lse)
     return output
 
