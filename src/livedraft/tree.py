@@ -176,9 +176,9 @@ class Tree:
         src = (self.step_root[:, None] + self.path[idx])[ok]; dst = (self.step_root[:, None] + d)[ok]
         for x in hidden_arrays:
             x[dst] = x[src].clone()
-        slots = self.runner.block_tables.slot_mappings[self.gid]
+        kv = self.caches(); slots = self.runner.block_tables.slot_mappings[self.gid]
         s, t = slots[src].long(), slots[dst].long()
-        for c in self.caches():
+        for c in kv:
             bs = c.shape[2]
             if c.shape[1] == 2:          # [blocks, 2, block size, heads, dim]
                 c[t // bs, :, t % bs] = c[s // bs, :, s % bs].clone()
