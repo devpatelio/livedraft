@@ -372,6 +372,9 @@ def attach(runner) -> Tree:
         return fa_tree_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, tree, local)
 
     fa.FlashAttentionImpl.forward = fa_impl_forward
+    if os.environ.get("LIVEDRAFT_TREE_ATTN_ONLY") == "1":     # cost probe: the tree's attention path under plain chain drafting
+        log.info("livedraft tree: attention path only")
+        return tree
 
     compute = spec.compute_draft_logits
 

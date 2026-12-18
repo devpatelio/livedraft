@@ -8,7 +8,7 @@ from vllm import LLM, SamplingParams
 P = "/mnt/work/dev_patel/lora_research/specdecode/probe/"
 rows = [json.loads(l) for l in open("/mnt/work/dev_patel/lora_research/data/wildchat/trace/A/trace.jsonl")][:int(os.environ.get("NP", 400)):8]
 prompts = [r["prompt"] for r in rows]
-kw = dict(model="Qwen/Qwen3-8B", dtype="bfloat16", max_model_len=8192, gpu_memory_utilization=float(__import__("os").environ.get("FRAC", "0.45")), seed=0, enable_prefix_caching=False, max_num_seqs=16, disable_log_stats=False)
+kw = dict(model="Qwen/Qwen3-8B", dtype="bfloat16", max_model_len=8192, gpu_memory_utilization=float(__import__("os").environ.get("FRAC", "0.45")), seed=0, enable_prefix_caching=False, max_num_seqs=int(os.environ.get("MAXSEQS", "16")), disable_log_stats=False)
 if mode != "plain": kw["speculative_config"] = dict(model=P + "ld/once_dflash_k7", method="dflash", num_speculative_tokens=k)
 if os.environ.get("AV") and mode != "plain": kw["speculative_config"]["enable_adaptive_verification"] = True
 if os.environ.get("TRITON"): kw["attention_backend"] = "TRITON_ATTN"
