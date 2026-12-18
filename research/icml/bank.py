@@ -48,7 +48,7 @@ def serve(arm, conc, rep):
     os.environ.update(VLLM_TUNED_CONFIG_FOLDER=P + "cfg/c7")
     if arm in ("own", "copies"): os.environ.update(LIVEDRAFT_DRAFT_LORA=str(RK), LIVEDRAFT_DRAFT_LORA_FILE=B + ("own_" if arm == "own" else "shared_") + tag + ".pt", VLLM_CACHE_ROOT=f"{O}cache/draftlora-r{RK}-c{conc}-{os.environ['COMMIT']}")
     site = P + "ld/site_git/" + os.environ["COMMIT"]; sys.path.insert(0, site); os.environ["PYTHONPATH"] = site
-    from vllm import LLM, SamplingParams; from vllm.lora.request import LoRARequest; from tg import IDS, W; sys.path.insert(0, "/home/dev_patel/lora_research"); from specdecode import manifest
+    sys.path.append(P + "pool"); from vllm import LLM, SamplingParams; from vllm.lora.request import LoRARequest; from tg import IDS, W; sys.path.insert(0, "/home/dev_patel/lora_research"); from specdecode import manifest
     path = {e.id: e.path for e in manifest.load()}; STY = ["json", "chinese", "french", "pirate", "terse"]; AL = [n for h in json.load(open(O + f"names.json")) for n in [h]]; ids = [IDS.get(n, "style_" + n) for n in AL]; reqs = []
     for i, n in enumerate(AL): reqs += [(i, s["ids"][:s["P"]]) for s in json.load(open(W + f"feats5/{n}.json"))["test"][64:]]
     random.Random(5).shuffle(reqs); d = dict(once=ONCE, shared=B + "shared_" + tag, own=ONCE, copies=ONCE)[arm]
