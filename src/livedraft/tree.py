@@ -249,6 +249,70 @@ def triton_next_pow2(x: int) -> int:
     return 1 << max(0, (x - 1).bit_length())
 
 
+def _local_kernel():
+    from vllm.triton_utils import tl, triton
+
+    @triton.jit
+    def local(q, k, v, bias, qsl, out, lse, n, sq_t, sq_h, sk_t, sk_h, sv_t, sv_h, so_t, so_h, sl_h, scale,
+              G: tl.constexpr, D: tl.constexpr, Q: tl.constexpr, QP: tl.constexpr):
+        """attention of a short request's new rows to its own new keys: causal, plus its tree bias (ancestors only).
+        One program per (request, KV head); requests longer than Q rows are left to FlashAttention."""
+        b, h = tl.program_id(0), tl.program_id(1)
+        if b < n:
+            q0 = tl.load(qsl + b); L = tl.load(qsl + b + 1) - q0
+            if (L > 0) & (L <= Q):
+                r = tl.arange(0, QP * G); i = r // G; g = r % G; d = tl.arange(0, D); j = tl.arange(0, QP)
+                mi = i < L; mj = j < L
+                qt = tl.load(q + (q0 + i).to(tl.int64)[:, None] * sq_t + (h * G + g)[:, None] * sq_h + d[None, :], mask=mi[:, None], other=0.0)
+                kt = tl.load(k + (q0 + j).to(tl.int64)[:, None] * sk_t + h * sk_h + d[None, :], mask=mj[:, None], other=0.0)
+                vt = tl.load(v + (q0 + j).to(tl.int64)[:, None] * sv_t + h * sv_h + d[None, :], mask=mj[:, None], other=0.0)
+                sc = tl.dot(qt, tl.trans(kt)) * scale
+                ok = mi[:, None] & mj[None, :] & (j[None, :] <= i[:, None])
+                bb = tl.load(bias + b * Q * Q + i[:, None] * Q + j[None, :], mask=ok, other=0.0)
+                sc = tl.where(ok, sc + bb, float("-inf"))
+                m = tl.max(sc, 1); m = tl.where(m == float("-inf"), 0.0, m)
+                p = tl.exp(sc - m[:, None]); l = tl.sum(p, 1); l = tl.where(l == 0.0, 1.0, l)
+                o = tl.dot(p.to(vt.dtype), vt) / l[:, None]
+                tl.store(out + (q0 + i).to(tl.int64)[:, None] * so_t + (h * G + g)[:, None] * so_h + d[None, :], o.to(out.dtype.element_ty), mask=mi[:, None])
+                tl.store(lse + (h * G + g) * sl_h + q0 + i, m + tl.log(l), mask=mi)
+
+    return local
+
+
+def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, local):
+    """FlashAttention over the cached context (keys before this step's rows), the tree-masked attention among the step's own
+    rows, merged by their log-sum-exps. Long (prefill) rows get FlashAttention's causal attention among themselves instead."""
+    import vllm.v1.attention.backends.flash_attn as fa
+    from vllm.v1.attention.ops.merge_attn_states import merge_attn_states
+    from vllm.forward_context import get_forward_context
+
+    T = md.num_actual_tokens; qsl = md.query_start_loc; n = qsl.shape[0] - 1
+    fc = get_forward_context()
+    if STATE.get("fc") is not fc:      # once per forward pass: the context length of each request
+        STATE["fc"] = fc; STATE["ctx"] = (md.seq_lens - (qsl[1:] - qsl[:-1])).to(md.seq_lens.dtype)
+    key_cache, value_cache = kv_cache.transpose(1, 2).split(impl.head_size, dim=-1)
+    q = query[:T]; out = output[:T].view(T, impl.num_heads, impl.head_size)
+    ctx_out = torch.empty_like(q)
+    _, ctx_lse = fa.flash_attn_varlen_func(q=q, k=key_cache, v=value_cache, out=ctx_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len,
+                                           seqused_k=STATE["ctx"], max_seqlen_k=md.max_seq_len, softmax_scale=impl.scale, causal=False,
+                                           block_table=md.block_table, return_softmax_lse=True, fa_version=impl.vllm_flash_attn_version,
+                                           num_splits=md.max_num_splits)
+    k, v = key[:T], value[:T]
+    if md.max_query_len > tree.Q:
+        loc_out = torch.empty_like(q)
+        _, loc_lse = fa.flash_attn_varlen_func(q=q, k=k, v=v, out=loc_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl,
+                                               max_seqlen_k=md.max_query_len, softmax_scale=impl.scale, causal=True, return_softmax_lse=True,
+                                               fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
+    else:
+        loc_out = torch.empty_like(q); loc_lse = torch.empty(impl.num_heads, T, dtype=torch.float32, device=q.device)
+    G = impl.num_heads // impl.num_kv_heads
+    local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, loc_out, loc_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
+                                  v.stride(0), v.stride(1), loc_out.stride(0), loc_out.stride(1), loc_lse.stride(0), impl.scale,
+                                  G=G, D=impl.head_size, Q=tree.Q, QP=16, num_warps=4)
+    merge_attn_states(out, ctx_out, ctx_lse, loc_out, loc_lse)
+    return output
+
+
 def timed(name, spent, fn):
     """LIVEDRAFT_TREE_TIMING=1: host time of the tree's own steps, logged every 2000 verification steps"""
     import time
@@ -294,6 +358,16 @@ def attach(runner) -> Tree:
             STATE["target"] = False
 
     ta.TritonAttentionImpl.forward = impl_forward
+    import vllm.v1.attention.backends.flash_attn as fa
+    fa_forward, local = fa.FlashAttentionImpl.forward, _local_kernel()
+
+    @functools.wraps(fa_forward)
+    def fa_impl_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, *args, **kwargs):
+        if attn_metadata is None or getattr(layer, "layer_name", "") in draft_names or self.dcp_world_size > 1:
+            return fa_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, *args, **kwargs)
+        return fa_tree_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, tree, local)
+
+    fa.FlashAttentionImpl.forward = fa_impl_forward
 
     compute = spec.compute_draft_logits
 
