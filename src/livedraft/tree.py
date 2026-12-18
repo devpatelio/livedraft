@@ -378,16 +378,26 @@ def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, 
                                       v.stride(0), v.stride(1), out.stride(0), out.stride(1), ctx_lse.stride(0), impl.scale,
                                       G=G, D=impl.head_size, Q=tree.Q, QP=16, MERGE=True, num_warps=4)
         return output
+    seg = STATE.get("seg"); pc = __import__("time").perf_counter if seg is not None else None
+    t0 = pc() if pc else 0
     ctx_out = torch.empty_like(q)
     _, ctx_lse = fa.flash_attn_varlen_func(q=q, k=key_cache, v=value_cache, out=ctx_out, **fa_ctx)
+    t1 = pc() if pc else 0
     loc_out = torch.empty_like(q)
     _, loc_lse = fa.flash_attn_varlen_func(q=q, k=k, v=v, out=loc_out, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl,
                                            max_seqlen_k=md.max_query_len, softmax_scale=impl.scale, causal=True, return_softmax_lse=True,
                                            fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
+    t2 = pc() if pc else 0
+    G = impl.num_heads // impl.num_kv_heads
     local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, loc_out, loc_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
                                   v.stride(0), v.stride(1), loc_out.stride(0), loc_out.stride(1), loc_lse.stride(0), impl.scale,
                                   G=G, D=impl.head_size, Q=tree.Q, QP=16, MERGE=False, num_warps=4)
+    t3 = pc() if pc else 0
     merge_attn_states(out, ctx_out, ctx_lse, loc_out, loc_lse)
+    if pc:
+        t4 = pc(); x = seg; x[0] += t1 - t0; x[1] += t2 - t1; x[2] += t3 - t2; x[3] += t4 - t3; x[4] += 1
+        if x[4] % 20000 == 0:
+            log.info("livedraft tree: mixed-step attention host us: context FA %.0f, suffix FA %.0f, local %.0f, merge %.0f", *(1e6 * y / x[4] for y in x[:4]))
     return output
 
 
@@ -448,6 +458,8 @@ def attach(runner) -> Tree:
         return fa_tree_forward(self, layer, query, key, value, kv_cache, attn_metadata, output, tree, local)
 
     fa.FlashAttentionImpl.forward = fa_impl_forward
+    if os.environ.get("LIVEDRAFT_TREE_TIMING") == "1":
+        STATE["seg"] = [0.0, 0.0, 0.0, 0.0, 0]
     if os.environ.get("LIVEDRAFT_TREE_TIMING") == "1":    # eager attention calls (outside CUDA graphs) and their host time
         import time
         eager = {"tree": [0.0, 0], "plain": [0.0, 0]}
