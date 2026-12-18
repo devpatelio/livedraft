@@ -322,23 +322,25 @@ def _local_kernel():
     from vllm.triton_utils import tl, triton
 
     @triton.jit
-    def local(q, k, v, bias, qsl, out, lse, n, sq_t, sq_h, sk_t, sk_h, sv_t, sv_h, so_t, so_h, sl_h, scale, sfx, sfx_lse, ss_t, ss_h, ssl_h,
+    def local(q, k, v, bias, qsl, out, lse, n, sq_t, sq_h, sk_t, sk_h, sv_t, sv_h, so_t, so_h, sl_h, scale, sfx, sfx_lse, ss_t, ss_h, ssl_h, rtok, T,
               G: tl.constexpr, D: tl.constexpr, Q: tl.constexpr, QP: tl.constexpr, MERGE: tl.constexpr, LONG: tl.constexpr):
         """attention of a short request's new rows to its own new keys: causal, plus its tree bias (ancestors only).
         One program per (request, KV head); requests longer than Q rows are left to FlashAttention."""
-        b, h, rb = tl.program_id(0), tl.program_id(1), tl.program_id(2)
+        b, h = tl.program_id(0), tl.program_id(1)
+        if LONG and (b >= n):     # token block b - n: rows of long (prefill) requests merge FlashAttention's causal attention among their rows
+            r = tl.arange(0, QP * G); t = (b - n) * QP + r // G; g = r % G; d = tl.arange(0, D); mt = t < T
+            req = tl.load(rtok + t, mask=mt, other=0)
+            mi = mt & ((tl.load(qsl + req + 1, mask=mt, other=0) - tl.load(qsl + req, mask=mt, other=0)) > Q)
+            lc = tl.load(lse + (h * G + g) * sl_h + t, mask=mi, other=float("-inf"))
+            ls = tl.load(sfx_lse + (h * G + g) * ssl_h + t, mask=mi, other=float("-inf"))
+            op = out + t.to(tl.int64)[:, None] * so_t + (h * G + g)[:, None] * so_h + d[None, :]
+            oc = tl.load(op, mask=mi[:, None], other=0.0).to(tl.float32)
+            os_ = tl.load(sfx + t.to(tl.int64)[:, None] * ss_t + (h * G + g)[:, None] * ss_h + d[None, :], mask=mi[:, None], other=0.0).to(tl.float32)
+            mm = tl.maximum(lc, ls); mm = tl.where(mm == float("-inf"), 0.0, mm); wc = tl.exp(lc - mm); ws = tl.exp(ls - mm)
+            tl.store(op, ((oc * wc[:, None] + os_ * ws[:, None]) / (wc + ws)[:, None]).to(out.dtype.element_ty), mask=mi[:, None])
         if b < n:
             q0 = tl.load(qsl + b); L = tl.load(qsl + b + 1) - q0
-            if LONG and (L > Q):     # a long (prefill) request: merge FlashAttention's causal attention among its rows into out
-                r = rb * QP * G + tl.arange(0, QP * G); i = r // G; g = r % G; d = tl.arange(0, D); mi = i < L
-                lc = tl.load(lse + (h * G + g) * sl_h + q0 + i, mask=mi, other=float("-inf"))
-                ls = tl.load(sfx_lse + (h * G + g) * ssl_h + q0 + i, mask=mi, other=float("-inf"))
-                op = out + (q0 + i).to(tl.int64)[:, None] * so_t + (h * G + g)[:, None] * so_h + d[None, :]
-                oc = tl.load(op, mask=mi[:, None], other=0.0).to(tl.float32)
-                os_ = tl.load(sfx + (q0 + i).to(tl.int64)[:, None] * ss_t + (h * G + g)[:, None] * ss_h + d[None, :], mask=mi[:, None], other=0.0).to(tl.float32)
-                mm = tl.maximum(lc, ls); mm = tl.where(mm == float("-inf"), 0.0, mm); wc = tl.exp(lc - mm); ws = tl.exp(ls - mm)
-                tl.store(op, ((oc * wc[:, None] + os_ * ws[:, None]) / (wc + ws)[:, None]).to(out.dtype.element_ty), mask=mi[:, None])
-            if (L > 0) & (L <= Q) & (rb == 0):
+            if (L > 0) & (L <= Q):
                 r = tl.arange(0, QP * G); i = r // G; g = r % G; d = tl.arange(0, D); j = tl.arange(0, QP)
                 mi = i < L; mj = j < L
                 qt = tl.load(q + (q0 + i).to(tl.int64)[:, None] * sq_t + (h * G + g)[:, None] * sq_h + d[None, :], mask=mi[:, None], other=0.0)
@@ -380,16 +382,18 @@ def fa_tree_forward(impl, layer, query, key, value, kv_cache, md, output, tree, 
                        fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
     G = impl.num_heads // impl.num_kv_heads
     if md.max_query_len <= tree.Q:     # decode / verification only: local rows merged into the context attention in place
-        local[(n, impl.num_kv_heads, 1)](q, k, v, tree.bias, qsl, out, ctx_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
-                                         v.stride(0), v.stride(1), out.stride(0), out.stride(1), ctx_lse.stride(0), impl.scale, out, ctx_lse, 0, 0, 0,
-                                         G=G, D=D, Q=tree.Q, QP=16, MERGE=True, LONG=False, num_warps=4)
+        local[(n, impl.num_kv_heads)](q, k, v, tree.bias, qsl, out, ctx_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1),
+                                      v.stride(0), v.stride(1), out.stride(0), out.stride(1), ctx_lse.stride(0), impl.scale, out, ctx_lse, 0, 0, 0, qsl, T,
+                                      G=G, D=D, Q=tree.Q, QP=16, MERGE=True, LONG=False, num_warps=4)
         return output
     sfx = torch.empty_like(q)
     _, sfx_lse = fa_fn(q=q, k=k, v=v, out=sfx, cu_seqlens_q=qsl, max_seqlen_q=md.max_query_len, cu_seqlens_k=qsl, max_seqlen_k=md.max_query_len,
                        softmax_scale=impl.scale, causal=True, return_softmax_lse=True, fa_version=impl.vllm_flash_attn_version, num_splits=md.max_num_splits)
-    local[(n, impl.num_kv_heads, triton_cdiv(md.max_query_len, 16))](
+    if STATE.get("rtok_fc") is not fc:    # once per forward pass: each token's request
+        STATE["rtok_fc"] = fc; STATE["rtok"] = (torch.searchsorted(qsl, torch.arange(T, device=qsl.device, dtype=qsl.dtype), right=True) - 1).to(torch.int32)
+    local[(n + triton_cdiv(T, 16), impl.num_kv_heads)](
         q, k, v, tree.bias, qsl, out, ctx_lse, n, q.stride(0), q.stride(1), k.stride(0), k.stride(1), v.stride(0), v.stride(1), out.stride(0), out.stride(1),
-        ctx_lse.stride(0), impl.scale, sfx, sfx_lse, sfx.stride(0), sfx.stride(1), sfx_lse.stride(0),
+        ctx_lse.stride(0), impl.scale, sfx, sfx_lse, sfx.stride(0), sfx.stride(1), sfx_lse.stride(0), STATE["rtok"], T,
         G=G, D=D, Q=tree.Q, QP=16, MERGE=True, LONG=True, num_warps=4)
     return output
 
