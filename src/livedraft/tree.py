@@ -168,6 +168,7 @@ class Tree:
         # what the target's attention reads, in batch order (one extra row: CUDA graphs pad the batch)
         self.bias = torch.zeros(R + 8, self.Q, self.Q, device=dev); self.bias2d = self.bias.view(-1, self.Q)
         self.kv = None
+        self.av = bool(spec.speculative_config.enable_adaptive_verification)
         self.rows_out = torch.zeros((R + 8) * self.N, dtype=torch.long, device=dev); self.pos_out = torch.zeros_like(self.rows_out)
         self.root_out = torch.zeros(R + 8, dtype=torch.long, device=dev); self.drafts_out = torch.zeros_like(self.root_out)
         self.k_prepare, self.k_accept, self.k_rows, self.k_kv = _kernels()
@@ -180,8 +181,13 @@ class Tree:
         v, t = lp.topk(TOP, -1)                                                       # [n, DEPTH, TOP]
         score = (v[:, self.cols, self.ranks] * self.on).sum(-1) - 1e-4 * self.lengths   # a prefix always outranks its extensions
         sel = score.topk(self.N, -1).indices                                           # [n, N] candidate paths
+        # nodes in score order: ancestor-closed (a prefix outscores its extensions), so any cut keeps the best nodes, and
+        # adaptive verification's survival (the running product of confidences) is each node's path probability
         dep = self.lengths[sel]
-        order = (dep * 4096 + torch.arange(self.N, device=sel.device)).argsort(-1); sel = sel.gather(1, order); dep = dep.gather(1, order)
+        if self.av:
+            lp = (score.gather(1, sel) + 1e-4 * dep).cummin(-1).values
+            conf = torch.cat([lp[:, :1], lp[:, 1:] - lp[:, :-1]], 1).exp().clamp(0.0, 1.0)
+            m = min(n, self.spec.draft_token_confidence_probs.shape[0]); self.spec.draft_token_confidence_probs[:m, : self.N] = conf[:m]
         last = self.ranks[sel].gather(2, (dep - 1)[..., None])[..., 0]
         tok = t.view(n, DEPTH * TOP).gather(1, (dep - 1) * TOP + last)
         where = torch.full((n, self.ranks.shape[0]), -1, dtype=torch.long, device=sel.device); where.scatter_(1, sel, torch.arange(self.N, device=sel.device).expand(n, -1))
@@ -336,8 +342,6 @@ def attach(runner) -> Tree:
         spent = {n: [0.0, 0] for n in ("prepare", "positions", "accept", "compact")}
         tree.prepare, tree.depth_positions, tree.accept, tree.compact = (timed(n, spent, f) for n, f in
                                                                          zip(spent, (tree.prepare, tree.depth_positions, tree.accept, tree.compact)))
-    if spec.speculative_config.enable_adaptive_verification:
-        raise RuntimeError("LIVEDRAFT_TREE does not work with adaptive verification")
     draft_names = spec.draft_attn_layer_names
     ua = patched_attention()
 
