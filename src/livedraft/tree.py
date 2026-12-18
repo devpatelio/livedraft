@@ -215,11 +215,29 @@ class Tree:
         self.move[(len(kv), s.shape[0] // DEPTH)](self.ptrs, s, t, sb, sh, ss, heads=heads, bs=bs, row=row, depth=DEPTH)
 
 
+def timed(name, spent, fn):
+    """LIVEDRAFT_TREE_TIMING=1: host time of the tree's own steps, logged every 2000 verification steps"""
+    import time
+
+    @functools.wraps(fn)
+    def run(*a, **k):
+        t = time.perf_counter(); out = fn(*a, **k); x = spent[name]; x[0] += time.perf_counter() - t; x[1] += 1
+        if name == "accept" and x[1] % 2000 == 0:
+            log.info("livedraft tree: host time per call %s", ", ".join(f"{n} {1e6 * v[0] / max(v[1], 1):.0f} us" for n, v in spent.items()))
+        return out
+
+    return run
+
+
 def attach(runner) -> Tree:
     import vllm.v1.attention.backends.triton_attn as ta
     import vllm.v1.worker.gpu.spec_decode.rejection_sampler as rs
 
     tree = Tree(runner); spec = runner.speculator
+    if os.environ.get("LIVEDRAFT_TREE_TIMING") == "1":
+        spent = {n: [0.0, 0] for n in ("prepare", "positions", "accept", "compact")}
+        tree.prepare, tree.depth_positions, tree.accept, tree.compact = (timed(n, spent, f) for n, f in
+                                                                         zip(spent, (tree.prepare, tree.depth_positions, tree.accept, tree.compact)))
     if spec.speculative_config.enable_adaptive_verification:
         raise RuntimeError("LIVEDRAFT_TREE does not work with adaptive verification")
     draft_names = spec.draft_attn_layer_names
