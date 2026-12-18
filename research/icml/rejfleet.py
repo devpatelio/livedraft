@@ -14,7 +14,8 @@ import torch.nn as nn, torch.nn.functional as F, fleet_stream, dfl; from dfl imp
 sel, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get
 K, BS, LR, RK, EVERY, MB, COND, TGT = 7, 32, float(E("LR", 1e-3)), int(E("RK", 32)), int(E("EVERY", 1)), int(E("MBLK", 32)), E("COND"), E("TGT", "all")
 S, H, N, HR, AL, upd = fleet_stream.steady(seed, COND) if COND else fleet_stream.build(seed, 3600); S = S[:int(E("NR", 10 ** 9))]; NR = len(S); t0 = time.time()
-TAG = f"{sel}_e{EVERY}_m{MB}_{TGT}_lr{LR:g}" + (f"_u{COND}" if COND else "") + f"_s{seed}"; OUT = out("rejfleet")
+KD = E("KD", "")      # "" hard cross-entropy | soft: cross-entropy to the target's top-16 distribution | mix: half each
+TAG = (f"kd{KD}_" if KD else "") + f"{sel}_e{EVERY}_m{MB}_{TGT}_lr{LR:g}" + (f"_u{COND}" if COND else "") + f"_s{seed}"; OUT = out("rejfleet")
 for n in AL: dfl.load(n)
 torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); m.load_state_dict({k: v.float() for k, v in torch.load(W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()}); m.requires_grad_(False)
 tr, rng = random.Random(900 + seed), np.random.default_rng(seed)
@@ -53,9 +54,25 @@ def starts_for(row, P, L):
     return np.sort(rng.choice(cover, min(M, len(cover)), replace=False))
 
 
-def loss(seqs, starts):
+SOFT = {}
+
+
+def soft(a):
+    if a not in SOFT: SOFT[a] = (np.load(W + f"soft16/{a}_i.npy", mmap_mode="r"), np.load(W + f"soft16/{a}_p.npy", mmap_mode="r"))
+    return SOFT[a]
+
+
+def loss(seqs, starts, rows=None):
     x, t = m.blocks(seqs, starts, K); w = torch.exp(-torch.arange(K, device="cuda") / 4.).expand(t.shape); v = t >= 0
-    ce = F.cross_entropy(F.linear(x[v].to(torch.bfloat16), m.U[0]).float(), t[v], reduction="none"); return (ce * w[v]).sum(), float(w[v].sum())
+    lp = F.linear(x[v].to(torch.bfloat16), m.U[0]).float().log_softmax(-1); ce = -lp.gather(1, t[v][:, None])[:, 0]
+    if KD and rows is not None:
+        I, Pq = [], []
+        for (a, p, j), (ids, _, P), st in zip(rows, seqs, starts):
+            off = dfl.load(a)[p][j]["off"]; L = len(ids); tp = np.minimum(st[:, None] + 1 + np.arange(K), L - 1) + off; si, sp = soft(a); I.append(np.asarray(si[tp])); Pq.append(np.asarray(sp[tp]))
+        # blocks() keeps blocks in (sequence, start) order, as here
+        I = torch.from_numpy(np.concatenate(I)).cuda().long()[v]; q = torch.from_numpy(np.concatenate(Pq).astype(np.float32)).cuda()[v].softmax(-1)
+        sce = -(q * lp.gather(1, I)).sum(-1); ce = sce if KD == "soft" else 0.5 * (ce + sce)
+    return (ce * w[v]).sum(), float(w[v].sum())
 
 
 TT = [0.]
@@ -66,7 +83,7 @@ def train(rows):
     items = sorted(zip(rows, fetch(rows)), key=lambda z: len(z[1][0]))
     for i in range(0, len(items), 8):
         g = items[i:i + 8]; st = [starts_for(r, s[2], len(s[0])) for r, s in g]
-        with torch.autocast("cuda", dtype=torch.bfloat16): l, c = loss([s for _, s in g], st)
+        with torch.autocast("cuda", dtype=torch.bfloat16): l, c = loss([s for _, s in g], st, [r for r, _ in g])
         l.backward(); tot += float(l.detach()); n += c
     torch._foreach_div_([p.grad for p in PS], n); torch.nn.utils.clip_grad_norm_(PS, 1., foreach=True); opt.step(); torch.cuda.synchronize(); TT[0] += time.perf_counter() - a0; return tot / n
 

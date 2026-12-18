@@ -40,6 +40,11 @@ def install(manager_class) -> None:
             pages.ranks.fill_(pages.NO_LIMIT)
         set_curves(self, *args)
         self._livedraft_curves, self._livedraft_tables = self.cost_tables, {}
+        draft, verify = self.cost_tables
+        import logging
+        logging.getLogger("vllm").info("livedraft: step costs, drafter ms by requests %s; target ms by tokens %s",
+                                       {n: round(float(draft[n]), 2) for n in (1, 8, 16, 32, 64) if n < len(draft)},
+                                       {n: round(float(verify[n]), 2) for n in (16, 64, 128, 192, 256, 320, 512) if n < len(verify)})
 
     @functools.wraps(get_num_tokens)
     def get_tokens(self, num_tokens_per_req, *args):

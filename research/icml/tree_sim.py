@@ -25,11 +25,12 @@ def run(n, j):
     ids, h, P = fetch([(n, "test", j)])[0]; c = np.arange(P - 1, len(ids) - 1); s = torch.from_numpy(c); x_ = F.pad(ids, (RL.NSUF, 0), value=-2)
     key = ST[n].enc(h[s - 1, 4 * RL.H:].cuda().view(torch.bfloat16)); prev = x_[RL.NSUF + s[:, None] - 1 - torch.arange(RL.NSUF)].cuda(); tok = ids[s].cuda()
     rec = [ST[n].top(key, tok, prev, how, M) for how in ("hid", "sfx")]; tk = torch.cat([rec[0][1], rec[1][1]], 1)          # [n, 2M, K]
-    T1, TG = [], []
+    T1, TG, CF = [], [], []
     with torch.autocast("cuda", dtype=torch.bfloat16):
         for i in range(0, len(c), 64):
-            x, t = m.blocks([(ids, h, P)], [c[i:i + 64]], K); T1.append(F.linear(x.to(torch.bfloat16), m.U[0]).argmax(-1)); TG.append(t)
-    t1, tg = torch.cat(T1), torch.cat(TG); ok = tg >= 0
+            x, t = m.blocks([(ids, h, P)], [c[i:i + 64]], K); pr = F.linear(x.to(torch.bfloat16), m.U[0]).float().softmax(-1).max(-1); T1.append(pr.indices); CF.append(pr.values); TG.append(t)
+    t1, tg, cf = torch.cat(T1), torch.cat(TG), torch.cat(CF); ok = tg >= 0
+    reach = cf.cumprod(-1).sum(-1)      # the drafter's own expected accepted length
     run_ = lambda d: ((d == tg) & ok).long().cumprod(-1).sum(-1)
     a_d = run_(t1); a_r = torch.stack([run_(tk[:, b]) for b in range(2 * M)], 1)                                         # [n], [n, 2M]
     hit = (tk[..., 0] >= 0)
@@ -42,6 +43,24 @@ def run(n, j):
            "tree all 8": (torch.maximum(a_d, a_r.max(1).values), K + 1 + extra.sum(1)),
            "recall only (hid1, else drafter)": (torch.where(hit[:, 0], a_r[:, 0], a_d), torch.full_like(a_d, K + 1)),
            "oracle depth (drafter, verify a+1)": (a_d, torch.clamp(a_d + 1, max=K + 1))}
+    sc = rec[0][0][:, 0]; ag = share[:, 0]
+    # equal verification budget: B nodes per step, the drafter's chain to depth Dd and the best hidden-key branch with B-1-Dd nodes after it leaves
+    # the drafter's chain (no recalled continuation, or score below th: the drafter's chain takes the whole budget)
+    for B in (4, 8):
+        pol[f"drafter depth {B - 1}"] = (torch.clamp(a_d, max=B - 1), torch.full_like(a_d, B))
+        for Dd in range(1, B - 1):
+            for th in (0.0, 0.8):
+                e = B - 1 - Dd; on = hit[:, 0] & (sc > th); sh = torch.clamp(ag, max=Dd)
+                acc = torch.where(on, torch.maximum(torch.clamp(a_d, max=Dd), torch.clamp(a_r[:, 0], max=sh + e)), torch.clamp(a_d, max=B - 1))
+                pol[f"budget {B}: drafter {Dd} + hid branch {e}" + (f", score > {th}" if th else "")] = (acc, torch.full_like(a_d, B))
+    for th in (0.6, 0.7, 0.8, 0.9):
+        sw = hit[:, 0] & (sc > th)
+        pol[f"switch: hid score > {th}"] = (torch.where(sw, a_r[:, 0], a_d), torch.full_like(a_d, K + 1))
+        for rr in (1.0, 2.0):
+            sw2 = sw & (reach < rr)
+            pol[f"switch: hid > {th} and drafter reach < {rr}"] = (torch.where(sw2, a_r[:, 0], a_d), torch.full_like(a_d, K + 1))
+    sw = hit[:, 0] & (ag >= 1) & (sc > 0.6)
+    pol["switch: hid > 0.6 and agrees on 1st token"] = (torch.where(sw, a_r[:, 0], a_d), torch.full_like(a_d, K + 1))
     return {k: walk(a.cpu().numpy(), cst.cpu().numpy()) for k, (a, cst) in pol.items()}
 
 
