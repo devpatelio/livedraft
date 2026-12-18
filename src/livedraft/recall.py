@@ -230,8 +230,10 @@ class FastRecall(Recall):
     _lookup = _lookup_eager
 
     @torch.no_grad()
-    def finish(self, slot: int, store: int, prompt_len: int) -> None:
-        self._finish(torch.arange(max(prompt_len - 2, 0), self.length, device=self.device), slot, store, self.live_tok, self.live_key, self.live_len, self.key, self.tok, self.head, self.stored)
+    def finish(self, slot: int, store: int, prompt_len: int, upto: int | None = None) -> None:
+        """upto: an upper bound of the request's length that the host knows, so that only those positions are processed."""
+        stop = self.length if upto is None else max(min(self.length, upto), prompt_len)
+        self._finish(torch.arange(max(prompt_len - 2, 0), stop, device=self.device), slot, store, self.live_tok, self.live_key, self.live_len, self.key, self.tok, self.head, self.stored)
 
     def _finish_eager(self, pos, slot, store, live_tok, live_key, live_len, skey, stok, shead, stored) -> None:
         end = live_len[slot]
@@ -242,7 +244,7 @@ class FastRecall(Recall):
         order = torch.sort(b * self.length + pos).indices  # by bucket, then position
         sb = b[order]
         rank = torch.arange(len(sb), device=pos.device) - torch.searchsorted(sb, sb)
-        count = torch.bincount(sb, minlength=self.buckets + 1)
+        count = torch.zeros(self.buckets + 1, dtype=torch.long, device=pos.device).index_add_(0, sb, torch.ones_like(sb))  # bincount would wait for the GPU
         head = shead[store]
         live = (sb < self.buckets) & (rank >= count[sb] - self.ways)  # the latest `ways` rows of each bucket
         at = torch.where(live, sb * self.ways + (head[sb] + rank) % self.ways, self.rows)
@@ -250,7 +252,7 @@ class FastRecall(Recall):
         stok[store, at] = tok[order]
         shead[store] = (head + count) % self.ways
         stored[store] += keep.sum()
-        live_len[slot] = 0
+        live_len[slot : slot + 1].zero_()  # live_len[slot] = 0 would copy from the host and wait for the GPU
 
     _finish = _finish_eager
 
@@ -340,7 +342,11 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
     def remove(req_id):
         slot, known = runner.req_states.req_id_to_index.get(req_id), info.pop(req_id, None)
         if slot is not None and known is not None:
-            guarded(lambda: r.finish(slot, *known))
+            if ways:  # the host's count of the request's tokens, with room for a step it has not been told about
+                upto = int(runner.req_states.num_computed_tokens_np[slot]) + 4 * (spec.num_speculative_steps + 1)
+                guarded(lambda: r.finish(slot, *known, upto=upto))
+            else:
+                guarded(lambda: r.finish(slot, *known))
         return remove_request(req_id)
 
     def look_up(batch, aux, rejected, sampled):
