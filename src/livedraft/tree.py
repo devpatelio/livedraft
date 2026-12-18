@@ -77,7 +77,8 @@ def patched_attention():
     b = "            S += load_qq_bias_tile(\n                qq_bias_row_ptrs, seq_offset, context_len, qq_bias_stride_0\n            )"
     assert src.count(a) == 1 and src.count(b) == 1, "vLLM's Triton attention changed"
     src = src.replace(a, "        qq_bias_row_ptrs = qq_bias_ptr + seq_idx.to(tl.int64) * qq_bias_stride_0 * qq_bias_stride_0 + tl.minimum(query_pos, qq_bias_stride_0 - 1)[:, None] * qq_bias_stride_0")
-    src = src.replace(b, "            S += tl.where((query_pos < qq_bias_stride_0)[:, None], load_qq_bias_tile(qq_bias_row_ptrs, seq_offset, context_len, qq_bias_stride_0), 0.0)")
+    # only tiles that reach the query rows' own keys can carry bias: skip the load for the whole context before them
+    src = src.replace(b, "            if (j + 1) * TILE_SIZE > context_len:\n                S += tl.where((query_pos < qq_bias_stride_0)[:, None], load_qq_bias_tile(qq_bias_row_ptrs, seq_offset, context_len, qq_bias_stride_0), 0.0)")
     d = tempfile.mkdtemp(prefix="livedraft_tree_"); path = os.path.join(d, "livedraft_tree_attention.py")
     open(path, "w").write(src)
     spec = importlib.util.spec_from_file_location("livedraft_tree_attention", path); mod = importlib.util.module_from_spec(spec); sys.modules["livedraft_tree_attention"] = mod; spec.loader.exec_module(mod)
