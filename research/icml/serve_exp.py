@@ -7,6 +7,8 @@ P = "/mnt/work/dev_patel/lora_research/specdecode/probe/"; O = P + "icml/serve/"
 env = dict(os.environ, PYTHONPATH=P + "ld/site_git/" + os.environ["COMMIT"], PATH=os.path.dirname(sys.executable) + ":" + os.environ["PATH"], VLLM_TUNED_CONFIG_FOLDER=P + "cfg/c7"); [env.pop(x, None) for x in ("PYTORCH_CUDA_ALLOC_CONF", "LIVEDRAFT_DIR", "LIVEDRAFT_RECALL")]
 if mode == "recall": env.update(LIVEDRAFT_RECALL=os.environ["PTR"], LIVEDRAFT_RECALL_ROWS=E("ROWS", "65536"))
 if mode.startswith("bank"): env.update(LIVEDRAFT_DRAFT_LORA=mode[4:], LIVEDRAFT_DRAFT_LORA_NOISE=E("NOISE", "0"), VLLM_CACHE_ROOT=f"{O}cache/draftlora-{mode}-k{k}-{os.environ['COMMIT']}")
+if E("PROFILE"):     # torch profiler traces of PDUR seconds, PSTART seconds into the replay
+    env["SERVE_EXTRA"] = (env.get("SERVE_EXTRA", "") + " --profiler-config=" + json.dumps(dict(profiler="torch", torch_profiler_dir=O + "prof/" + tag, torch_profiler_with_stack=False), separators=(",", ":"))).strip()
 sv = subprocess.Popen(["bash", "/home/dev_patel/lora_research/specdecode/trace/serve.sh", str(port), T, E("DRAFTER", P + "ld/once_dflash_k7"), "dflash", str(k), E("FRAC", "0.80")], env=env, stdout=open(O + tag + ".server.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
 try:
     for _ in range(900):
@@ -18,6 +20,13 @@ try:
     if mode == "recall" and "recall on" not in log: sys.exit("the server runs without recall")
     if mode.startswith("bank") and "drafter LoRAs on" not in log: sys.exit("the server runs without drafter LoRAs")
     if os.path.exists(O + tag + ".json"): sys.exit("this tag already has results")
+    if E("PROFILE"):
+        import threading
+        def prof():
+            time.sleep(float(E("PSTART", "90"))); urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/start_profile", method="POST"), timeout=60)
+            time.sleep(float(E("PDUR", "3"))); urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/stop_profile", method="POST"), timeout=600)
+            print("[serve] profile written", flush=True)
+        threading.Thread(target=prof, daemon=True).start()
     subprocess.run([sys.executable, "-m", "specdecode.trace.replay", "--trace", T + "/trace.jsonl", "--url", f"http://127.0.0.1:{port}", "--out", O + tag + ".json", "--limit-s", lim, "--speed", speed], cwd="/home/dev_patel/lora_research", env=dict(env, PYTHONPATH=""), check=True)
 finally:
     os.killpg(sv.pid, signal.SIGTERM); time.sleep(10)
