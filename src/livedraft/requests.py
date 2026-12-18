@@ -30,6 +30,9 @@ class Request:
     ids: np.ndarray = field(default_factory=lambda: np.zeros(256, dtype=np.int64))
     using: int = 0
     dead: bool = False
+    last: tuple[int, int] | None = None  # (first row, rows) of the latest step
+    drafted: list[int] = field(default_factory=list)  # served drafts: position of the known token ...
+    accepted: list[int] = field(default_factory=list)  # ... and how many of its drafted tokens the target accepted
 
     def tokens(self, n: int) -> np.ndarray:
         return self.ids[:n]
@@ -133,6 +136,12 @@ class Assembler:
         if i + n > len(r.ids):
             r.ids = np.concatenate([r.ids, np.zeros(max(len(r.ids), i + n - len(r.ids)), dtype=np.int64)])
         r.ids[i : i + n] = ids
+        if r.last is not None:  # the previous step was [known token, drafts]; this one starts right after what was accepted of it
+            li, ln = r.last
+            if ln >= 2 and li >= r.prompt and i > li:
+                r.drafted.append(li)
+                r.accepted.append(min(i - li - 1, ln - 1))
+        r.last = (i, n)
         done = 0
         for at, k in self.pool.spans(r, i + n, i):
             self.pool.array[at : at + k] = feats[done : done + k]

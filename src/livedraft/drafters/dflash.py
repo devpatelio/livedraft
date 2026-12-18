@@ -76,9 +76,22 @@ class DFlash(nn.Module):
     def trainable(self) -> dict[str, nn.Parameter]:
         return dict(self.named_parameters())
 
+    focus = "uniform"
+
     def plan(self, ex: Example, rng) -> Plan:
-        c = np.arange(ex.prompt - 1 + ex.start, min(ex.prompt - 1 + ex.end, len(ex.ids) - 1))
-        starts = np.sort(rng.choice(c, min(self.blocks, len(c)), replace=False))
+        lo, hi = ex.prompt - 1 + ex.start, min(ex.prompt - 1 + ex.end, len(ex.ids) - 1)
+        c = np.arange(lo, hi)
+        starts = None
+        if self.focus == "rejected" and ex.drafts is not None:
+            # train where the served drafts were rejected, weighted by how many drafted tokens were lost; drafts cut by the answer's end do not count
+            at, acc = ex.drafts
+            lost = np.minimum(self.k, len(ex.ids) - 1 - at) - acc
+            bad = (at >= lo) & (at < hi) & (lost > 0)
+            if bad.any():
+                w = lost[bad].astype(float)
+                starts = np.sort(rng.choice(at[bad], min(self.blocks, int(bad.sum())), replace=False, p=w / w.sum()))
+        if starts is None:
+            starts = np.sort(rng.choice(c, min(self.blocks, len(c)), replace=False))
         return Plan(rows=int(starts[-1]), starts=starts)
 
     def _cross_entropy(self, h, t):

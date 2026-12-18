@@ -21,6 +21,7 @@ class Example:
     start: int
     end: int
     feats: torch.Tensor | None = None  # target hidden states, at least `plan.rows` of them
+    drafts: tuple[np.ndarray, np.ndarray] | None = None  # served drafts: positions of their known token, and how many drafted tokens were accepted
 
 
 @dataclass

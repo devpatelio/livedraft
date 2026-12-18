@@ -50,6 +50,7 @@ class Options:
     period: float = option(0.0, "train in bursts that start every so many seconds, and publish once at the end of each; 0 trains all the time")
     burst: int = option(32, "steps per burst, if period is set")
     words_only: int = option(0, "EAGLE-3: 1 swaps words into the vocabulary at the usual pace but trains nothing")
+    focus: str = option("uniform", "DFlash: where training blocks start; uniform, or rejected: at the drafts the target rejected, weighted by the tokens lost")
 
 
 class Trainer:
@@ -67,6 +68,7 @@ class Trainer:
             if opts.words and model.target_head is not None:
                 self.vocab = Vocabulary(model.words.tolist(), len(model.target_to_draft))
         self.width = model.fc.in_features
+        model.focus = opts.focus
         self.lookahead = model.lookahead
         self.replay, self.rng, self.np_rng = Replay(opts.seed), random.Random(opts.seed), np.random.default_rng(opts.seed)
         self.readers: dict[Path, tuple[Ring, Assembler]] = {}
@@ -231,7 +233,8 @@ class Trainer:
 
     def _example(self, p: Piece):
         r = p.req
-        ex = Example(r.tokens(min(r.confirmed, r.prompt + p.end + self.lookahead)).copy(), r.prompt, p.start, p.end)
+        ex = Example(r.tokens(min(r.confirmed, r.prompt + p.end + self.lookahead)).copy(), r.prompt, p.start, p.end,
+                     drafts=(np.array(r.drafted[: len(r.accepted)]), np.array(r.accepted)) if r.accepted else None)
         return ex, self.model.plan(ex, self.np_rng)
 
     def _groups(self, items):

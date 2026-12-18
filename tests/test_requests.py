@@ -115,3 +115,15 @@ def test_replay_draws_adapters_equally_and_skips_the_dead():
     for p in pieces:
         p.req.dead |= p.req.adapter == 2
     assert all(p.req.adapter == 1 for p in rp.sample(50))
+
+
+def test_served_drafts_and_their_accepted_tokens_are_recorded():
+    _, asm = make(piece=16)
+    asm.start(1, 2, 1)
+    asm.rows(1, *rows(0, [1, 2]))  # prompt: no draft
+    asm.rows(1, *rows(2, [50, 91, 92, 93]))  # known token at 2, three drafts
+    asm.rows(1, *rows(5, [53, 94, 95, 96]))  # two accepted
+    asm.rows(1, *rows(6, [54, 97, 98, 99]))  # none accepted
+    asm.rows(1, *rows(10, [58]))  # all three accepted
+    r = asm.requests[1]
+    assert r.drafted == [2, 5, 6] and r.accepted == [2, 0, 3]
