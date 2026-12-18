@@ -307,6 +307,20 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
         spec.use_local_argmax_reduction = False  # it never builds the logits
     state = {"on": True}
     info: dict[str, tuple[int, int]] = {}  # request: (store, prompt length)
+    timing = os.environ.get("LIVEDRAFT_RECALL_TIMING") == "1"
+    spent = {"look_up": [0.0, 0], "finish": [0.0, 0], "propose": [0.0, 0]}
+
+    def timed(name, call):
+        if not timing:
+            return call()
+        import time
+        t = time.perf_counter()
+        out = call()
+        spent[name][0] += time.perf_counter() - t
+        spent[name][1] += 1
+        if name == "propose" and spent[name][1] % 2000 == 0:
+            log.info("recall host time per call: " + ", ".join(f"{k} {1e6 * v / max(c, 1):.0f} us x {c}" for k, (v, c) in spent.items()))
+        return out
 
     def guarded(call):
         if not state["on"]:
@@ -344,7 +358,7 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
         if slot is not None and known is not None:
             if ways:  # the host's count of the request's tokens, with room for a step it has not been told about
                 upto = int(runner.req_states.num_computed_tokens_np[slot]) + 4 * (spec.num_speculative_steps + 1)
-                guarded(lambda: r.finish(slot, *known, upto=upto))
+                guarded(lambda: timed("finish", lambda: r.finish(slot, *known, upto=upto)))
             else:
                 guarded(lambda: r.finish(slot, *known))
         return remove_request(req_id)
@@ -358,8 +372,8 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
     @functools.wraps(propose)
     def recalling(*args, **kw):
         if len(args) >= 8 and args[4] and not kw.get("dummy_run"):
-            guarded(lambda: look_up(args[0], args[4], args[6], args[7]))
-        return propose(*args, **kw)
+            guarded(lambda: timed("look_up", lambda: look_up(args[0], args[4], args[6], args[7])))
+        return timed("propose", lambda: propose(*args, **kw))
 
     runner.add_requests, runner._remove_request, spec.propose = add, remove, recalling
     log.info("livedraft: recall on (%s), %d adapters x %d rows, %.2f GiB", f"fast, {ways} ways" if ways else "scan", adapters, r.rows, r.bytes() / 2**30)
