@@ -31,25 +31,89 @@ import torch
 log = logging.getLogger("vllm.livedraft")
 
 
-def _kv_move_kernel():
+def _kernels():
+    """the tree's per-step work as one kernel each, so a step costs a few launches instead of ~80 small torch ops"""
     from vllm.triton_utils import tl, triton
 
     @triton.jit
-    def kv_move(ptrs, src, dst, sb, sh, ss, heads: tl.constexpr, bs: tl.constexpr, row: tl.constexpr, depth: tl.constexpr):
-        """one program per (layer, request): its accepted path's K and V entries, depth 1 first (a move at depth d reads a slot at depth >= d,
-        so going up in depth never reads a slot an earlier move wrote); caches [blocks, heads, bs, row] with strides sb, sh, ss, 1"""
-        layer, r = tl.program_id(0), tl.program_id(1)
-        base = tl.load(ptrs + layer).to(tl.pointer_type(tl.bfloat16))
-        offs = tl.arange(0, row)
-        for d in range(depth):
-            s, t = tl.load(src + r * depth + d), tl.load(dst + r * depth + d)
-            if s != t:
-                for h in range(heads):
-                    a = (s // bs) * sb + h * sh + (s % bs) * ss
-                    b = (t // bs) * sb + h * sh + (t % bs) * ss
-                    tl.store(base + b + offs, tl.load(base + a + offs))
+    def prepare(qsl, cu, idx, positions, depth_s, bias_slot, bias, rows_out, pos_out, root_out, drafts_out, n,
+                N: tl.constexpr, NP: tl.constexpr, Q: tl.constexpr, QP: tl.constexpr):
+        """per batch row b: depth positions for its nodes (applied later), its root and draft count, and its attention bias"""
+        b = tl.program_id(0)
+        ii = tl.arange(0, QP); m2 = (ii[:, None] < Q) & (ii[None, :] < Q); o2 = ii[:, None] * Q + ii[None, :]
+        real = b < n
+        q0 = tl.load(qsl + b, mask=real, other=0); q1 = tl.load(qsl + b + 1, mask=real, other=0)
+        c0 = tl.load(cu + b, mask=real, other=0); c1 = tl.load(cu + b + 1, mask=real, other=1)
+        drafts = c1 - c0 - 1; root = q1 - drafts - 1; slot = tl.load(idx + b, mask=real, other=0)
+        rp = tl.load(positions + root, mask=real, other=0)
+        jj = tl.arange(0, NP); ok = (jj < drafts) & real
+        dep = tl.load(depth_s + slot * N + jj, mask=jj < N, other=0)
+        tl.store(rows_out + b * N + jj, tl.where(ok, root + 1 + jj, root), mask=(jj < N) & real)
+        tl.store(pos_out + b * N + jj, tl.where(ok, rp + dep, rp), mask=(jj < N) & real)
+        tl.store(root_out + b, root, mask=real); tl.store(drafts_out + b, drafts, mask=real)
+        tree = real & (drafts > 0) & ((q1 - q0) == drafts + 1)
+        keep = ii <= drafts
+        v = tl.load(bias_slot + slot * Q * Q + o2, mask=m2 & keep[:, None] & keep[None, :] & tree, other=0.0)
+        tl.store(bias + b * Q * Q + o2, v, mask=m2)
 
-    return kv_move
+    @triton.jit
+    def accept(am, ds, cu, idx, par_s, depth_s, sampled, sampled_stride, num_sampled, path_s, acc_s, n_ds, N: tl.constexpr, D: tl.constexpr):
+        """greedy tree acceptance for request b: nodes in order (parents first), the deepest accepted node, its path and the bonus token"""
+        b = tl.program_id(0)
+        c0 = tl.load(cu + b); c1 = tl.load(cu + b + 1); drafts = c1 - c0 - 1; slot = tl.load(idx + b)
+        bits = tl.zeros((), dtype=tl.int32); a = tl.zeros((), dtype=tl.int64); best = tl.zeros((), dtype=tl.int64) - 1
+        for i in range(N):
+            live = i < drafts
+            tok = tl.load(ds + c0 + 1 + i, mask=live & (c0 + 1 + i < n_ds), other=-2).to(tl.int64)
+            p = tl.load(par_s + slot * N + i)
+            t = tl.load(am + c0 + 1 + p, mask=live, other=-3)
+            pok = (p < 0) | (((bits >> tl.maximum(p, 0).to(tl.int32)) & 1) == 1)
+            ok = live & (tok == t) & pok
+            bits = bits | (ok.to(tl.int32) << i)
+            dep = tl.load(depth_s + slot * N + i)
+            better = ok & (dep > a)
+            a = tl.where(better, dep, a); best = tl.where(better, i, best)
+        node = best
+        for k in range(D):
+            d = a - k
+            on = d >= 1
+            tl.store(path_s + slot * D + d - 1, node + 1, mask=on)
+            tl.store(sampled + b * sampled_stride + d - 1, tl.load(ds + c0 + 1 + node, mask=on, other=0).to(tl.int64), mask=on)
+            node = tl.where(on, tl.load(par_s + slot * N + node, mask=on, other=0), node)
+        bonus = tl.where(a > 0, c0 + 1 + best, c0)
+        tl.store(sampled + b * sampled_stride + a, tl.load(am + bonus))
+        tl.store(num_sampled + b, (a + 1).to(tl.int32)); tl.store(acc_s + slot, a)
+
+    @triton.jit
+    def rows(x, stride, width, root_out, drafts_out, idx, path_s, acc_s, D: tl.constexpr, BLOCK: tl.constexpr):
+        """move request b's accepted rows of x to the rows after its root, depth 1 first (no read after an overwrite)"""
+        b, w = tl.program_id(0), tl.program_id(1)
+        slot = tl.load(idx + b); root = tl.load(root_out + b)
+        a = tl.where(tl.load(drafts_out + b) > 0, tl.load(acc_s + slot), 0)
+        offs = w * BLOCK + tl.arange(0, BLOCK); m = offs < width
+        for d in range(1, D + 1):
+            src = root + tl.load(path_s + slot * D + d - 1)
+            on = (d <= a) & (src != root + d)
+            tl.store(x + (root + d) * stride + offs, tl.load(x + src * stride + offs, mask=m & on), mask=m & on)
+
+    @triton.jit
+    def kv_move(ptrs, slot_map, root_out, drafts_out, idx, path_s, acc_s, sb, sh, ss, heads: tl.constexpr, bs: tl.constexpr, row: tl.constexpr, D: tl.constexpr):
+        """one program per (layer, request): its accepted path's K and V entries, depth 1 first; caches [blocks, heads, bs, row]"""
+        layer, b = tl.program_id(0), tl.program_id(1)
+        base = tl.load(ptrs + layer).to(tl.pointer_type(tl.bfloat16))
+        slot = tl.load(idx + b); root = tl.load(root_out + b)
+        a = tl.where(tl.load(drafts_out + b) > 0, tl.load(acc_s + slot), 0)
+        offs = tl.arange(0, row)
+        for d in range(1, D + 1):
+            q = root + tl.load(path_s + slot * D + d - 1)
+            if (d <= a) & (q != root + d):
+                s = tl.load(slot_map + q).to(tl.int64); t = tl.load(slot_map + root + d).to(tl.int64)
+                for h in range(heads):
+                    x = (s // bs) * sb + h * sh + (s % bs) * ss
+                    y = (t // bs) * sb + h * sh + (t % bs) * ss
+                    tl.store(base + y + offs, tl.load(base + x + offs))
+
+    return prepare, accept, rows, kv_move
 DEPTH, TOP = 7, 4
 STATE = {"target": False}
 
@@ -104,6 +168,9 @@ class Tree:
         # what the target's attention reads, in batch order (one extra row: CUDA graphs pad the batch)
         self.bias = torch.zeros(R + 8, self.Q, self.Q, device=dev); self.bias2d = self.bias.view(-1, self.Q)
         self.kv = None
+        self.rows_out = torch.zeros((R + 8) * self.N, dtype=torch.long, device=dev); self.pos_out = torch.zeros_like(self.rows_out)
+        self.root_out = torch.zeros(R + 8, dtype=torch.long, device=dev); self.drafts_out = torch.zeros_like(self.root_out)
+        self.k_prepare, self.k_accept, self.k_rows, self.k_kv = _kernels()
 
     # ---- drafter: the tree ----
     def draft(self, hidden, idx_mapping, compute):
@@ -128,58 +195,27 @@ class Tree:
 
     # ---- target: positions and attention bias ----
     def prepare(self, ib):
-        n = ib.num_reqs
-        self.bias.zero_()
-        if ib.num_draft_tokens == 0:
+        n = ib.num_reqs; self.n = n; self.has = ib.num_draft_tokens > 0
+        if not self.has:
+            self.bias.zero_()
             return
-        qsl, idx = ib.query_start_loc[: n + 1].long(), ib.idx_mapping[:n].long()
-        drafts = (ib.cu_num_logits[1 : n + 1] - ib.cu_num_logits[:n]).long() - 1        # trees may come cut short: their first nodes
-        ar = torch.arange(self.N, device=qsl.device)[None]; ok = ar < drafts[:, None]
-        root = qsl[1:] - drafts - 1                                                     # the root is the request's last query row before its drafts
-        # fixed shapes, no host sync: entries past a request's drafts rewrite its root's position with itself
-        rp = ib.positions[root]
-        self.step_rows = torch.where(ok, root[:, None] + 1 + ar, root[:, None]).reshape(-1)
-        self.step_pos = torch.where(ok, rp[:, None] + self.depth[idx], rp[:, None]).reshape(-1)
-        has = (drafts > 0)[:, None, None]
-        keep = torch.arange(self.Q, device=qsl.device) <= drafts[:, None]               # [n, Q]: nodes this step verifies
-        b = self.bias_slot[idx].masked_fill(~(keep[:, :, None] & keep[:, None, :]), 0.0)
-        # a request's tree rows sit at its last Q query rows; a request with no drafts gets no bias. The kernel indexes rows by query
-        # position within the request, so a tree's rows must start at query position 0: true for decode steps (query = root + drafts).
-        self.bias[:n] = torch.where(has & ((qsl[1:] - qsl[:-1]) == drafts + 1)[:, None, None], b, 0.0)
-        self.step_drafts, self.step_root = drafts, root
+        self.k_prepare[(self.bias.shape[0],)](ib.query_start_loc, ib.cu_num_logits, ib.idx_mapping, ib.positions, self.depth, self.bias_slot, self.bias,
+                                              self.rows_out, self.pos_out, self.root_out, self.drafts_out, n, N=self.N, NP=16, Q=self.Q, QP=16)
 
     def depth_positions(self, ib):
         """after the KV slots are worked out from query order: a node's position (for RoPE) is its root's plus its depth"""
-        if ib.num_draft_tokens:
-            ib.positions[self.step_rows] = self.step_pos.to(ib.positions.dtype)
+        if self.has:
+            k = self.n * self.N
+            ib.positions[self.rows_out[:k]] = self.pos_out[:k].to(ib.positions.dtype)
 
     # ---- acceptance ----
     def accept(self, target_logits, draft_sampled, cu_num_logits, idx_mapping):
-        n = cu_num_logits.shape[0] - 1; cu = cu_num_logits.long(); dev = target_logits.device
+        n = cu_num_logits.shape[0] - 1
         am = target_logits.argmax(-1)
-        drafts = cu[1:] - cu[:-1] - 1
-        ar = torch.arange(self.N, device=dev)[None]; ok = ar < drafts[:, None]
-        idx = idx_mapping.long()
-        par, dep = self.par[idx], self.depth[idx]
-        tok = draft_sampled.long()[(cu[:-1, None] + 1 + ar).clamp(max=draft_sampled.shape[0] - 1)]
-        prow = cu[:-1, None] + 1 + par                                                   # parent's logits row (root: row 0)
-        match = ok & (tok == am[prow.clamp(max=am.shape[0] - 1)])
-        acc = match.clone()
-        for _ in range(DEPTH):
-            acc = match & ((par < 0) | acc.gather(1, par.clamp(min=0)))
-        d = torch.where(acc, dep, 0); a, best = d.max(1)
-        anc = self.bias_slot[idx][:, 1:, 1:].gather(1, best[:, None, None].expand(-1, 1, self.N))[:, 0] == 0      # ancestors of the best node
-        anc &= (a > 0)[:, None]
-        # the accepted node at each depth: one ancestor per depth
-        dd = torch.arange(1, DEPTH + 1, device=dev)[None, :, None]
-        at = (anc[:, None, :] & (dep[:, None, :] == dd)).float().argmax(-1)              # [n, DEPTH] node index
-        sampled = torch.full((n, self.N + 1), -1, dtype=torch.int64, device=dev)
-        path_tok = tok.gather(1, at)
-        sampled[:, :DEPTH] = torch.where(torch.arange(DEPTH, device=dev)[None] < a[:, None], path_tok, -1)
-        bonus_row = torch.where(a > 0, cu[:-1] + 1 + best, cu[:-1])
-        sampled.scatter_(1, a[:, None], am[bonus_row][:, None])
-        self.path[idx] = at + 1; self.acc[idx] = a
-        return sampled, (a + 1).to(torch.int32)
+        sampled = torch.full((n, self.N + 1), -1, dtype=torch.int64, device=am.device); num = torch.empty(n, dtype=torch.int32, device=am.device)
+        self.k_accept[(n,)](am, draft_sampled, cu_num_logits, idx_mapping, self.par, self.depth, sampled, sampled.stride(0), num, self.path, self.acc,
+                            draft_sampled.shape[0], N=self.N, D=DEPTH)
+        return sampled, num
 
     # ---- compaction before the drafter runs ----
     def caches(self):
@@ -192,7 +228,7 @@ class Tree:
             groups = self.runner.kv_cache_config.kv_cache_groups
             self.gid = next(i for i, g in enumerate(groups) if any(nm not in draft for nm in g.layer_names))
             assert all(c.stride(-1) == 1 and c.dtype == torch.bfloat16 and c.shape == self.kv[0].shape and c.stride() == self.kv[0].stride() for c in self.kv)
-            self.ptrs = torch.tensor([c.data_ptr() for c in self.kv], dtype=torch.int64, device=self.kv[0].device); self.move = _kv_move_kernel()
+            self.ptrs = torch.tensor([c.data_ptr() for c in self.kv], dtype=torch.int64, device=self.kv[0].device)
             log.info("livedraft tree: %d target KV caches, shape %s, group %d", len(self.kv), tuple(self.kv[0].shape), self.gid)
         return self.kv
 
@@ -200,19 +236,17 @@ class Tree:
         n = ib.num_reqs
         if ib.num_draft_tokens == 0:
             return
-        idx = ib.idx_mapping[:n].long(); a = self.acc[idx]; drafts = self.step_drafts
-        a = torch.where(drafts > 0, a, 0)
-        d = torch.arange(1, DEPTH + 1, device=a.device)[None]; ok = d <= a[:, None]
-        root = self.step_root[:, None]
-        # fixed shapes, no host sync: entries past the accepted depth copy the root onto itself
-        src = torch.where(ok, root + self.path[idx], root).reshape(-1); dst = torch.where(ok, root + d, root).reshape(-1)
         for x in hidden_arrays:
-            x[dst] = x[src]
+            w = x[0].numel(); blk = min(1024, triton_next_pow2(w))
+            self.k_rows[(n, (w + blk - 1) // blk)](x, x.stride(0), w, self.root_out, self.drafts_out, ib.idx_mapping, self.path, self.acc, D=DEPTH, BLOCK=blk)
         kv = self.caches(); slots = self.runner.block_tables.slot_mappings[self.gid]
-        s, t = slots[src].long(), slots[dst].long()
         _, heads, bs, row = kv[0].shape     # Triton backend: [blocks, KV heads, block size, K and V]
         sb, sh, ss, _ = kv[0].stride()
-        self.move[(len(kv), s.shape[0] // DEPTH)](self.ptrs, s, t, sb, sh, ss, heads=heads, bs=bs, row=row, depth=DEPTH)
+        self.k_kv[(len(kv), n)](self.ptrs, slots, self.root_out, self.drafts_out, ib.idx_mapping, self.path, self.acc, sb, sh, ss, heads=heads, bs=bs, row=row, D=DEPTH)
+
+
+def triton_next_pow2(x: int) -> int:
+    return 1 << max(0, (x - 1).bit_length())
 
 
 def timed(name, spent, fn):
