@@ -271,3 +271,35 @@ Reading:
 - Bursts every 240 requests keep 62 to 95 % of the live gain and stopping at half 43 to 87 %; live is 0.04 to 1.0 % and 0.07 to 1.6 % above them. Refresh is the policy to beat.
 - After the old mixture returns, live training still leads the frozen drafter on it (last third +0.7 to +1.5 Qwen, +1.8 to +4.3 Llama): no sign of forgetting.
 Limits: the history is short (128 prompts per adapter), so gains at 0 % partly mean "more data helps"; the seven-week history (PLAN_warm.md) tests that. Streams with different shares hold different requests, so compare gains, not tau. Equal incumbent rates, three seeds, one rate.
+
+## E16. Seven-week drafters on a live server, a month later (window D), plan in PLAN_warm.md
+Both drafters start from the seven weeks before window A (prewarm_eagle_vocab, prewarm_dflash) and serve trace D (28 Mar–24 Apr 2024, 33,774 requests in 1.5 h; 2.9% to two adapters absent from the history) at full load and at half load (D_k05), two runs each, trainer on the serving GPU. Frozen against itself between runs: tau within 0.5%, median latency within 2%, p95 within 1.5%.
+Change against the same drafter frozen, run 1 | run 2 (`ana_live.py`):
+
+| load | drafter | policy | tau | median latency | mean | p95 |
+|---|---|---|---|---|---|---|
+| full | EAGLE-3 | live, publish every 40 | +0.7 / +1.3% | −1.4 / +3.5% | −7.8 / −3.7% | −9.5 / −6.5% |
+| full | EAGLE-3 | live, every 160 | +0.5 / +0.1% | +0.9 / −1.2% | −4.3 / −5.4% | −4.9 / −9.3% |
+| full | EAGLE-3 | weights only (vocabulary frozen) | +1.4 / +1.2% | **−1.0 / −2.6%** | −6.3 / −7.1% | −8.0 / −7.8% |
+| full | EAGLE-3 | vocabulary only | −1.8 / −1.9% | +5.1 / +4.9% | +6.7 / +7.3% | +7.4 / +5.1% |
+| full | EAGLE-3 | early (50 versions, then freeze) | +0.3 / +0.5% | +3.1 / +2.5% | −0.5 / +3.6% | −2.1 / +0.7% |
+| full | EAGLE-3 | periodic (900 s, 64-step bursts) | +0.2 / +0.1% | −0.0 / −5.9% | −1.2 / −10.5% | −1.4 / −14.8% |
+| full | DFlash | live every 160 | +0.1 / −0.1% | +5.6 / −1.7% | +4.0 / −2.2% | +5.8 / −3.0% |
+| full | DFlash | early | −0.0 / +0.0% | +2.0 / −2.2% | +2.4 / −3.4% | +5.0 / −4.2% |
+| full | DFlash | periodic | −0.1 / −0.2% | +1.4 / −0.6% | +0.4 / +0.5% | +2.3 / +1.2% |
+| half | EAGLE-3 | live every 40 | +1.8 / +1.5% | +11.4 / +11.8% | +13.0 / +12.3% | +13.6 / +12.9% |
+| half | EAGLE-3 | live every 160 | +1.0 / +0.4% | +3.1 / +2.1% | +4.1 / +3.4% | +3.9 / +2.8% |
+| half | EAGLE-3 | weights only | +1.6 / +0.9% | +11.5 / +10.1% | +13.0 / +9.6% | +13.3 / +9.3% |
+| half | EAGLE-3 | vocabulary only | −2.1 / −2.2% | +1.2 / +0.4% | +1.6 / −0.1% | +1.6 / −0.8% |
+| half | EAGLE-3 | early | −0.4 / −0.6% | +2.6 / +0.1% | +3.5 / +1.3% | +4.2 / +1.2% |
+| half | EAGLE-3 | periodic | +0.7 / +0.1% | +0.3 / +0.8% | +1.4 / +2.0% | +1.7 / +3.0% |
+| half | DFlash | live every 160 | +0.5 / +0.3% | +4.9 / +5.1% | +7.2 / +6.7% | +8.9 / +7.3% |
+| half | DFlash | early | −0.0 / +0.2% | +4.1 / +3.3% | +5.2 / +5.5% | +7.2 / +7.5% |
+| half | DFlash | periodic | +0.0 / −0.1% | +1.2 / +3.2% | +2.7 / +4.5% | +3.1 / +5.0% |
+
+- By the pre-registered rule (lower median latency than frozen in both runs) one policy pays: EAGLE-3 weights-only at full load (−1.0 / −2.6%). Nothing pays at half load, and nothing pays for DFlash at either load.
+- After a seven-week start the drafter has little left to learn a month later: tau gains are at most 1.8% (EAGLE-3) and about zero for DFlash.
+- At half load, training on the serving GPU costs 10–14% time per token for EAGLE-3 trained every 40 steps (the trainer runs whenever the server has room, and at half load it nearly always does). At full load it rarely gets room, and the small tau gain lowers mean and p95 latency by 4–9% in both runs for the three always-on EAGLE-3 arms, beyond the 2% frozen-to-frozen noise; median latency is within noise.
+- The EAGLE-3 gain is in the weights: the vocabulary update alone lowers tau by about 2% in all four runs, and freezing the vocabulary keeps all of the gain.
+- Early-then-freeze and periodic bursts give no tau gain here (≤0.7%), unlike the cold-start simulations of E12, where most of the gain came early.
+- Compared with the archived seven-week results on window A (EAGLE-3 live +13.2% / +8.3% latency at 50/80% load, −22.4% at full): the half-load cost reproduces (+11–12%), the full-load gain is much smaller (mean −4 to −8%, median within noise).
