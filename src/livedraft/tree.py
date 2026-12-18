@@ -57,7 +57,8 @@ def _kernels():
         tl.store(bias + b * Q * Q + o2, v, mask=m2)
 
     @triton.jit
-    def accept(am, ds, cu, idx, par_s, depth_s, sampled, sampled_stride, num_sampled, path_s, acc_s, n_ds, N: tl.constexpr, D: tl.constexpr):
+    def accept(am, ds, cu, idx, par_s, depth_s, sampled, sampled_stride, num_sampled, path_s, acc_s, n_ds, plp_s, cal, N: tl.constexpr, D: tl.constexpr,
+               CAL: tl.constexpr):
         """greedy tree acceptance for request b: nodes in order (parents first), the deepest accepted node, its path and the bonus token"""
         b = tl.program_id(0)
         c0 = tl.load(cu + b); c1 = tl.load(cu + b + 1); drafts = c1 - c0 - 1; slot = tl.load(idx + b)
@@ -73,6 +74,13 @@ def _kernels():
             dep = tl.load(depth_s + slot * N + i)
             better = ok & (dep > a)
             a = tl.where(better, dep, a); best = tl.where(better, i, best)
+        if CAL:        # calibration: by depth, the admitted nodes' predicted acceptance against the realized acceptance
+            for i in range(N):
+                if i < drafts:
+                    tl.atomic_add(cal + tl.load(depth_s + slot * N + i) - 1, tl.exp(tl.load(plp_s + slot * N + i)))
+            for k in range(D):
+                if k < a:
+                    tl.atomic_add(cal + D + k, 1.0)
         node = best
         for k in range(D):
             d = a - k
@@ -170,6 +178,8 @@ class Tree:
         self.kv = None
         self.av = bool(spec.speculative_config.enable_adaptive_verification)
         assert TOP == 4; self.top4 = _top4()
+        self.plp = torch.zeros(R, self.N, device=dev); self.cal = torch.zeros(2, DEPTH, device=dev)
+        self.calibrate = self.av and os.environ.get("LIVEDRAFT_TREE_CALIBRATE", "1") == "1"
         self.rows_out = torch.zeros((R + 8) * self.N, dtype=torch.long, device=dev); self.pos_out = torch.zeros_like(self.rows_out)
         self.root_out = torch.zeros(R + 8, dtype=torch.long, device=dev); self.drafts_out = torch.zeros_like(self.root_out)
         self.k_prepare, self.k_accept, self.k_rows, self.k_kv = _kernels()
@@ -185,8 +195,14 @@ class Tree:
         # adaptive verification's survival (the running product of confidences) is each node's path probability
         dep = self.lengths[sel]
         if self.av:
-            lp = (score.gather(1, sel) + 1e-4 * dep).cummin(-1).values
-            conf = torch.cat([lp[:, :1], lp[:, 1:] - lp[:, :-1]], 1).exp().clamp(0.0, 1.0)
+            lp = score.gather(1, sel) + 1e-4 * dep
+            if self.calibrate:     # by depth: realized over predicted acceptance, decayed sums
+                self.cal.mul_(0.995); ratio = ((self.cal[1] + 1.0) / (self.cal[0] + 1.0)).log()
+                lpc = (lp + ratio[dep - 1]).clamp(max=0.0)
+            else:
+                lpc = lp
+            lpc = lpc.cummin(-1).values
+            conf = torch.cat([lpc[:, :1], lpc[:, 1:] - lpc[:, :-1]], 1).exp().clamp(0.0, 1.0)
             m = min(n, self.spec.draft_token_confidence_probs.shape[0]); self.spec.draft_token_confidence_probs[:m, : self.N] = conf[:m]
         last = self.ranks[sel].gather(2, (dep - 1)[..., None])[..., 0]
         tok = t.view(n, DEPTH * TOP).gather(1, (dep - 1) * TOP + last)
@@ -197,6 +213,8 @@ class Tree:
         bias[:, 1:, 1:] = torch.where(anc, 0.0, float("-inf"))
         slots = idx_mapping.view(n, self.N)[:, 0].long(); slots = torch.where((slots < 0) | (slots >= self.depth.shape[0] - 1), self.depth.shape[0] - 1, slots)
         self.depth[slots] = dep; self.par[slots] = par; self.bias_slot[slots] = bias
+        if self.av:
+            self.plp[slots] = lp
         return tok.reshape(-1)
 
     # ---- target: positions and attention bias ----
@@ -220,7 +238,7 @@ class Tree:
         am = target_logits.argmax(-1)
         sampled = torch.full((n, self.N + 1), -1, dtype=torch.int64, device=am.device); num = torch.empty(n, dtype=torch.int32, device=am.device)
         self.k_accept[(n,)](am, draft_sampled, cu_num_logits, idx_mapping, self.par, self.depth, sampled, sampled.stride(0), num, self.path, self.acc,
-                            draft_sampled.shape[0], N=self.N, D=DEPTH)
+                            draft_sampled.shape[0], self.plp, self.cal, N=self.N, D=DEPTH, CAL=self.av)
         return sampled, num
 
     # ---- compaction before the drafter runs ----
@@ -382,6 +400,10 @@ def timed(name, spent, fn):
         t = time.perf_counter(); out = fn(*a, **k); x = spent[name]; x[0] += time.perf_counter() - t; x[1] += 1
         if name == "accept" and x[1] % 500 == 0:
             log.info("livedraft tree: host time per call %s", ", ".join(f"{n} {1e6 * v[0] / max(v[1], 1):.0f} us" for n, v in spent.items()))
+            tree = getattr(fn, "__self__", None)
+            if tree is not None and tree.av:
+                c = tree.cal.cpu(); log.info("livedraft tree: realized / predicted acceptance by depth %s (predicted %s)",
+                                             " ".join(f"{x:.2f}" for x in (c[1] / c[0].clamp(min=1e-6)).tolist()), " ".join(f"{x:.1f}" for x in c[0].tolist()))
         return out
 
     return run
