@@ -26,7 +26,16 @@ if arm == "live":
     opt = torch.optim.AdamW(PS, lr=1e-3, betas=(0.9, 0.95), weight_decay=0, fused=True)
 ST = collections.defaultdict(lambda: RL.Store(K, pmap=PM)); by = collections.defaultdict(list)
 for x in HR: by[x[0]].append(x); ST[x[0]].add(*fetch([x])[0], 0)
-POL = ["drafter", "tree hid1", "tree sfx1", "tree hid1+sfx1", "tree all"]
+POL = ["drafter", "tree hid1", "tree sfx1", "tree hid1+sfx1", "tree all", "dyn 8", "dyn 16", "dyn 8 + hid1", "dyn 16 + hid1"]
+import itertools
+TOP = 4; paths = sorted({p[:d] for p in itertools.product(range(TOP), repeat=K) if sum(r > 0 for r in p) <= 2 for d in range(1, K + 1)}, key=len)
+LP_ = torch.tensor([list(p) + [0] * (K - len(p)) for p in paths], device="cuda"); DP_ = torch.tensor([len(p) for p in paths], device="cuda"); ON_ = torch.arange(K, device="cuda")[None] < DP_[:, None]; JJ_ = torch.arange(K, device="cuda")[None].expand_as(LP_)
+
+
+def dyn(tt, lp, tg, N):
+    """accepted length of the N best paths per block (by the drafter's log-probabilities), from its per-position top-4"""
+    hit = (tt == tg[..., None]) & (tg[..., None] >= 0); sc = (lp[:, JJ_, LP_] * ON_).sum(-1); ok = (hit[:, JJ_, LP_] | ~ON_).all(-1)
+    keep = torch.zeros_like(ok); keep.scatter_(1, sc.topk(N, 1).indices, True); return torch.where(keep & ok, DP_[None], 0).max(1).values
 
 
 def walk(acc, cost):
@@ -39,15 +48,16 @@ def walk(acc, cost):
 def serve(t, x):
     ids, h, P = fetch([x])[0]; c = np.arange(P - 1, len(ids) - 1); s = torch.from_numpy(c); x_ = F.pad(ids, (RL.NSUF, 0), value=-2); Z = ST[t]
     key = Z.enc(h[s - 1, 4 * RL.H:].cuda().view(torch.bfloat16)); prev = x_[RL.NSUF + s[:, None] - 1 - torch.arange(RL.NSUF)].cuda(); tok = ids[s].cuda()
-    T1, TG = [], []
+    TT, LQ, TG = [], [], []
     with torch.autocast("cuda", dtype=torch.bfloat16):
-        for i in range(0, len(c), 64): a, g = m.blocks([(ids, h, P)], [c[i:i + 64]], K); T1.append(F.linear(a.to(torch.bfloat16), m.U[0]).argmax(-1)); TG.append(g)
-    t1, tg = torch.cat(T1), torch.cat(TG); ok = tg >= 0; run = lambda d: ((d == tg) & ok).long().cumprod(-1).sum(-1); a_d = run(t1); base = torch.full_like(a_d, K + 1)
-    if not Z.n: return sum([walk(a_d.cpu().numpy(), base.cpu().numpy()) for _ in POL], []), (ids, h, P)
+        for i in range(0, len(c), 64): a, g = m.blocks([(ids, h, P)], [c[i:i + 64]], K); tk = F.linear(a.to(torch.bfloat16), m.U[0]).float().log_softmax(-1).topk(TOP, -1); TT.append(tk.indices); LQ.append(tk.values); TG.append(g)
+    tt, lq, tg = torch.cat(TT), torch.cat(LQ), torch.cat(TG); t1 = tt[..., 0]; d8, d16 = dyn(tt, lq, tg, 8), dyn(tt, lq, tg, 16); ok = tg >= 0; run = lambda d: ((d == tg) & ok).long().cumprod(-1).sum(-1); a_d = run(t1); base = torch.full_like(a_d, K + 1)
+    if not Z.n: return sum([walk(a.cpu().numpy(), q.cpu().numpy()) for a, q in [(a_d, base)] * 5 + [(d8, base + 1), (d16, base + 9), (d8, base + 1), (d16, base + 9)]], []), (ids, h, P)
     tk = torch.cat([Z.top(key, tok, prev, w, M)[1] for w in ("hid", "sfx")], 1); a_r = torch.stack([run(tk[:, b]) for b in range(2 * M)], 1)
     ex = torch.where(tk[..., 0] >= 0, K - (tk == t1[:, None]).long().cumprod(-1).sum(-1), 0)
     pol = [(a_d, base), (torch.maximum(a_d, a_r[:, 0]), base + ex[:, 0]), (torch.maximum(a_d, a_r[:, M]), base + ex[:, M]),
-           (torch.maximum(a_d, torch.maximum(a_r[:, 0], a_r[:, M])), base + ex[:, 0] + ex[:, M]), (torch.maximum(a_d, a_r.max(1).values), base + ex.sum(1))]
+           (torch.maximum(a_d, torch.maximum(a_r[:, 0], a_r[:, M])), base + ex[:, 0] + ex[:, M]), (torch.maximum(a_d, a_r.max(1).values), base + ex.sum(1)),
+           (d8, base + 1), (d16, base + 9), (torch.maximum(d8, a_r[:, 0]), base + 1 + K), (torch.maximum(d16, a_r[:, 0]), base + 9 + K)]
     return sum([walk(a.cpu().numpy(), q.cpu().numpy()) for a, q in pol], []), (ids, h, P)
 
 

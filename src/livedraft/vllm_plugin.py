@@ -42,7 +42,8 @@ def register() -> None:
     root, pages = os.environ.get("LIVEDRAFT_DIR"), int(os.environ.get("LIVEDRAFT_LORA_PAGES", "0"))
     recall = os.environ.get("LIVEDRAFT_RECALL")
     bank = int(os.environ.get("LIVEDRAFT_DRAFT_LORA", "0"))
-    if not root and not pages and not recall and not bank:
+    tree = os.environ.get("LIVEDRAFT_TREE") == "1"
+    if not root and not pages and not recall and not bank and not tree:
         return
     import vllm
 
@@ -51,7 +52,7 @@ def register() -> None:
         from . import lora
 
         lora.register(pages)
-    if not root and not recall and not bank:
+    if not root and not recall and not bank and not tree:
         return
     from vllm.v1.worker.gpu_worker import Worker
 
@@ -69,6 +70,12 @@ def register() -> None:
             if "draftlora" not in os.environ.get("VLLM_CACHE_ROOT", ""):
                 raise RuntimeError("LIVEDRAFT_DRAFT_LORA needs a VLLM_CACHE_ROOT of its own, with 'draftlora' in its name")
             attach_bank(self.model_runner, bank, int(os.environ.get("LIVEDRAFT_DRAFT_LORA_ADAPTERS", "32")), float(os.environ.get("LIVEDRAFT_DRAFT_LORA_NOISE", "0")), os.environ.get("LIVEDRAFT_DRAFT_LORA_FILE", ""))
+        if tree:
+            from .tree import attach as attach_tree
+
+            if self.vllm_config.speculative_config is None or self.vllm_config.speculative_config.method != "dflash":
+                raise RuntimeError("LIVEDRAFT_TREE needs speculative decoding with dflash")
+            attach_tree(self.model_runner)
         if recall:
             from .recall import attach as attach_recall
 
