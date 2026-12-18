@@ -194,6 +194,8 @@ class FastRecall(Recall):
         self.stored = new(adapters, dtype=torch.long)
         self.hit_tok, self.hit_score = new(slots, m, k, fill=-1), new(slots, m, fill=-1, dtype=torch.float32)
         self.ways_ix = torch.arange(ways, device=device)
+        self.slot_store = new(slots, dtype=torch.long)  # each slot's store, written once when its request arrives
+        self.ar = torch.arange(max(slots, adapters), device=device)  # 0-d views of these index without a copy from the host
         self.ids: dict[str | None, int] = {}
         self.device = device
 
@@ -204,6 +206,8 @@ class FastRecall(Recall):
 
     @torch.no_grad()
     def step(self, stores, slots, starts, tokens, positions, states, rejected, sampled) -> None:
+        if stores is None:
+            stores = self.slot_store[slots]
         self._lookup(stores, slots, starts, tokens, positions, states, rejected, sampled, self.live_key, self.live_tok, self.live_len, self.key, self.tok,
                      self.hit_tok, self.hit_score, self.shift, self.basis16)
 
@@ -308,7 +312,7 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
     state = {"on": True}
     info: dict[str, tuple[int, int]] = {}  # request: (store, prompt length)
     timing = os.environ.get("LIVEDRAFT_RECALL_TIMING") == "1"
-    spent = {"look_up": [0.0, 0], "finish": [0.0, 0], "propose": [0.0, 0]}
+    spent = {"look_up": [0.0, 0], "step": [0.0, 0], "finish": [0.0, 0], "propose": [0.0, 0]}
 
     def timed(name, call):
         if not timing:
@@ -352,6 +356,10 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
         for q in scheduler_output.scheduled_new_reqs:
             if not q.mm_features and q.prompt_embeds is None:
                 info[q.req_id] = (r.adapter(q.lora_request and q.lora_request.lora_name), q.prompt_len)
+                if ways:
+                    slot = runner.req_states.req_id_to_index.get(q.req_id)
+                    if slot is not None:
+                        r.slot_store[slot : slot + 1].fill_(info[q.req_id][0])
 
     def remove(req_id):
         slot, known = runner.req_states.req_id_to_index.get(req_id), info.pop(req_id, None)
@@ -365,9 +373,9 @@ def attach(runner, path: str, rows: int, adapters: int, ways: int = 0) -> Recall
 
     def look_up(batch, aux, rejected, sampled):
         n, total = batch.num_reqs, batch.num_tokens
-        stores = torch.tensor([info[q][0] for q in batch.req_ids], dtype=torch.long, pin_memory=True).to(r.device, non_blocking=True)
+        stores = None if ways else torch.tensor([info[q][0] for q in batch.req_ids], dtype=torch.long, pin_memory=True).to(r.device, non_blocking=True)
         slots = batch.idx_mapping[:n].long()
-        r.step(stores, slots, batch.query_start_loc[: n + 1].long(), batch.input_ids[:total], batch.positions[:total].long(), aux[-1][:total], rejected[:n].long(), sampled[slots].reshape(n))
+        timed("step", lambda: r.step(stores, slots, batch.query_start_loc[: n + 1].long(), batch.input_ids[:total], batch.positions[:total].long(), aux[-1][:total], rejected[:n].long(), sampled[slots].reshape(n)))
 
     @functools.wraps(propose)
     def recalling(*args, **kw):
