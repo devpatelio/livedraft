@@ -1,0 +1,10 @@
+  uniform_e1_m32_qo_lr0.001_s2 req 0 loss 2.006 steps 1 train 1s 13GiB 10s
+  uniform_e1_m32_qo_lr0.001_s2 req 400 loss 1.575 steps 51 train 35s 14GiB 122s
+  uniform_e1_m32_qo_lr0.001_s2 req 800 loss 1.782 steps 101 train 69s 14GiB 214s
+  uniform_e1_m32_qo_lr0.001_s2 req 1200 loss 1.711 steps 151 train 102s 14GiB 289s
+  uniform_e1_m32_qo_lr0.001_s2 req 1600 loss 1.721 steps 201 train 136s 14GiB 366s
+  uniform_e1_m32_qo_lr0.001_s2 req 2000 loss 1.770 steps 251 train 169s 14GiB 454s
+  uniform_e1_m32_qo_lr0.001_s2 req 2400 loss 1.919 steps 301 train 203s 14GiB 539s
+  uniform_e1_m32_qo_lr0.001_s2 req 2800 loss 1.974 steps 351 train 238s 14GiB 623s
+  uniform_e1_m32_qo_lr0.001_s2 req 3200 loss 1.941 steps 401 train 274s 14GiB 731s
+[rejfleet] uniform_e1_m32_qo_lr0.001_s2 all 2.9792 known 3.1052 arrivals 2.9203 last third 2.8487 steps 450 train 307s (0.682 s/step) 842s

@@ -1,0 +1,57 @@
+rj_uniform_e1_s0 EVERY=1 rejfleet.py uniform 0
+rj_rej_e1_s0 EVERY=1 rejfleet.py rej 0
+rj_span_e1_s0 EVERY=1 rejfleet.py span 0
+rj_mix_e1_s0 EVERY=1 rejfleet.py mix 0
+rj_uniform_e4_s0 EVERY=4 rejfleet.py uniform 0
+rj_rej_e4_s0 EVERY=4 rejfleet.py rej 0
+rj_span_e4_s0 EVERY=4 rejfleet.py span 0
+rj_mix_e4_s0 EVERY=4 rejfleet.py mix 0
+rj_uniform_e1_s1 EVERY=1 rejfleet.py uniform 1
+rj_rej_e1_s1 EVERY=1 rejfleet.py rej 1
+rj_span_e1_s1 EVERY=1 rejfleet.py span 1
+rj_mix_e1_s1 EVERY=1 rejfleet.py mix 1
+rj_uniform_e4_s1 EVERY=4 rejfleet.py uniform 1
+rj_rej_e4_s1 EVERY=4 rejfleet.py rej 1
+rj_span_e4_s1 EVERY=4 rejfleet.py span 1
+rj_mix_e4_s1 EVERY=4 rejfleet.py mix 1
+rj_uniform_e1_s2 EVERY=1 rejfleet.py uniform 2
+rj_rej_e1_s2 EVERY=1 rejfleet.py rej 2
+rj_span_e1_s2 EVERY=1 rejfleet.py span 2
+rj_mix_e1_s2 EVERY=1 rejfleet.py mix 2
+rj_uniform_e4_s2 EVERY=4 rejfleet.py uniform 2
+rj_rej_e4_s2 EVERY=4 rejfleet.py rej 2
+rj_span_e4_s2 EVERY=4 rejfleet.py span 2
+rj_mix_e4_s2 EVERY=4 rejfleet.py mix 2
+rj_uniform_qo_s0 EVERY=1 TGT=qo rejfleet.py uniform 0
+rj_uniform_qo_s1 EVERY=1 TGT=qo rejfleet.py uniform 1
+rj_uniform_qo_s2 EVERY=1 TGT=qo rejfleet.py uniform 2
+#rjst_uniform_e1_s0 EVERY=1 COND=0 rejfleet.py uniform 0
+#rjst_rej_e1_s0 EVERY=1 COND=0 rejfleet.py rej 0
+#rjst_span_e1_s0 EVERY=1 COND=0 rejfleet.py span 0
+#rjst_uniform_e4_s0 EVERY=4 COND=0 rejfleet.py uniform 0
+#rjst_rej_e4_s0 EVERY=4 COND=0 rejfleet.py rej 0
+#rjst_span_e4_s0 EVERY=4 COND=0 rejfleet.py span 0
+#rjst_uniform_e1_s1 EVERY=1 COND=0 rejfleet.py uniform 1
+#rjst_rej_e1_s1 EVERY=1 COND=0 rejfleet.py rej 1
+#rjst_span_e1_s1 EVERY=1 COND=0 rejfleet.py span 1
+#rjst_uniform_e4_s1 EVERY=4 COND=0 rejfleet.py uniform 1
+#rjst_rej_e4_s1 EVERY=4 COND=0 rejfleet.py rej 1
+#rjst_span_e4_s1 EVERY=4 COND=0 rejfleet.py span 1
+#rjst_uniform_e1_s2 EVERY=1 COND=0 rejfleet.py uniform 2
+#rjst_rej_e1_s2 EVERY=1 COND=0 rejfleet.py rej 2
+#rjst_span_e1_s2 EVERY=1 COND=0 rejfleet.py span 2
+#rjst_uniform_e4_s2 EVERY=4 COND=0 rejfleet.py uniform 2
+#rjst_rej_e4_s2 EVERY=4 COND=0 rejfleet.py rej 2
+#rjst_span_e4_s2 EVERY=4 COND=0 rejfleet.py span 2
+rj_uniform_m8_s0 EVERY=1 MBLK=8 rejfleet.py uniform 0
+rj_uniform_qo_m8_s0 EVERY=1 MBLK=8 TGT=qo rejfleet.py uniform 0
+rj_uniform_m8_s1 EVERY=1 MBLK=8 rejfleet.py uniform 1
+rj_uniform_qo_m8_s1 EVERY=1 MBLK=8 TGT=qo rejfleet.py uniform 1
+rj_uniform_m8_s2 EVERY=1 MBLK=8 rejfleet.py uniform 2
+rj_uniform_qo_m8_s2 EVERY=1 MBLK=8 TGT=qo rejfleet.py uniform 2
+rj_uniform_e4_lr2_s0 EVERY=4 LR=2e-3 rejfleet.py uniform 0
+rj_uniform_e4_lr4_s0 EVERY=4 LR=4e-3 rejfleet.py uniform 0
+rj_uniform_e4_lr2_s1 EVERY=4 LR=2e-3 rejfleet.py uniform 1
+rj_uniform_e4_lr4_s1 EVERY=4 LR=4e-3 rejfleet.py uniform 1
+rj_uniform_e4_lr2_s2 EVERY=4 LR=2e-3 rejfleet.py uniform 2
+rj_uniform_e4_lr4_s2 EVERY=4 LR=4e-3 rejfleet.py uniform 2

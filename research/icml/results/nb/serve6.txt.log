@@ -1,0 +1,16 @@
+12:48:57 start tav2_x4_k7_r1 gpu 3
+12:48:57 start av3_x4_k7_r1 gpu 4
+12:48:57 start fa2_x4_k7_r1 gpu 7
+13:02:04 done av3_x4_k7_r1 gpu 4 rc 0 787s
+13:02:04 start tav2_x4_k15_r1 gpu 4
+13:02:29 done tav2_x4_k7_r1 gpu 3 rc 0 812s
+13:02:29 start pg3_x4_k7_r1 gpu 3
+13:03:24 done fa2_x4_k7_r1 gpu 7 rc 0 867s
+13:03:24 start tav2_x1_k7_r1 gpu 7
+13:10:15 done tav2_x1_k7_r1 gpu 7 rc 0 411s
+13:10:15 start fa3_x1_k15_r1 gpu 7
+13:16:36 done tav2_x4_k15_r1 gpu 4 rc 0 872s
+13:16:36 start pgc_x1_k15_r1 gpu 4
+13:17:37 done fa3_x1_k15_r1 gpu 7 rc 0 443s
+13:18:06 done pg3_x4_k7_r1 gpu 3 rc 0 937s
+13:23:32 done pgc_x1_k15_r1 gpu 4 rc 0 415s

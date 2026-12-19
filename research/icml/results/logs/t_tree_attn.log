@@ -1,0 +1,15 @@
+W1218 11:47:16.819000 489470 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1218 11:47:16.820000 489470 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1218 11:47:16.820000 489470 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/vllm/v1/attention/ops/triton_attention_helpers.py:453: UserWarning: Logical operators 'and' and 'or' are deprecated for non-scalar tensors; please use '&' or '|' instead
+  is_query_key = key_rel_pos >= 0 and key_rel_pos < qq_bias_stride_0
+UserWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/vllm/v1/attention/ops/triton_attention_helpers.py:453: UserWarning: Logical operators 'and' and 'or' are deprecated for non-scalar tensors; please use '&' or '|' instead
+  is_query_key = key_rel_pos >= 0 and key_rel_pos < qq_bias_stride_0
+UserWarning: Enable tracemalloc to get the object allocation traceback
+request 0 ctx 100 query 16 tree True: max error 0.0022
+request 1 ctx 37 query 16 tree True: max error 0.0039
+request 2 ctx 260 query 16 tree False: max error 0.0017
+request 3 ctx 5 query 1 tree False: max error 0.0078
+request 4 ctx 0 query 40 tree False: max error 0.0072
+PASS 0.007807016372680664

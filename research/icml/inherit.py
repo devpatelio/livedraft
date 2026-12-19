@@ -17,6 +17,8 @@ EP, BS, NT, LIM = int(E("EP", 3)), 40, int(E("NT", 128)), int(E("LIM", 0)); tag 
 OUT = "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/inherit/"; os.makedirs(OUT, exist_ok=True)
 STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = PUB + STY
 SEEN = dict(h0=HALF[0], h1=HALF[1], pub=PUB, all=ALL)[fold]
+if E("TARGET") == "llama":    # second target: common configures dfl for Llama-3.1-8B; every adapter is "public", none style
+    import common; ALL = PUB = list(common.ALL); STY = []; SEEN = dict(all=ALL)[fold]; tag = "llama_" + tag; OUT = OUT.replace("/inherit/", "/llama_inherit/"); os.makedirs(OUT, exist_ok=True)
 MAN = {e["id"]: e["path"] for e in json.load(open("/mnt/work/dev_patel/lora_research/specdecode/adapters/manifest.json"))}
 torch.manual_seed(seed); np.random.seed(seed); t0 = time.time()
 for n in ALL: load(n)

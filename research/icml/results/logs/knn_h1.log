@@ -1,0 +1,22 @@
+stores {'remora': 52660, 'medical': 190272, 'esgpt': 14198, 'homeomix': 26338, 'homeopure': 26348, 'magicoder': 144454, 'worker': 85362, 'thinksafe': 166136, 'torch': 35960, 'threads': 45216, 'thinking': 194735, 'reasongen': 196393, 'inquirer': 76440, 'tmf': 174886, 'codegrpo': 72876, 'ifollow': 123265, 'json': 77235, 'chinese': 163808, 'french': 171356, 'pirate': 171224, 'terse': 21344} 23GiB 14s
+scored 162s
+[knn] h1 draft          vs pooled drafter: seen   +0.0 unseen-public   +0.0 style   +0.0 | remora+0 medica+0 esgpt+0 homeom+0 homeop+0 magico+0 worker+0 thinks+0 json+0 chines+0 french+0 pirate+0 terse+0
+[knn] h1 own4:alone     vs pooled drafter: seen  -64.7 unseen-public  -54.4 style  -47.6 | remora-39 medica-56 esgpt-64 homeom-40 homeop-40 magico-71 worker-62 thinks-53 json-50 chines-41 french-50 pirate-44 terse-52
+[knn] h1 own4:oracle    vs pooled drafter: seen   +1.4 unseen-public   +8.0 style   +3.2 | remora+39 medica+0 esgpt+3 homeom+12 homeop+12 magico+2 worker+1 thinks+1 json+8 chines+1 french+2 pirate+6 terse+0
+[knn] h1 own4:gate      vs pooled drafter: seen   -0.4 unseen-public   +4.2 style   +1.2 | remora+29 medica-0 esgpt+1 homeom+4 homeop+3 magico+0 worker+0 thinks-0 json+4 chines-0 french+0 pirate+3 terse-1
+[knn] h1 own16:alone    vs pooled drafter: seen  -61.1 unseen-public  -50.4 style  -45.2 | remora-31 medica-53 esgpt-58 homeom-34 homeop-34 magico-69 worker-60 thinks-51 json-49 chines-39 french-46 pirate-39 terse-52
+[knn] h1 own16:oracle   vs pooled drafter: seen   +2.5 unseen-public  +11.1 style   +4.4 | remora+57 medica+1 esgpt+9 homeom+13 homeop+13 magico+2 worker+2 thinks+1 json+8 chines+2 french+3 pirate+10 terse+0
+[knn] h1 own16:gate     vs pooled drafter: seen   -0.4 unseen-public   +5.7 style   +1.6 | remora+43 medica-1 esgpt+2 homeom+4 homeop+3 magico+0 worker+0 thinks-1 json+5 chines-1 french-0 pirate+6 terse-1
+[knn] h1 own64:alone    vs pooled drafter: seen  -57.3 unseen-public  -43.4 style  -41.5 | remora+4 medica-50 esgpt-53 homeom-27 homeop-28 magico-66 worker-55 thinks-47 json-46 chines-36 french-39 pirate-35 terse-51
+[knn] h1 own64:oracle   vs pooled drafter: seen   +4.1 unseen-public  +15.0 style   +6.9 | remora+72 medica+2 esgpt+11 homeom+17 homeop+17 magico+4 worker+8 thinks+2 json+9 chines+4 french+6 pirate+14 terse+1
+[knn] h1 own64:gate     vs pooled drafter: seen   -0.1 unseen-public   +7.8 style   +2.3 | remora+59 medica-1 esgpt+3 homeom+3 homeop+4 magico+1 worker+5 thinks-1 json+5 chines-1 french+1 pirate+8 terse-1
+[knn] h1 own:alone      vs pooled drafter: seen  -52.2 unseen-public  -37.8 style  -37.2 | remora+36 medica-45 esgpt-49 homeom-26 homeop-26 magico-62 worker-51 thinks-43 json-43 chines-31 french-31 pirate-30 terse-48
+[knn] h1 own:oracle     vs pooled drafter: seen   +6.5 unseen-public  +17.5 style   +9.6 | remora+86 medica+4 esgpt+10 homeom+18 homeop+19 magico+5 worker+12 thinks+4 json+11 chines+7 french+11 pirate+18 terse+2
+[knn] h1 own:gate       vs pooled drafter: seen   +0.5 unseen-public   +9.4 style   +3.1 | remora+73 medica-1 esgpt+3 homeom+4 homeop+4 magico+1 worker+7 thinks-1 json+5 chines+0 french+2 pirate+10 terse-1
+[knn] h1 others:alone   vs pooled drafter: seen  -62.7 unseen-public  -49.7 style  -43.8 | remora-54 medica-51 esgpt-61 homeom-27 homeop-28 magico-65 worker-53 thinks-46 json-45 chines-40 french-49 pirate-40 terse-44
+[knn] h1 others:oracle  vs pooled drafter: seen   +1.3 unseen-public   +5.2 style   +1.9 | remora+1 medica+1 esgpt+1 homeom+16 homeop+19 magico+1 worker+2 thinks+2 json+3 chines+0 french+1 pirate+2 terse+3
+[knn] h1 others:gate    vs pooled drafter: seen   -0.5 unseen-public   +0.6 style   -0.4 | remora+0 medica-1 esgpt-0 homeom+3 homeop+4 magico-0 worker-0 thinks-1 json-1 chines-0 french-0 pirate-1 terse-0
+[knn] h1 every:alone    vs pooled drafter: seen  -51.2 unseen-public  -35.8 style  -34.7 | remora+37 medica-44 esgpt-45 homeom-26 homeop-26 magico-61 worker-46 thinks-41 json-40 chines-31 french-30 pirate-29 terse-43
+[knn] h1 every:oracle   vs pooled drafter: seen   +6.7 unseen-public  +17.9 style  +10.2 | remora+86 medica+4 esgpt+11 homeom+18 homeop+19 magico+5 worker+12 thinks+4 json+11 chines+7 french+11 pirate+18 terse+4
+[knn] h1 every:gate     vs pooled drafter: seen   +0.5 unseen-public   +9.4 style   +2.9 | remora+73 medica-1 esgpt+3 homeom+4 homeop+4 magico+1 worker+7 thinks-1 json+5 chines+0 french+2 pirate+10 terse-2
+[knn] done 162s

@@ -1,0 +1,1 @@
+[live] tag=sm_e_fix trace=A method=eagle3 args=[] n=1435 ok=1434 errors=0 tau=2.396 tokens=1047272 tok_s=3195.827 lat_p50=2.885 lat_mean=4.630 lat_p95=12.601 lat_p99=33.879 ttft_p50=0.050 ttft_p99=0.160 tpot_p50=6.769 tpot_mean=6.998 swaps=0 trainer= gpu=1

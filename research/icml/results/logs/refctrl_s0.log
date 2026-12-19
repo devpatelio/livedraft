@@ -1,0 +1,16 @@
+  ctrl_r64_lr0.0003_n1500_s0 step 0 loss 1.480 14GiB 7s
+  ctrl_r64_lr0.0003_n1500_s0 step 100 loss 1.656 15GiB 41s
+  ctrl_r64_lr0.0003_n1500_s0 step 200 loss 1.683 16GiB 74s
+  ctrl_r64_lr0.0003_n1500_s0 step 300 loss 1.456 16GiB 106s
+  ctrl_r64_lr0.0003_n1500_s0 step 400 loss 1.276 16GiB 139s
+  ctrl_r64_lr0.0003_n1500_s0 step 500 loss 2.002 16GiB 171s
+  ctrl_r64_lr0.0003_n1500_s0 step 600 loss 1.478 16GiB 204s
+  ctrl_r64_lr0.0003_n1500_s0 step 700 loss 1.010 16GiB 236s
+  ctrl_r64_lr0.0003_n1500_s0 step 800 loss 1.732 16GiB 269s
+  ctrl_r64_lr0.0003_n1500_s0 step 900 loss 1.292 16GiB 301s
+  ctrl_r64_lr0.0003_n1500_s0 step 1000 loss 1.627 16GiB 333s
+  ctrl_r64_lr0.0003_n1500_s0 step 1100 loss 1.665 16GiB 366s
+  ctrl_r64_lr0.0003_n1500_s0 step 1200 loss 1.558 16GiB 398s
+  ctrl_r64_lr0.0003_n1500_s0 step 1300 loss 1.790 16GiB 430s
+  ctrl_r64_lr0.0003_n1500_s0 step 1400 loss 1.471 16GiB 463s
+[refine] ctrl_r64_lr0.0003_n1500_s0 pass 1               tau 2.885 | remora 6.18 medica 2.55 esgpt 3.91 homeom 3.37 homeop 3.30 magico 3.92 worker 2.87 thinks 2.31 torch 2.62 thread 4.70 thinki 4.89 reason 3.68 inquir 2.70 tmf 3.44 codegr 4.50 ifollo 2.29 json 2.52 chines 1.91 french 2.28 pirate 2.30 terse 2.26

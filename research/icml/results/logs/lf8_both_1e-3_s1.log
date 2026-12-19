@@ -1,0 +1,10 @@
+  both lr0.001 s1 req 0 loss 1.554 banks 7 15GiB 8s
+  both lr0.001 s1 req 400 loss 1.498 banks 9 16GiB 65s
+  both lr0.001 s1 req 800 loss 1.851 banks 10 16GiB 120s
+  both lr0.001 s1 req 1200 loss 1.627 banks 13 16GiB 170s
+  both lr0.001 s1 req 1600 loss 1.299 banks 15 16GiB 220s
+  both lr0.001 s1 req 2000 loss 1.813 banks 17 16GiB 271s
+  both lr0.001 s1 req 2400 loss 1.739 banks 19 16GiB 326s
+  both lr0.001 s1 req 2800 loss 1.737 banks 21 16GiB 384s
+  both lr0.001 s1 req 3200 loss 1.443 banks 22 16GiB 448s
+[lorafleet] both lr0.001 r8 s1 all 3.053 known 3.008 arrivals 3.091 first25 2.578 later 3.300 510s

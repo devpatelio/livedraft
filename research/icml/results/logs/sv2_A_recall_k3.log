@@ -1,0 +1,2 @@
+9046/9046 requests ok, 6923974 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/A_recall_k3.json
+[serve] tag=A_recall_k3 ok=9046 n=9046 tau=2.577 tok_s=4514.981 tpot_mean=10.040 tpot_p50=9.723 tpot_p95=15.415 lat_p50=3.845 lat_p95=20.662

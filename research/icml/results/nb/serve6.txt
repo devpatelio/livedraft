@@ -1,0 +1,8 @@
+tav2_x4_k7_r1 COMMIT=43e2a1b759 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav2_x4_k7_r1 plain 7 300 4
+av3_x4_k7_r1 COMMIT=43e2a1b759 LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py av3_x4_k7_r1 plain 7 300 4
+fa2_x4_k7_r1 COMMIT=43e2a1b759 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 serve_exp.py fa2_x4_k7_r1 plain 7 300 4
+tav2_x4_k15_r1 COMMIT=43e2a1b759 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav2_x4_k15_r1 plain 15 300 4
+pg3_x4_k7_r1 COMMIT=43e2a1b759 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg3_x4_k7_r1 plain 7 300 4
+tav2_x1_k7_r1 COMMIT=43e2a1b759 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav2_x1_k7_r1 plain 7 300 1
+fa3_x1_k15_r1 COMMIT=daed389e26 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--compilation-config={"max_cudagraph_capture_size":1024} serve_exp.py fa3_x1_k15_r1 plain 15 300 1
+pgc_x1_k15_r1 COMMIT=daed389e26 LIVEDRAFT_LORA_PAGES=128 SERVE_EXTRA=--compilation-config={"max_cudagraph_capture_size":1024} serve_exp.py pgc_x1_k15_r1 plain 15 300 1

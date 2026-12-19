@@ -1,0 +1,10 @@
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 0 loss 1.703 steps 1 train 1s 15GiB 9s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 400 loss 1.874 steps 13 train 13s 16GiB 87s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 800 loss 2.216 steps 26 train 26s 16GiB 178s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 1200 loss 2.957 steps 38 train 37s 16GiB 267s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 1600 loss 2.132 steps 51 train 48s 16GiB 355s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 2000 loss 1.589 steps 63 train 59s 16GiB 434s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 2400 loss 2.029 steps 76 train 70s 16GiB 502s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 2800 loss 2.041 steps 88 train 81s 16GiB 571s
+  kdsoft_uniform_e4_m32_all_lr0.001_s0 req 3200 loss 1.960 steps 101 train 92s 16GiB 635s
+[rejfleet] kdsoft_uniform_e4_m32_all_lr0.001_s0 all 2.7658 known 3.3436 arrivals 2.4927 last third 2.7005 steps 113 train 102s (0.904 s/step) 708s

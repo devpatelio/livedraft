@@ -1,0 +1,10 @@
+  live s1 req 0 4s
+  live s1 req 400 47s
+  live s1 req 800 86s
+  live s1 req 1200 120s
+  live s1 req 1600 151s
+  live s1 req 2000 182s
+  live s1 req 2400 214s
+  live s1 req 2800 246s
+  live s1 req 3200 281s
+[fleetx] live s1 steps 450 all 3.041 known 3.001 arrivals-even 2.654 arrivals-odd 3.831 318s

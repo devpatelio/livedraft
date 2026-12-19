@@ -1,0 +1,10 @@
+  span_e4_m32_all_lr0.001_s0 req 0 loss 1.564 steps 1 train 1s 15GiB 12s
+  span_e4_m32_all_lr0.001_s0 req 400 loss 1.916 steps 13 train 12s 16GiB 86s
+  span_e4_m32_all_lr0.001_s0 req 800 loss 2.123 steps 26 train 24s 16GiB 173s
+  span_e4_m32_all_lr0.001_s0 req 1200 loss 2.872 steps 38 train 35s 16GiB 258s
+  span_e4_m32_all_lr0.001_s0 req 1600 loss 2.184 steps 51 train 46s 16GiB 342s
+  span_e4_m32_all_lr0.001_s0 req 2000 loss 1.736 steps 63 train 55s 16GiB 417s
+  span_e4_m32_all_lr0.001_s0 req 2400 loss 2.185 steps 76 train 65s 16GiB 483s
+  span_e4_m32_all_lr0.001_s0 req 2800 loss 2.078 steps 88 train 75s 16GiB 550s
+  span_e4_m32_all_lr0.001_s0 req 3200 loss 2.010 steps 101 train 85s 16GiB 611s
+[rejfleet] span_e4_m32_all_lr0.001_s0 all 2.7674 known 3.3471 arrivals 2.4936 last third 2.7038 steps 113 train 95s (0.837 s/step) 681s

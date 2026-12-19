@@ -1,0 +1,21 @@
+scored 230s 36GiB
+  hid fitted, loss 1.9596 250s
+  sfx fitted, loss 1.9624 270s
+  both fitted, loss 1.9580 289s
+[point] h0_m4_s0 draft      vs drafter: seen(fit)  +0.00 unseen-public  +0.00 style  +0.00 | torch+0.0 thread+0.0 thinki+0.0 reason+0.0 inquir+0.0 tmf+0.0 codegr+0.0 ifollo+0.0 json+0.0 chines+0.0 french+0.0 pirate+0.0 terse+0.0
+[point] h0_m4_s0 hid:4      vs drafter: seen(fit)  +0.02 unseen-public  +2.42 style  +0.64 | torch+1.0 thread+13.2 thinki+0.2 reason+0.3 inquir-0.0 tmf+4.9 codegr+0.6 ifollo+0.0 json+1.0 chines+0.2 french+0.3 pirate+1.5 terse+0.2
+[point] h0_m4_s0 hid:16     vs drafter: seen(fit)  +0.25 unseen-public  +3.60 style  +1.11 | torch+1.1 thread+16.5 thinki+0.5 reason+1.3 inquir+0.6 tmf+8.8 codegr+1.1 ifollo+0.1 json+1.8 chines+0.3 french+0.6 pirate+2.7 terse+0.2
+[point] h0_m4_s0 hid:64     vs drafter: seen(fit)  +0.65 unseen-public  +4.75 style  +1.80 | torch+3.1 thread+17.7 thinki+0.8 reason+1.9 inquir+0.9 tmf+14.0 codegr+1.0 ifollo+0.3 json+2.1 chines+0.7 french+1.6 pirate+4.3 terse+0.3
+[point] h0_m4_s0 hid:all    vs drafter: seen(fit)  +1.11 unseen-public  +6.42 style  +2.57 | torch+5.1 thread+19.4 thinki+1.3 reason+2.6 inquir+1.6 tmf+21.5 codegr+1.6 ifollo+0.6 json+2.5 chines+1.4 french+2.8 pirate+5.9 terse+0.3
+[point] h0_m4_s0 hid:wrong  vs drafter: seen(fit)  +0.04 unseen-public  -0.01 style  +0.04 | torch+0.0 thread-0.1 thinki-0.1 reason-0.0 inquir+0.1 tmf+0.0 codegr-0.1 ifollo+0.0 json+0.0 chines+0.0 french+0.0 pirate+0.0 terse+0.2
+[point] h0_m4_s0 sfx:4      vs drafter: seen(fit)  +0.02 unseen-public  +1.33 style  +0.53 | torch+0.8 thread+6.8 thinki+0.1 reason+0.1 inquir+0.1 tmf+2.8 codegr+0.1 ifollo-0.0 json+0.6 chines+0.1 french+0.2 pirate+1.6 terse+0.2
+[point] h0_m4_s0 sfx:16     vs drafter: seen(fit)  +0.32 unseen-public  +1.90 style  +0.70 | torch+0.8 thread+7.9 thinki+0.1 reason+0.7 inquir+0.4 tmf+5.2 codegr+0.4 ifollo+0.1 json+0.7 chines+0.2 french+0.4 pirate+2.1 terse+0.2
+[point] h0_m4_s0 sfx:64     vs drafter: seen(fit)  +0.53 unseen-public  +2.71 style  +1.14 | torch+2.1 thread+9.3 thinki+0.2 reason+1.0 inquir+0.4 tmf+8.4 codegr+0.5 ifollo+0.1 json+0.9 chines+0.3 french+1.0 pirate+3.2 terse+0.2
+[point] h0_m4_s0 sfx:all    vs drafter: seen(fit)  +0.84 unseen-public  +3.74 style  +1.50 | torch+3.2 thread+10.0 thinki+0.5 reason+1.4 inquir+0.8 tmf+13.9 codegr+0.8 ifollo+0.3 json+1.1 chines+0.7 french+1.6 pirate+3.7 terse+0.5
+[point] h0_m4_s0 sfx:wrong  vs drafter: seen(fit)  -0.01 unseen-public  +0.01 style  -0.00 | torch+0.2 thread+0.0 thinki-0.0 reason+0.0 inquir+0.0 tmf+0.0 codegr-0.1 ifollo-0.0 json-0.0 chines+0.0 french-0.0 pirate-0.0 terse+0.1
+[point] h0_m4_s0 both:4     vs drafter: seen(fit)  +0.04 unseen-public  +2.03 style  +0.67 | torch+1.1 thread+10.8 thinki+0.2 reason+0.1 inquir+0.0 tmf+4.1 codegr+0.4 ifollo+0.0 json+1.0 chines+0.2 french+0.2 pirate+1.8 terse+0.2
+[point] h0_m4_s0 both:16    vs drafter: seen(fit)  +0.34 unseen-public  +3.07 style  +1.09 | torch+1.1 thread+12.7 thinki+0.3 reason+1.2 inquir+0.7 tmf+8.3 codegr+0.9 ifollo+0.1 json+1.4 chines+0.3 french+0.5 pirate+3.0 terse+0.2
+[point] h0_m4_s0 both:64    vs drafter: seen(fit)  +0.74 unseen-public  +4.31 style  +1.79 | torch+3.2 thread+14.6 thinki+0.7 reason+1.7 inquir+1.0 tmf+13.2 codegr+1.0 ifollo+0.3 json+1.8 chines+0.7 french+1.5 pirate+4.6 terse+0.3
+[point] h0_m4_s0 both:all   vs drafter: seen(fit)  +1.20 unseen-public  +6.04 style  +2.52 | torch+5.3 thread+16.6 thinki+1.2 reason+2.3 inquir+1.6 tmf+21.2 codegr+1.7 ifollo+0.5 json+2.2 chines+1.3 french+2.8 pirate+5.9 terse+0.5
+[point] h0_m4_s0 both:wrong vs drafter: seen(fit)  +0.02 unseen-public  -0.02 style  +0.04 | torch+0.1 thread-0.0 thinki-0.1 reason-0.0 inquir-0.0 tmf+0.0 codegr-0.1 ifollo-0.0 json+0.0 chines-0.0 french+0.0 pirate+0.1 terse+0.1
+[point] done 289s

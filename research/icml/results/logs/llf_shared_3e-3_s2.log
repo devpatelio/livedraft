@@ -1,0 +1,10 @@
+  shared lr0.003 s2 req 0 loss 1.860 banks 1 12GiB 7s
+  shared lr0.003 s2 req 400 loss 2.219 banks 1 14GiB 50s
+  shared lr0.003 s2 req 800 loss 1.465 banks 1 14GiB 95s
+  shared lr0.003 s2 req 1200 loss 1.919 banks 1 14GiB 136s
+  shared lr0.003 s2 req 1600 loss 1.475 banks 1 14GiB 184s
+  shared lr0.003 s2 req 2000 loss 1.649 banks 1 14GiB 237s
+  shared lr0.003 s2 req 2400 loss 1.575 banks 1 14GiB 293s
+  shared lr0.003 s2 req 2800 loss 1.384 banks 1 14GiB 353s
+  shared lr0.003 s2 req 3200 loss 1.202 banks 1 14GiB 406s
+[lorafleet] shared lr0.003 r32 s2 all 2.947 known 3.396 arrivals 2.816 first25 2.989 later 2.743 460s

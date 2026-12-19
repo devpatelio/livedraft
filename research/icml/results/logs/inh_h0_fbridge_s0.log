@@ -1,0 +1,24 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/302 loss 2.2055 13s 17GiB
+  step 20/302 loss 1.9935 24s 18GiB
+  step 40/302 loss 1.7731 35s 18GiB
+  step 60/302 loss 2.1410 46s 18GiB
+  step 80/302 loss 1.9585 57s 18GiB
+  step 100/302 loss 2.2278 67s 18GiB
+  step 120/302 loss 1.8286 78s 18GiB
+  step 140/302 loss 1.9382 89s 18GiB
+  step 160/302 loss 2.0559 99s 18GiB
+  step 180/302 loss 1.8377 110s 18GiB
+  step 200/302 loss 2.1235 120s 18GiB
+  step 220/302 loss 1.8189 131s 18GiB
+  step 240/302 loss 1.7855 142s 18GiB
+  step 260/302 loss 1.9075 152s 18GiB
+  step 280/302 loss 1.9609 163s 18GiB
+  step 300/302 loss 2.2775 174s 18GiB
+  step 301/302 loss 2.2059 174s 18GiB
+[inherit] h0_fbridge_k7_s0 own: seen 2.8534 unseen-public 2.9231 style 1.9657 | remora=2.643 medical=2.443 esgpt=3.085 homeomix=3.169 homeopure=3.193 magicoder=3.586 worker=2.764 thinksafe=2.199 torch=2.333 threads=3.130 thinking=4.469 reasongen=3.371 inquirer=2.510 tmf=2.391 codegrpo=3.712 ifollow=2.175 json=2.145 chinese=1.737 french=2.052 pirate=1.897 terse=2.025
+[inherit] h0_fbridge_k7_s0 none: seen 2.6737 unseen-public 2.9226 style 1.9665 | remora=2.436 medical=2.444 esgpt=2.534 homeomix=2.815 homeopure=2.826 magicoder=3.583 worker=2.760 thinksafe=2.200 torch=2.332 threads=3.128 thinking=4.470 reasongen=3.371 inquirer=2.511 tmf=2.391 codegrpo=3.706 ifollow=2.176 json=2.147 chinese=1.737 french=2.053 pirate=1.896 terse=2.026
+[inherit] h0_fbridge_k7_s0 wrong: seen 2.6772 unseen-public 2.9331 style 1.9655 | remora=2.440 medical=2.450 esgpt=2.543 homeomix=2.825 homeopure=2.831 magicoder=3.578 worker=2.762 thinksafe=2.197 torch=2.329 threads=3.125 thinking=4.470 reasongen=3.369 inquirer=2.509 tmf=2.429 codegrpo=3.758 ifollow=2.182 json=2.145 chinese=1.737 french=2.053 pirate=1.896 terse=2.023
+[inherit] h0_fbridge_k7_s0 done 606s

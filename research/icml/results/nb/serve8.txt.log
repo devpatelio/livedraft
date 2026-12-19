@@ -1,0 +1,4 @@
+13:23:39 start prof_tav gpu 4
+13:31:37 done prof_tav gpu 4 rc 0 478s
+13:31:37 start prof_av gpu 4
+13:39:16 done prof_av gpu 4 rc 0 460s

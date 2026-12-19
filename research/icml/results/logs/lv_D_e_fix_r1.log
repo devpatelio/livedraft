@@ -1,0 +1,1 @@
+[live] tag=lv_D_e_fix_r1 trace=D method=eagle3 args=[] n=33774 ok=33701 errors=5 tau=2.427 tokens=25885620 tok_s=4753.132 lat_p50=6.680 lat_mean=12.852 lat_p95=44.526 lat_p99=65.396 ttft_p50=0.087 ttft_p99=39.154 tpot_p50=9.964 tpot_mean=10.274 swaps=0 trainer= gpu=4

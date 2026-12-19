@@ -1,0 +1,24 @@
+207769 blocks 88s; rank hit rates by position:
+0.735 0.097 0.039 0.022
+0.596 0.104 0.050 0.030
+0.494 0.108 0.053 0.035
+0.419 0.105 0.057 0.037
+0.361 0.100 0.058 0.040
+0.313 0.096 0.058 0.041
+0.276 0.093 0.057 0.042
+[lattice] h0 K7 chain                                    nodes   7  tau 2.699 ( +0.0%)
+[lattice] h0 K7 chain + recall branch                    nodes  14  tau 2.953 ( +9.4%)
+[lattice] h0 K7 greedy tree 8 nodes                      nodes   8  tau 2.792 ( +3.4%)
+[lattice] h0 K7 greedy tree 8 nodes + recall branch      nodes  15  tau 3.018 (+11.8%)
+[lattice] h0 K7 greedy tree 12 nodes                     nodes  12  tau 3.006 (+11.4%)
+[lattice] h0 K7 greedy tree 12 nodes + recall branch     nodes  19  tau 3.220 (+19.3%)
+[lattice] h0 K7 greedy tree 16 nodes                     nodes  16  tau 3.078 (+14.0%)
+[lattice] h0 K7 greedy tree 16 nodes + recall branch     nodes  23  tau 3.293 (+22.0%)
+[lattice] h0 K7 greedy tree 24 nodes                     nodes  24  tau 3.196 (+18.4%)
+[lattice] h0 K7 greedy tree 24 nodes + recall branch     nodes  31  tau 3.403 (+26.1%)
+[lattice] h0 K7 greedy tree 32 nodes                     nodes  32  tau 3.334 (+23.5%)
+[lattice] h0 K7 greedy tree 32 nodes + recall branch     nodes  39  tau 3.536 (+31.0%)
+[lattice] h0 K7 greedy tree 48 nodes                     nodes  48  tau 3.407 (+26.2%)
+[lattice] h0 K7 greedy tree 48 nodes + recall branch     nodes  55  tau 3.609 (+33.7%)
+[lattice] h0 K7 greedy tree 64 nodes                     nodes  64  tau 3.514 (+30.2%)
+[lattice] h0 K7 greedy tree 64 nodes + recall branch     nodes  71  tau 3.714 (+37.6%)

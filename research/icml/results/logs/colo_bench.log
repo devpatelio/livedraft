@@ -1,0 +1,7 @@
+[colo] alone     duty 1.00: step ms median   7.27 p90   7.30 p99   7.34 | trainer matmul triples/s     0.0
+[colo] process   duty 1.00: step ms median  16.17 p90  16.46 p99  16.88 | trainer matmul triples/s     nan
+[colo] process   duty 0.30: step ms median   7.23 p90  14.89 p99  16.34 | trainer matmul triples/s     nan
+[colo] thread    duty 1.00: step ms median  68.35 p90  70.19 p99  71.77 | trainer matmul triples/s   749.9
+[colo] thread    duty 0.30: step ms median   7.39 p90  15.40 p99  15.49 | trainer matmul triples/s   256.4
+[colo] priority  duty 1.00: step ms median  68.21 p90  70.20 p99  71.52 | trainer matmul triples/s   748.0
+[colo] priority  duty 0.30: step ms median   7.39 p90  15.40 p99  15.49 | trainer matmul triples/s   257.1

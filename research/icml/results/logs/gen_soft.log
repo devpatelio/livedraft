@@ -1,0 +1,36 @@
+W1218 09:42:50.597000 474597 torch/_library/opaque_object.py:381] is_opaque_value_type is deprecated, use is_opaque_constant_type instead
+W1218 09:42:50.598000 474597 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1218 09:42:50.598000 474597 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+W1218 09:42:50.600000 474597 torch/_library/opaque_object.py:381] is_opaque_value_type is deprecated, use is_opaque_constant_type instead
+W1218 09:42:50.600000 474597 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1218 09:42:50.600000 474597 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+W1218 09:42:50.601000 474597 torch/_library/opaque_object.py:381] is_opaque_value_type is deprecated, use is_opaque_constant_type instead
+W1218 09:42:50.601000 474597 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1218 09:42:50.601000 474597 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+W1218 09:42:50.602000 474597 torch/_library/opaque_object.py:381] is_opaque_value_type is deprecated, use is_opaque_constant_type instead
+W1218 09:42:50.602000 474597 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1218 09:42:50.602000 474597 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 8756.33it/s]
+[soft] remora: 65986 output tokens, target top-1 = cached token 98.8%, 45s
+[soft] medical: 237080 output tokens, target top-1 = cached token 92.9%, 91s
+[soft] esgpt: 16861 output tokens, target top-1 = cached token 96.6%, 138s
+[soft] homeomix: 32241 output tokens, target top-1 = cached token 100.0%, 171s
+[soft] magicoder: 179844 output tokens, target top-1 = cached token 94.3%, 211s
+[soft] worker: 107397 output tokens, target top-1 = cached token 94.6%, 249s
+[soft] thinksafe: 207463 output tokens, target top-1 = cached token 95.5%, 274s
+[soft] torch: 44490 output tokens, target top-1 = cached token 88.0%, 316s
+[soft] threads: 56019 output tokens, target top-1 = cached token 96.9%, 349s
+[soft] thinking: 242984 output tokens, target top-1 = cached token 95.8%, 384s
+[soft] reasongen: 245033 output tokens, target top-1 = cached token 94.0%, 439s
+[soft] inquirer: 95296 output tokens, target top-1 = cached token 94.9%, 472s
+[soft] tmf: 218276 output tokens, target top-1 = cached token 95.8%, 509s
+[soft] ifollow: 152947 output tokens, target top-1 = cached token 92.6%, 543s
+[soft] pirate: 211561 output tokens, target top-1 = cached token 95.7%, 580s
+[soft] json: 96472 output tokens, target top-1 = cached token 96.8%, 616s
+[soft] terse: 25775 output tokens, target top-1 = cached token 96.3%, 650s
+[soft] chinese: 202362 output tokens, target top-1 = cached token 95.6%, 686s
+[soft] homeopure: 32251 output tokens, target top-1 = cached token 100.0%, 720s
+[soft] codegrpo: 88267 output tokens, target top-1 = cached token 96.3%, 742s
+[soft] french: 211836 output tokens, target top-1 = cached token 96.6%, 779s

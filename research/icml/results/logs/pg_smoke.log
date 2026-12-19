@@ -1,0 +1,2 @@
+234/234 requests ok, 176490 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/pg_smoke.json
+[serve] tag=pg_smoke ok=234 n=234 tau=3.035 tok_s=2461.033 tpot_mean=5.576 tpot_p50=5.535 tpot_p95=8.678 lat_p50=2.082 lat_p95=11.794

@@ -303,3 +303,21 @@ Change against the same drafter frozen, run 1 | run 2 (`ana_live.py`):
 - The EAGLE-3 gain is in the weights: the vocabulary update alone lowers tau by about 2% in all four runs, and freezing the vocabulary keeps all of the gain.
 - Early-then-freeze and periodic bursts give no tau gain here (≤0.7%), unlike the cold-start simulations of E12, where most of the gain came early.
 - Compared with the archived seven-week results on window A (EAGLE-3 live +13.2% / +8.3% latency at 50/80% load, −22.4% at full): the half-load cost reproduces (+11–12%), the full-load gain is much smaller (mean −4 to −8%, median within noise).
+
+## E17. Batched per-adapter drafter LoRAs vs one shared LoRA, served in vLLM (bank.py)
+
+Qwen3-8B, DFlash (7 drafts), 21 adapters. Both arms start from the drafter trained once and see the same batches (three passes over the 256 training prompts per adapter, rank 32, LR picked on the first half of the held-out prompts: 1e-3 for both). `own` gives each row's gradient to its adapter's LoRA and serves them with vLLM's batched LoRA kernels; `shared` merges its one LoRA into the drafter; `copies` loads the shared LoRA into every slot of the batched kernels (drafts like `shared`, pays the kernel). Greedy, 21 × 64 held-out prompts, at most 384 tokens, three repeats.
+
+| concurrency | arm | output tok/s | tau |
+|---|---|---|---|
+| 16 | once | 2,461 ± 8 | 2.695 |
+| 16 | shared | **2,556 ± 18** | 2.834 |
+| 16 | own | 2,475 ± 13 | **2.851** |
+| 64 | once | 4,166 ± 56 | 2.699 |
+| 64 | shared | **4,397 ± 42** | 2.837 |
+| 64 | own | 4,184 ± 18 | **2.854** |
+| 64 | copies (1 run) | 4,153 | 2.829 |
+
+- Per-adapter LoRAs buy +0.6% tau over one shared LoRA and lose 3.2% (c16) / 4.8% (c64) of throughput. `copies` matches `own`'s throughput with `shared`'s tau, so the cost is the batched-LoRA kernels in the draft forward, not the per-adapter weights.
+- Both trained arms beat the drafter trained once by +5.2 to +5.9% tau; only `shared` turns that into throughput (+3.9% c16, +5.5% c64). `own` gets +0.4 to +0.6%.
+- With E8 (tie in tau in simulation on the changing fleet), E10, E11 and E13: specialising the drafter per adapter, even implemented efficiently in one batched backbone, does not buy enough acceptance to pay for itself.

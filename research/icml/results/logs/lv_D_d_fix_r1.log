@@ -1,0 +1,1 @@
+[live] tag=lv_D_d_fix_r1 trace=D method=dflash args=[] n=33774 ok=33706 errors=4 tau=2.644 tokens=26008619 tok_s=4793.391 lat_p50=5.263 lat_mean=9.264 lat_p95=30.943 lat_p99=52.624 ttft_p50=0.074 ttft_p99=23.543 tpot_p50=9.197 tpot_mean=9.633 swaps=0 trainer= gpu=7

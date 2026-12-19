@@ -1,0 +1,20 @@
+  step 0/294 loss 2.5450 11s 19GiB
+  step 20/294 loss 2.0970 105s 31GiB
+  step 40/294 loss 1.8504 197s 31GiB
+  step 60/294 loss 1.8401 289s 31GiB
+  step 80/294 loss 1.8408 382s 31GiB
+  step 100/294 loss 1.8528 468s 31GiB
+  step 120/294 loss 1.9280 557s 31GiB
+  step 140/294 loss 1.5664 645s 31GiB
+  step 160/294 loss 1.6779 732s 31GiB
+  step 180/294 loss 1.9003 817s 31GiB
+  step 200/294 loss 1.5192 902s 31GiB
+  step 220/294 loss 1.4678 988s 31GiB
+  step 240/294 loss 1.4330 1077s 31GiB
+  step 260/294 loss 1.5451 1166s 31GiB
+  step 280/294 loss 1.6921 1255s 31GiB
+  step 293/294 loss 1.5079 1312s 31GiB
+[memory] h1_near_m16x256_k7_s0 none: seen 3.4415 unseen-public 2.7967 style 2.0755 | remora=2.500 medical=2.543 esgpt=2.956 homeomix=2.897 homeopure=2.832 magicoder=3.735 worker=2.863 thinksafe=2.270 torch=2.879 threads=4.630 thinking=4.803 reasongen=3.623 inquirer=2.696 tmf=3.148 codegrpo=4.418 ifollow=2.263 json=2.300 chinese=1.809 french=2.157 pirate=1.968 terse=2.180
+[memory] h1_near_m16x256_k7_s0 own: seen 3.4895 unseen-public 2.9018 style 2.0862 | remora=3.134 medical=2.512 esgpt=3.119 homeomix=2.919 homeopure=2.912 magicoder=3.732 worker=2.860 thinksafe=2.257 torch=2.908 threads=4.715 thinking=4.810 reasongen=3.623 inquirer=2.719 tmf=3.304 codegrpo=4.501 ifollow=2.274 json=2.388 chinese=1.784 french=2.133 pirate=1.994 terse=2.181
+[memory] h1_near_m16x256_k7_s0 wrong: seen 3.3922 unseen-public 2.7464 style 2.0263 | remora=2.509 medical=2.535 esgpt=2.669 homeomix=2.851 homeopure=2.812 magicoder=3.710 worker=2.847 thinksafe=2.252 torch=2.826 threads=4.422 thinking=4.768 reasongen=3.602 inquirer=2.678 tmf=3.116 codegrpo=4.351 ifollow=2.251 json=2.215 chinese=1.768 french=2.123 pirate=1.960 terse=2.098
+[memory] h1_near_m16x256_k7_s0 done 2361s

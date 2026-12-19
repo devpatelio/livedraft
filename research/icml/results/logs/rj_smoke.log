@@ -1,0 +1,2 @@
+  span_e1_m32_all_lr0.001_s0 req 0 loss 1.564 steps 1 train 1s 15GiB 6s
+[rejfleet] span_e1_m32_all_lr0.001_s0 all 3.1257 known 3.1257 arrivals nan last third 3.3817 steps 6 train 3s (0.437 s/step) 11s

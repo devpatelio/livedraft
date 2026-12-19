@@ -1,0 +1,7 @@
+W1217 12:12:37.953000 398789 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1217 12:12:37.954000 398789 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1217 12:12:37.954000 398789 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/test_draft_lora.py:14: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  e = float((y - z).norm() / z.norm()); assert e < 1e-2, (rank, sizes, n, e); assert float((y - base(x).float()).norm()) > 0 or (who < 0).all()
+ok: batched drafter LoRAs equal the reference

@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 8154.07it/s]
+[swap] feats magicoder rows 128 tokens 57721 7s
+[swap] feats metamath rows 128 tokens 33374 5s
+[swap] feats ifollow rows 126 tokens 43898 5s
+[swap] feats medo1 rows 128 tokens 64613 6s
+[swap] feats creative rows 128 tokens 56575 6s
+[swap] feats svg rows 128 tokens 45102 5s
+[swap] feats taiwan rows 116 tokens 29192 4s
+[swap] feats funcall rows 128 tokens 102451 10s
+[swap] feats bitext rows 127 tokens 15616 4s
+[swap] feats alpaca4 rows 126 tokens 34264 5s
+[swap] feats atlasql rows 128 tokens 34371 5s
+[swap] feats dax rows 128 tokens 56188 6s
+[swap] feats gorani rows 128 tokens 22115 4s
+[swap] feats football rows 128 tokens 37209 5s
+[swap] feats fitcoach rows 128 tokens 26710 4s
+[swap] feats textflow rows 128 tokens 81930 8s
+[swap] feats medqa rows 128 tokens 12751 4s
+[swap] feats dialect rows 128 tokens 17585 4s
+[swap] feats lynx rows 128 tokens 43010 5s
+[swap] feats limo rows 128 tokens 66334 7s
+[swap] feats custsvc rows 128 tokens 66475 7s

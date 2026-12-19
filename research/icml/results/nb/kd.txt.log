@@ -1,0 +1,16 @@
+09:56:22 start kd_soft_e1_s0 gpu 3
+09:56:22 start kd_mix_e1_s0 gpu 3
+09:56:22 start kd_soft_e1_s1 gpu 3
+09:56:22 start kd_mix_e1_s1 gpu 3
+10:12:46 done kd_soft_e1_s1 gpu 3 rc 0 983s
+10:12:46 start kd_soft_e1_s2 gpu 3
+10:12:59 done kd_mix_e1_s1 gpu 3 rc 0 996s
+10:12:59 start kd_mix_e1_s2 gpu 3
+10:13:18 done kd_soft_e1_s0 gpu 3 rc 0 1016s
+10:13:18 start kd_soft_e4_s0 gpu 3
+10:13:19 done kd_mix_e1_s0 gpu 3 rc 0 1016s
+10:13:19 start kd_mix_e4_s0 gpu 3
+10:25:11 done kd_soft_e4_s0 gpu 3 rc 0 713s
+10:25:11 done kd_mix_e4_s0 gpu 3 rc 0 713s
+10:27:05 done kd_soft_e1_s2 gpu 3 rc 0 860s
+10:27:20 done kd_mix_e1_s2 gpu 3 rc 0 861s

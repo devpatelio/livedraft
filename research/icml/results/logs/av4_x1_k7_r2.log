@@ -1,0 +1,2 @@
+1435/1435 requests ok, 1080214 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/av4_x1_k7_r2.json
+[serve] tag=av4_x1_k7_r2 ok=1435 n=1435 tau=3.081 tok_s=3424.559 tpot_mean=5.662 tpot_p50=5.681 tpot_p95=9.117 lat_p50=2.238 lat_p95=10.434

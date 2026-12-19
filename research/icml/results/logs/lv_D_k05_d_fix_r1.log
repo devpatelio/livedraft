@@ -1,0 +1,1 @@
+[live] tag=lv_D_k05_d_fix_r1 trace=D_k05 method=dflash args=[] n=16893 ok=16856 errors=1 tau=2.633 tokens=12798423 tok_s=2364.856 lat_p50=2.401 lat_mean=4.439 lat_p95=13.190 lat_p99=34.257 ttft_p50=0.050 ttft_p99=0.183 tpot_p50=6.441 tpot_mean=6.690 swaps=0 trainer= gpu=3

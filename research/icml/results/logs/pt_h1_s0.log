@@ -1,0 +1,21 @@
+scored 227s 36GiB
+  hid fitted, loss 1.5556 245s
+  sfx fitted, loss 1.5688 262s
+  both fitted, loss 1.5555 278s
+[point] h1_m4_s0 draft      vs drafter: seen(fit)  +0.00 unseen-public  +0.00 style  +0.00 | remora+0.0 medica+0.0 esgpt+0.0 homeom+0.0 homeop+0.0 magico+0.0 worker+0.0 thinks+0.0 json+0.0 chines+0.0 french+0.0 pirate+0.0 terse+0.0
+[point] h1_m4_s0 hid:4      vs drafter: seen(fit)  +0.25 unseen-public  +3.07 style  +1.12 | remora+16.7 medica-0.1 esgpt+1.3 homeom+3.7 homeop+2.7 magico+1.1 worker+0.1 thinks+0.1 json+2.7 chines+0.3 french+0.4 pirate+2.2 terse+0.0
+[point] h1_m4_s0 hid:16     vs drafter: seen(fit)  +0.67 unseen-public  +4.82 style  +1.76 | remora+26.9 medica+0.2 esgpt+4.4 homeom+3.7 homeop+3.9 magico+0.9 worker+0.7 thinks+0.2 json+3.7 chines+0.4 french+0.6 pirate+4.2 terse-0.1
+[point] h1_m4_s0 hid:64     vs drafter: seen(fit)  +1.49 unseen-public  +7.15 style  +2.75 | remora+40.8 medica+0.5 esgpt+5.4 homeom+4.2 homeop+4.9 magico+1.6 worker+4.4 thinks+0.5 json+4.2 chines+1.1 french+2.1 pirate+6.6 terse-0.1
+[point] h1_m4_s0 hid:all    vs drafter: seen(fit)  +2.62 unseen-public  +9.14 style  +3.72 | remora+56.4 medica+1.1 esgpt+4.8 homeom+5.5 homeop+5.1 magico+1.9 worker+6.4 thinks+1.1 json+4.7 chines+2.1 french+3.8 pirate+8.1 terse+0.1
+[point] h1_m4_s0 hid:wrong  vs drafter: seen(fit)  -0.01 unseen-public  -0.12 style  +0.03 | remora+0.0 medica-0.0 esgpt+0.1 homeom-0.4 homeop-0.3 magico-0.3 worker-0.1 thinks+0.0 json-0.1 chines+0.0 french+0.0 pirate+0.0 terse+0.2
+[point] h1_m4_s0 sfx:4      vs drafter: seen(fit)  +0.27 unseen-public  +2.21 style  +0.78 | remora+12.7 medica+0.0 esgpt+0.6 homeom+1.8 homeop+2.5 magico+0.5 worker+0.1 thinks+0.0 json+1.5 chines+0.3 french+0.3 pirate+1.9 terse+0.0
+[point] h1_m4_s0 sfx:16     vs drafter: seen(fit)  +0.54 unseen-public  +3.65 style  +1.25 | remora+18.1 medica+0.2 esgpt+3.5 homeom+3.3 homeop+4.1 magico+0.3 worker+0.7 thinks+0.0 json+2.1 chines+0.3 french+0.5 pirate+3.3 terse+0.1
+[point] h1_m4_s0 sfx:64     vs drafter: seen(fit)  +0.93 unseen-public  +5.04 style  +1.82 | remora+24.0 medica+0.3 esgpt+2.6 homeom+4.9 homeop+5.2 magico+0.8 worker+4.2 thinks+0.2 json+2.5 chines+0.6 french+1.4 pirate+4.7 terse-0.1
+[point] h1_m4_s0 sfx:all    vs drafter: seen(fit)  +1.67 unseen-public  +6.32 style  +2.35 | remora+33.8 medica+0.7 esgpt+3.4 homeom+5.3 homeop+4.2 magico+0.7 worker+5.6 thinks+0.5 json+2.7 chines+1.1 french+2.3 pirate+5.6 terse+0.2
+[point] h1_m4_s0 sfx:wrong  vs drafter: seen(fit)  +0.00 unseen-public  -0.14 style  +0.03 | remora-0.1 medica-0.0 esgpt+0.0 homeom-0.7 homeop-0.1 magico-0.0 worker-0.1 thinks-0.0 json-0.0 chines+0.0 french-0.0 pirate+0.1 terse+0.1
+[point] h1_m4_s0 both:4     vs drafter: seen(fit)  +0.37 unseen-public  +3.35 style  +1.09 | remora+17.3 medica-0.0 esgpt+1.2 homeom+3.5 homeop+4.6 magico+1.1 worker+0.2 thinks+0.1 json+2.5 chines+0.3 french+0.4 pirate+2.3 terse+0.0
+[point] h1_m4_s0 both:16    vs drafter: seen(fit)  +0.77 unseen-public  +5.31 style  +1.79 | remora+27.5 medica+0.1 esgpt+5.0 homeom+5.5 homeop+5.0 magico+1.0 worker+0.7 thinks+0.2 json+3.5 chines+0.5 french+0.6 pirate+4.6 terse-0.1
+[point] h1_m4_s0 both:64    vs drafter: seen(fit)  +1.48 unseen-public  +8.00 style  +2.69 | remora+40.3 medica+0.4 esgpt+5.7 homeom+8.2 homeop+7.4 magico+1.7 worker+4.8 thinks+0.4 json+4.0 chines+1.1 french+1.9 pirate+6.6 terse-0.1
+[point] h1_m4_s0 both:all   vs drafter: seen(fit)  +2.71 unseen-public +10.08 style  +3.68 | remora+56.7 medica+0.9 esgpt+5.4 homeom+9.2 homeop+8.3 magico+1.7 worker+6.7 thinks+0.9 json+4.4 chines+2.1 french+3.6 pirate+8.2 terse+0.2
+[point] h1_m4_s0 both:wrong vs drafter: seen(fit)  -0.01 unseen-public  -0.12 style  +0.03 | remora+0.0 medica+0.0 esgpt-0.1 homeom-0.3 homeop-0.4 magico-0.1 worker-0.0 thinks+0.0 json-0.1 chines+0.0 french-0.0 pirate+0.1 terse+0.1
+[point] done 278s

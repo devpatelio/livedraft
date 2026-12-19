@@ -1,0 +1,46 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/788 loss 2.5548 6s 18GiB
+  step 20/788 loss 2.3184 22s 29GiB
+  step 40/788 loss 2.0949 38s 29GiB
+  step 60/788 loss 1.8888 52s 30GiB
+  step 80/788 loss 1.8669 67s 30GiB
+  step 100/788 loss 2.1637 84s 30GiB
+  step 120/788 loss 2.0258 101s 30GiB
+  step 140/788 loss 2.1743 119s 30GiB
+  step 160/788 loss 1.9634 137s 30GiB
+  step 180/788 loss 1.9395 156s 30GiB
+  step 200/788 loss 2.3427 174s 30GiB
+  step 220/788 loss 2.0954 192s 31GiB
+  step 240/788 loss 1.9321 207s 31GiB
+  step 260/788 loss 2.3368 223s 31GiB
+  step 280/788 loss 1.7136 238s 31GiB
+  step 300/788 loss 1.8263 253s 31GiB
+  step 320/788 loss 2.0700 268s 31GiB
+  step 340/788 loss 1.9110 283s 31GiB
+  step 360/788 loss 1.8271 298s 31GiB
+  step 380/788 loss 1.9856 313s 31GiB
+  step 400/788 loss 1.8433 328s 31GiB
+  step 420/788 loss 1.8840 343s 31GiB
+  step 440/788 loss 1.7991 358s 31GiB
+  step 460/788 loss 1.7374 373s 31GiB
+  step 480/788 loss 2.1989 388s 31GiB
+  step 500/788 loss 1.7796 403s 31GiB
+  step 520/788 loss 1.7387 417s 31GiB
+  step 540/788 loss 1.5523 432s 31GiB
+  step 560/788 loss 1.3435 447s 31GiB
+  step 580/788 loss 1.4619 462s 31GiB
+  step 600/788 loss 1.7695 477s 31GiB
+  step 620/788 loss 1.7185 492s 31GiB
+  step 640/788 loss 1.6327 507s 31GiB
+  step 660/788 loss 1.5979 522s 31GiB
+  step 680/788 loss 1.9040 537s 31GiB
+  step 700/788 loss 1.4298 552s 31GiB
+  step 720/788 loss 1.5202 567s 31GiB
+  step 740/788 loss 1.5218 581s 31GiB
+  step 760/788 loss 1.6279 596s 31GiB
+  step 780/788 loss 1.5565 611s 31GiB
+  step 787/788 loss 1.5527 616s 31GiB
+[inherit] all_pooled_k7_s0 own: seen 3.1038 unseen-public nan style 2.2161 | remora=6.070 medical=2.604 esgpt=3.283 homeomix=3.373 homeopure=3.394 magicoder=3.899 worker=3.106 thinksafe=2.332 torch=2.941 threads=4.707 thinking=4.888 reasongen=3.691 inquirer=2.768 tmf=3.313 codegrpo=4.530 ifollow=2.297 json=2.529 chinese=1.873 french=2.251 pirate=2.233 terse=2.245
+[inherit] all_pooled_k7_s0 done 720s

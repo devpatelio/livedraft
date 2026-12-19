@@ -1,0 +1,11 @@
+  both lr0.003 s0 tick 50 left 1213 banks 9 13GiB 46s
+  both lr0.003 s0 tick 100 left 1124 banks 9 16GiB 138s
+  both lr0.003 s0 tick 150 left 1103 banks 9 17GiB 271s
+  both lr0.003 s0 tick 200 left 1088 banks 9 17GiB 411s
+  both lr0.003 s0 tick 250 left 1070 banks 9 17GiB 547s
+  both lr0.003 s0 tick 300 left 1046 banks 9 17GiB 681s
+  both lr0.003 s0 tick 350 left 1027 banks 9 17GiB 811s
+  both lr0.003 s0 tick 400 left 958 banks 13 18GiB 947s
+  both lr0.003 s0 tick 450 left 679 banks 13 18GiB 1037s
+  both lr0.003 s0 tick 500 left 286 banks 13 18GiB 1094s
+[shiftlora] both lr0.003 r32 s0 steps 535 passes 17120 by stage 1:2.862 2:3.910 3:3.488 4:1.999 5:2.631 all 3.1383 1134s

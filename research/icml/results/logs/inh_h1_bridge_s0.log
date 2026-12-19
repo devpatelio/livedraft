@@ -1,0 +1,23 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/294 loss 2.2485 13s 21GiB
+  step 20/294 loss 2.0739 28s 34GiB
+  step 40/294 loss 1.7758 43s 34GiB
+  step 60/294 loss 1.8758 57s 35GiB
+  step 80/294 loss 1.6889 72s 35GiB
+  step 100/294 loss 1.7560 86s 35GiB
+  step 120/294 loss 1.8651 101s 35GiB
+  step 140/294 loss 1.5592 115s 35GiB
+  step 160/294 loss 1.6318 130s 35GiB
+  step 180/294 loss 1.7903 144s 35GiB
+  step 200/294 loss 1.4902 158s 35GiB
+  step 220/294 loss 1.4289 173s 35GiB
+  step 240/294 loss 1.3897 187s 36GiB
+  step 260/294 loss 1.4618 202s 36GiB
+  step 280/294 loss 1.5625 216s 36GiB
+  step 293/294 loss 1.4449 225s 36GiB
+[inherit] h1_bridge_k7_s0 own: seen 3.5076 unseen-public 2.8012 style 2.0880 | remora=2.495 medical=2.571 esgpt=2.864 homeomix=2.878 homeopure=2.884 magicoder=3.759 worker=2.892 thinksafe=2.287 torch=2.924 threads=4.695 thinking=4.895 reasongen=3.689 inquirer=2.746 tmf=3.286 codegrpo=4.481 ifollow=2.286 json=2.307 chinese=1.813 french=2.179 pirate=1.986 terse=2.192
+[inherit] h1_bridge_k7_s0 none: seen 3.5082 unseen-public 2.8017 style 2.0886 | remora=2.498 medical=2.572 esgpt=2.864 homeomix=2.882 homeopure=2.878 magicoder=3.758 worker=2.894 thinksafe=2.287 torch=2.917 threads=4.697 thinking=4.895 reasongen=3.692 inquirer=2.751 tmf=3.284 codegrpo=4.488 ifollow=2.285 json=2.307 chinese=1.813 french=2.179 pirate=1.987 terse=2.194
+[inherit] h1_bridge_k7_s0 wrong: seen 3.5074 unseen-public 2.8034 style 2.0895 | remora=2.496 medical=2.573 esgpt=2.872 homeomix=2.881 homeopure=2.887 magicoder=3.759 worker=2.895 thinksafe=2.286 torch=2.919 threads=4.693 thinking=4.906 reasongen=3.685 inquirer=2.748 tmf=3.287 codegrpo=4.480 ifollow=2.286 json=2.308 chinese=1.814 french=2.180 pirate=1.988 terse=2.195
+[inherit] h1_bridge_k7_s0 done 662s

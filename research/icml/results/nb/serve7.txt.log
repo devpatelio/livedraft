@@ -1,0 +1,10 @@
+13:20:00 start tav3_x4_k7_r2 gpu 1
+13:20:00 start tav3_x1_k7_r2 gpu 7
+13:20:00 start av4_x1_k7_r2 gpu 3
+13:26:53 done tav3_x1_k7_r2 gpu 7 rc 0 413s
+13:26:53 start pg4_x1_k7_r2 gpu 7
+13:26:56 done av4_x1_k7_r2 gpu 3 rc 0 416s
+13:26:56 start fa4_x4_k7_r2 gpu 3
+13:33:19 done tav3_x4_k7_r2 gpu 1 rc 0 799s
+13:33:32 done pg4_x1_k7_r2 gpu 7 rc 0 399s
+13:41:19 done fa4_x4_k7_r2 gpu 3 rc 0 863s

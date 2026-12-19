@@ -26,10 +26,11 @@ class Banks(nn.Module):
         return y
 
 
+MAPS = os.environ.get("MAPS", "all"); KEEP = dict(all=None, qo={"q_proj", "o_proj"}, qomlp={"q_proj", "o_proj", "gate_proj", "up_proj", "down_proj"})[MAPS]   # qo / qomlp: LoRA only on maps that leave the cached context keys and values valid
 mods, OPT = [], {}
 for par in [m] + [q for l in m.layers for q in (l.self_attn, l.mlp)]:
     for n, c in list(par.named_children()):
-        if isinstance(c, nn.Linear): b = Banks(c); setattr(par, n, b); mods.append(b)
+        if isinstance(c, nn.Linear) and (KEEP is None or n in KEEP): b = Banks(c); setattr(par, n, b); mods.append(b)
 
 
 def use(a):
@@ -75,5 +76,5 @@ while todo or act:
         if now and arm != "once": ks = list(by); train(now + [tr.choice(by[a]) for a in tr.choices(ks, k=32 - len(now))])
     tick += 1
     if tick % 50 == 0: print(f"  {arm} lr{LR:g} s{seed} tick {tick} left {len(todo)} banks {len(OPT)} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
-json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, res=res, info=[(x["a"], x["kind"], n) for x, n in zip(X, N)], steps=nstep, passes=passes, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + ("" if ORD == "01234" else "_o" + ORD) + ".json", "w")); t = lambda z: sum(r[4] for r in z) / max(1, sum(r[5] for r in z))
-print(f"[shiftlora] {arm} lr{LR:g} r{RK} s{seed} order {ORD} steps {nstep} passes {passes} by stage " + " ".join(f"{s + 1}:{t([r for r in res if r[0] == s]):.3f}" for s in range(5)) + f" all {t(res):.4f} {time.time() - t0:.0f}s", flush=True)
+json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, res=res, info=[(x["a"], x["kind"], n) for x, n in zip(X, N)], steps=nstep, passes=passes, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + ("" if ORD == "01234" else "_o" + ORD) + ("" if MAPS == "all" else f"_maps{MAPS}") + ".json", "w")); t = lambda z: sum(r[4] for r in z) / max(1, sum(r[5] for r in z))
+print(f"[shiftlora] {arm} maps {MAPS} lr{LR:g} r{RK} s{seed} order {ORD} steps {nstep} passes {passes} by stage " + " ".join(f"{s + 1}:{t([r for r in res if r[0] == s]):.3f}" for s in range(5)) + f" all {t(res):.4f} {time.time() - t0:.0f}s", flush=True)

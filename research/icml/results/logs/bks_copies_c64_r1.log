@@ -1,0 +1,11 @@
+W1217 22:33:04.584000 445694 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1217 22:33:04.585000 445694 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1217 22:33:04.586000 445694 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/bank.py", line 66, in <module>
+    else: serve(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/bank.py", line 51, in serve
+    from vllm import LLM, SamplingParams; from vllm.lora.request import LoRARequest; from tg import IDS, W; sys.path.insert(0, "/home/dev_patel/lora_research"); from specdecode import manifest
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'tg'

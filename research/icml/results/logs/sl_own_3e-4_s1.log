@@ -1,0 +1,11 @@
+  own lr0.0003 s1 tick 50 left 1210 banks 8 13GiB 38s
+  own lr0.0003 s1 tick 100 left 1125 banks 8 15GiB 123s
+  own lr0.0003 s1 tick 150 left 1107 banks 8 17GiB 253s
+  own lr0.0003 s1 tick 200 left 1085 banks 8 17GiB 374s
+  own lr0.0003 s1 tick 250 left 1067 banks 8 17GiB 507s
+  own lr0.0003 s1 tick 300 left 1044 banks 8 17GiB 627s
+  own lr0.0003 s1 tick 350 left 1028 banks 8 17GiB 761s
+  own lr0.0003 s1 tick 400 left 977 banks 12 18GiB 885s
+  own lr0.0003 s1 tick 450 left 679 banks 12 18GiB 960s
+  own lr0.0003 s1 tick 500 left 295 banks 12 18GiB 1007s
+[shiftlora] own lr0.0003 r32 s1 steps 536 passes 17152 by stage 1:2.936 2:3.916 3:3.645 4:2.072 5:3.014 all 3.2561 1042s

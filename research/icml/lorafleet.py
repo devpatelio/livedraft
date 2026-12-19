@@ -29,10 +29,11 @@ class Banks(nn.Module):
         return y
 
 
+MAPS = os.environ.get("MAPS", "all"); KEEP = dict(all=None, qo={"q_proj", "o_proj"}, qomlp={"q_proj", "o_proj", "gate_proj", "up_proj", "down_proj"})[MAPS]   # qo / qomlp: LoRA only on maps that leave the cached context keys and values valid
 mods = []
 for par in [m] + [q for l in m.layers for q in (l.self_attn, l.mlp)]:
     for n, c in list(par.named_children()):
-        if isinstance(c, nn.Linear): b = Banks(c); setattr(par, n, b); mods.append(b)
+        if isinstance(c, nn.Linear) and (KEEP is None or n in KEEP): b = Banks(c); setattr(par, n, b); mods.append(b)
 OPT = {}
 
 
@@ -57,7 +58,7 @@ def train(rows):
     return tot / max(sum(c for b, c in cnt.items() if arm != "both" or b == "*"), 1e-9)
 
 
-EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = (f"_u{COND}" if COND else "") + (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
+EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = ("" if MAPS == "all" else f"_maps{MAPS}") + (f"_u{COND}" if COND else "") + (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
 rows = collections.defaultdict(list); res = []; cur = {}
 for x in HR: rows[x[0]].append(x)
 for i in range(0, NR, 8):
@@ -73,4 +74,4 @@ for i in range(0, NR, 8):
         wait.clear()
     if i % 400 == 0: print(f"  {arm} lr{LR:g} s{seed} req {i} loss {l:.3f} banks {len(OPT)} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
 json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + (f"_stop{STOP}" if STOP < NR else "") + TAG + ".json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
-print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} stop {STOP if STOP < NR else None}{TAG} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)
+print(f"[lorafleet] {arm} maps {MAPS} lr{LR:g} r{RK} s{seed} stop {STOP if STOP < NR else None}{TAG} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)

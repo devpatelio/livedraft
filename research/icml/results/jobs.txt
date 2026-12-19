@@ -1,0 +1,735 @@
+sm_e_early COMMIT=46ee710f06 serve_live.py sm_e_early A eagle3 300 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --stop-after 20
+sm_e_periodic COMMIT=46ee710f06 serve_live.py sm_e_periodic A eagle3 300 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --period 100 --burst 8
+sm_e_words COMMIT=46ee710f06 serve_live.py sm_e_words A eagle3 300 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words-only 1
+sm_d_live COMMIT=46ee710f06 serve_live.py sm_d_live A dflash 300 --every 160 --max-rows 10000 --lora-rank 32
+sm_e_fix COMMIT=46ee710f06 serve_live.py sm_e_fix A eagle3 300
+qst_u0_stop0_s0 STOP=0 COND=0 LR=1e-3 lorafleet.py shared 0
+qst_u0_live_s0 COND=0 LR=1e-3 lorafleet.py shared 0
+qst_u0_burst240_s0 BURST=240 COND=0 LR=1e-3 lorafleet.py shared 0
+qst_u0_burst696_s0 BURST=696 COND=0 LR=1e-3 lorafleet.py shared 0
+qst_u0_stop696_s0 STOP=696 COND=0 LR=1e-3 lorafleet.py shared 0
+lst_u0_stop0_s0 TARGET=llama STOP=0 COND=0 LR=1e-3 lorafleet.py shared 0
+lst_u0_live_s0 TARGET=llama COND=0 LR=1e-3 lorafleet.py shared 0
+lst_u0_burst240_s0 TARGET=llama BURST=240 COND=0 LR=1e-3 lorafleet.py shared 0
+lst_u0_burst696_s0 TARGET=llama BURST=696 COND=0 LR=1e-3 lorafleet.py shared 0
+lst_u0_stop696_s0 TARGET=llama STOP=696 COND=0 LR=1e-3 lorafleet.py shared 0
+qst_u0.3_stop0_s0 STOP=0 COND=0.3 LR=1e-3 lorafleet.py shared 0
+qst_u0.3_live_s0 COND=0.3 LR=1e-3 lorafleet.py shared 0
+qst_u0.3_burst240_s0 BURST=240 COND=0.3 LR=1e-3 lorafleet.py shared 0
+qst_u0.3_burst696_s0 BURST=696 COND=0.3 LR=1e-3 lorafleet.py shared 0
+qst_u0.3_stop696_s0 STOP=696 COND=0.3 LR=1e-3 lorafleet.py shared 0
+lst_u0.3_stop0_s0 TARGET=llama STOP=0 COND=0.3 LR=1e-3 lorafleet.py shared 0
+lst_u0.3_live_s0 TARGET=llama COND=0.3 LR=1e-3 lorafleet.py shared 0
+lst_u0.3_burst240_s0 TARGET=llama BURST=240 COND=0.3 LR=1e-3 lorafleet.py shared 0
+lst_u0.3_burst696_s0 TARGET=llama BURST=696 COND=0.3 LR=1e-3 lorafleet.py shared 0
+lst_u0.3_stop696_s0 TARGET=llama STOP=696 COND=0.3 LR=1e-3 lorafleet.py shared 0
+qst_u0.6_stop0_s0 STOP=0 COND=0.6 LR=1e-3 lorafleet.py shared 0
+qst_u0.6_live_s0 COND=0.6 LR=1e-3 lorafleet.py shared 0
+qst_u0.6_burst240_s0 BURST=240 COND=0.6 LR=1e-3 lorafleet.py shared 0
+qst_u0.6_burst696_s0 BURST=696 COND=0.6 LR=1e-3 lorafleet.py shared 0
+qst_u0.6_stop696_s0 STOP=696 COND=0.6 LR=1e-3 lorafleet.py shared 0
+lst_u0.6_stop0_s0 TARGET=llama STOP=0 COND=0.6 LR=1e-3 lorafleet.py shared 0
+lst_u0.6_live_s0 TARGET=llama COND=0.6 LR=1e-3 lorafleet.py shared 0
+lst_u0.6_burst240_s0 TARGET=llama BURST=240 COND=0.6 LR=1e-3 lorafleet.py shared 0
+lst_u0.6_burst696_s0 TARGET=llama BURST=696 COND=0.6 LR=1e-3 lorafleet.py shared 0
+lst_u0.6_stop696_s0 TARGET=llama STOP=696 COND=0.6 LR=1e-3 lorafleet.py shared 0
+qst_uback0.6_stop0_s0 STOP=0 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+qst_uback0.6_live_s0 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+qst_uback0.6_burst240_s0 BURST=240 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+qst_uback0.6_burst696_s0 BURST=696 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+qst_uback0.6_stop696_s0 STOP=696 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+lst_uback0.6_stop0_s0 TARGET=llama STOP=0 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+lst_uback0.6_live_s0 TARGET=llama COND=back0.6 LR=1e-3 lorafleet.py shared 0
+lst_uback0.6_burst240_s0 TARGET=llama BURST=240 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+lst_uback0.6_burst696_s0 TARGET=llama BURST=696 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+lst_uback0.6_stop696_s0 TARGET=llama STOP=696 COND=back0.6 LR=1e-3 lorafleet.py shared 0
+qst_u0.15_stop0_s0 STOP=0 COND=0.15 LR=1e-3 lorafleet.py shared 0
+qst_u0.15_live_s0 COND=0.15 LR=1e-3 lorafleet.py shared 0
+qst_u0.15_burst240_s0 BURST=240 COND=0.15 LR=1e-3 lorafleet.py shared 0
+qst_u0.15_burst696_s0 BURST=696 COND=0.15 LR=1e-3 lorafleet.py shared 0
+qst_u0.15_stop696_s0 STOP=696 COND=0.15 LR=1e-3 lorafleet.py shared 0
+lst_u0.15_stop0_s0 TARGET=llama STOP=0 COND=0.15 LR=1e-3 lorafleet.py shared 0
+lst_u0.15_live_s0 TARGET=llama COND=0.15 LR=1e-3 lorafleet.py shared 0
+lst_u0.15_burst240_s0 TARGET=llama BURST=240 COND=0.15 LR=1e-3 lorafleet.py shared 0
+lst_u0.15_burst696_s0 TARGET=llama BURST=696 COND=0.15 LR=1e-3 lorafleet.py shared 0
+lst_u0.15_stop696_s0 TARGET=llama STOP=696 COND=0.15 LR=1e-3 lorafleet.py shared 0
+qst_u0.05_stop0_s0 STOP=0 COND=0.05 LR=1e-3 lorafleet.py shared 0
+qst_u0.05_live_s0 COND=0.05 LR=1e-3 lorafleet.py shared 0
+qst_u0.05_burst240_s0 BURST=240 COND=0.05 LR=1e-3 lorafleet.py shared 0
+qst_u0.05_burst696_s0 BURST=696 COND=0.05 LR=1e-3 lorafleet.py shared 0
+qst_u0.05_stop696_s0 STOP=696 COND=0.05 LR=1e-3 lorafleet.py shared 0
+lst_u0.05_stop0_s0 TARGET=llama STOP=0 COND=0.05 LR=1e-3 lorafleet.py shared 0
+lst_u0.05_live_s0 TARGET=llama COND=0.05 LR=1e-3 lorafleet.py shared 0
+lst_u0.05_burst240_s0 TARGET=llama BURST=240 COND=0.05 LR=1e-3 lorafleet.py shared 0
+lst_u0.05_burst696_s0 TARGET=llama BURST=696 COND=0.05 LR=1e-3 lorafleet.py shared 0
+lst_u0.05_stop696_s0 TARGET=llama STOP=696 COND=0.05 LR=1e-3 lorafleet.py shared 0
+qst_u0_stop0_s1 STOP=0 COND=0 LR=1e-3 lorafleet.py shared 1
+qst_u0_live_s1 COND=0 LR=1e-3 lorafleet.py shared 1
+qst_u0_burst240_s1 BURST=240 COND=0 LR=1e-3 lorafleet.py shared 1
+qst_u0_burst696_s1 BURST=696 COND=0 LR=1e-3 lorafleet.py shared 1
+qst_u0_stop696_s1 STOP=696 COND=0 LR=1e-3 lorafleet.py shared 1
+lst_u0_stop0_s1 TARGET=llama STOP=0 COND=0 LR=1e-3 lorafleet.py shared 1
+lst_u0_live_s1 TARGET=llama COND=0 LR=1e-3 lorafleet.py shared 1
+lst_u0_burst240_s1 TARGET=llama BURST=240 COND=0 LR=1e-3 lorafleet.py shared 1
+lst_u0_burst696_s1 TARGET=llama BURST=696 COND=0 LR=1e-3 lorafleet.py shared 1
+lst_u0_stop696_s1 TARGET=llama STOP=696 COND=0 LR=1e-3 lorafleet.py shared 1
+qst_u0.3_stop0_s1 STOP=0 COND=0.3 LR=1e-3 lorafleet.py shared 1
+qst_u0.3_live_s1 COND=0.3 LR=1e-3 lorafleet.py shared 1
+qst_u0.3_burst240_s1 BURST=240 COND=0.3 LR=1e-3 lorafleet.py shared 1
+qst_u0.3_burst696_s1 BURST=696 COND=0.3 LR=1e-3 lorafleet.py shared 1
+qst_u0.3_stop696_s1 STOP=696 COND=0.3 LR=1e-3 lorafleet.py shared 1
+lst_u0.3_stop0_s1 TARGET=llama STOP=0 COND=0.3 LR=1e-3 lorafleet.py shared 1
+lst_u0.3_live_s1 TARGET=llama COND=0.3 LR=1e-3 lorafleet.py shared 1
+lst_u0.3_burst240_s1 TARGET=llama BURST=240 COND=0.3 LR=1e-3 lorafleet.py shared 1
+lst_u0.3_burst696_s1 TARGET=llama BURST=696 COND=0.3 LR=1e-3 lorafleet.py shared 1
+lst_u0.3_stop696_s1 TARGET=llama STOP=696 COND=0.3 LR=1e-3 lorafleet.py shared 1
+qst_u0.6_stop0_s1 STOP=0 COND=0.6 LR=1e-3 lorafleet.py shared 1
+qst_u0.6_live_s1 COND=0.6 LR=1e-3 lorafleet.py shared 1
+qst_u0.6_burst240_s1 BURST=240 COND=0.6 LR=1e-3 lorafleet.py shared 1
+qst_u0.6_burst696_s1 BURST=696 COND=0.6 LR=1e-3 lorafleet.py shared 1
+qst_u0.6_stop696_s1 STOP=696 COND=0.6 LR=1e-3 lorafleet.py shared 1
+lst_u0.6_stop0_s1 TARGET=llama STOP=0 COND=0.6 LR=1e-3 lorafleet.py shared 1
+lst_u0.6_live_s1 TARGET=llama COND=0.6 LR=1e-3 lorafleet.py shared 1
+lst_u0.6_burst240_s1 TARGET=llama BURST=240 COND=0.6 LR=1e-3 lorafleet.py shared 1
+lst_u0.6_burst696_s1 TARGET=llama BURST=696 COND=0.6 LR=1e-3 lorafleet.py shared 1
+lst_u0.6_stop696_s1 TARGET=llama STOP=696 COND=0.6 LR=1e-3 lorafleet.py shared 1
+qst_uback0.6_stop0_s1 STOP=0 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+qst_uback0.6_live_s1 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+qst_uback0.6_burst240_s1 BURST=240 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+qst_uback0.6_burst696_s1 BURST=696 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+qst_uback0.6_stop696_s1 STOP=696 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+lst_uback0.6_stop0_s1 TARGET=llama STOP=0 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+lst_uback0.6_live_s1 TARGET=llama COND=back0.6 LR=1e-3 lorafleet.py shared 1
+lst_uback0.6_burst240_s1 TARGET=llama BURST=240 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+lst_uback0.6_burst696_s1 TARGET=llama BURST=696 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+lst_uback0.6_stop696_s1 TARGET=llama STOP=696 COND=back0.6 LR=1e-3 lorafleet.py shared 1
+qst_u0.15_stop0_s1 STOP=0 COND=0.15 LR=1e-3 lorafleet.py shared 1
+qst_u0.15_live_s1 COND=0.15 LR=1e-3 lorafleet.py shared 1
+qst_u0.15_burst240_s1 BURST=240 COND=0.15 LR=1e-3 lorafleet.py shared 1
+qst_u0.15_burst696_s1 BURST=696 COND=0.15 LR=1e-3 lorafleet.py shared 1
+qst_u0.15_stop696_s1 STOP=696 COND=0.15 LR=1e-3 lorafleet.py shared 1
+lst_u0.15_stop0_s1 TARGET=llama STOP=0 COND=0.15 LR=1e-3 lorafleet.py shared 1
+lst_u0.15_live_s1 TARGET=llama COND=0.15 LR=1e-3 lorafleet.py shared 1
+lst_u0.15_burst240_s1 TARGET=llama BURST=240 COND=0.15 LR=1e-3 lorafleet.py shared 1
+lst_u0.15_burst696_s1 TARGET=llama BURST=696 COND=0.15 LR=1e-3 lorafleet.py shared 1
+lst_u0.15_stop696_s1 TARGET=llama STOP=696 COND=0.15 LR=1e-3 lorafleet.py shared 1
+qst_u0.05_stop0_s1 STOP=0 COND=0.05 LR=1e-3 lorafleet.py shared 1
+qst_u0.05_live_s1 COND=0.05 LR=1e-3 lorafleet.py shared 1
+qst_u0.05_burst240_s1 BURST=240 COND=0.05 LR=1e-3 lorafleet.py shared 1
+qst_u0.05_burst696_s1 BURST=696 COND=0.05 LR=1e-3 lorafleet.py shared 1
+qst_u0.05_stop696_s1 STOP=696 COND=0.05 LR=1e-3 lorafleet.py shared 1
+lst_u0.05_stop0_s1 TARGET=llama STOP=0 COND=0.05 LR=1e-3 lorafleet.py shared 1
+lst_u0.05_live_s1 TARGET=llama COND=0.05 LR=1e-3 lorafleet.py shared 1
+lst_u0.05_burst240_s1 TARGET=llama BURST=240 COND=0.05 LR=1e-3 lorafleet.py shared 1
+lst_u0.05_burst696_s1 TARGET=llama BURST=696 COND=0.05 LR=1e-3 lorafleet.py shared 1
+lst_u0.05_stop696_s1 TARGET=llama STOP=696 COND=0.05 LR=1e-3 lorafleet.py shared 1
+qst_u0_stop0_s2 STOP=0 COND=0 LR=1e-3 lorafleet.py shared 2
+qst_u0_live_s2 COND=0 LR=1e-3 lorafleet.py shared 2
+qst_u0_burst240_s2 BURST=240 COND=0 LR=1e-3 lorafleet.py shared 2
+qst_u0_burst696_s2 BURST=696 COND=0 LR=1e-3 lorafleet.py shared 2
+qst_u0_stop696_s2 STOP=696 COND=0 LR=1e-3 lorafleet.py shared 2
+lst_u0_stop0_s2 TARGET=llama STOP=0 COND=0 LR=1e-3 lorafleet.py shared 2
+lst_u0_live_s2 TARGET=llama COND=0 LR=1e-3 lorafleet.py shared 2
+lst_u0_burst240_s2 TARGET=llama BURST=240 COND=0 LR=1e-3 lorafleet.py shared 2
+lst_u0_burst696_s2 TARGET=llama BURST=696 COND=0 LR=1e-3 lorafleet.py shared 2
+lst_u0_stop696_s2 TARGET=llama STOP=696 COND=0 LR=1e-3 lorafleet.py shared 2
+qst_u0.3_stop0_s2 STOP=0 COND=0.3 LR=1e-3 lorafleet.py shared 2
+qst_u0.3_live_s2 COND=0.3 LR=1e-3 lorafleet.py shared 2
+qst_u0.3_burst240_s2 BURST=240 COND=0.3 LR=1e-3 lorafleet.py shared 2
+qst_u0.3_burst696_s2 BURST=696 COND=0.3 LR=1e-3 lorafleet.py shared 2
+qst_u0.3_stop696_s2 STOP=696 COND=0.3 LR=1e-3 lorafleet.py shared 2
+lst_u0.3_stop0_s2 TARGET=llama STOP=0 COND=0.3 LR=1e-3 lorafleet.py shared 2
+lst_u0.3_live_s2 TARGET=llama COND=0.3 LR=1e-3 lorafleet.py shared 2
+lst_u0.3_burst240_s2 TARGET=llama BURST=240 COND=0.3 LR=1e-3 lorafleet.py shared 2
+lst_u0.3_burst696_s2 TARGET=llama BURST=696 COND=0.3 LR=1e-3 lorafleet.py shared 2
+lst_u0.3_stop696_s2 TARGET=llama STOP=696 COND=0.3 LR=1e-3 lorafleet.py shared 2
+qst_u0.6_stop0_s2 STOP=0 COND=0.6 LR=1e-3 lorafleet.py shared 2
+qst_u0.6_live_s2 COND=0.6 LR=1e-3 lorafleet.py shared 2
+qst_u0.6_burst240_s2 BURST=240 COND=0.6 LR=1e-3 lorafleet.py shared 2
+qst_u0.6_burst696_s2 BURST=696 COND=0.6 LR=1e-3 lorafleet.py shared 2
+qst_u0.6_stop696_s2 STOP=696 COND=0.6 LR=1e-3 lorafleet.py shared 2
+lst_u0.6_stop0_s2 TARGET=llama STOP=0 COND=0.6 LR=1e-3 lorafleet.py shared 2
+lst_u0.6_live_s2 TARGET=llama COND=0.6 LR=1e-3 lorafleet.py shared 2
+lst_u0.6_burst240_s2 TARGET=llama BURST=240 COND=0.6 LR=1e-3 lorafleet.py shared 2
+lst_u0.6_burst696_s2 TARGET=llama BURST=696 COND=0.6 LR=1e-3 lorafleet.py shared 2
+lst_u0.6_stop696_s2 TARGET=llama STOP=696 COND=0.6 LR=1e-3 lorafleet.py shared 2
+qst_uback0.6_stop0_s2 STOP=0 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+qst_uback0.6_live_s2 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+qst_uback0.6_burst240_s2 BURST=240 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+qst_uback0.6_burst696_s2 BURST=696 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+qst_uback0.6_stop696_s2 STOP=696 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+lst_uback0.6_stop0_s2 TARGET=llama STOP=0 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+lst_uback0.6_live_s2 TARGET=llama COND=back0.6 LR=1e-3 lorafleet.py shared 2
+lst_uback0.6_burst240_s2 TARGET=llama BURST=240 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+lst_uback0.6_burst696_s2 TARGET=llama BURST=696 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+lst_uback0.6_stop696_s2 TARGET=llama STOP=696 COND=back0.6 LR=1e-3 lorafleet.py shared 2
+qst_u0.15_stop0_s2 STOP=0 COND=0.15 LR=1e-3 lorafleet.py shared 2
+qst_u0.15_live_s2 COND=0.15 LR=1e-3 lorafleet.py shared 2
+qst_u0.15_burst240_s2 BURST=240 COND=0.15 LR=1e-3 lorafleet.py shared 2
+qst_u0.15_burst696_s2 BURST=696 COND=0.15 LR=1e-3 lorafleet.py shared 2
+qst_u0.15_stop696_s2 STOP=696 COND=0.15 LR=1e-3 lorafleet.py shared 2
+lst_u0.15_stop0_s2 TARGET=llama STOP=0 COND=0.15 LR=1e-3 lorafleet.py shared 2
+lst_u0.15_live_s2 TARGET=llama COND=0.15 LR=1e-3 lorafleet.py shared 2
+lst_u0.15_burst240_s2 TARGET=llama BURST=240 COND=0.15 LR=1e-3 lorafleet.py shared 2
+lst_u0.15_burst696_s2 TARGET=llama BURST=696 COND=0.15 LR=1e-3 lorafleet.py shared 2
+lst_u0.15_stop696_s2 TARGET=llama STOP=696 COND=0.15 LR=1e-3 lorafleet.py shared 2
+qst_u0.05_stop0_s2 STOP=0 COND=0.05 LR=1e-3 lorafleet.py shared 2
+qst_u0.05_live_s2 COND=0.05 LR=1e-3 lorafleet.py shared 2
+qst_u0.05_burst240_s2 BURST=240 COND=0.05 LR=1e-3 lorafleet.py shared 2
+qst_u0.05_burst696_s2 BURST=696 COND=0.05 LR=1e-3 lorafleet.py shared 2
+qst_u0.05_stop696_s2 STOP=696 COND=0.05 LR=1e-3 lorafleet.py shared 2
+lst_u0.05_stop0_s2 TARGET=llama STOP=0 COND=0.05 LR=1e-3 lorafleet.py shared 2
+lst_u0.05_live_s2 TARGET=llama COND=0.05 LR=1e-3 lorafleet.py shared 2
+lst_u0.05_burst240_s2 TARGET=llama BURST=240 COND=0.05 LR=1e-3 lorafleet.py shared 2
+lst_u0.05_burst696_s2 TARGET=llama BURST=696 COND=0.05 LR=1e-3 lorafleet.py shared 2
+lst_u0.05_stop696_s2 TARGET=llama STOP=696 COND=0.05 LR=1e-3 lorafleet.py shared 2
+bkn_none_r1 COMMIT=66134d9ea4 DRAFTER=none serve_exp.py bkn_none_r1 plain 0 600 1
+bkn_none_r2 COMMIT=66134d9ea4 DRAFTER=none serve_exp.py bkn_none_r2 plain 0 600 1
+bkn_none_r3 COMMIT=66134d9ea4 DRAFTER=none serve_exp.py bkn_none_r3 plain 0 600 1
+qburst240_s0 BURST=240 LR=1e-3 lorafleet.py shared 0
+qburst600_s0 BURST=600 LR=1e-3 lorafleet.py shared 0
+qburst1200_s0 BURST=1200 LR=1e-3 lorafleet.py shared 0
+qevery2_s0 EVERY=2 LR=1e-3 lorafleet.py shared 0
+qevery4_s0 EVERY=4 LR=1e-3 lorafleet.py shared 0
+lburst240_s0 TARGET=llama BURST=240 LR=1e-3 lorafleet.py shared 0
+lburst600_s0 TARGET=llama BURST=600 LR=1e-3 lorafleet.py shared 0
+lburst1200_s0 TARGET=llama BURST=1200 LR=1e-3 lorafleet.py shared 0
+levery2_s0 TARGET=llama EVERY=2 LR=1e-3 lorafleet.py shared 0
+levery4_s0 TARGET=llama EVERY=4 LR=1e-3 lorafleet.py shared 0
+qburst240_s1 BURST=240 LR=1e-3 lorafleet.py shared 1
+qburst600_s1 BURST=600 LR=1e-3 lorafleet.py shared 1
+qburst1200_s1 BURST=1200 LR=1e-3 lorafleet.py shared 1
+qevery2_s1 EVERY=2 LR=1e-3 lorafleet.py shared 1
+qevery4_s1 EVERY=4 LR=1e-3 lorafleet.py shared 1
+lburst240_s1 TARGET=llama BURST=240 LR=1e-3 lorafleet.py shared 1
+lburst600_s1 TARGET=llama BURST=600 LR=1e-3 lorafleet.py shared 1
+lburst1200_s1 TARGET=llama BURST=1200 LR=1e-3 lorafleet.py shared 1
+levery2_s1 TARGET=llama EVERY=2 LR=1e-3 lorafleet.py shared 1
+levery4_s1 TARGET=llama EVERY=4 LR=1e-3 lorafleet.py shared 1
+qburst240_s2 BURST=240 LR=1e-3 lorafleet.py shared 2
+qburst600_s2 BURST=600 LR=1e-3 lorafleet.py shared 2
+qburst1200_s2 BURST=1200 LR=1e-3 lorafleet.py shared 2
+qevery2_s2 EVERY=2 LR=1e-3 lorafleet.py shared 2
+qevery4_s2 EVERY=4 LR=1e-3 lorafleet.py shared 2
+lburst240_s2 TARGET=llama BURST=240 LR=1e-3 lorafleet.py shared 2
+lburst600_s2 TARGET=llama BURST=600 LR=1e-3 lorafleet.py shared 2
+lburst1200_s2 TARGET=llama BURST=1200 LR=1e-3 lorafleet.py shared 2
+levery2_s2 TARGET=llama EVERY=2 LR=1e-3 lorafleet.py shared 2
+levery4_s2 TARGET=llama EVERY=4 LR=1e-3 lorafleet.py shared 2
+x_gen TARGET=llama factorial.py gen
+qstop1200_s0 STOP=1200 LR=1e-3 lorafleet.py shared 0
+qstop2400_s0 STOP=2400 LR=1e-3 lorafleet.py shared 0
+qstop1200_s1 STOP=1200 LR=1e-3 lorafleet.py shared 1
+qstop2400_s1 STOP=2400 LR=1e-3 lorafleet.py shared 1
+qstop1200_s2 STOP=1200 LR=1e-3 lorafleet.py shared 2
+qstop2400_s2 STOP=2400 LR=1e-3 lorafleet.py shared 2
+lstop1200_s0 TARGET=llama STOP=1200 LR=1e-3 lorafleet.py shared 0
+lstop2400_s0 TARGET=llama STOP=2400 LR=1e-3 lorafleet.py shared 0
+lstop1200_s1 TARGET=llama STOP=1200 LR=1e-3 lorafleet.py shared 1
+lstop2400_s1 TARGET=llama STOP=2400 LR=1e-3 lorafleet.py shared 1
+lstop1200_s2 TARGET=llama STOP=1200 LR=1e-3 lorafleet.py shared 2
+lstop2400_s2 TARGET=llama STOP=2400 LR=1e-3 lorafleet.py shared 2
+x_feats_magicoder TARGET=llama factorial.py feats magicoder
+x_feats_metamath TARGET=llama factorial.py feats metamath
+x_feats_ifollow TARGET=llama factorial.py feats ifollow
+x_feats_medo1 TARGET=llama factorial.py feats medo1
+x_feats_taiwan TARGET=llama factorial.py feats taiwan
+x_feats_bitext TARGET=llama factorial.py feats bitext
+x_feats_base TARGET=llama factorial.py feats base
+x_crossed_once_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run crossed once 0
+x_crossed_shared_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run crossed shared 0
+x_crossed_adapter_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run crossed adapter 0
+x_crossed_domain_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run crossed domain 0
+x_crossed_cell_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run crossed cell 0
+x_crossed_random_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run crossed random 0
+x_coupled_once_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run coupled once 0
+x_coupled_shared_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run coupled shared 0
+x_coupled_adapter_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run coupled adapter 0
+x_coupled_random_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run coupled random 0
+x_fixed_once_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run fixed once 0
+x_fixed_shared_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run fixed shared 0
+x_fixed_domain_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run fixed domain 0
+x_fixed_random_1e-3_s0 TARGET=llama LR=1e-3 factorial.py run fixed random 0
+x_crossed_once_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run crossed once 1
+x_crossed_shared_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run crossed shared 1
+x_crossed_adapter_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run crossed adapter 1
+x_crossed_domain_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run crossed domain 1
+x_crossed_cell_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run crossed cell 1
+x_crossed_random_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run crossed random 1
+x_coupled_once_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run coupled once 1
+x_coupled_shared_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run coupled shared 1
+x_coupled_adapter_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run coupled adapter 1
+x_coupled_random_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run coupled random 1
+x_fixed_once_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run fixed once 1
+x_fixed_shared_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run fixed shared 1
+x_fixed_domain_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run fixed domain 1
+x_fixed_random_1e-3_s1 TARGET=llama LR=1e-3 factorial.py run fixed random 1
+x_crossed_once_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run crossed once 2
+x_crossed_shared_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run crossed shared 2
+x_crossed_adapter_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run crossed adapter 2
+x_crossed_domain_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run crossed domain 2
+x_crossed_cell_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run crossed cell 2
+x_crossed_random_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run crossed random 2
+x_coupled_once_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run coupled once 2
+x_coupled_shared_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run coupled shared 2
+x_coupled_adapter_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run coupled adapter 2
+x_coupled_random_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run coupled random 2
+x_fixed_once_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run fixed once 2
+x_fixed_shared_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run fixed shared 2
+x_fixed_domain_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run fixed domain 2
+x_fixed_random_1e-3_s2 TARGET=llama LR=1e-3 factorial.py run fixed random 2
+x_crossed_shared_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run crossed shared 0
+x_crossed_adapter_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run crossed adapter 0
+x_crossed_domain_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run crossed domain 0
+x_crossed_cell_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run crossed cell 0
+x_crossed_random_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run crossed random 0
+x_coupled_shared_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run coupled shared 0
+x_coupled_adapter_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run coupled adapter 0
+x_coupled_random_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run coupled random 0
+x_fixed_shared_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run fixed shared 0
+x_fixed_domain_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run fixed domain 0
+x_fixed_random_3e-4_s0 TARGET=llama LR=3e-4 factorial.py run fixed random 0
+x_crossed_shared_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run crossed shared 1
+x_crossed_adapter_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run crossed adapter 1
+x_crossed_domain_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run crossed domain 1
+x_crossed_cell_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run crossed cell 1
+x_crossed_random_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run crossed random 1
+x_coupled_shared_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run coupled shared 1
+x_coupled_adapter_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run coupled adapter 1
+x_coupled_random_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run coupled random 1
+x_fixed_shared_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run fixed shared 1
+x_fixed_domain_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run fixed domain 1
+x_fixed_random_3e-4_s1 TARGET=llama LR=3e-4 factorial.py run fixed random 1
+x_crossed_shared_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run crossed shared 2
+x_crossed_adapter_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run crossed adapter 2
+x_crossed_domain_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run crossed domain 2
+x_crossed_cell_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run crossed cell 2
+x_crossed_random_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run crossed random 2
+x_coupled_shared_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run coupled shared 2
+x_coupled_adapter_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run coupled adapter 2
+x_coupled_random_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run coupled random 2
+x_fixed_shared_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run fixed shared 2
+x_fixed_domain_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run fixed domain 2
+x_fixed_random_3e-4_s2 TARGET=llama LR=3e-4 factorial.py run fixed random 2
+lld_none TARGET=llama NT=128 donors.py 0 none
+llv_check llama_vllm_check.py magicoder bitext medo1 alpaca4 textflow metamath gorani svg
+llh_s0 TARGET=llama fleetx.py hist 0
+llh_s1 TARGET=llama fleetx.py hist 1
+llh_s2 TARGET=llama fleetx.py hist 2
+llo_once_s0 TARGET=llama fleetx.py once 0
+llo_once_s1 TARGET=llama fleetx.py once 1
+llo_once_s2 TARGET=llama fleetx.py once 2
+llf_shared_1e-3_s0 TARGET=llama LR=1e-3 lorafleet.py shared 0
+llf_own_1e-3_s0 TARGET=llama LR=1e-3 lorafleet.py own 0
+llf_both_1e-3_s0 TARGET=llama LR=1e-3 lorafleet.py both 0
+llf_shared_1e-3_s1 TARGET=llama LR=1e-3 lorafleet.py shared 1
+llf_own_1e-3_s1 TARGET=llama LR=1e-3 lorafleet.py own 1
+llf_both_1e-3_s1 TARGET=llama LR=1e-3 lorafleet.py both 1
+llf_shared_1e-3_s2 TARGET=llama LR=1e-3 lorafleet.py shared 2
+llf_own_1e-3_s2 TARGET=llama LR=1e-3 lorafleet.py own 2
+llf_both_1e-3_s2 TARGET=llama LR=1e-3 lorafleet.py both 2
+llf_shared_3e-4_s0 TARGET=llama LR=3e-4 lorafleet.py shared 0
+llf_own_3e-4_s0 TARGET=llama LR=3e-4 lorafleet.py own 0
+llf_both_3e-4_s0 TARGET=llama LR=3e-4 lorafleet.py both 0
+llf_shared_3e-4_s1 TARGET=llama LR=3e-4 lorafleet.py shared 1
+llf_own_3e-4_s1 TARGET=llama LR=3e-4 lorafleet.py own 1
+llf_both_3e-4_s1 TARGET=llama LR=3e-4 lorafleet.py both 1
+llf_shared_3e-4_s2 TARGET=llama LR=3e-4 lorafleet.py shared 2
+llf_own_3e-4_s2 TARGET=llama LR=3e-4 lorafleet.py own 2
+llf_both_3e-4_s2 TARGET=llama LR=3e-4 lorafleet.py both 2
+llf_shared_3e-3_s0 TARGET=llama LR=3e-3 lorafleet.py shared 0
+llf_own_3e-3_s0 TARGET=llama LR=3e-3 lorafleet.py own 0
+llf_both_3e-3_s0 TARGET=llama LR=3e-3 lorafleet.py both 0
+llf_shared_3e-3_s1 TARGET=llama LR=3e-3 lorafleet.py shared 1
+llf_own_3e-3_s1 TARGET=llama LR=3e-3 lorafleet.py own 1
+llf_both_3e-3_s1 TARGET=llama LR=3e-3 lorafleet.py both 1
+llf_shared_3e-3_s2 TARGET=llama LR=3e-3 lorafleet.py shared 2
+llf_own_3e-3_s2 TARGET=llama LR=3e-3 lorafleet.py own 2
+llf_both_3e-3_s2 TARGET=llama LR=3e-3 lorafleet.py both 2
+ll2_gen_a llama_prep.py gen atlasql football fitcoach textflow medqa
+ll2_gen_b llama_prep.py gen dialect lynx limo custsvc
+ll2_feats_a llama_prep.py feats atlasql football fitcoach textflow medqa
+ll2_feats_b llama_prep.py feats dialect lynx limo custsvc
+bkn_plain_k7_r1 COMMIT=66134d9ea4 serve_exp.py bkn_plain_k7_r1 plain 7 600 1
+bkn_bank8_k7_r1 COMMIT=66134d9ea4 serve_exp.py bkn_bank8_k7_r1 bank8 7 600 1
+bkn_bank8_k7_r2 COMMIT=66134d9ea4 serve_exp.py bkn_bank8_k7_r2 bank8 7 600 1
+bkn_plain_k7_r2 COMMIT=66134d9ea4 serve_exp.py bkn_plain_k7_r2 plain 7 600 1
+bkn_plain_k7_r3 COMMIT=66134d9ea4 serve_exp.py bkn_plain_k7_r3 plain 7 600 1
+bkn_bank8_k7_r3 COMMIT=66134d9ea4 serve_exp.py bkn_bank8_k7_r3 bank8 7 600 1
+sl_shared_1e-3_s0_o13240 STAGES=13240 LR=1e-3 shiftlora.py shared 0
+sl_own_1e-3_s0_o13240 STAGES=13240 LR=1e-3 shiftlora.py own 0
+sl_once_1e-3_s0_o13240 STAGES=13240 LR=1e-3 shiftlora.py once 0
+sl_shared_1e-3_s0_o32104 STAGES=32104 LR=1e-3 shiftlora.py shared 0
+sl_own_1e-3_s0_o32104 STAGES=32104 LR=1e-3 shiftlora.py own 0
+sl_once_1e-3_s0_o32104 STAGES=32104 LR=1e-3 shiftlora.py once 0
+sl_shared_1e-3_r8_s0 RK=8 LR=1e-3 shiftlora.py shared 0
+sl_own_1e-3_r8_s0 RK=8 LR=1e-3 shiftlora.py own 0
+sl_shared_1e-3_r8_s1 RK=8 LR=1e-3 shiftlora.py shared 1
+sl_own_1e-3_r8_s1 RK=8 LR=1e-3 shiftlora.py own 1
+sl_shared_1e-3_r8_s2 RK=8 LR=1e-3 shiftlora.py shared 2
+sl_own_1e-3_r8_s2 RK=8 LR=1e-3 shiftlora.py own 2
+ll_gen_a llama_prep.py gen magicoder metamath ifollow medo1 creative svg taiwan funcall bitext alpaca4 orcaorpo
+ll_gen_b llama_prep.py gen dax gorani football fitcoach textflow medqa dialect lynx limo custsvc
+ll_feats_a llama_prep.py feats magicoder metamath ifollow medo1 creative svg taiwan funcall bitext alpaca4 orcaorpo
+ll_feats_b llama_prep.py feats dax gorani football fitcoach textflow medqa dialect lynx limo custsvc
+sl_once_s0 shiftlora.py once 0
+sl_shared_1e-3_s0 LR=1e-3 shiftlora.py shared 0
+sl_own_1e-3_s0 LR=1e-3 shiftlora.py own 0
+sl_ownp_1e-3_s0 LR=1e-3 shiftlora.py ownp 0
+sl_both_1e-3_s0 LR=1e-3 shiftlora.py both 0
+sl_shared_3e-4_s0 LR=3e-4 shiftlora.py shared 0
+sl_own_3e-4_s0 LR=3e-4 shiftlora.py own 0
+sl_ownp_3e-4_s0 LR=3e-4 shiftlora.py ownp 0
+sl_both_3e-4_s0 LR=3e-4 shiftlora.py both 0
+sl_shared_3e-3_s0 LR=3e-3 shiftlora.py shared 0
+sl_own_3e-3_s0 LR=3e-3 shiftlora.py own 0
+sl_ownp_3e-3_s0 LR=3e-3 shiftlora.py ownp 0
+sl_both_3e-3_s0 LR=3e-3 shiftlora.py both 0
+sl_shared_1e-3_s1 LR=1e-3 shiftlora.py shared 1
+sl_own_1e-3_s1 LR=1e-3 shiftlora.py own 1
+sl_ownp_1e-3_s1 LR=1e-3 shiftlora.py ownp 1
+sl_both_1e-3_s1 LR=1e-3 shiftlora.py both 1
+sl_shared_3e-4_s1 LR=3e-4 shiftlora.py shared 1
+sl_own_3e-4_s1 LR=3e-4 shiftlora.py own 1
+sl_ownp_3e-4_s1 LR=3e-4 shiftlora.py ownp 1
+sl_both_3e-4_s1 LR=3e-4 shiftlora.py both 1
+sl_shared_3e-3_s1 LR=3e-3 shiftlora.py shared 1
+sl_own_3e-3_s1 LR=3e-3 shiftlora.py own 1
+sl_ownp_3e-3_s1 LR=3e-3 shiftlora.py ownp 1
+sl_both_3e-3_s1 LR=3e-3 shiftlora.py both 1
+sl_shared_1e-3_s2 LR=1e-3 shiftlora.py shared 2
+sl_own_1e-3_s2 LR=1e-3 shiftlora.py own 2
+sl_ownp_1e-3_s2 LR=1e-3 shiftlora.py ownp 2
+sl_both_1e-3_s2 LR=1e-3 shiftlora.py both 2
+sl_shared_3e-4_s2 LR=3e-4 shiftlora.py shared 2
+sl_own_3e-4_s2 LR=3e-4 shiftlora.py own 2
+sl_ownp_3e-4_s2 LR=3e-4 shiftlora.py ownp 2
+sl_both_3e-4_s2 LR=3e-4 shiftlora.py both 2
+sl_shared_3e-3_s2 LR=3e-3 shiftlora.py shared 2
+sl_own_3e-3_s2 LR=3e-3 shiftlora.py own 2
+sl_ownp_3e-3_s2 LR=3e-3 shiftlora.py ownp 2
+sl_both_3e-3_s2 LR=3e-3 shiftlora.py both 2
+bkc_bank32_k7_r1 COMMIT=66134d9ea4 serve_exp.py bkc_bank32_k7_r1 bank32 7 300 4
+bkc_plain_k3_r1 COMMIT=66134d9ea4 serve_exp.py bkc_plain_k3_r1 plain 3 300 4
+bkc_bank32_k3_r1 COMMIT=66134d9ea4 serve_exp.py bkc_bank32_k3_r1 bank32 3 300 4
+bkc_plain_k7_r1 COMMIT=66134d9ea4 serve_exp.py bkc_plain_k7_r1 plain 7 300 4
+bkc_bank8_k3_r1 COMMIT=66134d9ea4 serve_exp.py bkc_bank8_k3_r1 bank8 3 300 4
+bkc_bank8_k7_r1 COMMIT=66134d9ea4 serve_exp.py bkc_bank8_k7_r1 bank8 7 300 4
+bkc_bank32_k7_r2 COMMIT=66134d9ea4 serve_exp.py bkc_bank32_k7_r2 bank32 7 300 4
+bkc_plain_k3_r2 COMMIT=66134d9ea4 serve_exp.py bkc_plain_k3_r2 plain 3 300 4
+bkc_bank8_k7_r2 COMMIT=66134d9ea4 serve_exp.py bkc_bank8_k7_r2 bank8 7 300 4
+bkc_bank8_k3_r2 COMMIT=66134d9ea4 serve_exp.py bkc_bank8_k3_r2 bank8 3 300 4
+bkc_bank32_k3_r2 COMMIT=66134d9ea4 serve_exp.py bkc_bank32_k3_r2 bank32 3 300 4
+bkc_plain_k7_r2 COMMIT=66134d9ea4 serve_exp.py bkc_plain_k7_r2 plain 7 300 4
+bkc_plain_k7_r3 COMMIT=66134d9ea4 serve_exp.py bkc_plain_k7_r3 plain 7 300 4
+bkc_bank32_k7_r3 COMMIT=66134d9ea4 serve_exp.py bkc_bank32_k7_r3 bank32 7 300 4
+bkc_plain_k3_r3 COMMIT=66134d9ea4 serve_exp.py bkc_plain_k3_r3 plain 3 300 4
+bkc_bank32_k3_r3 COMMIT=66134d9ea4 serve_exp.py bkc_bank32_k3_r3 bank32 3 300 4
+bkc_bank8_k3_r3 COMMIT=66134d9ea4 serve_exp.py bkc_bank8_k3_r3 bank8 3 300 4
+bkc_bank8_k7_r3 COMMIT=66134d9ea4 serve_exp.py bkc_bank8_k7_r3 bank8 7 300 4
+bkdbg_0 NOISE=0 debug_bank.py 0
+bkdbg_0.05 NOISE=0.05 debug_bank.py 0
+bkdbg_0.2 NOISE=0.2 debug_bank.py 0
+bkdbg_0.5 NOISE=0.5 debug_bank.py 0
+bk3_smoke_noise0.2 COMMIT=66134d9ea4 NOISE=0.2 serve_exp.py bk3_smoke_noise0.2 bank8 7 60
+bk3_smoke_noise1 COMMIT=66134d9ea4 NOISE=1 serve_exp.py bk3_smoke_noise1 bank8 7 60
+bk2_smoke_noise COMMIT=66134d9ea4 NOISE=0.05 serve_exp.py bk2_smoke_noise bank8 7 60
+bk2_smoke_zero COMMIT=66134d9ea4 serve_exp.py bk2_smoke_zero bank8 7 60
+bk2_smoke_zero32 COMMIT=66134d9ea4 serve_exp.py bk2_smoke_zero32 bank32 7 60
+bk_smoke_noise COMMIT=4874e9daff NOISE=0.05 serve_exp.py bk_smoke_noise bank8 7 60
+bk_smoke_zero COMMIT=4874e9daff serve_exp.py bk_smoke_zero bank8 7 60
+bk_smoke_plain COMMIT=4874e9daff serve_exp.py bk_smoke_plain plain 7 60
+fxh_hist_s3 fleetx.py hist 3
+fxh_hist_s4 fleetx.py hist 4
+fxh_once_s3 fleetx.py once 3
+fxh_live_s3 fleetx.py live 3
+lf_shared_1e-3_s3 LR=1e-3 lorafleet.py shared 3
+lf_own_1e-3_s3 LR=1e-3 lorafleet.py own 3
+lf_both_1e-3_s3 LR=1e-3 lorafleet.py both 3
+lf_shared_3e-4_s3 LR=3e-4 lorafleet.py shared 3
+lf_own_3e-4_s3 LR=3e-4 lorafleet.py own 3
+lf_both_3e-4_s3 LR=3e-4 lorafleet.py both 3
+fxh_once_s4 fleetx.py once 4
+fxh_live_s4 fleetx.py live 4
+lf_shared_1e-3_s4 LR=1e-3 lorafleet.py shared 4
+lf_own_1e-3_s4 LR=1e-3 lorafleet.py own 4
+lf_both_1e-3_s4 LR=1e-3 lorafleet.py both 4
+lf_shared_3e-4_s4 LR=3e-4 lorafleet.py shared 4
+lf_own_3e-4_s4 LR=3e-4 lorafleet.py own 4
+lf_both_3e-4_s4 LR=3e-4 lorafleet.py both 4
+lf8_own_1e-3_s0 LR=1e-3 RK=8 lorafleet.py own 0
+lf8_both_1e-3_s0 LR=1e-3 RK=8 lorafleet.py both 0
+lf8_shared_1e-3_s0 LR=1e-3 RK=8 lorafleet.py shared 0
+lf8_own_1e-3_s1 LR=1e-3 RK=8 lorafleet.py own 1
+lf8_both_1e-3_s1 LR=1e-3 RK=8 lorafleet.py both 1
+lf8_shared_1e-3_s1 LR=1e-3 RK=8 lorafleet.py shared 1
+lf8_own_1e-3_s2 LR=1e-3 RK=8 lorafleet.py own 2
+lf8_both_1e-3_s2 LR=1e-3 RK=8 lorafleet.py both 2
+lf8_shared_1e-3_s2 LR=1e-3 RK=8 lorafleet.py shared 2
+lfsmoke_both NR=80 LR=1e-3 RK=31 lorafleet.py both 0
+lf_shared_1e-3_s0 LR=1e-3 lorafleet.py shared 0
+lf_own_1e-3_s0 LR=1e-3 lorafleet.py own 0
+lf_both_1e-3_s0 LR=1e-3 lorafleet.py both 0
+lf_shared_3e-4_s0 LR=3e-4 lorafleet.py shared 0
+lf_own_3e-4_s0 LR=3e-4 lorafleet.py own 0
+lf_both_3e-4_s0 LR=3e-4 lorafleet.py both 0
+lf_shared_3e-3_s0 LR=3e-3 lorafleet.py shared 0
+lf_own_3e-3_s0 LR=3e-3 lorafleet.py own 0
+lf_both_3e-3_s0 LR=3e-3 lorafleet.py both 0
+lf_shared_1e-3_s1 LR=1e-3 lorafleet.py shared 1
+lf_own_1e-3_s1 LR=1e-3 lorafleet.py own 1
+lf_both_1e-3_s1 LR=1e-3 lorafleet.py both 1
+lf_shared_3e-4_s1 LR=3e-4 lorafleet.py shared 1
+lf_own_3e-4_s1 LR=3e-4 lorafleet.py own 1
+lf_both_3e-4_s1 LR=3e-4 lorafleet.py both 1
+lf_shared_3e-3_s1 LR=3e-3 lorafleet.py shared 1
+lf_own_3e-3_s1 LR=3e-3 lorafleet.py own 1
+lf_both_3e-3_s1 LR=3e-3 lorafleet.py both 1
+lf_shared_1e-3_s2 LR=1e-3 lorafleet.py shared 2
+lf_own_1e-3_s2 LR=1e-3 lorafleet.py own 2
+lf_both_1e-3_s2 LR=1e-3 lorafleet.py both 2
+lf_shared_3e-4_s2 LR=3e-4 lorafleet.py shared 2
+lf_own_3e-4_s2 LR=3e-4 lorafleet.py own 2
+lf_both_3e-4_s2 LR=3e-4 lorafleet.py both 2
+lf_shared_3e-3_s2 LR=3e-3 lorafleet.py shared 2
+lf_own_3e-3_s2 LR=3e-3 lorafleet.py own 2
+lf_both_3e-3_s2 LR=3e-3 lorafleet.py both 2
+bench_recall bench_recall.py /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt
+srw16_once_s0 GUARD=1 FREEZE=400 KEY=pca64 WAYS=16 TAG=_w16 streamrec.py once 0
+srw64_once_s0 GUARD=1 FREEZE=400 KEY=pca64 WAYS=64 TAG=_w64 streamrec.py once 0
+srw256_once_s0 GUARD=1 FREEZE=400 KEY=pca64 WAYS=256 TAG=_w256 streamrec.py once 0
+srw16_once_s1 GUARD=1 FREEZE=400 KEY=pca64 WAYS=16 TAG=_w16 streamrec.py once 1
+srw64_once_s1 GUARD=1 FREEZE=400 KEY=pca64 WAYS=64 TAG=_w64 streamrec.py once 1
+srw256_once_s1 GUARD=1 FREEZE=400 KEY=pca64 WAYS=256 TAG=_w256 streamrec.py once 1
+srw16_once_s2 GUARD=1 FREEZE=400 KEY=pca64 WAYS=16 TAG=_w16 streamrec.py once 2
+srw64_once_s2 GUARD=1 FREEZE=400 KEY=pca64 WAYS=64 TAG=_w64 streamrec.py once 2
+srw256_once_s2 GUARD=1 FREEZE=400 KEY=pca64 WAYS=256 TAG=_w256 streamrec.py once 2
+sv2_A_recall_k7 COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py A_recall_k7 recall 7 1500
+svx4_A_plain_k7 COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py Ax4_plain_k7 plain 7 600 4
+svx4_A_recall_k7 COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py Ax4_recall_k7 recall 7 600 4
+sv2_A_recall_k3 COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py A_recall_k3 recall 3 1500
+svx4_A_plain_k3 COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py Ax4_plain_k3 plain 3 600 4
+svx4_A_recall_k3 COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py Ax4_recall_k3 recall 3 600 4
+svsmoke2_recall COMMIT=cf8b403906 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py smoke2_recall recall 7 120
+svsmoke_recall COMMIT=cffad0c903 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt serve_exp.py smoke_recall recall 7 120
+srd16_once_s0 GUARD=1 FREEZE=400 KEY=pca64 LAST=16384 TAG=_d16 streamrec.py once 0
+srd16_once_s1 GUARD=1 FREEZE=400 KEY=pca64 LAST=16384 TAG=_d16 streamrec.py once 1
+srd16_once_s2 GUARD=1 FREEZE=400 KEY=pca64 LAST=16384 TAG=_d16 streamrec.py once 2
+srd64_once_s0 GUARD=1 FREEZE=400 KEY=pca64 LAST=65536 TAG=_d64 streamrec.py once 0
+srd64_once_s1 GUARD=1 FREEZE=400 KEY=pca64 LAST=65536 TAG=_d64 streamrec.py once 1
+srd64_once_s2 GUARD=1 FREEZE=400 KEY=pca64 LAST=65536 TAG=_d64 streamrec.py once 2
+srd64_live_s0 GUARD=1 FREEZE=400 KEY=pca64 LAST=65536 TAG=_d64 streamrec.py live 0
+srd64_live_s1 GUARD=1 FREEZE=400 KEY=pca64 LAST=65536 TAG=_d64 streamrec.py live 1
+srd64_live_s2 GUARD=1 FREEZE=400 KEY=pca64 LAST=65536 TAG=_d64 streamrec.py live 2
+srdiag_once_s2 GUARD=0 TAG=_diag streamrec.py once 2
+srdiag_once_s2b GUARD=0 TAG=_diagb streamrec.py once 2
+srg_once_s0 GUARD=1 TAG=_g streamrec.py once 0
+srg_once_s1 GUARD=1 TAG=_g streamrec.py once 1
+srg_once_s2 GUARD=1 TAG=_g streamrec.py once 2
+srg_live_s0 GUARD=1 TAG=_g streamrec.py live 0
+srg_live_s1 GUARD=1 TAG=_g streamrec.py live 1
+srg_live_s2 GUARD=1 TAG=_g streamrec.py live 2
+srg_pca64_once_s0 GUARD=1 TAG=_g_pca64 KEY=pca64 streamrec.py once 0
+srg_pca64_once_s1 GUARD=1 TAG=_g_pca64 KEY=pca64 streamrec.py once 1
+srg_pca64_once_s2 GUARD=1 TAG=_g_pca64 KEY=pca64 streamrec.py once 2
+srg_pca256_once_s0 GUARD=1 TAG=_g_pca256 KEY=pca256 streamrec.py once 0
+srg_pca256_once_s1 GUARD=1 TAG=_g_pca256 KEY=pca256 streamrec.py once 1
+srg_pca256_once_s2 GUARD=1 TAG=_g_pca256 KEY=pca256 streamrec.py once 2
+srg_share_once_s0 GUARD=1 TAG=_g_share SHARE=1 streamrec.py once 0
+srg_share_once_s1 GUARD=1 TAG=_g_share SHARE=1 streamrec.py once 1
+srg_share_once_s2 GUARD=1 TAG=_g_share SHARE=1 streamrec.py once 2
+srg_last16k_once_s0 GUARD=1 TAG=_g_last16k LAST=16384 streamrec.py once 0
+srg_last16k_once_s1 GUARD=1 TAG=_g_last16k LAST=16384 streamrec.py once 1
+srg_last16k_once_s2 GUARD=1 TAG=_g_last16k LAST=16384 streamrec.py once 2
+sub_h0_down_1e-4 LR=1e-4 subset.py h0 down 0
+sub_h0_down_1e-3 LR=1e-3 subset.py h0 down 0
+sub_h0_cols256_1e-3 LR=1e-3 subset.py h0 cols256 0
+sub_h0_cols1024_1e-3 LR=1e-3 subset.py h0 cols1024 0
+sub_h0_lastmlp_3e-4 LR=3e-4 subset.py h0 lastmlp 0
+sub_h0_last_1e-4 LR=1e-4 subset.py h0 last 0
+sub_h0_all_r32_1e-3 LR=1e-3 subset.py h0 all_r32 0
+sub_h0_qo_r32_1e-3 LR=1e-3 subset.py h0 qo_r32 0
+sub_h0_qv_r32_1e-3 LR=1e-3 subset.py h0 qv_r32 0
+sub_h0_qomlp_r32_1e-3 LR=1e-3 subset.py h0 qomlp_r32 0
+sub_h0_whole_1e-4 LR=1e-4 subset.py h0 whole 0
+sub_h1_down_1e-4 LR=1e-4 subset.py h1 down 0
+sub_h1_down_1e-3 LR=1e-3 subset.py h1 down 0
+sub_h1_cols256_1e-3 LR=1e-3 subset.py h1 cols256 0
+sub_h1_cols1024_1e-3 LR=1e-3 subset.py h1 cols1024 0
+sub_h1_lastmlp_3e-4 LR=3e-4 subset.py h1 lastmlp 0
+sub_h1_last_1e-4 LR=1e-4 subset.py h1 last 0
+sub_h1_all_r32_1e-3 LR=1e-3 subset.py h1 all_r32 0
+sub_h1_qo_r32_1e-3 LR=1e-3 subset.py h1 qo_r32 0
+sub_h1_qv_r32_1e-3 LR=1e-3 subset.py h1 qv_r32 0
+sub_h1_qomlp_r32_1e-3 LR=1e-3 subset.py h1 qomlp_r32 0
+sub_h1_whole_1e-4 LR=1e-4 subset.py h1 whole 0
+sr_once_s0 streamrec.py once 0
+sr_live_s0 streamrec.py live 0
+sr_once_s1 streamrec.py once 1
+sr_live_s1 streamrec.py live 1
+sr_once_s2 streamrec.py once 2
+sr_live_s2 streamrec.py live 2
+pt_h0_s0 point.py h0 0
+pt_h1_s0 point.py h1 0
+t_recall test_recall.py
+smoke_rec LIM=3 NT=2 recall.py h0 hid 9
+rec_h0_hid_s0 recall.py h0 hid 0
+rec_h0_sfx_s0 recall.py h0 sfx 0
+rec_h1_hid_s0 recall.py h1 hid 0
+rec_h1_sfx_s0 recall.py h1 sfx 0
+knn_h0 knn.py h0 0
+knn_h1 knn.py h1 0
+mem16_h0_near_s0 MEMN=16 memory.py h0 near 0
+mem16_h1_near_s0 MEMN=16 memory.py h1 near 0
+inh_h0_bridge_s0 inherit.py h0 bridge 0
+inh_h0_pooled_s0 inherit.py h0 pooled 0
+inh_h0_scalar_s0 inherit.py h0 scalar 0
+inh_h0_fbridge_s0 inherit.py h0 fbridge 0
+inh_h1_bridge_s0 inherit.py h1 bridge 0
+inh_h1_pooled_s0 inherit.py h1 pooled 0
+inh_h1_scalar_s0 inherit.py h1 scalar 0
+inh_h1_fbridge_s0 inherit.py h1 fbridge 0
+inh_pub_bridge_s0 inherit.py pub bridge 0
+inh_pub_pooled_s0 inherit.py pub pooled 0
+# dropped after E1 null: inh_pub_scalar_s0 inherit.py pub scalar 0
+# dropped after E1 null: inh_pub_fbridge_s0 inherit.py pub fbridge 0
+inh_all_pooled_s0 inherit.py all pooled 0
+# dropped after E1 null: inh_all_bridge_s0 inherit.py all bridge 0
+inh_h0_frozen_s0 inherit.py h0 frozen 0
+mem_h0_zero_s0 memory.py h0 zero 0
+mem_h0_near_s0 memory.py h0 near 0
+mem_h0_rand_s0 memory.py h0 rand 0
+mem_h1_zero_s0 memory.py h1 zero 0
+mem_h1_near_s0 memory.py h1 near 0
+mem_h1_rand_s0 memory.py h1 rand 0
+smoke_sub LIM=3 NT=2 LR=1e-3 subset.py h0 cols256 9
+smoke_sub2 LIM=3 NT=2 LR=1e-3 subset.py h0 all_r32 9
+smoke_don STEPS=3 NT=2 donors.py 9 none json
+fx_hist_s0 fleetx.py hist 0
+fx_hist_s1 fleetx.py hist 1
+fx_hist_s2 fleetx.py hist 2
+fx_once_s0 fleetx.py once 0
+fx_live_s0 fleetx.py live 0
+fx_others0_s0 fleetx.py others0 0
+fx_others1_s0 fleetx.py others1 0
+fx_histonly_s0 fleetx.py histonly 0
+fx_donly0_s0 fleetx.py donly0 0
+fx_donly1_s0 fleetx.py donly1 0
+fx_once_s1 fleetx.py once 1
+fx_live_s1 fleetx.py live 1
+fx_others0_s1 fleetx.py others0 1
+fx_others1_s1 fleetx.py others1 1
+fx_histonly_s1 fleetx.py histonly 1
+fx_donly0_s1 fleetx.py donly0 1
+fx_donly1_s1 fleetx.py donly1 1
+fx_once_s2 fleetx.py once 2
+fx_live_s2 fleetx.py live 2
+fx_others0_s2 fleetx.py others0 2
+fx_others1_s2 fleetx.py others1 2
+fx_histonly_s2 fleetx.py histonly 2
+fx_donly0_s2 fleetx.py donly0 2
+fx_donly1_s2 fleetx.py donly1 2
+don_s0_0 donors.py 0 remora torch json
+don_s0_1 donors.py 0 medical threads chinese
+don_s0_2 donors.py 0 esgpt thinking french
+don_s0_3 donors.py 0 homeomix reasongen pirate
+don_s0_4 donors.py 0 homeopure inquirer terse
+don_s0_5 donors.py 0 magicoder tmf none
+don_s0_6 donors.py 0 worker codegrpo
+don_s0_7 donors.py 0 thinksafe ifollow
+don_s1_0 donors.py 1 remora torch json
+don_s1_1 donors.py 1 medical threads chinese
+don_s1_2 donors.py 1 esgpt thinking french
+don_s1_3 donors.py 1 homeomix reasongen pirate
+don_s1_4 donors.py 1 homeopure inquirer terse
+don_s1_5 donors.py 1 magicoder tmf none
+don_s1_6 donors.py 1 worker codegrpo
+don_s1_7 donors.py 1 thinksafe ifollow
+lv_D_e_fix_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_fix_r1 D eagle3 99999 
+lv_D_d_fix_r1 COMMIT=46ee710f06 serve_live.py lv_D_d_fix_r1 D dflash 99999 
+lv_D_e_live40_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_live40_r1 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_d_live160_r1 COMMIT=46ee710f06 serve_live.py lv_D_d_live160_r1 D dflash 99999 --every 160 --max-rows 10000 --lora-rank 32
+lv_D_e_live160_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_live160_r1 D eagle3 99999 --every 160 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_d_early_r1 COMMIT=46ee710f06 serve_live.py lv_D_d_early_r1 D dflash 99999 --every 40 --max-rows 10000 --lora-rank 32 --stop-after 400
+lv_D_e_early_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_early_r1 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --stop-after 400
+lv_D_d_periodic_r1 COMMIT=46ee710f06 serve_live.py lv_D_d_periodic_r1 D dflash 99999 --max-rows 10000 --lora-rank 32 --period 900 --burst 64
+lv_D_e_periodic_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_periodic_r1 D eagle3 99999 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --period 900 --burst 64
+lv_D_e_weights_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_weights_r1 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words 0
+lv_D_e_words_r1 COMMIT=46ee710f06 serve_live.py lv_D_e_words_r1 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words-only 1
+bk_shared_1e-3_s0 LR=1e-3 bank.py train shared 0
+bk_own_1e-3_s0 LR=1e-3 bank.py train own 0
+bk_shared_3e-4_s0 LR=3e-4 bank.py train shared 0
+bk_own_3e-4_s0 LR=3e-4 bank.py train own 0
+bk_shared_3e-3_s0 LR=3e-3 bank.py train shared 0
+bk_own_3e-3_s0 LR=3e-3 bank.py train own 0
+lv_D_k05_e_fix_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_fix_r1 D_k05 eagle3 99999 
+lv_D_k05_d_fix_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_fix_r1 D_k05 dflash 99999 
+lv_D_k05_e_live40_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_live40_r1 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_k05_d_live160_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_live160_r1 D_k05 dflash 99999 --every 160 --max-rows 10000 --lora-rank 32
+lv_D_k05_e_live160_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_live160_r1 D_k05 eagle3 99999 --every 160 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_k05_d_early_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_early_r1 D_k05 dflash 99999 --every 40 --max-rows 10000 --lora-rank 32 --stop-after 400
+lv_D_k05_e_early_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_early_r1 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --stop-after 400
+lv_D_k05_d_periodic_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_periodic_r1 D_k05 dflash 99999 --max-rows 10000 --lora-rank 32 --period 900 --burst 64
+bks_copies_c64_r1 COMMIT=b868224853 bank.py serve copies 64 1
+bks_shared_c64_r1 COMMIT=b868224853 bank.py serve shared 64 1
+bks_own_c64_r1 COMMIT=b868224853 bank.py serve own 64 1
+bks_once_c64_r1 COMMIT=b868224853 bank.py serve once 64 1
+bks_once_c64_r2 COMMIT=b868224853 bank.py serve once 64 2
+bks_shared_c64_r2 COMMIT=b868224853 bank.py serve shared 64 2
+bks_own_c64_r2 COMMIT=b868224853 bank.py serve own 64 2
+bks_once_c64_r3 COMMIT=b868224853 bank.py serve once 64 3
+bks_shared_c64_r3 COMMIT=b868224853 bank.py serve shared 64 3
+bks_own_c64_r3 COMMIT=b868224853 bank.py serve own 64 3
+bks_once_c16_r1 COMMIT=b868224853 bank.py serve once 16 1
+bks_shared_c16_r1 COMMIT=b868224853 bank.py serve shared 16 1
+bks_own_c16_r1 COMMIT=b868224853 bank.py serve own 16 1
+bks_once_c16_r2 COMMIT=b868224853 bank.py serve once 16 2
+bks_shared_c16_r2 COMMIT=b868224853 bank.py serve shared 16 2
+bks_own_c16_r2 COMMIT=b868224853 bank.py serve own 16 2
+bks_once_c16_r3 COMMIT=b868224853 bank.py serve once 16 3
+bks_shared_c16_r3 COMMIT=b868224853 bank.py serve shared 16 3
+bks_own_c16_r3 COMMIT=b868224853 bank.py serve own 16 3
+lv_D_k05_e_periodic_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_periodic_r1 D_k05 eagle3 99999 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --period 900 --burst 64
+lv_D_k05_e_weights_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_weights_r1 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words 0
+lv_D_k05_e_words_r1 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_words_r1 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words-only 1
+lv_D_e_words_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_words_r2 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words-only 1
+lv_D_e_weights_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_weights_r2 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words 0
+lv_D_e_periodic_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_periodic_r2 D eagle3 99999 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --period 900 --burst 64
+lv_D_d_periodic_r2 COMMIT=46ee710f06 serve_live.py lv_D_d_periodic_r2 D dflash 99999 --max-rows 10000 --lora-rank 32 --period 900 --burst 64
+lv_D_e_early_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_early_r2 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --stop-after 400
+lv_D_d_early_r2 COMMIT=46ee710f06 serve_live.py lv_D_d_early_r2 D dflash 99999 --every 40 --max-rows 10000 --lora-rank 32 --stop-after 400
+lv_D_e_live160_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_live160_r2 D eagle3 99999 --every 160 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_d_live160_r2 COMMIT=46ee710f06 serve_live.py lv_D_d_live160_r2 D dflash 99999 --every 160 --max-rows 10000 --lora-rank 32
+lv_D_e_live40_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_live40_r2 D eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_d_fix_r2 COMMIT=46ee710f06 serve_live.py lv_D_d_fix_r2 D dflash 99999 
+lv_D_e_fix_r2 COMMIT=46ee710f06 serve_live.py lv_D_e_fix_r2 D eagle3 99999 
+lv_D_k05_e_words_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_words_r2 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words-only 1
+lv_D_k05_e_weights_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_weights_r2 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --words 0
+lv_D_k05_e_periodic_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_periodic_r2 D_k05 eagle3 99999 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --period 900 --burst 64
+lv_D_k05_d_periodic_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_periodic_r2 D_k05 dflash 99999 --max-rows 10000 --lora-rank 32 --period 900 --burst 64
+lv_D_k05_e_early_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_early_r2 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4 --stop-after 400
+lv_D_k05_d_early_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_early_r2 D_k05 dflash 99999 --every 40 --max-rows 10000 --lora-rank 32 --stop-after 400
+lv_D_k05_e_live160_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_live160_r2 D_k05 eagle3 99999 --every 160 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_k05_d_live160_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_live160_r2 D_k05 dflash 99999 --every 160 --max-rows 10000 --lora-rank 32
+lv_D_k05_e_live40_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_live40_r2 D_k05 eagle3 99999 --every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4
+lv_D_k05_d_fix_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_d_fix_r2 D_k05 dflash 99999 
+lv_D_k05_e_fix_r2 COMMIT=46ee710f06 serve_live.py lv_D_k05_e_fix_r2 D_k05 eagle3 99999 
+bks2_copies_c64_r1 COMMIT=b868224853 bank.py serve copies 64 1
+bks2_shared_c64_r1 COMMIT=b868224853 bank.py serve shared 64 1
+bks2_own_c64_r1 COMMIT=b868224853 bank.py serve own 64 1
+bks2_once_c64_r1 COMMIT=b868224853 bank.py serve once 64 1
+bks2_once_c64_r2 COMMIT=b868224853 bank.py serve once 64 2
+bks2_shared_c64_r2 COMMIT=b868224853 bank.py serve shared 64 2
+bks2_own_c64_r2 COMMIT=b868224853 bank.py serve own 64 2
+bks2_once_c64_r3 COMMIT=b868224853 bank.py serve once 64 3
+bks2_shared_c64_r3 COMMIT=b868224853 bank.py serve shared 64 3
+bks2_own_c64_r3 COMMIT=b868224853 bank.py serve own 64 3
+bks2_once_c16_r1 COMMIT=b868224853 bank.py serve once 16 1
+bks2_shared_c16_r1 COMMIT=b868224853 bank.py serve shared 16 1
+bks2_own_c16_r1 COMMIT=b868224853 bank.py serve own 16 1
+bks2_once_c16_r2 COMMIT=b868224853 bank.py serve once 16 2
+bks2_shared_c16_r2 COMMIT=b868224853 bank.py serve shared 16 2
+bks2_own_c16_r2 COMMIT=b868224853 bank.py serve own 16 2
+bks2_once_c16_r3 COMMIT=b868224853 bank.py serve once 16 3
+bks2_shared_c16_r3 COMMIT=b868224853 bank.py serve shared 16 3
+bks2_own_c16_r3 COMMIT=b868224853 bank.py serve own 16 3

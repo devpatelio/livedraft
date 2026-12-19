@@ -1,0 +1,78 @@
+08:32:53 start rj_uniform_e1_s0 gpu 1
+08:32:53 start rj_rej_e1_s0 gpu 1
+08:32:53 start rj_span_e1_s0 gpu 1
+08:32:53 start rj_mix_e1_s0 gpu 1
+08:32:53 start rj_uniform_e4_s0 gpu 3
+08:32:53 start rj_rej_e4_s0 gpu 3
+08:32:53 start rj_span_e4_s0 gpu 3
+08:32:53 start rj_mix_e4_s0 gpu 3
+08:44:19 done rj_span_e4_s0 gpu 3 rc 0 686s
+08:44:19 start rj_uniform_e1_s1 gpu 3
+08:44:20 done rj_uniform_e4_s0 gpu 3 rc 0 686s
+08:44:20 start rj_rej_e1_s1 gpu 3
+08:44:21 done rj_mix_e4_s0 gpu 3 rc 0 688s
+08:44:21 start rj_span_e1_s1 gpu 3
+08:44:22 done rj_rej_e4_s0 gpu 3 rc 0 689s
+08:44:22 start rj_mix_e1_s1 gpu 3
+08:49:42 done rj_rej_e1_s0 gpu 1 rc 0 1009s
+08:49:42 start rj_uniform_e4_s1 gpu 1
+08:49:51 done rj_mix_e1_s0 gpu 1 rc 0 1018s
+08:49:51 start rj_rej_e4_s1 gpu 1
+08:49:52 done rj_uniform_e1_s0 gpu 1 rc 0 1018s
+08:49:52 start rj_span_e4_s1 gpu 1
+08:49:52 done rj_span_e1_s0 gpu 1 rc 0 1019s
+08:49:52 start rj_mix_e4_s1 gpu 1
+09:00:15 done rj_uniform_e4_s1 gpu 1 rc 0 633s
+09:00:15 start rj_uniform_e1_s2 gpu 1
+09:00:28 done rj_rej_e4_s1 gpu 1 rc 0 637s
+09:00:28 start rj_rej_e1_s2 gpu 1
+09:00:29 done rj_mix_e4_s1 gpu 1 rc 0 637s
+09:00:29 done rj_span_e4_s1 gpu 1 rc 0 638s
+09:00:29 start rj_span_e1_s2 gpu 1
+09:00:29 start rj_mix_e1_s2 gpu 1
+09:00:36 done rj_rej_e1_s1 gpu 3 rc 0 976s
+09:00:36 start rj_uniform_e4_s2 gpu 3
+09:00:40 done rj_mix_e1_s1 gpu 3 rc 0 978s
+09:00:40 start rj_rej_e4_s2 gpu 3
+09:00:40 done rj_uniform_e1_s1 gpu 3 rc 0 981s
+09:00:40 start rj_span_e4_s2 gpu 3
+09:00:43 done rj_span_e1_s1 gpu 3 rc 0 982s
+09:00:43 start rj_mix_e4_s2 gpu 3
+09:11:35 done rj_uniform_e4_s2 gpu 3 rc 0 659s
+09:11:39 done rj_span_e4_s2 gpu 3 rc 0 660s
+09:11:39 done rj_rej_e4_s2 gpu 3 rc 0 660s
+09:11:41 done rj_mix_e4_s2 gpu 3 rc 0 658s
+09:16:08 done rj_uniform_e1_s2 gpu 1 rc 0 954s
+09:16:38 done rj_rej_e1_s2 gpu 1 rc 0 969s
+09:16:40 done rj_span_e1_s2 gpu 1 rc 0 971s
+09:16:42 done rj_mix_e1_s2 gpu 1 rc 0 972s
+09:16:50 start rj_uniform_qo_s0 gpu 1
+09:16:50 start rj_uniform_qo_s1 gpu 1
+09:16:50 start rj_uniform_qo_s2 gpu 1
+09:16:50 start rj_uniform_m8_s0 gpu 1
+09:30:45 done rj_uniform_m8_s0 gpu 1 rc 0 834s
+09:30:45 start rj_uniform_qo_m8_s0 gpu 1
+09:30:49 done rj_uniform_qo_s1 gpu 1 rc 0 839s
+09:30:49 start rj_uniform_m8_s1 gpu 1
+09:30:57 done rj_uniform_qo_s2 gpu 1 rc 0 847s
+09:30:57 start rj_uniform_qo_m8_s1 gpu 1
+09:31:15 done rj_uniform_qo_s0 gpu 1 rc 0 865s
+09:31:15 start rj_uniform_m8_s2 gpu 1
+09:42:11 done rj_uniform_qo_m8_s1 gpu 1 rc 0 674s
+09:42:11 start rj_uniform_qo_m8_s2 gpu 1
+09:42:29 done rj_uniform_qo_m8_s0 gpu 1 rc 0 704s
+09:42:29 start rj_uniform_e4_lr2_s0 gpu 1
+09:42:41 done rj_uniform_m8_s1 gpu 1 rc 0 712s
+09:42:41 start rj_uniform_e4_lr4_s0 gpu 1
+09:43:23 done rj_uniform_m8_s2 gpu 1 rc 0 728s
+09:43:23 start rj_uniform_e4_lr2_s1 gpu 1
+09:53:15 done rj_uniform_e4_lr2_s0 gpu 1 rc 0 646s
+09:53:15 start rj_uniform_e4_lr4_s1 gpu 1
+09:53:29 done rj_uniform_e4_lr4_s0 gpu 1 rc 0 648s
+09:53:29 start rj_uniform_e4_lr2_s2 gpu 1
+09:53:38 done rj_uniform_e4_lr2_s1 gpu 1 rc 0 615s
+09:53:38 start rj_uniform_e4_lr4_s2 gpu 1
+09:54:06 done rj_uniform_qo_m8_s2 gpu 1 rc 0 715s
+10:02:13 done rj_uniform_e4_lr4_s1 gpu 1 rc 0 539s
+10:02:33 done rj_uniform_e4_lr2_s2 gpu 1 rc 0 544s
+10:02:36 done rj_uniform_e4_lr4_s2 gpu 1 rc 0 538s

@@ -1,0 +1,19 @@
+[W1218 09:18:27.201363703 Context.cpp:720] Warning: Setting the SM carveout for matmuls is a temporary experimental mitigation for performance issues, while more robust solutions are developed. It may be removed at any moment without notice. (function operator())
+[colo] carve  32 alone     duty 1.00: step ms median   7.69 p90   7.72 p99   7.74 | trainer matmul triples/s     0.0
+[colo] carve  32 green32   duty 1.00: step ms median  12.11 p90  12.22 p99  12.48 | trainer matmul triples/s   232.2
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/colo_bench.py", line 82, in <module>
+    main(mode, duty)
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/colo_bench.py", line 60, in main
+    with torch.cuda.graph(g, stream=sstream): out = step(x)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/cuda/graphs.py", line 1169, in __enter__
+    torch.cuda.empty_cache()
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/cuda/memory.py", line 229, in empty_cache
+    torch._C._cuda_emptyCache()
+torch.AcceleratorError: CUDA error: context is destroyed
+Search for `cudaErrorContextIsDestroyed' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+The CUDA driver logged these messages, which may provide useful details:
+Returning 709 (CUDA_ERROR_CONTEXT_IS_DESTROYED) from cuStreamSynchronize
+
+

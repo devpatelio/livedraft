@@ -1,0 +1,2 @@
+7625/7625 requests ok, 5750354 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bkc_plain_k7_r1.json
+[serve] tag=bkc_plain_k7_r1 ok=7625 n=7625 tau=3.145 tok_s=5580.940 tpot_mean=14.346 tpot_p50=14.392 tpot_p95=23.160 lat_p50=352.749 lat_p95=680.400

@@ -1,0 +1,15 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:52: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/800 loss 2.7105 6s 18GiB
+  step 20/800 loss 2.2985 29s 28GiB
+  step 40/800 loss 1.8791 53s 28GiB
+  step 60/800 loss 1.9114 78s 29GiB
+  step 80/800 loss 2.0700 103s 29GiB
+  step 100/800 loss 1.6084 124s 29GiB
+  step 120/800 loss 1.6589 139s 29GiB
+  step 140/800 loss 1.7842 154s 29GiB
+  step 160/800 loss 1.6499 172s 29GiB
+  step 180/800 loss 1.6772 193s 29GiB
+  step 200/800 loss 1.8260 214s 29GiB
+  step 220/800 loss 1.5706 236s 29GiB

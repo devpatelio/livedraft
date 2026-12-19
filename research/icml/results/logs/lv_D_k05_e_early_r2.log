@@ -1,0 +1,3 @@
+[live] tag=lv_D_k05_e_early_r2 trace=D_k05 method=eagle3 args=['--every', '40', '--max-rows', '10000', '--lora-rank', '32', '--lora-lr', '3e-4', '--stop-after', '400'] n=16893 ok=16857 errors=0 tau=2.417 tokens=12832830 tok_s=2365.068 lat_p50=2.557 lat_mean=4.855 lat_p95=14.507 lat_p99=38.043 ttft_p50=0.049 ttft_p99=0.183 tpot_p50=6.798 tpot_mean=7.190 swaps=50 trainer=exit 0 gpu=2
+01:59:13 livedraft: step 400, version 50, loss 1.206, 16513 pieces from 12 adapters, 0.56 s/step
+01:59:13 livedraft: stopped after 400 steps; version 50 stays

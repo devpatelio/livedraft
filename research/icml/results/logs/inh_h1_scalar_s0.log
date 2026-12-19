@@ -1,0 +1,23 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/294 loss 2.2485 12s 21GiB
+  step 20/294 loss 2.0742 26s 34GiB
+  step 40/294 loss 1.7755 40s 34GiB
+  step 60/294 loss 1.8758 54s 34GiB
+  step 80/294 loss 1.6892 67s 34GiB
+  step 100/294 loss 1.7561 80s 34GiB
+  step 120/294 loss 1.8655 93s 35GiB
+  step 140/294 loss 1.5594 106s 35GiB
+  step 160/294 loss 1.6326 120s 35GiB
+  step 180/294 loss 1.7910 132s 35GiB
+  step 200/294 loss 1.4908 145s 35GiB
+  step 220/294 loss 1.4291 158s 35GiB
+  step 240/294 loss 1.3906 172s 35GiB
+  step 260/294 loss 1.4625 185s 35GiB
+  step 280/294 loss 1.5628 198s 35GiB
+  step 293/294 loss 1.4456 206s 35GiB
+[inherit] h1_scalar_k7_s0 own: seen 3.5045 unseen-public 2.8018 style 2.0877 | remora=2.496 medical=2.570 esgpt=2.867 homeomix=2.877 homeopure=2.888 magicoder=3.761 worker=2.892 thinksafe=2.286 torch=2.913 threads=4.685 thinking=4.898 reasongen=3.688 inquirer=2.746 tmf=3.285 codegrpo=4.480 ifollow=2.284 json=2.306 chinese=1.812 french=2.179 pirate=1.986 terse=2.193
+[inherit] h1_scalar_k7_s0 none: seen 3.5045 unseen-public 2.8032 style 2.0881 | remora=2.498 medical=2.570 esgpt=2.867 homeomix=2.891 homeopure=2.883 magicoder=3.757 worker=2.894 thinksafe=2.285 torch=2.915 threads=4.685 thinking=4.894 reasongen=3.686 inquirer=2.749 tmf=3.285 codegrpo=4.480 ifollow=2.283 json=2.307 chinese=1.814 french=2.178 pirate=1.986 terse=2.193
+[inherit] h1_scalar_k7_s0 wrong: seen 3.5032 unseen-public 2.8007 style 2.0884 | remora=2.496 medical=2.573 esgpt=2.864 homeomix=2.878 homeopure=2.879 magicoder=3.758 worker=2.891 thinksafe=2.285 torch=2.905 threads=4.689 thinking=4.896 reasongen=3.684 inquirer=2.748 tmf=3.284 codegrpo=4.477 ifollow=2.286 json=2.306 chinese=1.813 french=2.180 pirate=1.987 terse=2.194
+[inherit] h1_scalar_k7_s0 done 588s

@@ -1,0 +1,4 @@
+fa_x1_k7_r1 COMMIT=96aefecad8 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 serve_exp.py fa_x1_k7_r1 plain 7 300 1
+fa_x4_k7_r1 COMMIT=96aefecad8 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 serve_exp.py fa_x4_k7_r1 plain 7 300 4
+fa_x1_k15_r1 COMMIT=96aefecad8 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 serve_exp.py fa_x1_k15_r1 plain 15 300 1
+fa_x4_k15_r1 COMMIT=96aefecad8 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 serve_exp.py fa_x4_k15_r1 plain 15 300 4

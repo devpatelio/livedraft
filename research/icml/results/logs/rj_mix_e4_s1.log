@@ -1,0 +1,10 @@
+  mix_e4_m32_all_lr0.001_s1 req 0 loss 1.640 steps 1 train 1s 15GiB 9s
+  mix_e4_m32_all_lr0.001_s1 req 400 loss 1.757 steps 13 train 12s 16GiB 97s
+  mix_e4_m32_all_lr0.001_s1 req 800 loss 2.382 steps 26 train 23s 16GiB 175s
+  mix_e4_m32_all_lr0.001_s1 req 1200 loss 2.185 steps 38 train 33s 16GiB 236s
+  mix_e4_m32_all_lr0.001_s1 req 1600 loss 2.168 steps 51 train 44s 16GiB 297s
+  mix_e4_m32_all_lr0.001_s1 req 2000 loss 2.195 steps 63 train 54s 16GiB 354s
+  mix_e4_m32_all_lr0.001_s1 req 2400 loss 2.231 steps 76 train 65s 16GiB 415s
+  mix_e4_m32_all_lr0.001_s1 req 2800 loss 1.924 steps 88 train 75s 16GiB 480s
+  mix_e4_m32_all_lr0.001_s1 req 3200 loss 2.147 steps 101 train 86s 16GiB 554s
+[rejfleet] mix_e4_m32_all_lr0.001_s1 all 2.9898 known 2.9808 arrivals 2.9971 last third 2.9927 steps 113 train 96s (0.847 s/step) 632s

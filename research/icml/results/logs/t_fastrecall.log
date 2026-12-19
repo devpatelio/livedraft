@@ -1,0 +1,20 @@
+(1) k=7: select equals argmax(raise_logits), changed 1 of 448 tokens in the last trial
+(1) k=3: select equals argmax(raise_logits), changed 0 of 192 tokens in the last trial
+(2) lookups equal to the full scan (compiled): 785
+(3) every bucket holds its latest rows (15 buckets checked)
+(4) k=7, 64 requests, 0.40 GiB of stores
+(4) lookup step()                                   151.7 us
+(4) select() (incl. one pass over logits)           366.5 us
+(4) vLLM's own argmax (baseline)                    155.0 us
+(4) row_stats alone                                 197.2 us
+(4) step() + select() in a CUDA graph               382.0 us
+(4) argmax in a CUDA graph (baseline)               200.0 us
+(4) finish() (host + GPU)                           622.6 us
+(4) k=3, 64 requests, 0.37 GiB of stores
+(4) lookup step()                                   163.4 us
+(4) select() (incl. one pass over logits)           347.1 us
+(4) vLLM's own argmax (baseline)                    109.1 us
+(4) row_stats alone                                  88.9 us
+(4) step() + select() in a CUDA graph               311.1 us
+(4) argmax in a CUDA graph (baseline)               111.4 us
+(4) finish() (host + GPU)                           618.0 us

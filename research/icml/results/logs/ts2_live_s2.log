@@ -1,0 +1,14 @@
+  live s2 req 0 21s
+  live s2 req 800 207s
+  live s2 req 1600 327s
+  live s2 req 2400 436s
+  live s2 req 3200 526s
+[treestream] live s2 drafter         tau all 2.991 ( +0.0%) arrivals ( +0.0%) known ( +0.0%) | verified per output token 2.67
+[treestream] live s2 tree hid1       tau all 3.126 ( +4.5%) arrivals ( +2.8%) known ( +8.3%) | verified per output token 4.21
+[treestream] live s2 tree sfx1       tau all 3.102 ( +3.7%) arrivals ( +2.2%) known ( +7.0%) | verified per output token 4.27
+[treestream] live s2 tree hid1+sfx1  tau all 3.154 ( +5.4%) arrivals ( +3.4%) known (+10.1%) | verified per output token 5.84
+[treestream] live s2 tree all        tau all 3.229 ( +7.9%) arrivals ( +5.0%) known (+14.8%) | verified per output token 14.16
+[treestream] live s2 dyn 8           tau all 3.446 (+15.2%) arrivals (+15.3%) known (+14.9%) | verified per output token 2.61
+[treestream] live s2 dyn 16          tau all 3.721 (+24.4%) arrivals (+24.4%) known (+24.3%) | verified per output token 4.57
+[treestream] live s2 dyn 8 + hid1    tau all 3.544 (+18.5%) arrivals (+17.3%) known (+21.1%) | verified per output token 4.51
+[treestream] live s2 dyn 16 + hid1   tau all 3.808 (+27.3%) arrivals (+26.1%) known (+30.0%) | verified per output token 6.29

@@ -1,0 +1,9 @@
+[prompts] atlasql rows 784 kept 384 of 782 too long 0 mean tokens 51
+[prompts] football rows 7680 kept 384 of 1580 too long 0 mean tokens 46
+[prompts] fitcoach rows 1301 kept 384 of 1160 too long 0 mean tokens 177
+[prompts] textflow rows 4196 kept 384 of 1539 too long 361 mean tokens 406
+[prompts] medqa rows 211269 kept 384 of 1600 too long 0 mean tokens 65
+[prompts] dialect rows 7473 kept 384 of 1600 too long 0 mean tokens 106
+[prompts] lynx rows 20022 kept 384 of 1600 too long 0 mean tokens 59
+[prompts] limo rows 817 kept 384 of 817 too long 0 mean tokens 135
+[prompts] custsvc rows 128335 kept 384 of 1596 too long 4 mean tokens 450

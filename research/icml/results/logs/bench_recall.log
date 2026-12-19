@@ -1,0 +1,22 @@
+[bench] k=7
+[bench] whole lookup step()                host  0.646 ms   total  0.828 ms
+[bench]   encode keys                      host  0.065 ms   total  0.066 ms
+[bench]   gather token column              host  0.028 ms   total  0.057 ms
+[bench]   gather stores + bmm              host  0.031 ms   total  0.457 ms
+[bench]   topk                             host  0.103 ms   total  0.118 ms
+[bench] whole raise_logits()               host  1.030 ms   total  1.361 ms
+[bench]   float + logsumexp                host  0.065 ms   total  0.841 ms
+[bench]   plain argmax (vLLM does this)    host  0.009 ms   total  0.086 ms
+[bench]   argmax float32                   host  0.011 ms   total  0.110 ms
+[bench] finish()                           host  0.303 ms   total  0.303 ms
+[bench] k=3
+[bench] whole lookup step()                host  0.643 ms   total  0.786 ms
+[bench]   encode keys                      host  0.066 ms   total  0.066 ms
+[bench]   gather token column              host  0.029 ms   total  0.039 ms
+[bench]   gather stores + bmm              host  0.031 ms   total  0.454 ms
+[bench]   topk                             host  0.102 ms   total  0.118 ms
+[bench] whole raise_logits()               host  0.882 ms   total  0.883 ms
+[bench]   float + logsumexp                host  0.067 ms   total  0.396 ms
+[bench]   plain argmax (vLLM does this)    host  0.010 ms   total  0.049 ms
+[bench]   argmax float32                   host  0.010 ms   total  0.064 ms
+[bench] finish()                           host  0.286 ms   total  0.287 ms

@@ -1,0 +1,2 @@
+  kdmix_uniform_e1_m32_all_lr0.001_s0 req 0 loss 1.577 steps 1 train 1s 15GiB 6s
+[rejfleet] kdmix_uniform_e1_m32_all_lr0.001_s0 all 3.1267 known 3.1267 arrivals nan last third 3.3722 steps 6 train 3s (0.444 s/step) 11s

@@ -1,0 +1,48 @@
+08:39:09 start fr_x4_plain_k7_r1 gpu 4
+08:39:09 start fr_x4_fast_k7_r1 gpu 7
+08:57:41 done fr_x4_plain_k7_r1 gpu 4 rc 0 1112s
+08:57:41 start fr2_x4_fast_k7_r1 gpu 4
+08:58:38 done fr_x4_fast_k7_r1 gpu 7 rc 0 1169s
+08:58:38 start fr2_x4_plain_k7_r2 gpu 7
+09:16:42 done fr2_x4_fast_k7_r1 gpu 4 rc 0 1141s
+09:16:42 start fr2_x4_plain_k3_r1 gpu 4
+09:17:29 done fr2_x4_plain_k7_r2 gpu 7 rc 0 1131s
+09:17:29 start fr2_x4_fast_k7_r2 gpu 7
+09:33:25 done fr2_x4_plain_k3_r1 gpu 4 rc 0 1003s
+09:33:25 start fr2_x4_fast_k3_r1 gpu 4
+09:36:13 done fr2_x4_fast_k7_r2 gpu 7 rc 0 1124s
+09:36:13 start fr2_x4_plain_k3_r2 gpu 7
+09:50:20 done fr2_x4_fast_k3_r1 gpu 4 rc 0 1015s
+09:50:20 start fr3_x4_fast_k7_r1 gpu 4
+09:53:05 done fr2_x4_plain_k3_r2 gpu 7 rc 0 1012s
+09:53:05 start fr3_x4_plain_k7_r1 gpu 7
+10:09:29 done fr3_x4_fast_k7_r1 gpu 4 rc 0 1149s
+10:09:29 start fr3_x4_plain_k7_r2 gpu 4
+10:12:01 done fr3_x4_plain_k7_r1 gpu 7 rc 0 1136s
+10:12:01 start fr3_x4_fast_k7_r2 gpu 7
+10:28:30 done fr3_x4_plain_k7_r2 gpu 4 rc 0 1141s
+10:31:05 done fr3_x4_fast_k7_r2 gpu 7 rc 0 1144s
+10:53:46 start av_x4_k7_r1 gpu 4
+10:53:46 start pg_x4_k7_r1 gpu 7
+11:06:57 done av_x4_k7_r1 gpu 4 rc 0 791s
+11:06:57 start pg_x4_k3_r1 gpu 4
+11:08:56 done pg_x4_k7_r1 gpu 7 rc 0 910s
+11:08:56 start pg_x4_k15_r1 gpu 7
+11:21:19 done pg_x4_k3_r1 gpu 4 rc 0 861s
+11:21:19 start pgt_x4_k7_r1 gpu 4
+11:31:39 done pg_x4_k15_r1 gpu 7 rc 0 1363s
+11:31:39 start av_x4_k15_r1 gpu 7
+11:40:21 done pgt_x4_k7_r1 gpu 4 rc 0 1142s
+11:40:21 start tr_x1_k15_r1 gpu 4
+11:45:23 done av_x4_k15_r1 gpu 7 rc 0 823s
+11:45:23 start pg_x1_k7_r1 gpu 7
+11:47:19 done tr_x1_k15_r1 gpu 4 rc 0 418s
+11:47:19 start av_x1_k7_r1 gpu 4
+11:51:57 done pg_x1_k7_r1 gpu 7 rc 0 394s
+11:51:57 start pg_x1_k15_r1 gpu 7
+11:54:12 done av_x1_k7_r1 gpu 4 rc 0 413s
+11:54:12 start av_x4_k7_r2 gpu 4
+11:58:39 done pg_x1_k15_r1 gpu 7 rc 0 403s
+11:58:39 start pg_x4_k7_r2 gpu 7
+12:07:22 done av_x4_k7_r2 gpu 4 rc 0 790s
+12:13:50 done pg_x4_k7_r2 gpu 7 rc 0 911s

@@ -1,0 +1,22 @@
+stores {'remora': 52660, 'medical': 190272, 'esgpt': 14198, 'homeomix': 26338, 'homeopure': 26348, 'magicoder': 144454, 'worker': 85362, 'thinksafe': 166136, 'torch': 35960, 'threads': 45216, 'thinking': 194735, 'reasongen': 196393, 'inquirer': 76440, 'tmf': 174886, 'codegrpo': 72876, 'ifollow': 123265, 'json': 77235, 'chinese': 163808, 'french': 171356, 'pirate': 171224, 'terse': 21344} 23GiB 15s
+scored 165s
+[knn] h0 draft          vs pooled drafter: seen   +0.0 unseen-public   +0.0 style   +0.0 | torch+0 thread+0 thinki+0 reason+0 inquir+0 tmf+0 codegr+0 ifollo+0 json+0 chines+0 french+0 pirate+0 terse+0
+[knn] h0 own4:alone     vs pooled drafter: seen  -62.1 unseen-public  -59.7 style  -47.7 | torch-51 thread-62 thinki-73 reason-64 inquir-57 tmf-38 codegr-70 ifollo-53 json-49 chines-42 french-50 pirate-44 terse-53
+[knn] h0 own4:oracle    vs pooled drafter: seen   +1.3 unseen-public   +6.8 style   +3.1 | torch+6 thread+27 thinki+1 reason+2 inquir+1 tmf+16 codegr+3 ifollo+0 json+7 chines+1 french+2 pirate+6 terse+0
+[knn] h0 own4:gate      vs pooled drafter: seen   -0.9 unseen-public   +3.5 style   +1.2 | torch+1 thread+23 thinki-1 reason+0 inquir-0 tmf+7 codegr+1 ifollo-1 json+5 chines-0 french+0 pirate+3 terse-2
+[knn] h0 own16:alone    vs pooled drafter: seen  -58.7 unseen-public  -55.6 style  -45.2 | torch-48 thread-60 thinki-70 reason-60 inquir-54 tmf-24 codegr-65 ifollo-50 json-48 chines-39 french-46 pirate-39 terse-52
+[knn] h0 own16:oracle   vs pooled drafter: seen   +2.0 unseen-public   +9.3 style   +4.2 | torch+9 thread+29 thinki+2 reason+4 inquir+2 tmf+25 codegr+6 ifollo+1 json+7 chines+2 french+3 pirate+10 terse+0
+[knn] h0 own16:gate     vs pooled drafter: seen   -1.0 unseen-public   +4.6 style   +1.4 | torch+2 thread+25 thinki-1 reason+1 inquir-1 tmf+14 codegr+2 ifollo-1 json+5 chines-1 french-0 pirate+6 terse-2
+[knn] h0 own64:alone    vs pooled drafter: seen  -52.9 unseen-public  -51.3 style  -41.5 | torch-43 thread-59 thinki-66 reason-55 inquir-50 tmf-9 codegr-61 ifollo-48 json-45 chines-36 french-39 pirate-35 terse-51
+[knn] h0 own64:oracle   vs pooled drafter: seen   +3.0 unseen-public  +12.1 style   +6.9 | torch+14 thread+30 thinki+3 reason+6 inquir+4 tmf+37 codegr+8 ifollo+2 json+9 chines+4 french+6 pirate+14 terse+1
+[knn] h0 own64:gate     vs pooled drafter: seen   -1.1 unseen-public   +6.0 style   +2.1 | torch+5 thread+24 thinki-2 reason+1 inquir-0 tmf+22 codegr+2 ifollo-1 json+5 chines-1 french+1 pirate+7 terse-2
+[knn] h0 own:alone      vs pooled drafter: seen  -48.3 unseen-public  -45.4 style  -37.3 | torch-37 thread-54 thinki-62 reason-50 inquir-45 tmf+10 codegr-57 ifollo-45 json-43 chines-31 french-31 pirate-31 terse-49
+[knn] h0 own:oracle     vs pooled drafter: seen   +4.4 unseen-public  +15.6 style   +9.4 | torch+20 thread+32 thinki+4 reason+8 inquir+6 tmf+50 codegr+10 ifollo+3 json+10 chines+7 french+11 pirate+17 terse+2
+[knn] h0 own:gate       vs pooled drafter: seen   -1.1 unseen-public   +7.9 style   +2.7 | torch+8 thread+27 thinki-2 reason+1 inquir-0 tmf+34 codegr+3 ifollo-1 json+5 chines-0 french+2 pirate+9 terse-2
+[knn] h0 others:alone   vs pooled drafter: seen  -58.1 unseen-public  -57.5 style  -43.9 | torch-50 thread-65 thinki-68 reason-62 inquir-51 tmf-50 codegr-62 ifollo-45 json-44 chines-40 french-49 pirate-41 terse-44
+[knn] h0 others:oracle  vs pooled drafter: seen   +2.7 unseen-public   +2.0 style   +1.8 | torch+3 thread+4 thinki+1 reason+1 inquir+2 tmf+1 codegr+1 ifollo+3 json+3 chines+0 french+1 pirate+2 terse+2
+[knn] h0 others:gate    vs pooled drafter: seen   -0.5 unseen-public   -0.5 style   -0.9 | torch-2 thread+1 thinki-1 reason-0 inquir-1 tmf-0 codegr-0 ifollo-1 json-1 chines-0 french-1 pirate-1 terse-1
+[knn] h0 every:alone    vs pooled drafter: seen  -46.5 unseen-public  -44.3 style  -34.8 | torch-36 thread-53 thinki-62 reason-49 inquir-44 tmf+10 codegr-56 ifollo-42 json-39 chines-31 french-30 pirate-29 terse-44
+[knn] h0 every:oracle   vs pooled drafter: seen   +4.8 unseen-public  +15.8 style  +10.0 | torch+20 thread+32 thinki+4 reason+8 inquir+7 tmf+50 codegr+10 ifollo+4 json+11 chines+7 french+11 pirate+18 terse+3
+[knn] h0 every:gate     vs pooled drafter: seen   -1.2 unseen-public   +7.8 style   +2.7 | torch+8 thread+26 thinki-2 reason+1 inquir-0 tmf+33 codegr+3 ifollo-1 json+5 chines-0 french+2 pirate+9 terse-2
+[knn] done 166s

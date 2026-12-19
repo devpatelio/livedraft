@@ -1,0 +1,2 @@
+7625/7625 requests ok, 5788963 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/fr2_x4_plain_k3_r2.json
+[serve] tag=fr2_x4_plain_k3_r2 ok=7625 n=7625 tau=2.535 tok_s=6213.272 tpot_mean=11.671 tpot_p50=11.478 tpot_p95=17.189 lat_p50=300.012 lat_p95=573.895

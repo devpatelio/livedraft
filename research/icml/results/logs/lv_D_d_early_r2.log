@@ -1,0 +1,3 @@
+[live] tag=lv_D_d_early_r2 trace=D method=dflash args=['--every', '40', '--max-rows', '10000', '--lora-rank', '32', '--stop-after', '400'] n=33774 ok=33709 errors=0 tau=2.646 tokens=25912571 tok_s=4776.681 lat_p50=5.242 lat_mean=9.039 lat_p95=29.997 lat_p99=53.049 ttft_p50=0.079 ttft_p99=26.369 tpot_p50=9.431 tpot_mean=9.848 swaps=50 trainer=exit 0 gpu=3
+00:36:41 livedraft: step 400, version 50, loss 0.736, 59344 pieces from 17 adapters, 2.86 s/step
+00:36:41 livedraft: stopped after 400 steps; version 50 stays

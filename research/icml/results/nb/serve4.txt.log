@@ -1,0 +1,8 @@
+12:06:27 start fa_x1_k7_r1 gpu 1
+12:13:09 done fa_x1_k7_r1 gpu 1 rc 0 401s
+12:13:09 start fa_x4_k7_r1 gpu 1
+12:27:58 done fa_x4_k7_r1 gpu 1 rc 0 890s
+12:27:58 start fa_x1_k15_r1 gpu 1
+12:34:47 done fa_x1_k15_r1 gpu 1 rc 0 409s
+12:34:47 start fa_x4_k15_r1 gpu 1
+12:57:01 done fa_x4_k15_r1 gpu 1 rc 0 1334s

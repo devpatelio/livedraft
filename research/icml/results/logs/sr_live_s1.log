@@ -1,0 +1,22 @@
+  live s1 req 200 drafter 3.283 hid 3.283 sfx 3.283 rows 446669 32GiB 43s
+  live s1 req 400 drafter 3.505 hid 3.544 sfx 3.529 rows 501787 33GiB 72s
+  live s1 req 600 drafter 3.147 hid 3.217 sfx 3.196 rows 558280 34GiB 101s
+  live s1 req 800 drafter 2.748 hid 2.772 sfx 2.768 rows 594345 34GiB 124s
+  live s1 req 1000 drafter 3.029 hid 3.075 sfx 3.062 rows 625728 35GiB 148s
+  live s1 req 1200 drafter 2.874 hid 2.939 sfx 2.918 rows 661767 36GiB 171s
+  live s1 req 1400 drafter 3.195 hid 3.245 sfx 3.236 rows 703903 37GiB 196s
+  live s1 req 1600 drafter 2.983 hid 3.029 sfx 2.997 rows 733619 37GiB 217s
+  live s1 req 1800 drafter 3.164 hid 3.216 sfx 3.196 rows 763746 38GiB 239s
+  live s1 req 2000 drafter 2.649 hid 2.670 sfx 2.662 rows 799148 39GiB 264s
+  live s1 req 2200 drafter 2.926 hid 2.951 sfx 2.940 rows 831180 39GiB 288s
+  live s1 req 2400 drafter 2.595 hid 2.614 sfx 2.611 rows 867076 39GiB 312s
+  live s1 req 2600 drafter 2.810 hid 2.921 sfx 2.903 rows 903478 39GiB 335s
+  live s1 req 2800 drafter 2.764 hid 2.923 sfx 2.886 rows 944755 40GiB 359s
+  live s1 req 3000 drafter 2.772 hid 2.938 sfx 2.899 rows 979911 41GiB 381s
+  live s1 req 3200 drafter 3.629 hid 3.721 sfx 3.713 rows 1035346 41GiB 408s
+  live s1 req 3400 drafter 3.560 hid 3.692 sfx 3.679 rows 1092972 41GiB 435s
+  live s1 req 3600 drafter 2.816 hid 3.059 sfx 3.004 rows 1141282 41GiB 460s
+[streamrec] live s1 all       drafter 3.041 | hid 3.121 (+2.6%) | sfx 3.102 (+2.0%)
+[streamrec] live s1 known     drafter 3.001 | hid 3.031 (+1.0%) | sfx 3.019 (+0.6%)
+[streamrec] live s1 arrivals  drafter 3.075 | hid 3.198 (+4.0%) | sfx 3.173 (+3.2%)
+[streamrec] live s1 first25   drafter 2.580 | hid 2.644 (+2.5%) | sfx 2.633 (+2.0%)

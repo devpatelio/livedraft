@@ -1,0 +1,21 @@
+kd_soft_e1_s0 KD=soft rejfleet.py uniform 0
+kd_mix_e1_s0 KD=mix rejfleet.py uniform 0
+kd_soft_e1_s1 KD=soft rejfleet.py uniform 1
+kd_mix_e1_s1 KD=mix rejfleet.py uniform 1
+kd_soft_e1_s2 KD=soft rejfleet.py uniform 2
+kd_mix_e1_s2 KD=mix rejfleet.py uniform 2
+kd_soft_e4_s0 KD=soft EVERY=4 rejfleet.py uniform 0
+kd_mix_e4_s0 KD=mix EVERY=4 rejfleet.py uniform 0
+kd_soft_e4_s1 KD=soft EVERY=4 rejfleet.py uniform 1
+kd_mix_e4_s1 KD=mix EVERY=4 rejfleet.py uniform 1
+kd_soft_e4_s2 KD=soft EVERY=4 rejfleet.py uniform 2
+kd_mix_e4_s2 KD=mix EVERY=4 rejfleet.py uniform 2
+kdst_ce_s0 COND=0.3 rejfleet.py uniform 0
+kdst_soft_s0 COND=0.3 KD=soft rejfleet.py uniform 0
+kdst_mix_s0 COND=0.3 KD=mix rejfleet.py uniform 0
+kdst_ce_s1 COND=0.3 rejfleet.py uniform 1
+kdst_soft_s1 COND=0.3 KD=soft rejfleet.py uniform 1
+kdst_mix_s1 COND=0.3 KD=mix rejfleet.py uniform 1
+kdst_ce_s2 COND=0.3 rejfleet.py uniform 2
+kdst_soft_s2 COND=0.3 KD=soft rejfleet.py uniform 2
+kdst_mix_s2 COND=0.3 KD=mix rejfleet.py uniform 2

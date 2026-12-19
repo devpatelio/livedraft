@@ -1,0 +1,3 @@
+[live] tag=lv_D_k05_d_live160_r1 trace=D_k05 method=dflash args=['--every', '160', '--max-rows', '10000', '--lora-rank', '32'] n=16893 ok=16857 errors=1 tau=2.648 tokens=12894804 tok_s=2382.795 lat_p50=2.519 lat_mean=4.758 lat_p95=14.368 lat_p99=37.016 ttft_p50=0.067 ttft_p99=0.196 tpot_p50=6.779 tpot_mean=7.116 swaps=81 trainer=running gpu=5
+22:35:08 livedraft: step 624, version 78, loss 0.760, 103036 pieces from 24 adapters, 1.26 s/step
+22:36:56 livedraft: step 640, version 80, loss 0.762, 105635 pieces from 24 adapters, 1.28 s/step

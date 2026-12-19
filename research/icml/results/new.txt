@@ -1,0 +1,62 @@
+fx_hist_s0 fleetx.py hist 0
+fx_hist_s1 fleetx.py hist 1
+fx_hist_s2 fleetx.py hist 2
+fx_once_s0 fleetx.py once 0
+fx_live_s0 fleetx.py live 0
+fx_others0_s0 fleetx.py others0 0
+fx_others1_s0 fleetx.py others1 0
+fx_histonly_s0 fleetx.py histonly 0
+fx_donly0_s0 fleetx.py donly0 0
+fx_donly1_s0 fleetx.py donly1 0
+fx_once_s1 fleetx.py once 1
+fx_live_s1 fleetx.py live 1
+fx_others0_s1 fleetx.py others0 1
+fx_others1_s1 fleetx.py others1 1
+fx_histonly_s1 fleetx.py histonly 1
+fx_donly0_s1 fleetx.py donly0 1
+fx_donly1_s1 fleetx.py donly1 1
+fx_once_s2 fleetx.py once 2
+fx_live_s2 fleetx.py live 2
+fx_others0_s2 fleetx.py others0 2
+fx_others1_s2 fleetx.py others1 2
+fx_histonly_s2 fleetx.py histonly 2
+fx_donly0_s2 fleetx.py donly0 2
+fx_donly1_s2 fleetx.py donly1 2
+don_s0_0 donors.py 0 remora torch json
+don_s0_1 donors.py 0 medical threads chinese
+don_s0_2 donors.py 0 esgpt thinking french
+don_s0_3 donors.py 0 homeomix reasongen pirate
+don_s0_4 donors.py 0 homeopure inquirer terse
+don_s0_5 donors.py 0 magicoder tmf none
+don_s0_6 donors.py 0 worker codegrpo
+don_s0_7 donors.py 0 thinksafe ifollow
+don_s1_0 donors.py 1 remora torch json
+don_s1_1 donors.py 1 medical threads chinese
+don_s1_2 donors.py 1 esgpt thinking french
+don_s1_3 donors.py 1 homeomix reasongen pirate
+don_s1_4 donors.py 1 homeopure inquirer terse
+don_s1_5 donors.py 1 magicoder tmf none
+don_s1_6 donors.py 1 worker codegrpo
+don_s1_7 donors.py 1 thinksafe ifollow
+sub_h0_down_1e-4 LR=1e-4 subset.py h0 down 0
+sub_h0_down_1e-3 LR=1e-3 subset.py h0 down 0
+sub_h0_cols256_1e-3 LR=1e-3 subset.py h0 cols256 0
+sub_h0_cols1024_1e-3 LR=1e-3 subset.py h0 cols1024 0
+sub_h0_lastmlp_3e-4 LR=3e-4 subset.py h0 lastmlp 0
+sub_h0_last_1e-4 LR=1e-4 subset.py h0 last 0
+sub_h0_all_r32_1e-3 LR=1e-3 subset.py h0 all_r32 0
+sub_h0_qo_r32_1e-3 LR=1e-3 subset.py h0 qo_r32 0
+sub_h0_qv_r32_1e-3 LR=1e-3 subset.py h0 qv_r32 0
+sub_h0_qomlp_r32_1e-3 LR=1e-3 subset.py h0 qomlp_r32 0
+sub_h0_whole_1e-4 LR=1e-4 subset.py h0 whole 0
+sub_h1_down_1e-4 LR=1e-4 subset.py h1 down 0
+sub_h1_down_1e-3 LR=1e-3 subset.py h1 down 0
+sub_h1_cols256_1e-3 LR=1e-3 subset.py h1 cols256 0
+sub_h1_cols1024_1e-3 LR=1e-3 subset.py h1 cols1024 0
+sub_h1_lastmlp_3e-4 LR=3e-4 subset.py h1 lastmlp 0
+sub_h1_last_1e-4 LR=1e-4 subset.py h1 last 0
+sub_h1_all_r32_1e-3 LR=1e-3 subset.py h1 all_r32 0
+sub_h1_qo_r32_1e-3 LR=1e-3 subset.py h1 qo_r32 0
+sub_h1_qv_r32_1e-3 LR=1e-3 subset.py h1 qv_r32 0
+sub_h1_qomlp_r32_1e-3 LR=1e-3 subset.py h1 qomlp_r32 0
+sub_h1_whole_1e-4 LR=1e-4 subset.py h1 whole 0

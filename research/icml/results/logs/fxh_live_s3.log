@@ -1,0 +1,10 @@
+  live s3 req 0 58s
+  live s3 req 400 85s
+  live s3 req 800 120s
+  live s3 req 1200 157s
+  live s3 req 1600 190s
+  live s3 req 2000 225s
+  live s3 req 2400 261s
+  live s3 req 2800 296s
+  live s3 req 3200 334s
+[fleetx] live s3 steps 450 all 2.945 known 2.902 arrivals-even 3.024 arrivals-odd 2.912 372s

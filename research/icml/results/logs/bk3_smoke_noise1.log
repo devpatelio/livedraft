@@ -1,0 +1,2 @@
+234/234 requests ok, 177535 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bk3_smoke_noise1.json
+[serve] tag=bk3_smoke_noise1 ok=234 n=234 tau=1.021 tok_s=1116.095 tpot_mean=29.067 tpot_p50=31.870 tpot_p95=34.379 lat_p50=12.404 lat_p95=60.838

@@ -1,0 +1,6 @@
+11:47:32 start tr2_x1_k7_r1 gpu 3
+11:54:16 done tr2_x1_k7_r1 gpu 3 rc 0 405s
+11:54:16 start pgt_x1_k7_r1 gpu 3
+12:01:06 done pgt_x1_k7_r1 gpu 3 rc 0 410s
+12:01:06 start tr3_x4_k7_r1 gpu 3
+12:19:19 done tr3_x4_k7_r1 gpu 3 rc 0 1094s

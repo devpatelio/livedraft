@@ -1,0 +1,27 @@
+  keys pca64: map from 21546 history rows
+    refit hid loss 1.436 unguarded 1.436 | held-out none 3.598 old 3.598 new 3.647 unguarded 3.647 -> new
+    refit sfx loss 1.467 unguarded 1.467 | held-out none 3.604 old 3.604 new 3.699 unguarded 3.699 -> new
+  once s2 req 200 drafter 3.785 hid 3.785 sfx 3.785 rows 398439 12GiB 36s
+    refit hid loss 1.477 unguarded 1.477 | held-out none 3.476 old 3.519 new 3.521 unguarded 3.521 -> new
+    refit sfx loss 1.431 unguarded 1.431 | held-out none 3.474 old 3.540 new 3.538 unguarded 3.538 -> old
+  once s2 req 400 drafter 3.745 hid 3.851 sfx 3.832 rows 458247 12GiB 58s
+  once s2 req 600 drafter 2.976 hid 3.194 sfx 3.155 rows 505175 12GiB 68s
+  once s2 req 800 drafter 2.893 hid 3.006 sfx 2.995 rows 545283 12GiB 77s
+  once s2 req 1000 drafter 2.848 hid 2.972 sfx 2.965 rows 574088 12GiB 83s
+  once s2 req 1200 drafter 2.761 hid 2.851 sfx 2.819 rows 602766 12GiB 90s
+  once s2 req 1400 drafter 2.941 hid 3.006 sfx 2.991 rows 628802 12GiB 97s
+  once s2 req 1600 drafter 3.199 hid 3.282 sfx 3.290 rows 661692 12GiB 104s
+  once s2 req 1800 drafter 3.180 hid 3.222 sfx 3.220 rows 694422 12GiB 111s
+  once s2 req 2000 drafter 2.495 hid 2.509 sfx 2.507 rows 737948 12GiB 121s
+  once s2 req 2200 drafter 2.489 hid 2.522 sfx 2.519 rows 766367 12GiB 127s
+  once s2 req 2400 drafter 2.773 hid 2.823 sfx 2.820 rows 807613 12GiB 136s
+  once s2 req 2600 drafter 2.578 hid 2.682 sfx 2.673 rows 839685 12GiB 144s
+  once s2 req 2800 drafter 2.799 hid 2.884 sfx 2.869 rows 876733 12GiB 152s
+  once s2 req 3000 drafter 2.636 hid 2.688 sfx 2.681 rows 919847 12GiB 160s
+  once s2 req 3200 drafter 2.820 hid 2.857 sfx 2.850 rows 980618 12GiB 173s
+  once s2 req 3400 drafter 2.946 hid 2.992 sfx 2.975 rows 1043937 12GiB 187s
+  once s2 req 3600 drafter 2.795 hid 2.830 sfx 2.821 rows 1104751 12GiB 200s
+[streamrec] once_w256 s2 all       drafter 2.926 | hid 2.994 (+2.3%) | sfx 2.984 (+2.0%)
+[streamrec] once_w256 s2 known     drafter 3.095 | hid 3.182 (+2.8%) | sfx 3.169 (+2.4%)
+[streamrec] once_w256 s2 arrivals  drafter 2.849 | hid 2.909 (+2.1%) | sfx 2.900 (+1.8%)
+[streamrec] once_w256 s2 first25   drafter 2.528 | hid 2.562 (+1.4%) | sfx 2.557 (+1.2%)

@@ -1,0 +1,59 @@
+  keys pca256: map from 25246 history rows
+    refit hid loss 1.716 unguarded 1.716 | held-out none 3.104 old 3.104 new 3.136 unguarded 3.136 -> new
+    refit sfx loss 1.722 unguarded 1.722 | held-out none 3.104 old 3.104 new 3.111 unguarded 3.111 -> new
+  once s1 req 200 drafter 3.283 hid 3.283 sfx 3.283 rows 446669 12GiB 37s
+    refit hid loss 1.655 unguarded 1.655 | held-out none 3.109 old 3.162 new 3.161 unguarded 3.161 -> old
+    refit sfx loss 1.654 unguarded 1.654 | held-out none 3.093 old 3.107 new 3.105 unguarded 3.105 -> old
+  once s1 req 400 drafter 3.493 hid 3.534 sfx 3.519 rows 501787 12GiB 61s
+    refit hid loss 1.732 unguarded 1.732 | held-out none 2.933 old 2.990 new 2.990 unguarded 2.990 -> new
+    refit sfx loss 1.769 unguarded 1.769 | held-out none 2.949 old 2.967 new 2.963 unguarded 2.963 -> old
+  once s1 req 600 drafter 3.122 hid 3.189 sfx 3.170 rows 558280 12GiB 86s
+    refit hid loss 1.891 unguarded 1.891 | held-out none 2.697 old 2.753 new 2.754 unguarded 2.754 -> new
+    refit sfx loss 1.888 unguarded 1.888 | held-out none 2.724 old 2.741 new 2.744 unguarded 2.744 -> new
+  once s1 req 800 drafter 2.704 hid 2.743 sfx 2.728 rows 594345 12GiB 105s
+    refit hid loss 1.945 unguarded 1.945 | held-out none 2.485 old 2.561 new 2.562 unguarded 2.562 -> new
+    refit sfx loss 1.953 unguarded 1.953 | held-out none 2.508 old 2.547 new 2.539 unguarded 2.539 -> old
+  once s1 req 1000 drafter 2.948 hid 3.022 sfx 3.002 rows 625728 12GiB 124s
+    refit hid loss 2.151 unguarded 2.151 | held-out none 2.193 old 2.280 new 2.289 unguarded 2.289 -> new
+    refit sfx loss 2.150 unguarded 2.150 | held-out none 2.215 old 2.273 new 2.281 unguarded 2.281 -> new
+  once s1 req 1200 drafter 2.795 hid 2.890 sfx 2.857 rows 661767 12GiB 144s
+    refit hid loss 2.190 unguarded 2.190 | held-out none 2.524 old 2.584 new 2.587 unguarded 2.587 -> new
+    refit sfx loss 2.172 unguarded 2.172 | held-out none 2.495 old 2.555 new 2.560 unguarded 2.560 -> new
+  once s1 req 1400 drafter 3.139 hid 3.205 sfx 3.194 rows 703903 12GiB 165s
+    refit hid loss 1.981 unguarded 1.981 | held-out none 2.503 old 2.566 new 2.570 unguarded 2.570 -> new
+    refit sfx loss 1.998 unguarded 1.998 | held-out none 2.521 old 2.596 new 2.595 unguarded 2.595 -> old
+  once s1 req 1600 drafter 2.852 hid 2.927 sfx 2.927 rows 733619 12GiB 183s
+    refit hid loss 1.897 unguarded 1.897 | held-out none 2.458 old 2.554 new 2.553 unguarded 2.553 -> old
+    refit sfx loss 1.879 unguarded 1.879 | held-out none 2.504 old 2.599 new 2.602 unguarded 2.602 -> new
+  once s1 req 1800 drafter 3.029 hid 3.125 sfx 3.106 rows 763746 12GiB 201s
+    refit hid loss 1.933 unguarded 1.933 | held-out none 2.362 old 2.479 new 2.469 unguarded 2.469 -> old
+    refit sfx loss 1.933 unguarded 1.933 | held-out none 2.386 old 2.501 new 2.490 unguarded 2.490 -> old
+  once s1 req 2000 drafter 2.585 hid 2.631 sfx 2.621 rows 799148 12GiB 221s
+    refit hid loss 2.040 unguarded 2.040 | held-out none 2.450 old 2.580 new 2.590 unguarded 2.590 -> new
+    refit sfx loss 2.024 unguarded 2.024 | held-out none 2.412 old 2.575 new 2.565 unguarded 2.565 -> old
+  once s1 req 2200 drafter 2.850 hid 2.899 sfx 2.884 rows 831180 12GiB 240s
+    refit hid loss 2.257 unguarded 2.257 | held-out none 2.377 old 2.510 new 2.513 unguarded 2.513 -> new
+    refit sfx loss 2.220 unguarded 2.220 | held-out none 2.329 old 2.444 new 2.440 unguarded 2.440 -> old
+  once s1 req 2400 drafter 2.540 hid 2.575 sfx 2.573 rows 867076 12GiB 260s
+    refit hid loss 2.300 unguarded 2.300 | held-out none 2.190 old 2.372 new 2.443 unguarded 2.443 -> new
+    refit sfx loss 2.308 unguarded 2.308 | held-out none 2.189 old 2.403 new 2.446 unguarded 2.446 -> new
+  once s1 req 2600 drafter 2.647 hid 2.844 sfx 2.822 rows 903478 12GiB 280s
+    refit hid loss 2.064 unguarded 2.064 | held-out none 2.228 old 2.693 new 2.737 unguarded 2.737 -> new
+    refit sfx loss 2.052 unguarded 2.052 | held-out none 2.212 old 2.773 new 2.778 unguarded 2.778 -> new
+  once s1 req 2800 drafter 2.607 hid 2.850 sfx 2.815 rows 944755 12GiB 300s
+    refit hid loss 1.962 unguarded 1.962 | held-out none 2.285 old 2.875 new 2.891 unguarded 2.891 -> new
+    refit sfx loss 1.968 unguarded 1.968 | held-out none 2.270 old 2.918 new 2.920 unguarded 2.920 -> new
+  once s1 req 3000 drafter 2.539 hid 2.851 sfx 2.813 rows 979911 12GiB 319s
+    refit hid loss 1.766 unguarded 1.766 | held-out none 2.637 old 3.291 new 3.280 unguarded 3.280 -> old
+    refit sfx loss 1.825 unguarded 1.825 | held-out none 2.591 old 3.311 new 3.307 unguarded 3.307 -> old
+  once s1 req 3200 drafter 3.390 hid 3.606 sfx 3.569 rows 1035346 12GiB 342s
+    refit hid loss 1.711 unguarded 1.711 | held-out none 2.883 old 3.448 new 3.424 unguarded 3.424 -> old
+    refit sfx loss 1.757 unguarded 1.757 | held-out none 2.872 old 3.509 new 3.506 unguarded 3.506 -> old
+  once s1 req 3400 drafter 3.277 hid 3.556 sfx 3.515 rows 1092972 12GiB 366s
+    refit hid loss 1.838 unguarded 1.838 | held-out none 2.984 old 3.360 new 3.352 unguarded 3.352 -> old
+    refit sfx loss 1.800 unguarded 1.800 | held-out none 2.973 old 3.379 new 3.379 unguarded 3.379 -> new
+  once s1 req 3600 drafter 2.487 hid 2.936 sfx 2.848 rows 1141282 12GiB 387s
+[streamrec] once_g_pca256 s1 all       drafter 2.915 | hid 3.058 (+4.9%) | sfx 3.034 (+4.1%)
+[streamrec] once_g_pca256 s1 known     drafter 2.974 | hid 3.006 (+1.1%) | sfx 2.996 (+0.7%)
+[streamrec] once_g_pca256 s1 arrivals  drafter 2.868 | hid 3.102 (+8.2%) | sfx 3.065 (+6.9%)
+[streamrec] once_g_pca256 s1 first25   drafter 2.521 | hid 2.614 (+3.7%) | sfx 2.602 (+3.2%)

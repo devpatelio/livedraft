@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 9242.33it/s]
+[xfeats] ifollow maps 224 rows 318 tokens 112106 greedy agreement 0.9930 23s

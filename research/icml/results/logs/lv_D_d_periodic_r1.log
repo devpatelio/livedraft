@@ -1,0 +1,3 @@
+[live] tag=lv_D_d_periodic_r1 trace=D method=dflash args=['--max-rows', '10000', '--lora-rank', '32', '--period', '900', '--burst', '64'] n=33774 ok=33687 errors=20 tau=2.642 tokens=25823820 tok_s=4751.405 lat_p50=5.334 lat_mean=9.303 lat_p95=31.648 lat_p99=53.636 ttft_p50=0.090 ttft_p99=27.827 tpot_p50=9.432 tpot_mean=9.800 swaps=5 trainer=running gpu=3
+20:40:58 livedraft: step 320, version 5, loss 0.788, 181840 pieces from 24 adapters, 2.52 s/step
+20:53:04 livedraft: step 336, version 5, loss 0.888, 211514 pieces from 24 adapters, 2.48 s/step

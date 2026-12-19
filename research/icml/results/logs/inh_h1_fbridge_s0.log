@@ -1,0 +1,23 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/294 loss 2.2485 12s 16GiB
+  step 20/294 loss 2.3814 26s 17GiB
+  step 40/294 loss 2.1411 38s 17GiB
+  step 60/294 loss 2.4218 51s 17GiB
+  step 80/294 loss 2.1130 63s 18GiB
+  step 100/294 loss 2.4157 76s 18GiB
+  step 120/294 loss 2.4357 88s 18GiB
+  step 140/294 loss 2.1622 100s 18GiB
+  step 160/294 loss 2.1468 113s 18GiB
+  step 180/294 loss 2.3995 125s 18GiB
+  step 200/294 loss 2.0897 138s 18GiB
+  step 220/294 loss 2.1020 150s 18GiB
+  step 240/294 loss 2.0932 163s 18GiB
+  step 260/294 loss 2.0674 175s 18GiB
+  step 280/294 loss 2.2800 188s 18GiB
+  step 293/294 loss 2.1060 196s 18GiB
+[inherit] h1_fbridge_k7_s0 own: seen 3.0199 unseen-public 2.6794 style 1.9664 | remora=2.436 medical=2.444 esgpt=2.591 homeomix=2.800 homeopure=2.827 magicoder=3.583 worker=2.760 thinksafe=2.200 torch=2.543 threads=3.350 thinking=4.468 reasongen=3.372 inquirer=2.542 tmf=2.517 codegrpo=3.780 ifollow=2.228 json=2.148 chinese=1.736 french=2.050 pirate=1.896 terse=2.028
+[inherit] h1_fbridge_k7_s0 none: seen 2.9226 unseen-public 2.6737 style 1.9665 | remora=2.436 medical=2.444 esgpt=2.534 homeomix=2.815 homeopure=2.826 magicoder=3.583 worker=2.760 thinksafe=2.200 torch=2.332 threads=3.128 thinking=4.470 reasongen=3.371 inquirer=2.511 tmf=2.391 codegrpo=3.706 ifollow=2.176 json=2.147 chinese=1.737 french=2.053 pirate=1.896 terse=2.026
+[inherit] h1_fbridge_k7_s0 wrong: seen 2.9402 unseen-public 2.6781 style 1.9672 | remora=2.436 medical=2.441 esgpt=2.549 homeomix=2.847 homeopure=2.809 magicoder=3.581 worker=2.758 thinksafe=2.210 torch=2.358 threads=3.192 thinking=4.557 reasongen=3.367 inquirer=2.510 tmf=2.391 codegrpo=3.720 ifollow=2.166 json=2.144 chinese=1.735 french=2.054 pirate=1.896 terse=2.034
+[inherit] h1_fbridge_k7_s0 done 670s

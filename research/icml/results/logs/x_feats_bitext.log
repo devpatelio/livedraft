@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 9117.10it/s]
+[xfeats] bitext maps 224 rows 311 tokens 123384 greedy agreement 0.9938 23s

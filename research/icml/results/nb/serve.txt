@@ -1,0 +1,38 @@
+fr_x4_plain_k7_r1 COMMIT=28ef2ddb58 serve_exp.py fr_x4_plain_k7_r1 plain 7 300 4
+fr_x4_fast_k7_r1 COMMIT=28ef2ddb58 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr_x4_fast_k7_r1 recall 7 300 4
+# superseded: fast recall with a GPU sync in finish
+#fr_x4_fast_k7_r2 COMMIT=28ef2ddb58 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr_x4_fast_k7_r2 recall 7 300 4
+#fr_x4_plain_k7_r2 COMMIT=28ef2ddb58 serve_exp.py fr_x4_plain_k7_r2 plain 7 300 4
+#fr_x4_plain_k3_r1 COMMIT=28ef2ddb58 serve_exp.py fr_x4_plain_k3_r1 plain 3 300 4
+#fr_x4_fast_k3_r1 COMMIT=28ef2ddb58 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr_x4_fast_k3_r1 recall 3 300 4
+#fr_x4_fast_k3_r2 COMMIT=28ef2ddb58 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr_x4_fast_k3_r2 recall 3 300 4
+#fr_x4_plain_k3_r2 COMMIT=28ef2ddb58 serve_exp.py fr_x4_plain_k3_r2 plain 3 300 4
+#fr_n_plain_k7_r1 COMMIT=28ef2ddb58 serve_exp.py fr_n_plain_k7_r1 plain 7 600 1
+#fr_n_fast_k7_r1 COMMIT=28ef2ddb58 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr_n_fast_k7_r1 recall 7 600 1
+#fr_n_fast_k7_r2 COMMIT=28ef2ddb58 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr_n_fast_k7_r2 recall 7 600 1
+#fr_n_plain_k7_r2 COMMIT=28ef2ddb58 serve_exp.py fr_n_plain_k7_r2 plain 7 600 1
+fr2_x4_fast_k7_r1 COMMIT=e93bc1fac4 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr2_x4_fast_k7_r1 recall 7 300 4
+fr2_x4_plain_k7_r2 COMMIT=e93bc1fac4 serve_exp.py fr2_x4_plain_k7_r2 plain 7 300 4
+fr2_x4_plain_k3_r1 COMMIT=e93bc1fac4 serve_exp.py fr2_x4_plain_k3_r1 plain 3 300 4
+fr2_x4_fast_k7_r2 COMMIT=e93bc1fac4 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr2_x4_fast_k7_r2 recall 7 300 4
+fr2_x4_fast_k3_r1 COMMIT=e93bc1fac4 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr2_x4_fast_k3_r1 recall 3 300 4
+fr2_x4_plain_k3_r2 COMMIT=e93bc1fac4 serve_exp.py fr2_x4_plain_k3_r2 plain 3 300 4
+#fr2_x4_fast_k3_r2 COMMIT=e93bc1fac4 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr2_x4_fast_k3_r2 recall 3 300 4
+fr3_x4_fast_k7_r1 COMMIT=e491d3e772 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr3_x4_fast_k7_r1 recall 7 300 4
+fr3_x4_plain_k7_r1 COMMIT=e491d3e772 serve_exp.py fr3_x4_plain_k7_r1 plain 7 300 4
+fr3_x4_plain_k7_r2 COMMIT=e491d3e772 serve_exp.py fr3_x4_plain_k7_r2 plain 7 300 4
+fr3_x4_fast_k7_r2 COMMIT=e491d3e772 PTR=/mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/ptr_d64_s0.pt LIVEDRAFT_RECALL_WAYS=32 ROWS=131072 serve_exp.py fr3_x4_fast_k7_r2 recall 7 300 4
+av_x4_k7_r1 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py av_x4_k7_r1 plain 7 300 4
+pg_x4_k7_r1 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg_x4_k7_r1 plain 7 300 4
+pg_x4_k3_r1 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg_x4_k3_r1 plain 3 300 4
+pgt_x4_k7_r1 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py pgt_x4_k7_r1 plain 7 300 4
+pg_x4_k15_r1 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg_x4_k15_r1 plain 15 300 4
+av_x4_k15_r1 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py av_x4_k15_r1 plain 15 300 4
+tr_x1_k15_r1 COMMIT=d72ae2d330 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py tr_x1_k15_r1 plain 15 300 1
+pg_x1_k7_r1 COMMIT=d72ae2d330 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg_x1_k7_r1 plain 7 300 1
+av_x1_k7_r1 COMMIT=d72ae2d330 LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py av_x1_k7_r1 plain 7 300 1
+#tr_x1_k7_r1 COMMIT=d72ae2d330 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py tr_x1_k7_r1 plain 7 300 1
+#tr_x4_k7_r1 COMMIT=d72ae2d330 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py tr_x4_k7_r1 plain 7 300 4
+pg_x1_k15_r1 COMMIT=d72ae2d330 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg_x1_k15_r1 plain 15 300 1
+av_x4_k7_r2 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py av_x4_k7_r2 plain 7 300 4
+pg_x4_k7_r2 COMMIT=e491d3e772 LIVEDRAFT_LORA_PAGES=128 serve_exp.py pg_x4_k7_r2 plain 7 300 4

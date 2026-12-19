@@ -1,0 +1,2 @@
+prof_tav COMMIT=99d09bcb61 PROFILE=1 PSTART=100 PDUR=3 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py prof_tav plain 7 150 4
+prof_av COMMIT=99d09bcb61 PROFILE=1 PSTART=100 PDUR=3 LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py prof_av plain 7 150 4

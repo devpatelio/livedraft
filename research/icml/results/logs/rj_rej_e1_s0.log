@@ -1,0 +1,10 @@
+  rej_e1_m32_all_lr0.001_s0 req 0 loss 1.610 steps 1 train 1s 15GiB 13s
+  rej_e1_m32_all_lr0.001_s0 req 400 loss 2.162 steps 51 train 48s 16GiB 123s
+  rej_e1_m32_all_lr0.001_s0 req 800 loss 2.358 steps 101 train 89s 16GiB 246s
+  rej_e1_m32_all_lr0.001_s0 req 1200 loss 2.289 steps 151 train 132s 16GiB 368s
+  rej_e1_m32_all_lr0.001_s0 req 1600 loss 2.608 steps 201 train 175s 16GiB 488s
+  rej_e1_m32_all_lr0.001_s0 req 2000 loss 1.907 steps 251 train 216s 16GiB 599s
+  rej_e1_m32_all_lr0.001_s0 req 2400 loss 2.195 steps 301 train 257s 16GiB 700s
+  rej_e1_m32_all_lr0.001_s0 req 2800 loss 2.216 steps 351 train 299s 16GiB 802s
+  rej_e1_m32_all_lr0.001_s0 req 3200 loss 2.166 steps 401 train 341s 16GiB 899s
+[rejfleet] rej_e1_m32_all_lr0.001_s0 all 2.7899 known 3.3740 arrivals 2.5139 last third 2.7044 steps 450 train 382s (0.849 s/step) 1004s

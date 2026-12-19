@@ -1,0 +1,2 @@
+7625/7625 requests ok, 5742674 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bkc_bank32_k3_r1.json
+[serve] tag=bkc_bank32_k3_r1 ok=7625 n=7625 tau=2.527 tok_s=5984.215 tpot_mean=12.088 tpot_p50=11.939 tpot_p95=17.706 lat_p50=316.393 lat_p95=600.575

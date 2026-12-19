@@ -1,0 +1,2 @@
+7625/7625 requests ok, 5671213 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/tav2_x4_k15_r1.json
+[serve] tag=tav2_x4_k15_r1 ok=7625 n=7625 tau=3.546 tok_s=7276.939 tpot_mean=10.916 tpot_p50=10.729 tpot_p95=17.825 lat_p50=230.204 lat_p95=443.962

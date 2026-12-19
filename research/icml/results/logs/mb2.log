@@ -1,0 +1,11 @@
+max err 1.1920928955078125e-06 idx agree 0.9988839626312256
+split 4 block 1024 0.2821
+split 4 block 2048 0.2417
+split 4 block 4096 0.2267
+split 8 block 1024 0.3276
+split 8 block 2048 0.2788
+split 8 block 4096 0.25
+split 16 block 1024 0.3992
+split 16 block 2048 0.3244
+split 16 block 4096 0.2921
+torch 1.5162661743164063

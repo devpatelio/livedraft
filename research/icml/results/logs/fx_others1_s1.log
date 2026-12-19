@@ -1,0 +1,10 @@
+  others1 s1 req 0 5s
+  others1 s1 req 400 51s
+  others1 s1 req 800 92s
+  others1 s1 req 1200 128s
+  others1 s1 req 1600 161s
+  others1 s1 req 2000 194s
+  others1 s1 req 2400 227s
+  others1 s1 req 2800 262s
+  others1 s1 req 3200 299s
+[fleetx] others1 s1 steps 450 all 3.006 known 3.000 arrivals-even 2.666 arrivals-odd 3.588 338s

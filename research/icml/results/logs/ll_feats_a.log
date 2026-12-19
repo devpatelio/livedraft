@@ -1,0 +1,12 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 9764.26it/s]
+[feats] magicoder maps 224 train 512 test 128 tokens 291489 greedy agreement 0.9935 42s
+[feats] metamath maps 224 train 512 test 128 tokens 168376 greedy agreement 0.9975 29s
+[feats] ifollow maps 224 train 506 test 126 tokens 214569 greedy agreement 0.9911 28s
+[feats] medo1 maps 224 train 512 test 128 tokens 324584 greedy agreement 0.9891 34s
+[feats] creative maps 224 train 512 test 128 tokens 280949 greedy agreement 0.9904 27s
+[feats] svg maps 224 train 512 test 128 tokens 223007 greedy agreement 0.9942 26s
+[feats] taiwan maps 224 train 458 test 116 tokens 147849 greedy agreement 0.9943 23s
+[feats] funcall maps 224 train 512 test 128 tokens 536039 greedy agreement 0.9997 51s
+[feats] bitext maps 224 train 512 test 127 tokens 90003 greedy agreement 0.9897 21s
+[feats] alpaca4 maps 64 train 509 test 126 tokens 165745 greedy agreement 0.9938 18s
+[feats] orcaorpo maps 128 train 464 test 128 tokens 278315 greedy agreement 1.0000 24s

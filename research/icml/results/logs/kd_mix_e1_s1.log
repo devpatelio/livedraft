@@ -1,0 +1,10 @@
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 0 loss 1.651 steps 1 train 1s 15GiB 12s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 400 loss 1.661 steps 51 train 49s 16GiB 142s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 800 loss 1.915 steps 101 train 96s 16GiB 261s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 1200 loss 1.919 steps 151 train 142s 16GiB 363s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 1600 loss 1.495 steps 201 train 188s 16GiB 462s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 2000 loss 2.040 steps 251 train 233s 16GiB 558s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 2400 loss 1.922 steps 301 train 278s 16GiB 656s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 2800 loss 1.913 steps 351 train 323s 16GiB 760s
+  kdmix_uniform_e1_m32_all_lr0.001_s1 req 3200 loss 1.594 steps 401 train 368s 16GiB 874s
+[rejfleet] kdmix_uniform_e1_m32_all_lr0.001_s1 all 3.0543 known 3.0059 arrivals 3.0947 last third 3.0947 steps 450 train 412s (0.916 s/step) 991s

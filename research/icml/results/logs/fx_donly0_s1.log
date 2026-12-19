@@ -1,0 +1,10 @@
+  donly0 s1 req 0 4s
+  donly0 s1 req 400 47s
+  donly0 s1 req 800 86s
+  donly0 s1 req 1200 119s
+  donly0 s1 req 1600 150s
+  donly0 s1 req 2000 181s
+  donly0 s1 req 2400 213s
+  donly0 s1 req 2800 246s
+  donly0 s1 req 3200 281s
+[fleetx] donly0 s1 steps 450 all 2.976 known 3.004 arrivals-even 2.488 arrivals-odd 3.851 318s

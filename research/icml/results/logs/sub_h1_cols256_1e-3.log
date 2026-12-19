@@ -1,0 +1,10 @@
+  step 0/294 loss 2.2071 5s
+  step 40/294 loss 2.1403 17s
+  step 80/294 loss 2.0748 29s
+  step 120/294 loss 2.3935 40s
+  step 160/294 loss 2.2009 52s
+  step 200/294 loss 2.0999 63s
+  step 240/294 loss 2.2068 74s
+  step 280/294 loss 2.3892 86s
+  step 293/294 loss 2.1508 89s
+[subset] h1_cols256_lr0.001_s0 params 1.05M peak 9.4GiB step 0.29s seen 2.9780 unseen-public 2.6740 style 1.9661 197s

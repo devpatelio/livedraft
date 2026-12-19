@@ -1,0 +1,27 @@
+  keys pca64: map from 25246 history rows
+    refit hid loss 1.716 unguarded 1.716 | held-out none 3.076 old 3.076 new 3.113 unguarded 3.113 -> new
+    refit sfx loss 1.752 unguarded 1.752 | held-out none 3.121 old 3.121 new 3.134 unguarded 3.134 -> new
+  live s1 req 200 drafter 3.284 hid 3.284 sfx 3.284 rows 446669 28GiB 48s
+    refit hid loss 1.652 unguarded 1.652 | held-out none 3.073 old 3.098 new 3.099 unguarded 3.099 -> new
+    refit sfx loss 1.646 unguarded 1.646 | held-out none 3.091 old 3.111 new 3.110 unguarded 3.110 -> old
+  live s1 req 400 drafter 3.508 hid 3.535 sfx 3.529 rows 501787 29GiB 81s
+  live s1 req 600 drafter 3.144 hid 3.202 sfx 3.189 rows 558280 29GiB 105s
+  live s1 req 800 drafter 2.748 hid 2.766 sfx 2.765 rows 594345 29GiB 123s
+  live s1 req 1000 drafter 3.032 hid 3.068 sfx 3.064 rows 625728 29GiB 140s
+  live s1 req 1200 drafter 2.875 hid 2.929 sfx 2.911 rows 661767 29GiB 158s
+  live s1 req 1400 drafter 3.194 hid 3.239 sfx 3.221 rows 703903 29GiB 177s
+  live s1 req 1600 drafter 2.980 hid 3.009 sfx 2.997 rows 733619 29GiB 193s
+  live s1 req 1800 drafter 3.163 hid 3.182 sfx 3.189 rows 763746 29GiB 209s
+  live s1 req 2000 drafter 2.648 hid 2.665 sfx 2.660 rows 799148 29GiB 226s
+  live s1 req 2200 drafter 2.927 hid 2.948 sfx 2.944 rows 831180 29GiB 243s
+  live s1 req 2400 drafter 2.598 hid 2.613 sfx 2.611 rows 867076 29GiB 260s
+  live s1 req 2600 drafter 2.814 hid 2.890 sfx 2.903 rows 903478 29GiB 277s
+  live s1 req 2800 drafter 2.765 hid 2.858 sfx 2.868 rows 944755 29GiB 295s
+  live s1 req 3000 drafter 2.770 hid 2.860 sfx 2.864 rows 979911 29GiB 312s
+  live s1 req 3200 drafter 3.629 hid 3.702 sfx 3.692 rows 1035346 29GiB 333s
+  live s1 req 3400 drafter 3.558 hid 3.661 sfx 3.647 rows 1092972 29GiB 354s
+  live s1 req 3600 drafter 2.817 hid 2.979 sfx 2.956 rows 1141282 29GiB 373s
+[streamrec] live_d64 s1 all       drafter 3.042 | hid 3.097 (+1.8%) | sfx 3.091 (+1.6%)
+[streamrec] live_d64 s1 known     drafter 3.002 | hid 3.024 (+0.7%) | sfx 3.018 (+0.6%)
+[streamrec] live_d64 s1 arrivals  drafter 3.075 | hid 3.159 (+2.7%) | sfx 3.153 (+2.6%)
+[streamrec] live_d64 s1 first25   drafter 2.581 | hid 2.624 (+1.7%) | sfx 2.618 (+1.5%)

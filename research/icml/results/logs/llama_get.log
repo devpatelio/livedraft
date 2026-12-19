@@ -1,0 +1,82 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s][A
+
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s][A[A
+
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s][A[A[A
+
+
+
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s][A[A[A[A
+
+
+
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s][A[A[A[A[AFetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 221.90it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 129.68it/s]
+Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 52.36it/s]
+Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 104.51it/s]
+Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 219.38it/s]
+Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 169.38it/s]
+got unsloth/Meta-Llama-3.1-8B-Instruct
+got z-lab/LLaMA3.1-8B-Instruct-DFlash-UltraChat
+got tianzl66/Llama-3.1-8B-Instruct-Magicoder-50K-LoRA-E1-Seed43
+got tianzl66/Llama-3.1-8B-Instruct-MetaMathQA-50K-LoRA-Seed43
+got tianzl66/Llama-3.1-8B-Instruct-InstructionFollowing-LoRA-Seed44
+got adityag-india/Llama-3.1-8B-Medical-o1-LoRA
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 754.21it/s]
+got kixlab/DiscoverLLM-creative-writing-Llama-3.1-8B-Instruct
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s][A[A
+
+
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s][A[A[AFetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 135.36it/s]
+
+
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s][A[AFetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 312.46it/s]
+Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 189.00it/s]
+Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 257.84it/s]
+got kixlab/DiscoverLLM-svg-drawing-Llama-3.1-8B-Instruct
+Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 186.39it/s]
+got steven0226/llama-3.1-8b-taiwan-chat-lora
+got Berhak/Llama-3.1-8B-Function-Calling-Agent
+got emiliogirard/cs-bitext-llama-3.1-8b-lora-dpo
+got zjudai/flowertune-general-nlp-lora-llama-3.1-8b-instruct
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s][A
+
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s][A[AFetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 563.69it/s]
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s][A[A[AFetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 201.95it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 254.21it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 281.46it/s]
+Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 278.80it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s][AFetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 481.43it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 657.25it/s]
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 807.61it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s][A[AFetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 527.19it/s]
+Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 693.06it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:03,  1.39it/s][A
+Fetching 6 files:  83%|████████▎ | 5/6 [00:02<00:00,  2.39it/s][A
+Fetching 6 files: 100%|██████████| 6/6 [00:02<00:00,  2.47it/s][AFetching 6 files: 100%|██████████| 6/6 [00:02<00:00,  2.36it/s]
+got datafromlopes/llama-3.1-8b-atlassql-br
+got AaronHuang160/daxplain-8b
+got lucian1120/gorani-8b
+got shehrozrafaqat/football-llama31-8b-qlora
+got Harsh-k-007/fitcoach-8b-adapter
+got jiebi/TextFlowEditor-Llama-3.1-8B-Instruct-bnb-4bit
+got DinoCU/medical-qa-llama3.1-8b
+got ssurface/cot-dialect-llama3.1-8b-sft-l5
+got XeroCodes/lynx-8b
+got t83714/llama-3.1-8b-instruct-limo-lora-adapter
+got Lakshan2003/Llama-3.1-8B-Instruct-customerservice

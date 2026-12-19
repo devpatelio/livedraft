@@ -1,0 +1,26 @@
+10:04:42 start ts_live_s0 gpu 1
+10:04:42 start ts_once_s0 gpu 1
+10:04:42 start ts_live_s1 gpu 1
+10:14:35 done ts_once_s0 gpu 1 rc 0 594s
+10:14:35 start ts_once_s1 gpu 1
+10:20:11 done ts_live_s1 gpu 1 rc 0 929s
+10:20:11 start ts_live_s2 gpu 1
+10:20:41 done ts_live_s0 gpu 1 rc 0 960s
+10:20:41 start ts_once_s2 gpu 1
+10:26:24 done ts_once_s1 gpu 1 rc 0 709s
+10:26:24 start refctrl_s0 gpu 1
+10:26:34 FAILED refctrl_s0 gpu 1 rc 1 10s
+10:31:15 done ts_once_s2 gpu 1 rc 0 634s
+10:34:24 done ts_live_s2 gpu 1 rc 0 853s
+11:09:56 start ts2_live_s0 gpu 1
+11:09:56 start ts2_once_s0 gpu 1
+11:09:57 start ts2_live_s1 gpu 1
+11:19:45 done ts2_once_s0 gpu 1 rc 0 589s
+11:19:45 start ts2_once_s1 gpu 1
+11:23:36 done ts2_live_s1 gpu 1 rc 0 819s
+11:23:36 start ts2_live_s2 gpu 1
+11:23:59 done ts2_live_s0 gpu 1 rc 0 843s
+11:23:59 start ts2_once_s2 gpu 1
+11:28:26 done ts2_once_s1 gpu 1 rc 0 521s
+11:31:28 done ts2_once_s2 gpu 1 rc 0 448s
+11:33:16 done ts2_live_s2 gpu 1 rc 0 580s

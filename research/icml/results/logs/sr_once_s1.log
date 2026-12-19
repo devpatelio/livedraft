@@ -1,0 +1,22 @@
+  once s1 req 200 drafter 3.283 hid 3.283 sfx 3.283 rows 446669 14GiB 33s
+  once s1 req 400 drafter 3.493 hid 3.532 sfx 3.519 rows 501787 14GiB 52s
+  once s1 req 600 drafter 3.122 hid 3.192 sfx 3.176 rows 558280 15GiB 72s
+  once s1 req 800 drafter 2.704 hid 2.745 sfx 2.739 rows 594345 16GiB 85s
+  once s1 req 1000 drafter 2.948 hid 3.027 sfx 3.003 rows 625728 16GiB 99s
+  once s1 req 1200 drafter 2.795 hid 2.890 sfx 2.863 rows 661767 17GiB 113s
+  once s1 req 1400 drafter 3.139 hid 3.209 sfx 3.195 rows 703903 18GiB 127s
+  once s1 req 1600 drafter 2.852 hid 2.928 sfx 2.925 rows 733619 18GiB 139s
+  once s1 req 1800 drafter 3.029 hid 3.134 sfx 3.106 rows 763746 19GiB 151s
+  once s1 req 2000 drafter 2.585 hid 2.634 sfx 2.620 rows 799148 20GiB 165s
+  once s1 req 2200 drafter 2.850 hid 2.898 sfx 2.882 rows 831180 20GiB 178s
+  once s1 req 2400 drafter 2.540 hid 2.581 sfx 2.574 rows 867076 20GiB 191s
+  once s1 req 2600 drafter 2.647 hid 2.849 sfx 2.819 rows 903478 20GiB 205s
+  once s1 req 2800 drafter 2.607 hid 2.857 sfx 2.818 rows 944755 21GiB 219s
+  once s1 req 3000 drafter 2.539 hid 2.853 sfx 2.812 rows 979911 21GiB 232s
+  once s1 req 3200 drafter 3.390 hid 3.566 sfx 3.570 rows 1035346 22GiB 250s
+  once s1 req 3400 drafter 3.277 hid 3.523 sfx 3.519 rows 1092972 22GiB 268s
+  once s1 req 3600 drafter 2.487 hid 2.955 sfx 2.857 rows 1141282 23GiB 284s
+[streamrec] once s1 all       drafter 2.915 | hid 3.058 (+4.9%) | sfx 3.036 (+4.2%)
+[streamrec] once s1 known     drafter 2.974 | hid 3.007 (+1.1%) | sfx 2.996 (+0.7%)
+[streamrec] once s1 arrivals  drafter 2.868 | hid 3.100 (+8.1%) | sfx 3.068 (+7.0%)
+[streamrec] once s1 first25   drafter 2.521 | hid 2.617 (+3.8%) | sfx 2.605 (+3.3%)

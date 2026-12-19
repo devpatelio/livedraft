@@ -1,0 +1,10 @@
+  own lr0.001 s0 req 0 loss 1.428 banks 6 13GiB 7s
+  own lr0.001 s0 req 400 loss 1.900 banks 8 15GiB 49s
+  own lr0.001 s0 req 800 loss 2.068 banks 9 15GiB 96s
+  own lr0.001 s0 req 1200 loss 1.906 banks 12 15GiB 143s
+  own lr0.001 s0 req 1600 loss 2.163 banks 14 15GiB 195s
+  own lr0.001 s0 req 2000 loss 1.403 banks 16 15GiB 244s
+  own lr0.001 s0 req 2400 loss 1.875 banks 18 15GiB 291s
+  own lr0.001 s0 req 2800 loss 1.869 banks 21 15GiB 339s
+  own lr0.001 s0 req 3200 loss 1.788 banks 21 15GiB 386s
+[lorafleet] own lr0.001 r8 s0 all 2.793 known 3.373 arrivals 2.518 first25 2.480 later 2.562 435s

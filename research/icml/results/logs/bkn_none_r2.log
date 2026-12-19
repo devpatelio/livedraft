@@ -1,0 +1,2 @@
+3494/3494 requests ok, 2656783 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bkn_none_r2.json
+[serve] tag=bkn_none_r2 ok=3494 n=3494 tau=1.000 tok_s=3081.403 tpot_mean=17.514 tpot_p50=17.484 tpot_p95=19.738 lat_p50=35.371 lat_p95=158.049

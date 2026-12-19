@@ -1,0 +1,2 @@
+234/234 requests ok, 176116 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bk_smoke_plain.json
+[serve] tag=bk_smoke_plain ok=234 n=234 tau=3.098 tok_s=2708.864 tpot_mean=6.411 tpot_p50=6.189 tpot_p95=10.116 lat_p50=2.181 lat_p95=13.033

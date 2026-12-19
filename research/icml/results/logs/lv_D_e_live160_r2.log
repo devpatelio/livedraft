@@ -1,0 +1,3 @@
+[live] tag=lv_D_e_live160_r2 trace=D method=eagle3 args=['--every', '160', '--max-rows', '10000', '--lora-rank', '32', '--lora-lr', '3e-4'] n=33774 ok=33678 errors=30 tau=2.429 tokens=25694987 tok_s=4731.573 lat_p50=6.504 lat_mean=11.965 lat_p95=40.715 lat_p99=61.710 ttft_p50=0.099 ttft_p99=33.622 tpot_p50=10.034 tpot_mean=10.407 swaps=46 trainer=running gpu=6
+01:29:38 livedraft: step 352, version 44, loss 1.542, 181024 pieces from 24 adapters, 3.63 s/step
+01:31:08 livedraft: step 368, version 46, loss 1.568, 183739 pieces from 24 adapters, 3.56 s/step

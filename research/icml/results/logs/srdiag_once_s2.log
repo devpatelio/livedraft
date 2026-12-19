@@ -1,0 +1,58 @@
+    refit hid loss 1.421 fit rows: none 3.370 new 3.479
+    refit sfx loss 1.437 fit rows: none 3.373 new 3.454
+  once s2 req 200 drafter 3.785 hid 3.785 sfx 3.785 rows 398439 14GiB 31s
+    refit hid loss 1.414 fit rows: none 3.363 new 3.470
+    refit sfx loss 1.436 fit rows: none 3.361 new 3.434
+  once s2 req 400 drafter 3.745 hid 3.885 sfx 3.848 rows 458247 14GiB 50s
+    refit hid loss 1.582 fit rows: none 3.046 new 3.202
+    refit sfx loss 1.613 fit rows: none 3.056 new 3.159
+  once s2 req 600 drafter 2.976 hid 3.266 sfx 3.185 rows 505175 15GiB 67s
+    refit hid loss 1.662 fit rows: none 2.880 new 3.034
+    refit sfx loss 1.678 fit rows: none 2.892 new 2.995
+  once s2 req 800 drafter 2.893 hid 3.055 sfx 3.015 rows 545283 16GiB 82s
+    refit hid loss 1.850 fit rows: none 2.654 new 2.851
+    refit sfx loss 1.857 fit rows: none 2.679 new 2.833
+  once s2 req 1000 drafter 2.848 hid 3.027 sfx 2.998 rows 574088 16GiB 95s
+    refit hid loss 1.924 fit rows: none 2.407 new 2.683
+    refit sfx loss 1.975 fit rows: none 2.432 new 2.666
+  once s2 req 1200 drafter 2.761 hid 2.911 sfx 2.876 rows 602766 17GiB 109s
+    refit hid loss 1.984 fit rows: none 2.410 new 2.663
+    refit sfx loss 2.006 fit rows: none 2.423 new 2.655
+  once s2 req 1400 drafter 2.941 hid 3.031 sfx 3.015 rows 628802 17GiB 122s
+    refit hid loss 1.882 fit rows: none 2.508 new 2.790
+    refit sfx loss 1.869 fit rows: none 2.514 new 2.785
+  once s2 req 1600 drafter 3.199 hid 3.343 sfx 3.322 rows 661692 17GiB 135s
+    refit hid loss 1.855 fit rows: none 2.639 new 2.874
+    refit sfx loss 1.887 fit rows: none 2.629 new 2.862
+  once s2 req 1800 drafter 3.180 hid 3.250 sfx 3.243 rows 694422 17GiB 150s
+    refit hid loss 1.976 fit rows: none 2.529 new 2.701
+    refit sfx loss 1.956 fit rows: none 2.518 new 2.690
+  once s2 req 2000 drafter 2.495 hid 2.517 sfx 2.514 rows 737948 18GiB 166s
+    refit hid loss 1.912 fit rows: none 2.515 new 2.714
+    refit sfx loss 1.924 fit rows: none 2.510 new 2.705
+  once s2 req 2200 drafter 2.489 hid 2.553 sfx 2.541 rows 766367 19GiB 179s
+    refit hid loss 2.091 fit rows: none 2.405 new 2.601
+    refit sfx loss 2.053 fit rows: none 2.393 new 2.582
+  once s2 req 2400 drafter 2.773 hid 2.852 sfx 2.846 rows 807613 19GiB 196s
+    refit hid loss 2.160 fit rows: none 2.267 new 2.495
+    refit sfx loss 2.102 fit rows: none 2.261 new 2.473
+  once s2 req 2600 drafter 2.578 hid 2.739 sfx 2.715 rows 839685 20GiB 210s
+    refit hid loss 2.057 fit rows: none 2.436 new 2.688
+    refit sfx loss 2.060 fit rows: none 2.427 new 2.650
+  once s2 req 2800 drafter 2.799 hid 2.929 sfx 2.916 rows 876733 20GiB 224s
+    refit hid loss 2.158 fit rows: none 2.439 new 2.653
+    refit sfx loss 2.143 fit rows: none 2.432 new 2.624
+  once s2 req 3000 drafter 2.636 hid 2.715 sfx 2.701 rows 919847 21GiB 239s
+    refit hid loss 2.093 fit rows: none 2.437 new 2.607
+    refit sfx loss -416886.656 fit rows: none 2.436 new 1.010
+  once s2 req 3200 drafter 2.820 hid 2.868 sfx 2.858 rows 980618 21GiB 260s
+    refit hid loss 2.142 fit rows: none 2.465 new 2.595
+    refit sfx loss 2.198 fit rows: none 2.461 new 2.580
+  once s2 req 3400 drafter 2.946 hid 3.010 sfx 1.660 rows 1043937 22GiB 281s
+    refit hid loss 2.146 fit rows: none 2.392 new 2.506
+    refit sfx loss 2.181 fit rows: none 2.384 new 2.495
+  once s2 req 3600 drafter 2.795 hid 2.852 sfx 2.834 rows 1104751 22GiB 302s
+[streamrec] once_diag s2 all       drafter 2.926 | hid 3.026 (+3.4%) | sfx 2.818 (-3.7%)
+[streamrec] once_diag s2 known     drafter 3.095 | hid 3.226 (+4.2%) | sfx 3.197 (+3.3%)
+[streamrec] once_diag s2 arrivals  drafter 2.849 | hid 2.936 (+3.0%) | sfx 2.662 (-6.6%)
+[streamrec] once_diag s2 first25   drafter 2.528 | hid 2.579 (+2.0%) | sfx 2.555 (+1.1%)

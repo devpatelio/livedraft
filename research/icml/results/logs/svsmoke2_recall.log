@@ -1,0 +1,2 @@
+499/499 requests ok, 408923 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/smoke2_recall.json
+[serve] tag=smoke2_recall ok=499 n=499 tau=3.321 tok_s=2661.881 tpot_mean=6.907 tpot_p50=6.682 tpot_p95=11.458 lat_p50=2.536 lat_p95=15.061

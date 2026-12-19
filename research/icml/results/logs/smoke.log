@@ -1,0 +1,9 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/6 loss 2.2055 7s 21GiB
+  step 5/6 loss 2.2063 11s 35GiB
+[inherit] h0_bridge_smoke_k7_s0 own: seen 2.7801 unseen-public 2.8911 style 1.9129 | remora=2.354 medical=2.361 esgpt=2.647 homeomix=3.087 homeopure=3.227 magicoder=4.069 worker=2.810 thinksafe=2.129 torch=1.659 threads=4.331 thinking=4.571 reasongen=3.080 inquirer=2.332 tmf=2.614 codegrpo=3.415 ifollow=2.318 json=1.944 chinese=2.008 french=2.098 pirate=1.884 terse=1.660
+[inherit] h0_bridge_smoke_k7_s0 none: seen 2.7837 unseen-public 2.8909 style 1.9139 | remora=2.372 medical=2.370 esgpt=2.647 homeomix=3.087 homeopure=3.227 magicoder=4.069 worker=2.796 thinksafe=2.137 torch=1.640 threads=4.396 thinking=4.553 reasongen=3.072 inquirer=2.332 tmf=2.622 codegrpo=3.415 ifollow=2.318 json=1.953 chinese=2.008 french=2.106 pirate=1.873 terse=1.660
+[inherit] h0_bridge_smoke_k7_s0 wrong: seen 2.7595 unseen-public 2.8972 style 1.9143 | remora=2.372 medical=2.366 esgpt=2.647 homeomix=3.087 homeopure=3.021 magicoder=4.069 worker=2.796 thinksafe=2.133 torch=1.659 threads=4.363 thinking=4.590 reasongen=3.097 inquirer=2.332 tmf=2.614 codegrpo=3.415 ifollow=2.318 json=1.944 chinese=2.016 french=2.102 pirate=1.881 terse=1.660
+[inherit] h0_bridge_smoke_k7_s0 done 20s

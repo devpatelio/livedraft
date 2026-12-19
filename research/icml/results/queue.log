@@ -1,0 +1,1478 @@
+12-17 08:05:44 start inh_h0_bridge_s0 gpu 0
+12-17 08:05:44 start inh_h0_pooled_s0 gpu 1
+12-17 08:05:44 start inh_h0_scalar_s0 gpu 2
+12-17 08:05:44 start inh_h0_fbridge_s0 gpu 3
+12-17 08:05:44 start inh_h1_bridge_s0 gpu 4
+12-17 08:05:45 start inh_h1_pooled_s0 gpu 5
+12-17 08:05:45 start inh_h1_scalar_s0 gpu 6
+12-17 08:05:45 start inh_h1_fbridge_s0 gpu 7
+12-17 08:10:11 done inh_h0_pooled_s0 gpu 1 rc 0 267s
+12-17 08:10:23 start inh_pub_bridge_s0 gpu 1
+12-17 08:10:26 done inh_h1_pooled_s0 gpu 5 rc 0 281s
+12-17 08:10:39 start inh_pub_pooled_s0 gpu 5
+12-17 08:15:29 done inh_h0_scalar_s0 gpu 2 rc 0 585s
+12-17 08:15:38 done inh_h1_scalar_s0 gpu 6 rc 0 593s
+12-17 08:15:43 start inh_pub_scalar_s0 gpu 2
+12-17 08:15:46 start inh_pub_fbridge_s0 gpu 6
+12-17 08:15:55 done inh_h0_fbridge_s0 gpu 3 rc 0 610s
+12-17 08:16:09 start inh_all_pooled_s0 gpu 3
+12-17 08:16:52 done inh_h1_bridge_s0 gpu 4 rc 0 667s
+12-17 08:17:00 done inh_h1_fbridge_s0 gpu 7 rc 0 675s
+12-17 08:17:05 done inh_h0_bridge_s0 gpu 0 rc 0 681s
+12-17 08:17:05 start inh_all_bridge_s0 gpu 4
+12-17 08:17:09 start inh_h0_frozen_s0 gpu 7
+12-17 08:18:02 start mem_h0_zero_s0 gpu 0
+12-17 08:19:25 done inh_h0_frozen_s0 gpu 7 rc 0 136s
+12-17 08:19:36 start mem_h0_near_s0 gpu 7
+12-17 08:19:48 done inh_pub_pooled_s0 gpu 5 rc 0 550s
+12-17 08:20:02 start mem_h0_rand_s0 gpu 5
+12-17 08:28:02 FAILED inh_pub_bridge_s0 gpu 1 rc 143 1059s
+12-17 08:28:03 FAILED inh_pub_scalar_s0 gpu 2 rc 143 740s
+12-17 08:28:03 FAILED inh_pub_fbridge_s0 gpu 6 rc 143 737s
+12-17 08:28:04 FAILED inh_all_bridge_s0 gpu 4 rc 143 659s
+12-17 08:28:13 start mem_h1_zero_s0 gpu 1
+12-17 08:28:14 start mem_h1_near_s0 gpu 2
+12-17 08:28:14 start mem_h1_rand_s0 gpu 4
+12-17 08:28:15 done inh_all_pooled_s0 gpu 3 rc 0 726s
+12-17 08:29:17 start smoke_sub gpu 3
+12-17 08:29:17 start smoke_sub2 gpu 6
+12-17 08:29:29 done smoke_sub gpu 3 rc 0 12s
+12-17 08:29:30 done smoke_sub2 gpu 6 rc 0 13s
+12-17 08:29:43 start smoke_don gpu 3
+12-17 08:29:43 start fx_hist_s0 gpu 6
+12-17 08:29:57 done smoke_don gpu 3 rc 0 14s
+12-17 08:30:06 done mem_h0_zero_s0 gpu 0 rc 0 724s
+12-17 08:30:11 start fx_hist_s1 gpu 3
+12-17 08:30:21 start fx_hist_s2 gpu 0
+12-17 08:30:53 done fx_hist_s0 gpu 6 rc 0 71s
+12-17 08:31:22 done fx_hist_s1 gpu 3 rc 0 71s
+12-17 08:31:26 done fx_hist_s2 gpu 0 rc 0 65s
+12-17 08:31:36 start fx_once_s0 gpu 3
+12-17 08:31:36 start fx_live_s0 gpu 0
+12-17 08:31:37 start fx_others0_s0 gpu 6
+12-17 08:33:38 done mem_h0_near_s0 gpu 7 rc 0 842s
+12-17 08:33:45 done mem_h0_rand_s0 gpu 5 rc 0 824s
+12-17 08:33:52 start fx_others1_s0 gpu 7
+12-17 08:33:55 start fx_histonly_s0 gpu 5
+12-17 08:34:29 done fx_once_s0 gpu 3 rc 0 173s
+12-17 08:34:43 start fx_donly0_s0 gpu 3
+12-17 08:37:27 done fx_others0_s0 gpu 6 rc 0 350s
+12-17 08:37:31 done fx_live_s0 gpu 0 rc 0 354s
+12-17 08:37:39 start fx_donly1_s0 gpu 6
+12-17 08:37:39 start fx_once_s1 gpu 0
+12-17 08:39:28 done fx_others1_s0 gpu 7 rc 0 336s
+12-17 08:39:36 done fx_histonly_s0 gpu 5 rc 0 340s
+12-17 08:39:42 start fx_live_s1 gpu 7
+12-17 08:39:45 start fx_others0_s1 gpu 5
+12-17 08:40:17 done fx_once_s1 gpu 0 rc 0 158s
+12-17 08:40:24 done fx_donly0_s0 gpu 3 rc 0 341s
+12-17 08:40:30 start knn_h0 gpu 0
+12-17 08:40:33 start knn_h1 gpu 3
+12-17 08:41:00 done mem_h1_zero_s0 gpu 1 rc 0 767s
+12-17 08:41:14 start mem16_h0_near_s0 gpu 1
+12-17 08:42:28 done mem_h1_rand_s0 gpu 4 rc 0 854s
+12-17 08:42:42 start mem16_h1_near_s0 gpu 4
+12-17 08:43:13 done fx_donly1_s0 gpu 6 rc 0 334s
+12-17 08:43:20 done mem_h1_near_s0 gpu 2 rc 0 906s
+12-17 08:43:20 done knn_h1 gpu 3 rc 0 167s
+12-17 08:43:21 done knn_h0 gpu 0 rc 0 171s
+12-17 08:43:26 start fx_others1_s1 gpu 6
+12-17 08:43:30 start fx_histonly_s1 gpu 0
+12-17 08:43:30 start fx_donly0_s1 gpu 2
+12-17 08:43:30 start fx_donly1_s1 gpu 3
+12-17 08:45:07 done fx_others0_s1 gpu 5 rc 0 322s
+12-17 08:45:10 done fx_live_s1 gpu 7 rc 0 328s
+12-17 08:45:21 start t_recall gpu 5
+12-17 08:45:21 start smoke_rec gpu 7
+12-17 08:45:31 done t_recall gpu 5 rc 0 10s
+12-17 08:45:43 start rec_h0_hid_s0 gpu 5
+12-17 08:46:31 done smoke_rec gpu 7 rc 0 70s
+12-17 08:46:43 start rec_h0_sfx_s0 gpu 7
+12-17 08:48:58 done fx_donly0_s1 gpu 2 rc 0 328s
+12-17 08:49:06 done fx_donly1_s1 gpu 3 rc 0 336s
+12-17 08:49:09 done fx_histonly_s1 gpu 0 rc 0 339s
+12-17 08:49:10 start rec_h1_hid_s0 gpu 2
+12-17 08:49:14 done fx_others1_s1 gpu 6 rc 0 348s
+12-17 08:49:20 start rec_h1_sfx_s0 gpu 0
+12-17 08:49:20 start fx_once_s2 gpu 3
+12-17 08:49:20 start fx_live_s2 gpu 6
+12-17 08:52:01 done fx_once_s2 gpu 3 rc 0 161s
+12-17 08:52:13 start fx_others0_s2 gpu 3
+12-17 08:55:09 done fx_live_s2 gpu 6 rc 0 349s
+12-17 08:55:22 start fx_others1_s2 gpu 6
+12-17 08:57:42 done fx_others0_s2 gpu 3 rc 0 329s
+12-17 08:57:55 start pt_h0_s0 gpu 3
+12-17 09:00:34 done rec_h0_hid_s0 gpu 5 rc 0 891s
+12-17 09:00:48 done fx_others1_s2 gpu 6 rc 0 326s
+12-17 09:00:48 start pt_h1_s0 gpu 5
+12-17 09:01:00 start fx_histonly_s2 gpu 6
+12-17 09:02:40 done rec_h0_sfx_s0 gpu 7 rc 0 957s
+12-17 09:02:52 done pt_h0_s0 gpu 3 rc 0 296s
+12-17 09:02:53 start fx_donly0_s2 gpu 7
+12-17 09:03:06 start fx_donly1_s2 gpu 3
+12-17 09:04:14 done rec_h1_hid_s0 gpu 2 rc 0 903s
+12-17 09:04:25 start don_s0_0 gpu 2
+12-17 09:05:32 done pt_h1_s0 gpu 5 rc 0 285s
+12-17 09:05:47 start don_s0_1 gpu 5
+12-17 09:06:00 done rec_h1_sfx_s0 gpu 0 rc 0 1000s
+12-17 09:06:12 start don_s0_2 gpu 0
+12-17 09:06:22 done fx_histonly_s2 gpu 6 rc 0 322s
+12-17 09:06:34 start sr_once_s0 gpu 6
+12-17 09:08:23 done fx_donly0_s2 gpu 7 rc 0 330s
+12-17 09:08:33 done fx_donly1_s2 gpu 3 rc 0 327s
+12-17 09:08:36 start sr_live_s0 gpu 7
+12-17 09:08:38 done don_s0_0 gpu 2 rc 0 253s
+12-17 09:08:46 start sr_once_s1 gpu 3
+12-17 09:08:50 start sr_live_s1 gpu 2
+12-17 09:10:04 done don_s0_1 gpu 5 rc 0 257s
+12-17 09:10:18 start sr_once_s2 gpu 5
+12-17 09:10:53 done don_s0_2 gpu 0 rc 0 281s
+12-17 09:11:06 start sr_live_s2 gpu 0
+12-17 09:11:33 done sr_once_s0 gpu 6 rc 0 299s
+12-17 09:11:47 start don_s0_3 gpu 6
+12-17 09:12:26 done mem16_h0_near_s0 gpu 1 rc 0 1872s
+12-17 09:12:40 start don_s0_4 gpu 1
+12-17 09:13:36 done sr_once_s1 gpu 3 rc 0 290s
+12-17 09:13:49 start don_s0_5 gpu 3
+12-17 09:15:34 done sr_once_s2 gpu 5 rc 0 316s
+12-17 09:15:46 start don_s0_6 gpu 5
+12-17 09:16:29 done sr_live_s0 gpu 7 rc 0 472s
+12-17 09:16:33 done don_s0_3 gpu 6 rc 0 286s
+12-17 09:16:35 done sr_live_s1 gpu 2 rc 0 465s
+12-17 09:16:39 done don_s0_4 gpu 1 rc 0 239s
+12-17 09:16:43 start don_s0_7 gpu 7
+12-17 09:16:43 start don_s1_0 gpu 6
+12-17 09:16:43 start don_s1_1 gpu 2
+12-17 09:16:53 start don_s1_2 gpu 1
+12-17 09:17:35 done don_s0_5 gpu 3 rc 0 226s
+12-17 09:17:50 start don_s1_3 gpu 3
+12-17 09:18:36 done don_s0_6 gpu 5 rc 0 170s
+12-17 09:18:47 done sr_live_s2 gpu 0 rc 0 461s
+12-17 09:18:50 start don_s1_4 gpu 5
+12-17 09:18:59 start don_s1_5 gpu 0
+12-17 09:19:37 done don_s0_7 gpu 7 rc 0 174s
+12-17 09:19:50 start don_s1_6 gpu 7
+12-17 09:21:04 done don_s1_1 gpu 2 rc 0 262s
+12-17 09:21:13 done don_s1_0 gpu 6 rc 0 271s
+12-17 09:21:16 done don_s1_2 gpu 1 rc 0 263s
+12-17 09:21:18 start srg_once_s0 gpu 2
+12-17 09:21:27 start srg_once_s1 gpu 1
+12-17 09:21:28 start srg_once_s2 gpu 6
+12-17 09:22:10 done mem16_h1_near_s0 gpu 4 rc 0 2368s
+12-17 09:22:21 start srg_live_s0 gpu 4
+12-17 09:22:35 done don_s1_6 gpu 7 rc 0 165s
+12-17 09:22:36 done don_s1_3 gpu 3 rc 0 287s
+12-17 09:22:43 done don_s1_4 gpu 5 rc 0 234s
+12-17 09:22:45 done don_s1_5 gpu 0 rc 0 226s
+12-17 09:22:47 start srg_live_s1 gpu 7
+12-17 09:22:47 start srg_live_s2 gpu 3
+12-17 09:22:57 start srg_pca64_once_s0 gpu 5
+12-17 09:22:57 start srg_pca64_once_s1 gpu 0
+12-17 09:27:50 done srg_once_s2 gpu 6 rc 0 383s
+12-17 09:27:59 done srg_once_s1 gpu 1 rc 0 392s
+12-17 09:28:04 start srg_pca64_once_s2 gpu 6
+12-17 09:28:07 start srg_pca256_once_s0 gpu 1
+12-17 09:28:21 done srg_once_s0 gpu 2 rc 0 423s
+12-17 09:28:33 start srg_pca256_once_s1 gpu 2
+12-17 09:29:21 done srg_pca64_once_s1 gpu 0 rc 0 384s
+12-17 09:29:33 start srg_pca256_once_s2 gpu 0
+12-17 09:29:41 done srg_pca64_once_s0 gpu 5 rc 0 404s
+12-17 09:29:52 start srg_share_once_s0 gpu 5
+12-17 09:31:42 done srg_live_s0 gpu 4 rc 0 560s
+12-17 09:31:50 done srg_live_s1 gpu 7 rc 0 544s
+12-17 09:31:55 start srg_share_once_s1 gpu 4
+12-17 09:31:59 start srg_share_once_s2 gpu 7
+12-17 09:32:31 done srg_live_s2 gpu 3 rc 0 584s
+12-17 09:32:43 start srdiag_once_s2 gpu 3
+12-17 09:34:45 done srg_pca256_once_s0 gpu 1 rc 0 397s
+12-17 09:34:45 done srg_pca64_once_s2 gpu 6 rc 0 401s
+12-17 09:34:58 start srdiag_once_s2b gpu 1
+12-17 09:34:59 start srg_last16k_once_s0 gpu 6
+12-17 09:35:05 done srg_pca256_once_s1 gpu 2 rc 0 392s
+12-17 09:35:18 start srg_last16k_once_s1 gpu 2
+12-17 09:36:29 done srg_pca256_once_s2 gpu 0 rc 0 415s
+12-17 09:36:40 start srg_last16k_once_s2 gpu 0
+12-17 09:37:50 done srdiag_once_s2 gpu 3 rc 0 307s
+12-17 09:38:02 start sub_h0_down_1e-4 gpu 3
+12-17 09:39:41 done srdiag_once_s2b gpu 1 rc 0 283s
+12-17 09:39:56 start sub_h0_down_1e-3 gpu 1
+12-17 09:41:14 done sub_h0_down_1e-4 gpu 3 rc 0 191s
+12-17 09:41:27 start sub_h0_cols256_1e-3 gpu 3
+12-17 09:41:42 done srg_last16k_once_s1 gpu 2 rc 0 384s
+12-17 09:41:55 start sub_h0_cols1024_1e-3 gpu 2
+12-17 09:42:01 done srg_share_once_s0 gpu 5 rc 0 728s
+12-17 09:42:09 done srg_last16k_once_s0 gpu 6 rc 0 430s
+12-17 09:42:21 start sub_h0_lastmlp_3e-4 gpu 6
+12-17 09:42:21 start sub_h0_last_1e-4 gpu 5
+12-17 09:43:06 done sub_h0_down_1e-3 gpu 1 rc 0 190s
+12-17 09:43:12 done srg_share_once_s2 gpu 7 rc 0 673s
+12-17 09:43:12 done srg_last16k_once_s2 gpu 0 rc 0 392s
+12-17 09:43:18 start srd16_once_s0 gpu 1
+12-17 09:43:21 start srd16_once_s1 gpu 0
+12-17 09:43:21 start srd16_once_s2 gpu 7
+12-17 09:43:31 done srg_share_once_s1 gpu 4 rc 0 696s
+12-17 09:43:44 start srd64_once_s0 gpu 4
+12-17 09:44:37 done sub_h0_cols256_1e-3 gpu 3 rc 0 190s
+12-17 09:44:50 start srd64_once_s1 gpu 3
+12-17 09:45:11 done sub_h0_cols1024_1e-3 gpu 2 rc 0 196s
+12-17 09:45:25 start srd64_once_s2 gpu 2
+12-17 09:45:33 done sub_h0_lastmlp_3e-4 gpu 6 rc 0 192s
+12-17 09:45:41 done sub_h0_last_1e-4 gpu 5 rc 0 200s
+12-17 09:45:47 start srd64_live_s0 gpu 6
+12-17 09:45:51 start srd64_live_s1 gpu 5
+12-17 09:47:05 done srd16_once_s0 gpu 1 rc 0 227s
+12-17 09:47:09 done srd16_once_s1 gpu 0 rc 0 228s
+12-17 09:47:15 done srd16_once_s2 gpu 7 rc 0 234s
+12-17 09:47:19 start srd64_live_s2 gpu 1
+12-17 09:47:20 start sub_h0_all_r32_1e-3 gpu 0
+12-17 09:47:24 done srd64_once_s0 gpu 4 rc 0 220s
+12-17 09:47:30 start sub_h0_qo_r32_1e-3 gpu 7
+12-17 09:47:33 start svsmoke_recall gpu 4
+12-17 09:48:34 done srd64_once_s1 gpu 3 rc 0 223s
+12-17 09:48:45 start sv_A_plain_k7 gpu 3
+12-17 09:49:13 done srd64_once_s2 gpu 2 rc 0 228s
+12-17 09:49:26 start sv_A_recall_k7 gpu 2
+12-17 09:51:07 done sub_h0_qo_r32_1e-3 gpu 7 rc 0 217s
+12-17 09:51:20 start sv_A_plain_k3 gpu 7
+12-17 09:51:30 FAILED svsmoke_recall gpu 4 rc 1 237s
+12-17 09:51:42 start sv_A_recall_k3 gpu 4
+12-17 09:51:47 FAILED sv_A_recall_k7 gpu 2 rc 143 140s
+12-17 09:51:53 done sub_h0_all_r32_1e-3 gpu 0 rc 0 273s
+12-17 09:52:04 start svsmoke2_recall gpu 0
+12-17 09:52:09 done srd64_live_s1 gpu 5 rc 0 378s
+12-17 09:52:23 start sub_h0_qv_r32_1e-3 gpu 5
+12-17 09:52:25 done srd64_live_s0 gpu 6 rc 0 397s
+12-17 09:52:36 start sub_h0_qomlp_r32_1e-3 gpu 6
+12-17 09:53:38 done srd64_live_s2 gpu 1 rc 0 379s
+12-17 09:53:52 start sub_h0_whole_1e-4 gpu 1
+12-17 09:56:02 done sub_h0_qv_r32_1e-3 gpu 5 rc 0 219s
+12-17 09:56:04 done svsmoke2_recall gpu 0 rc 0 239s
+12-17 09:56:13 start sub_h1_down_1e-4 gpu 5
+12-17 09:56:14 start sub_h1_down_1e-3 gpu 0
+12-17 09:56:30 done sub_h0_qomlp_r32_1e-3 gpu 6 rc 0 234s
+12-17 09:56:42 start sv2_A_recall_k7 gpu 6
+12-17 09:57:54 done sub_h0_whole_1e-4 gpu 1 rc 0 242s
+12-17 09:58:07 start svx4_A_plain_k7 gpu 1
+12-17 09:59:31 done sub_h1_down_1e-4 gpu 5 rc 0 197s
+12-17 09:59:40 done sub_h1_down_1e-3 gpu 0 rc 0 206s
+12-17 09:59:45 start svx4_A_recall_k7 gpu 5
+12-17 09:59:51 start sv2_A_recall_k3 gpu 0
+12-17 10:15:35 done sv_A_plain_k7 gpu 3 rc 0 1609s
+12-17 10:15:47 start svx4_A_plain_k3 gpu 3
+12-17 10:18:13 done sv_A_plain_k3 gpu 7 rc 0 1613s
+12-17 10:18:25 start svx4_A_recall_k3 gpu 7
+12-17 10:18:36 done sv_A_recall_k3 gpu 4 rc 0 1614s
+12-17 10:18:50 start sub_h1_cols256_1e-3 gpu 4
+12-17 10:22:12 done sub_h1_cols256_1e-3 gpu 4 rc 0 202s
+12-17 10:22:24 start sub_h1_cols1024_1e-3 gpu 4
+12-17 10:23:37 done sv2_A_recall_k7 gpu 6 rc 0 1615s
+12-17 10:23:52 start sub_h1_lastmlp_3e-4 gpu 6
+12-17 10:25:41 done sub_h1_cols1024_1e-3 gpu 4 rc 0 197s
+12-17 10:25:54 start sub_h1_last_1e-4 gpu 4
+12-17 10:26:47 done sv2_A_recall_k3 gpu 0 rc 0 1615s
+12-17 10:27:00 start sub_h1_all_r32_1e-3 gpu 0
+12-17 10:27:15 done sub_h1_lastmlp_3e-4 gpu 6 rc 0 204s
+12-17 10:27:29 start sub_h1_qo_r32_1e-3 gpu 6
+12-17 10:29:16 done sub_h1_last_1e-4 gpu 4 rc 0 202s
+12-17 10:29:28 start sub_h1_qv_r32_1e-3 gpu 4
+12-17 10:31:20 done sub_h1_qo_r32_1e-3 gpu 6 rc 0 231s
+12-17 10:31:29 done sub_h1_all_r32_1e-3 gpu 0 rc 0 269s
+12-17 10:31:33 start sub_h1_qomlp_r32_1e-3 gpu 6
+12-17 10:31:43 start sub_h1_whole_1e-4 gpu 0
+12-17 10:33:26 done sub_h1_qv_r32_1e-3 gpu 4 rc 0 238s
+12-17 10:33:38 done svx4_A_plain_k7 gpu 1 rc 0 2131s
+12-17 10:33:39 start don_s1_7 gpu 4
+12-17 10:35:48 done sub_h1_qomlp_r32_1e-3 gpu 6 rc 0 254s
+12-17 10:35:56 done sub_h1_whole_1e-4 gpu 0 rc 0 253s
+12-17 10:36:27 done don_s1_7 gpu 4 rc 0 168s
+12-17 10:37:28 done svx4_A_recall_k7 gpu 5 rc 0 2263s
+12-17 10:47:03 done svx4_A_plain_k3 gpu 3 rc 0 1876s
+12-17 10:51:51 done svx4_A_recall_k3 gpu 7 rc 0 2006s
+12-17 10:52:46 start bench_recall gpu 0
+12-17 10:52:46 start srw16_once_s0 gpu 1
+12-17 10:52:46 start srw64_once_s0 gpu 3
+12-17 10:52:46 start srw256_once_s0 gpu 4
+12-17 10:52:46 start srw16_once_s1 gpu 5
+12-17 10:52:47 start srw64_once_s1 gpu 6
+12-17 10:52:47 start srw256_once_s1 gpu 7
+12-17 10:52:50 done bench_recall gpu 0 rc 0 4s
+12-17 10:53:04 start srw16_once_s2 gpu 0
+12-17 10:56:19 done srw64_once_s1 gpu 6 rc 0 213s
+12-17 10:56:21 done srw256_once_s1 gpu 7 rc 0 214s
+12-17 10:56:31 start srw64_once_s2 gpu 6
+12-17 10:56:31 start srw256_once_s2 gpu 7
+12-17 10:56:32 done srw256_once_s0 gpu 4 rc 0 225s
+12-17 10:56:40 done srw16_once_s1 gpu 5 rc 0 233s
+12-17 10:56:40 done srw16_once_s2 gpu 0 rc 0 216s
+12-17 10:56:47 done srw64_once_s0 gpu 3 rc 0 241s
+12-17 10:56:49 done srw16_once_s0 gpu 1 rc 0 243s
+12-17 10:59:54 done srw64_once_s2 gpu 6 rc 0 203s
+12-17 10:59:56 done srw256_once_s2 gpu 7 rc 0 205s
+12-17 11:01:24 start lfsmoke_both gpu 0
+12-17 11:01:24 start lf_shared_1e-3_s0 gpu 1
+12-17 11:01:24 start lf_own_1e-3_s0 gpu 3
+12-17 11:01:24 start lf_both_1e-3_s0 gpu 4
+12-17 11:01:25 start lf_shared_3e-4_s0 gpu 5
+12-17 11:01:25 start lf_own_3e-4_s0 gpu 6
+12-17 11:01:25 start lf_both_3e-4_s0 gpu 7
+12-17 11:01:50 FAILED lfsmoke_both gpu 0 rc 1 26s
+12-17 11:02:04 start lf_shared_3e-3_s0 gpu 0
+12-17 11:08:46 done lf_shared_1e-3_s0 gpu 1 rc 0 442s
+12-17 11:08:54 done lf_own_3e-4_s0 gpu 6 rc 0 449s
+12-17 11:08:58 start lf_own_3e-3_s0 gpu 1
+12-17 11:09:08 done lf_own_1e-3_s0 gpu 3 rc 0 464s
+12-17 11:09:08 start lf_both_3e-3_s0 gpu 6
+12-17 11:09:18 done lf_shared_3e-4_s0 gpu 5 rc 0 473s
+12-17 11:09:21 start lf_shared_1e-3_s1 gpu 3
+12-17 11:09:31 start lf_own_1e-3_s1 gpu 5
+12-17 11:10:03 done lf_shared_3e-3_s0 gpu 0 rc 0 478s
+12-17 11:10:15 start lf_both_1e-3_s1 gpu 0
+12-17 11:10:24 done lf_both_1e-3_s0 gpu 4 rc 0 540s
+12-17 11:10:29 done lf_both_3e-4_s0 gpu 7 rc 0 545s
+12-17 11:10:37 start lf_shared_3e-4_s1 gpu 4
+12-17 11:10:41 start lf_own_3e-4_s1 gpu 7
+12-17 11:16:18 done lf_shared_1e-3_s1 gpu 3 rc 0 417s
+12-17 11:16:32 start lf_both_3e-4_s1 gpu 3
+12-17 11:16:48 done lf_own_1e-3_s1 gpu 5 rc 0 437s
+12-17 11:16:55 done lf_own_3e-3_s0 gpu 1 rc 0 477s
+12-17 11:17:01 start lf_shared_3e-3_s1 gpu 5
+12-17 11:17:05 start lf_own_3e-3_s1 gpu 1
+12-17 11:17:43 done lf_shared_3e-4_s1 gpu 4 rc 0 426s
+12-17 11:17:55 start lf_both_3e-3_s1 gpu 4
+12-17 11:17:56 done lf_own_3e-4_s1 gpu 7 rc 0 435s
+12-17 11:18:08 start lf_shared_1e-3_s2 gpu 7
+12-17 11:18:29 done lf_both_3e-3_s0 gpu 6 rc 0 560s
+12-17 11:18:40 start lf_own_1e-3_s2 gpu 6
+12-17 11:19:41 done lf_both_1e-3_s1 gpu 0 rc 0 565s
+12-17 11:19:53 start lf_both_1e-3_s2 gpu 0
+12-17 11:24:13 done lf_shared_3e-3_s1 gpu 5 rc 0 432s
+12-17 11:24:26 start lf_shared_3e-4_s2 gpu 5
+12-17 11:24:30 done lf_own_3e-3_s1 gpu 1 rc 0 446s
+12-17 11:24:42 start lf_own_3e-4_s2 gpu 1
+12-17 11:25:09 done lf_both_3e-4_s1 gpu 3 rc 0 517s
+12-17 11:25:19 done lf_shared_1e-3_s2 gpu 7 rc 0 431s
+12-17 11:25:23 start lf_both_3e-4_s2 gpu 3
+12-17 11:25:33 start lf_shared_3e-3_s2 gpu 7
+12-17 11:26:05 done lf_own_1e-3_s2 gpu 6 rc 0 445s
+12-17 11:26:17 start lf_own_3e-3_s2 gpu 6
+12-17 11:27:14 done lf_both_3e-3_s1 gpu 4 rc 0 558s
+12-17 11:27:27 start lf_both_3e-3_s2 gpu 4
+12-17 11:28:48 done lf_both_1e-3_s2 gpu 0 rc 0 535s
+12-17 11:31:27 done lf_shared_3e-4_s2 gpu 5 rc 0 422s
+12-17 11:32:17 done lf_own_3e-4_s2 gpu 1 rc 0 455s
+12-17 11:32:36 done lf_shared_3e-3_s2 gpu 7 rc 0 423s
+12-17 11:33:30 done lf_own_3e-3_s2 gpu 6 rc 0 433s
+12-17 11:33:46 done lf_both_3e-4_s2 gpu 3 rc 0 503s
+12-17 11:35:36 done lf_both_3e-3_s2 gpu 4 rc 0 490s
+12-17 11:36:55 start fxh_hist_s3 gpu 0
+12-17 11:36:55 start fxh_hist_s4 gpu 1
+12-17 11:36:55 start fxh_once_s3 gpu 3
+12-17 11:36:55 start fxh_live_s3 gpu 4
+12-17 11:36:55 start lf_shared_1e-3_s3 gpu 5
+12-17 11:36:55 start lf_own_1e-3_s3 gpu 6
+12-17 11:36:56 start lf_both_1e-3_s3 gpu 7
+12-17 11:37:57 done fxh_hist_s3 gpu 0 rc 0 63s
+12-17 11:38:03 done fxh_hist_s4 gpu 1 rc 0 68s
+12-17 11:38:09 start lf_shared_3e-4_s3 gpu 0
+12-17 11:38:13 start lf_own_3e-4_s3 gpu 1
+12-17 11:40:27 done fxh_once_s3 gpu 3 rc 0 212s
+12-17 11:40:41 start lf_both_3e-4_s3 gpu 3
+12-17 11:43:18 done fxh_live_s3 gpu 4 rc 0 382s
+12-17 11:43:30 start fxh_once_s4 gpu 4
+12-17 11:45:22 done lf_shared_1e-3_s3 gpu 5 rc 0 506s
+12-17 11:45:30 done lf_own_1e-3_s3 gpu 6 rc 0 515s
+12-17 11:45:35 start fxh_live_s4 gpu 5
+12-17 11:45:39 done lf_shared_3e-4_s3 gpu 0 rc 0 449s
+12-17 11:45:39 start lf_shared_1e-3_s4 gpu 6
+12-17 11:45:52 start lf_own_1e-3_s4 gpu 0
+12-17 11:45:56 done lf_own_3e-4_s3 gpu 1 rc 0 463s
+12-17 11:46:01 done fxh_once_s4 gpu 4 rc 0 151s
+12-17 11:46:09 start lf_both_1e-3_s4 gpu 1
+12-17 11:46:12 start lf_shared_3e-4_s4 gpu 4
+12-17 11:46:44 done lf_both_1e-3_s3 gpu 7 rc 0 588s
+12-17 11:46:57 start lf_own_3e-4_s4 gpu 7
+12-17 11:49:46 done lf_both_3e-4_s3 gpu 3 rc 0 545s
+12-17 11:49:59 start lf_both_3e-4_s4 gpu 3
+12-17 11:50:56 done fxh_live_s4 gpu 5 rc 0 321s
+12-17 11:51:08 start lf8_own_1e-3_s0 gpu 5
+12-17 11:52:41 done lf_shared_1e-3_s4 gpu 6 rc 0 422s
+12-17 11:52:55 start lf8_both_1e-3_s0 gpu 6
+12-17 11:53:14 done lf_own_1e-3_s4 gpu 0 rc 0 442s
+12-17 11:53:27 start lf8_shared_1e-3_s0 gpu 0
+12-17 11:53:27 done lf_shared_3e-4_s4 gpu 4 rc 0 435s
+12-17 11:53:40 start lf8_own_1e-3_s1 gpu 4
+12-17 11:54:10 done lf_own_3e-4_s4 gpu 7 rc 0 434s
+12-17 11:54:24 start lf8_both_1e-3_s1 gpu 7
+12-17 11:54:45 done lf_both_1e-3_s4 gpu 1 rc 0 516s
+12-17 11:54:59 start lf8_shared_1e-3_s1 gpu 1
+12-17 11:58:28 done lf8_own_1e-3_s0 gpu 5 rc 0 440s
+12-17 11:58:41 done lf_both_3e-4_s4 gpu 3 rc 0 522s
+12-17 11:58:42 start lf8_own_1e-3_s2 gpu 5
+12-17 11:58:55 start lf8_both_1e-3_s2 gpu 3
+12-17 12:00:48 done lf8_own_1e-3_s1 gpu 4 rc 0 428s
+12-17 12:01:00 start lf8_shared_1e-3_s2 gpu 4
+12-17 12:01:11 done lf8_shared_1e-3_s0 gpu 0 rc 0 465s
+12-17 12:01:36 done lf8_both_1e-3_s0 gpu 6 rc 0 522s
+12-17 12:01:57 done lf8_shared_1e-3_s1 gpu 1 rc 0 418s
+12-17 12:02:59 done lf8_both_1e-3_s1 gpu 7 rc 0 515s
+12-17 12:05:53 done lf8_own_1e-3_s2 gpu 5 rc 0 431s
+12-17 12:07:06 done lf8_both_1e-3_s2 gpu 3 rc 0 491s
+12-17 12:07:35 done lf8_shared_1e-3_s2 gpu 4 rc 0 395s
+12-17 12:09:54 start bk_smoke_noise gpu 1
+12-17 12:09:54 start bk_smoke_zero gpu 0
+12-17 12:09:54 start bk_smoke_plain gpu 3
+12-17 12:11:22 FAILED bk_smoke_noise gpu 1 rc 1 88s
+12-17 12:11:22 FAILED bk_smoke_zero gpu 0 rc 1 88s
+12-17 12:12:13 done bk_smoke_plain gpu 3 rc 0 139s
+12-17 12:12:44 start bk2_smoke_noise gpu 1
+12-17 12:12:45 start bk2_smoke_zero gpu 0
+12-17 12:12:45 start bk2_smoke_zero32 gpu 3
+12-17 12:15:57 done bk2_smoke_zero32 gpu 3 rc 0 193s
+12-17 12:16:09 done bk2_smoke_noise gpu 1 rc 0 204s
+12-17 12:16:14 done bk2_smoke_zero gpu 0 rc 0 210s
+12-17 12:18:34 start bkdbg_0 gpu 0
+12-17 12:18:34 start bkdbg_0.05 gpu 1
+12-17 12:18:34 start bkdbg_0.2 gpu 3
+12-17 12:18:34 start bkdbg_0.5 gpu 4
+12-17 12:18:34 start bk3_smoke_noise0.2 gpu 5
+12-17 12:18:34 start bk3_smoke_noise1 gpu 6
+12-17 12:19:23 done bkdbg_0 gpu 0 rc 0 49s
+12-17 12:19:23 done bkdbg_0.2 gpu 3 rc 0 49s
+12-17 12:19:24 done bkdbg_0.05 gpu 1 rc 0 50s
+12-17 12:19:24 done bkdbg_0.5 gpu 4 rc 0 50s
+12-17 12:21:10 done bk3_smoke_noise0.2 gpu 5 rc 0 156s
+12-17 12:22:38 done bk3_smoke_noise1 gpu 6 rc 0 244s
+12-17 12:22:57 start bkc_bank32_k7_r1 gpu 0
+12-17 12:22:57 start bkc_plain_k3_r1 gpu 1
+12-17 12:22:57 start bkc_bank32_k3_r1 gpu 3
+12-17 12:22:57 start bkc_plain_k7_r1 gpu 4
+12-17 12:22:57 start bkc_bank8_k3_r1 gpu 5
+12-17 12:22:57 start bkc_bank8_k7_r1 gpu 6
+12-17 12:22:58 start bkc_bank32_k7_r2 gpu 7
+12-17 12:39:36 done bkc_plain_k3_r1 gpu 1 rc 0 999s
+12-17 12:39:49 start bkc_plain_k3_r2 gpu 1
+12-17 12:41:09 done bkc_bank32_k3_r1 gpu 3 rc 0 1092s
+12-17 12:41:22 done bkc_bank8_k3_r1 gpu 5 rc 0 1104s
+12-17 12:41:23 start bkc_bank8_k7_r2 gpu 3
+12-17 12:41:31 done bkc_plain_k7_r1 gpu 4 rc 0 1114s
+12-17 12:41:36 start bkc_bank8_k3_r2 gpu 5
+12-17 12:41:45 start bkc_bank32_k3_r2 gpu 4
+12-17 12:42:21 done bkc_bank32_k7_r1 gpu 0 rc 0 1165s
+12-17 12:42:23 done bkc_bank32_k7_r2 gpu 7 rc 0 1166s
+12-17 12:42:33 start bkc_plain_k7_r2 gpu 0
+12-17 12:42:33 start bkc_plain_k7_r3 gpu 7
+12-17 12:42:44 done bkc_bank8_k7_r1 gpu 6 rc 0 1186s
+12-17 12:42:56 start bkc_bank32_k7_r3 gpu 6
+12-17 12:56:10 done bkc_plain_k3_r2 gpu 1 rc 0 981s
+12-17 12:56:22 start bkc_plain_k3_r3 gpu 1
+12-17 12:58:47 done bkc_bank8_k3_r2 gpu 5 rc 0 1031s
+12-17 12:58:47 done bkc_bank32_k3_r2 gpu 4 rc 0 1022s
+12-17 12:58:59 start bkc_bank32_k3_r3 gpu 4
+12-17 12:58:59 start bkc_bank8_k3_r3 gpu 5
+12-17 13:00:45 done bkc_bank8_k7_r2 gpu 3 rc 0 1162s
+12-17 13:00:56 done bkc_plain_k7_r3 gpu 7 rc 0 1103s
+12-17 13:00:59 start bkc_bank8_k7_r3 gpu 3
+12-17 13:01:06 done bkc_plain_k7_r2 gpu 0 rc 0 1113s
+12-17 13:02:13 done bkc_bank32_k7_r3 gpu 6 rc 0 1157s
+12-17 13:12:55 done bkc_plain_k3_r3 gpu 1 rc 0 993s
+12-17 13:16:14 done bkc_bank8_k3_r3 gpu 5 rc 0 1035s
+12-17 13:16:29 done bkc_bank32_k3_r3 gpu 4 rc 0 1050s
+12-17 13:20:20 done bkc_bank8_k7_r3 gpu 3 rc 0 1161s
+12-17 13:22:26 start sl_once_s0 gpu 0
+12-17 13:22:26 start sl_shared_1e-3_s0 gpu 1
+12-17 13:22:26 start sl_own_1e-3_s0 gpu 2
+12-17 13:22:27 start sl_ownp_1e-3_s0 gpu 3
+12-17 13:22:27 start sl_both_1e-3_s0 gpu 4
+12-17 13:22:27 start sl_shared_3e-4_s0 gpu 5
+12-17 13:22:27 start sl_own_3e-4_s0 gpu 6
+12-17 13:22:27 start sl_ownp_3e-4_s0 gpu 7
+12-17 13:31:15 done sl_once_s0 gpu 0 rc 0 529s
+12-17 13:31:28 start sl_both_3e-4_s0 gpu 0
+12-17 13:39:21 done sl_shared_3e-4_s0 gpu 5 rc 0 1014s
+12-17 13:39:28 done sl_shared_1e-3_s0 gpu 1 rc 0 1021s
+12-17 13:39:32 start ll_gen_a gpu 5
+12-17 13:39:42 done sl_ownp_1e-3_s0 gpu 3 rc 0 1036s
+12-17 13:39:42 start ll_gen_b gpu 1
+12-17 13:39:54 done sl_ownp_3e-4_s0 gpu 7 rc 0 1047s
+12-17 13:39:55 start ll_feats_a gpu 3
+12-17 13:40:08 start ll_feats_b gpu 7
+12-17 13:41:10 done sl_own_1e-3_s0 gpu 2 rc 0 1124s
+12-17 13:41:23 start sl_shared_3e-3_s0 gpu 2
+12-17 13:41:53 done sl_own_3e-4_s0 gpu 6 rc 0 1165s
+12-17 13:42:04 start sl_own_3e-3_s0 gpu 6
+12-17 13:43:35 done sl_both_1e-3_s0 gpu 4 rc 0 1268s
+12-17 13:43:47 start sl_ownp_3e-3_s0 gpu 4
+12-17 13:44:14 done ll_gen_a gpu 5 rc 0 282s
+12-17 13:46:54 done ll_feats_a gpu 3 rc 0 419s
+12-17 13:47:07 start sl_both_3e-3_s0 gpu 3
+12-17 13:50:54 done sl_both_3e-4_s0 gpu 0 rc 0 1166s
+12-17 13:51:07 start sl_shared_1e-3_s1 gpu 0
+12-17 13:56:59 done sl_shared_3e-3_s0 gpu 2 rc 0 936s
+12-17 13:57:12 start sl_own_1e-3_s1 gpu 2
+12-17 14:00:05 done sl_ownp_3e-3_s0 gpu 4 rc 0 978s
+12-17 14:00:09 done sl_own_3e-3_s0 gpu 6 rc 0 1085s
+12-17 14:00:16 start sl_ownp_1e-3_s1 gpu 4
+12-17 14:00:19 start sl_both_1e-3_s1 gpu 6
+12-17 14:06:10 done sl_both_3e-3_s0 gpu 3 rc 0 1143s
+12-17 14:06:21 start sl_shared_3e-4_s1 gpu 3
+12-17 14:06:57 done sl_shared_1e-3_s1 gpu 0 rc 0 950s
+12-17 14:07:08 start sl_own_3e-4_s1 gpu 0
+12-17 14:15:32 done sl_own_1e-3_s1 gpu 2 rc 0 1100s
+12-17 14:15:46 start sl_ownp_3e-4_s1 gpu 2
+12-17 14:16:26 done sl_ownp_1e-3_s1 gpu 4 rc 0 969s
+12-17 14:16:39 start sl_both_3e-4_s1 gpu 4
+12-17 14:19:41 done sl_both_1e-3_s1 gpu 6 rc 0 1161s
+12-17 14:19:53 start sl_shared_3e-3_s1 gpu 6
+12-17 14:22:16 done sl_shared_3e-4_s1 gpu 3 rc 0 955s
+12-17 14:22:29 start sl_own_3e-3_s1 gpu 3
+12-17 14:24:39 done sl_own_3e-4_s1 gpu 0 rc 0 1051s
+12-17 14:24:53 start sl_ownp_3e-3_s1 gpu 0
+12-17 14:31:50 done sl_ownp_3e-4_s1 gpu 2 rc 0 964s
+12-17 14:32:03 start sl_both_3e-3_s1 gpu 2
+12-17 14:35:29 done sl_shared_3e-3_s1 gpu 6 rc 0 936s
+12-17 14:35:42 done sl_both_3e-4_s1 gpu 4 rc 0 1142s
+12-17 14:35:42 start sl_shared_1e-3_s2 gpu 6
+12-17 14:35:54 start sl_own_1e-3_s2 gpu 4
+12-17 14:40:54 done sl_ownp_3e-3_s1 gpu 0 rc 0 961s
+12-17 14:40:55 done sl_own_3e-3_s1 gpu 3 rc 0 1106s
+12-17 14:41:06 start sl_ownp_1e-3_s2 gpu 0
+12-17 14:41:06 start sl_both_1e-3_s2 gpu 3
+12-17 14:51:37 done sl_both_3e-3_s1 gpu 2 rc 0 1174s
+12-17 14:51:37 done sl_shared_1e-3_s2 gpu 6 rc 0 956s
+12-17 14:51:49 start sl_shared_3e-4_s2 gpu 2
+12-17 14:51:49 start sl_own_3e-4_s2 gpu 6
+12-17 14:53:20 done sl_own_1e-3_s2 gpu 4 rc 0 1045s
+12-17 14:53:33 start sl_ownp_3e-4_s2 gpu 4
+12-17 14:56:54 done sl_ownp_1e-3_s2 gpu 0 rc 0 947s
+12-17 14:57:08 start sl_both_3e-4_s2 gpu 0
+12-17 15:00:36 done sl_both_1e-3_s2 gpu 3 rc 0 1170s
+12-17 15:00:50 start sl_shared_3e-3_s2 gpu 3
+12-17 15:07:23 done sl_shared_3e-4_s2 gpu 2 rc 0 934s
+12-17 15:07:35 start sl_own_3e-3_s2 gpu 2
+12-17 15:09:11 done sl_ownp_3e-4_s2 gpu 4 rc 0 939s
+12-17 15:09:25 start sl_ownp_3e-3_s2 gpu 4
+12-17 15:09:47 done sl_own_3e-4_s2 gpu 6 rc 0 1078s
+12-17 15:09:59 start sl_both_3e-3_s2 gpu 6
+12-17 15:16:24 done sl_both_3e-4_s2 gpu 0 rc 0 1156s
+12-17 15:16:30 done sl_shared_3e-3_s2 gpu 3 rc 0 940s
+12-17 15:25:02 done sl_ownp_3e-3_s2 gpu 4 rc 0 937s
+12-17 15:25:25 done sl_own_3e-3_s2 gpu 2 rc 0 1069s
+12-17 15:28:43 done sl_both_3e-3_s2 gpu 6 rc 0 1124s
+12-17 15:30:16 FAILED ll_gen_b gpu 1 rc 143 6633s
+12-17 15:30:16 FAILED ll_feats_b gpu 7 rc 143 6608s
+12-17 15:34:01 start ll2_gen_a gpu 0
+12-17 15:34:01 start ll2_gen_b gpu 1
+12-17 15:34:02 start ll2_feats_a gpu 2
+12-17 15:34:02 start ll2_feats_b gpu 3
+12-17 15:34:02 start bkn_plain_k7_r1 gpu 4
+12-17 15:34:02 start bkn_bank8_k7_r1 gpu 5
+12-17 15:34:02 start bkn_bank8_k7_r2 gpu 6
+12-17 15:34:02 start bkn_plain_k7_r2 gpu 7
+12-17 15:36:03 done ll2_gen_b gpu 1 rc 0 122s
+12-17 15:36:16 start bkn_plain_k7_r3 gpu 1
+12-17 15:36:16 done ll2_gen_a gpu 0 rc 0 135s
+12-17 15:36:28 start bkn_bank8_k7_r3 gpu 0
+12-17 15:37:16 done ll2_feats_b gpu 3 rc 0 194s
+12-17 15:37:29 start sl_shared_1e-3_s0_o13240 gpu 3
+12-17 15:37:40 done ll2_feats_a gpu 2 rc 0 219s
+12-17 15:37:54 start sl_own_1e-3_s0_o13240 gpu 2
+12-17 15:45:47 done bkn_plain_k7_r2 gpu 7 rc 0 705s
+12-17 15:45:50 done bkn_plain_k7_r1 gpu 4 rc 0 708s
+12-17 15:45:55 done bkn_bank8_k7_r2 gpu 6 rc 0 713s
+12-17 15:46:00 start lld_none gpu 7
+12-17 15:46:00 start llv_check gpu 4
+12-17 15:46:01 start llh_s0 gpu 6
+12-17 15:46:03 done bkn_bank8_k7_r1 gpu 5 rc 0 721s
+12-17 15:46:17 start llh_s1 gpu 5
+12-17 15:46:51 done llh_s0 gpu 6 rc 0 50s
+12-17 15:47:04 start llh_s2 gpu 6
+12-17 15:47:17 done llh_s1 gpu 5 rc 0 60s
+12-17 15:47:30 start llo_once_s0 gpu 5
+12-17 15:47:44 done lld_none gpu 7 rc 0 104s
+12-17 15:47:56 start llo_once_s1 gpu 7
+12-17 15:48:01 done llh_s2 gpu 6 rc 0 57s
+12-17 15:48:04 done bkn_plain_k7_r3 gpu 1 rc 0 709s
+12-17 15:48:15 done bkn_bank8_k7_r3 gpu 0 rc 0 706s
+12-17 15:48:15 start llo_once_s2 gpu 6
+12-17 15:48:15 start llf_shared_1e-3_s0 gpu 1
+12-17 15:48:21 done llv_check gpu 4 rc 0 141s
+12-17 15:48:28 start llf_own_1e-3_s0 gpu 0
+12-17 15:48:32 start llf_both_1e-3_s0 gpu 4
+12-17 15:50:05 done llo_once_s0 gpu 5 rc 0 155s
+12-17 15:50:19 start llf_shared_1e-3_s1 gpu 5
+12-17 15:50:35 done llo_once_s1 gpu 7 rc 0 160s
+12-17 15:50:41 done llo_once_s2 gpu 6 rc 0 146s
+12-17 15:50:48 start llf_own_1e-3_s1 gpu 7
+12-17 15:50:51 start llf_both_1e-3_s1 gpu 6
+12-17 15:52:55 done sl_shared_1e-3_s0_o13240 gpu 3 rc 0 926s
+12-17 15:53:07 start llf_shared_1e-3_s2 gpu 3
+12-17 15:55:44 done llf_shared_1e-3_s0 gpu 1 rc 0 449s
+12-17 15:55:56 start llf_own_1e-3_s2 gpu 1
+12-17 15:56:13 done llf_own_1e-3_s0 gpu 0 rc 0 465s
+12-17 15:56:25 start llf_both_1e-3_s2 gpu 0
+12-17 15:56:49 done sl_own_1e-3_s0_o13240 gpu 2 rc 0 1136s
+12-17 15:57:03 start llf_shared_3e-4_s0 gpu 2
+12-17 15:57:43 done llf_shared_1e-3_s1 gpu 5 rc 0 444s
+12-17 15:57:57 start llf_own_3e-4_s0 gpu 5
+12-17 15:57:59 done llf_own_1e-3_s1 gpu 7 rc 0 432s
+12-17 15:58:06 done llf_both_1e-3_s0 gpu 4 rc 0 574s
+12-17 15:58:13 start llf_both_3e-4_s0 gpu 7
+12-17 15:58:17 start llf_shared_3e-4_s1 gpu 4
+12-17 15:59:57 done llf_both_1e-3_s1 gpu 6 rc 0 546s
+12-17 16:00:10 start llf_own_3e-4_s1 gpu 6
+12-17 16:00:22 done llf_shared_1e-3_s2 gpu 3 rc 0 435s
+12-17 16:00:36 start llf_both_3e-4_s1 gpu 3
+12-17 16:03:26 done llf_own_1e-3_s2 gpu 1 rc 0 450s
+12-17 16:03:38 start llf_shared_3e-4_s2 gpu 1
+12-17 16:04:04 done llf_shared_3e-4_s0 gpu 2 rc 0 421s
+12-17 16:04:16 start llf_own_3e-4_s2 gpu 2
+12-17 16:04:47 done llf_both_1e-3_s2 gpu 0 rc 0 502s
+12-17 16:05:01 start llf_both_3e-4_s2 gpu 0
+12-17 16:05:03 done llf_own_3e-4_s0 gpu 5 rc 0 426s
+12-17 16:05:17 start llf_shared_3e-3_s0 gpu 5
+12-17 16:05:45 done llf_shared_3e-4_s1 gpu 4 rc 0 448s
+12-17 16:05:58 start llf_own_3e-3_s0 gpu 4
+12-17 16:07:20 done llf_both_3e-4_s0 gpu 7 rc 0 547s
+12-17 16:07:32 start llf_both_3e-3_s0 gpu 7
+12-17 16:07:54 done llf_own_3e-4_s1 gpu 6 rc 0 464s
+12-17 16:08:07 start llf_shared_3e-3_s1 gpu 6
+12-17 16:09:12 done llf_both_3e-4_s1 gpu 3 rc 0 516s
+12-17 16:09:26 start llf_own_3e-3_s1 gpu 3
+12-17 16:10:32 done llf_shared_3e-4_s2 gpu 1 rc 0 414s
+12-17 16:10:45 start llf_both_3e-3_s1 gpu 1
+12-17 16:11:48 done llf_own_3e-4_s2 gpu 2 rc 0 452s
+12-17 16:12:01 start llf_shared_3e-3_s2 gpu 2
+12-17 16:12:07 done llf_shared_3e-3_s0 gpu 5 rc 0 410s
+12-17 16:12:20 start llf_own_3e-3_s2 gpu 5
+12-17 16:13:26 done llf_own_3e-3_s0 gpu 4 rc 0 448s
+12-17 16:13:39 start llf_both_3e-3_s2 gpu 4
+12-17 16:13:54 done llf_both_3e-4_s2 gpu 0 rc 0 533s
+12-17 16:14:07 start sl_once_1e-3_s0_o13240 gpu 0
+12-17 16:15:26 done llf_shared_3e-3_s1 gpu 6 rc 0 438s
+12-17 16:15:38 start sl_shared_1e-3_s0_o32104 gpu 6
+12-17 16:16:07 done llf_both_3e-3_s0 gpu 7 rc 0 514s
+12-17 16:16:19 start sl_own_1e-3_s0_o32104 gpu 7
+12-17 16:17:15 done llf_own_3e-3_s1 gpu 3 rc 0 469s
+12-17 16:17:28 start sl_once_1e-3_s0_o32104 gpu 3
+12-17 16:19:46 done llf_shared_3e-3_s2 gpu 2 rc 0 465s
+12-17 16:19:55 done llf_both_3e-3_s1 gpu 1 rc 0 550s
+12-17 16:19:59 start sl_shared_1e-3_r8_s0 gpu 2
+12-17 16:20:08 start sl_own_1e-3_r8_s0 gpu 1
+12-17 16:20:12 done llf_own_3e-3_s2 gpu 5 rc 0 472s
+12-17 16:20:24 start sl_shared_1e-3_r8_s1 gpu 5
+12-17 16:22:22 done sl_once_1e-3_s0_o13240 gpu 0 rc 0 494s
+12-17 16:22:36 start sl_own_1e-3_r8_s1 gpu 0
+12-17 16:22:37 done llf_both_3e-3_s2 gpu 4 rc 0 538s
+12-17 16:22:49 start sl_shared_1e-3_r8_s2 gpu 4
+12-17 16:25:43 done sl_once_1e-3_s0_o32104 gpu 3 rc 0 494s
+12-17 16:25:56 start sl_own_1e-3_r8_s2 gpu 3
+12-17 16:32:16 done sl_shared_1e-3_s0_o32104 gpu 6 rc 0 998s
+12-17 16:36:04 done sl_own_1e-3_s0_o32104 gpu 7 rc 0 1185s
+12-17 16:36:56 done sl_shared_1e-3_r8_s0 gpu 2 rc 0 1017s
+12-17 16:37:17 done sl_shared_1e-3_r8_s1 gpu 5 rc 0 1012s
+12-17 16:39:18 done sl_own_1e-3_r8_s0 gpu 1 rc 0 1150s
+12-17 16:39:22 done sl_shared_1e-3_r8_s2 gpu 4 rc 0 993s
+12-17 16:41:22 done sl_own_1e-3_r8_s1 gpu 0 rc 0 1126s
+12-17 16:44:34 done sl_own_1e-3_r8_s2 gpu 3 rc 0 1117s
+12-17 16:47:24 start x_gen gpu 0
+12-17 16:47:24 start qstop1200_s0 gpu 1
+12-17 16:47:25 start qstop2400_s0 gpu 2
+12-17 16:47:25 start qstop1200_s1 gpu 3
+12-17 16:47:25 start qstop2400_s1 gpu 4
+12-17 16:47:25 start qstop1200_s2 gpu 5
+12-17 16:47:25 start qstop2400_s2 gpu 6
+12-17 16:47:25 start lstop1200_s0 gpu 7
+12-17 16:49:43 done x_gen gpu 0 rc 0 139s
+12-17 16:49:55 start lstop2400_s0 gpu 0
+12-17 16:51:43 done lstop1200_s0 gpu 7 rc 0 257s
+12-17 16:51:45 done qstop1200_s1 gpu 3 rc 0 260s
+12-17 16:51:55 start lstop1200_s1 gpu 7
+12-17 16:51:55 start lstop2400_s1 gpu 3
+12-17 16:51:58 done qstop1200_s2 gpu 5 rc 0 273s
+12-17 16:52:11 start lstop1200_s2 gpu 5
+12-17 16:52:12 done qstop1200_s0 gpu 1 rc 0 288s
+12-17 16:52:24 start lstop2400_s2 gpu 1
+12-17 16:53:14 done qstop2400_s2 gpu 6 rc 0 348s
+12-17 16:53:27 start x_feats_magicoder gpu 6
+12-17 16:53:29 done qstop2400_s0 gpu 2 rc 0 365s
+12-17 16:53:42 done qstop2400_s1 gpu 4 rc 0 377s
+12-17 16:53:43 start x_feats_metamath gpu 2
+12-17 16:53:56 done x_feats_magicoder gpu 6 rc 0 29s
+12-17 16:53:56 start x_feats_ifollow gpu 4
+12-17 16:54:09 start x_feats_medo1 gpu 6
+12-17 16:54:15 done x_feats_metamath gpu 2 rc 0 32s
+12-17 16:54:25 done x_feats_ifollow gpu 4 rc 0 29s
+12-17 16:54:28 start x_feats_taiwan gpu 2
+12-17 16:54:37 start x_feats_bitext gpu 4
+12-17 16:54:38 done x_feats_medo1 gpu 6 rc 0 29s
+12-17 16:54:50 start x_feats_base gpu 6
+12-17 16:54:56 done x_feats_taiwan gpu 2 rc 0 29s
+12-17 16:55:06 done x_feats_bitext gpu 4 rc 0 29s
+12-17 16:55:09 start x_crossed_once_1e-3_s0 gpu 2
+12-17 16:55:18 start x_crossed_shared_1e-3_s0 gpu 4
+12-17 16:55:26 done lstop2400_s0 gpu 0 rc 0 331s
+12-17 16:55:37 start x_crossed_adapter_1e-3_s0 gpu 0
+12-17 16:56:14 done lstop1200_s2 gpu 5 rc 0 243s
+12-17 16:56:15 done lstop1200_s1 gpu 7 rc 0 260s
+12-17 16:56:28 start x_crossed_domain_1e-3_s0 gpu 5
+12-17 16:56:28 start x_crossed_cell_1e-3_s0 gpu 7
+12-17 16:56:29 done x_feats_base gpu 6 rc 0 99s
+12-17 16:56:41 start x_crossed_random_1e-3_s0 gpu 6
+12-17 16:57:30 done lstop2400_s1 gpu 3 rc 0 335s
+12-17 16:57:44 start x_coupled_once_1e-3_s0 gpu 3
+12-17 16:57:49 done lstop2400_s2 gpu 1 rc 0 325s
+12-17 16:58:03 start x_coupled_shared_1e-3_s0 gpu 1
+12-17 16:58:20 done x_crossed_once_1e-3_s0 gpu 2 rc 0 191s
+12-17 16:58:32 start x_coupled_adapter_1e-3_s0 gpu 2
+12-17 16:59:27 done x_coupled_once_1e-3_s0 gpu 3 rc 0 103s
+12-17 16:59:41 start x_coupled_random_1e-3_s0 gpu 3
+12-17 17:00:04 done x_crossed_shared_1e-3_s0 gpu 4 rc 0 286s
+12-17 17:00:19 start x_fixed_once_1e-3_s0 gpu 4
+12-17 17:00:27 done x_crossed_domain_1e-3_s0 gpu 5 rc 0 239s
+12-17 17:00:36 done x_crossed_random_1e-3_s0 gpu 6 rc 0 235s
+12-17 17:00:41 start x_fixed_shared_1e-3_s0 gpu 5
+12-17 17:00:42 done x_crossed_adapter_1e-3_s0 gpu 0 rc 0 305s
+12-17 17:00:44 start x_fixed_domain_1e-3_s0 gpu 6
+12-17 17:00:54 start x_fixed_random_1e-3_s0 gpu 0
+12-17 17:01:34 done x_coupled_shared_1e-3_s0 gpu 1 rc 0 211s
+12-17 17:01:47 start x_crossed_once_1e-3_s1 gpu 1
+12-17 17:02:20 done x_coupled_adapter_1e-3_s0 gpu 2 rc 0 228s
+12-17 17:02:31 done x_fixed_once_1e-3_s0 gpu 4 rc 0 132s
+12-17 17:02:31 start x_crossed_shared_1e-3_s1 gpu 2
+12-17 17:02:44 start x_crossed_adapter_1e-3_s1 gpu 4
+12-17 17:02:46 done x_crossed_cell_1e-3_s0 gpu 7 rc 0 378s
+12-17 17:02:57 start x_crossed_domain_1e-3_s1 gpu 7
+12-17 17:03:32 done x_coupled_random_1e-3_s0 gpu 3 rc 0 231s
+12-17 17:03:39 done x_crossed_once_1e-3_s1 gpu 1 rc 0 111s
+12-17 17:03:45 start x_crossed_cell_1e-3_s1 gpu 3
+12-17 17:03:48 start x_crossed_random_1e-3_s1 gpu 1
+12-17 17:04:40 done x_fixed_shared_1e-3_s0 gpu 5 rc 0 239s
+12-17 17:04:54 start x_coupled_once_1e-3_s1 gpu 5
+12-17 17:05:03 done x_fixed_domain_1e-3_s0 gpu 6 rc 0 259s
+12-17 17:05:08 done x_fixed_random_1e-3_s0 gpu 0 rc 0 254s
+12-17 17:05:16 start x_coupled_shared_1e-3_s1 gpu 6
+12-17 17:05:16 start x_coupled_adapter_1e-3_s1 gpu 0
+12-17 17:06:11 done x_crossed_shared_1e-3_s1 gpu 2 rc 0 220s
+12-17 17:06:23 start x_coupled_random_1e-3_s1 gpu 2
+12-17 17:06:40 done x_coupled_once_1e-3_s1 gpu 5 rc 0 106s
+12-17 17:06:44 done x_crossed_adapter_1e-3_s1 gpu 4 rc 0 240s
+12-17 17:06:55 start x_fixed_once_1e-3_s1 gpu 5
+12-17 17:06:55 start x_fixed_shared_1e-3_s1 gpu 4
+12-17 17:06:56 done x_crossed_domain_1e-3_s1 gpu 7 rc 0 239s
+12-17 17:07:08 start x_fixed_domain_1e-3_s1 gpu 7
+12-17 17:07:55 done x_crossed_random_1e-3_s1 gpu 1 rc 0 248s
+12-17 17:08:08 start x_fixed_random_1e-3_s1 gpu 1
+12-17 17:08:40 done x_coupled_shared_1e-3_s1 gpu 6 rc 0 203s
+12-17 17:08:52 start x_crossed_once_1e-3_s2 gpu 6
+12-17 17:09:01 done x_fixed_once_1e-3_s1 gpu 5 rc 0 126s
+12-17 17:09:10 done x_coupled_adapter_1e-3_s1 gpu 0 rc 0 234s
+12-17 17:09:14 start x_crossed_shared_1e-3_s2 gpu 5
+12-17 17:09:24 start x_crossed_adapter_1e-3_s2 gpu 0
+12-17 17:10:03 done x_crossed_cell_1e-3_s1 gpu 3 rc 0 378s
+12-17 17:10:14 start x_crossed_domain_1e-3_s2 gpu 3
+12-17 17:10:18 done x_coupled_random_1e-3_s1 gpu 2 rc 0 235s
+12-17 17:10:30 start x_crossed_cell_1e-3_s2 gpu 2
+12-17 17:10:50 done x_crossed_once_1e-3_s2 gpu 6 rc 0 118s
+12-17 17:10:52 done x_fixed_shared_1e-3_s1 gpu 4 rc 0 237s
+12-17 17:11:02 start x_crossed_random_1e-3_s2 gpu 6
+12-17 17:11:02 start x_coupled_once_1e-3_s2 gpu 4
+12-17 17:11:39 done x_fixed_domain_1e-3_s1 gpu 7 rc 0 271s
+12-17 17:11:53 start x_coupled_shared_1e-3_s2 gpu 7
+12-17 17:12:32 done x_fixed_random_1e-3_s1 gpu 1 rc 0 264s
+12-17 17:12:43 start x_coupled_adapter_1e-3_s2 gpu 1
+12-17 17:12:44 done x_coupled_once_1e-3_s2 gpu 4 rc 0 102s
+12-17 17:12:48 done x_crossed_shared_1e-3_s2 gpu 5 rc 0 214s
+12-17 17:12:56 start x_coupled_random_1e-3_s2 gpu 4
+12-17 17:12:59 start x_fixed_once_1e-3_s2 gpu 5
+12-17 17:13:16 done x_crossed_adapter_1e-3_s2 gpu 0 rc 0 232s
+12-17 17:13:27 start x_fixed_shared_1e-3_s2 gpu 0
+12-17 17:14:18 done x_crossed_domain_1e-3_s2 gpu 3 rc 0 244s
+12-17 17:14:30 start x_fixed_domain_1e-3_s2 gpu 3
+12-17 17:15:01 done x_fixed_once_1e-3_s2 gpu 5 rc 0 122s
+12-17 17:15:03 done x_crossed_random_1e-3_s2 gpu 6 rc 0 242s
+12-17 17:15:14 start x_fixed_random_1e-3_s2 gpu 5
+12-17 17:15:15 start x_crossed_shared_3e-4_s0 gpu 6
+12-17 17:15:19 done x_coupled_shared_1e-3_s2 gpu 7 rc 0 206s
+12-17 17:15:31 start x_crossed_adapter_3e-4_s0 gpu 7
+12-17 17:16:35 done x_coupled_adapter_1e-3_s2 gpu 1 rc 0 232s
+12-17 17:16:50 start x_crossed_domain_3e-4_s0 gpu 1
+12-17 17:16:55 done x_crossed_cell_1e-3_s2 gpu 2 rc 0 385s
+12-17 17:17:03 done x_coupled_random_1e-3_s2 gpu 4 rc 0 247s
+12-17 17:17:09 start x_crossed_cell_3e-4_s0 gpu 2
+12-17 17:17:12 start x_crossed_random_3e-4_s0 gpu 4
+12-17 17:17:26 done x_fixed_shared_1e-3_s2 gpu 0 rc 0 239s
+12-17 17:17:41 start x_coupled_shared_3e-4_s0 gpu 0
+12-17 17:18:44 done x_crossed_shared_3e-4_s0 gpu 6 rc 0 210s
+12-17 17:18:56 start x_coupled_adapter_3e-4_s0 gpu 6
+12-17 17:19:01 done x_fixed_domain_1e-3_s2 gpu 3 rc 0 270s
+12-17 17:19:12 start x_coupled_random_3e-4_s0 gpu 3
+12-17 17:19:23 done x_crossed_adapter_3e-4_s0 gpu 7 rc 0 232s
+12-17 17:19:34 start x_fixed_shared_3e-4_s0 gpu 7
+12-17 17:19:37 done x_fixed_random_1e-3_s2 gpu 5 rc 0 262s
+12-17 17:19:50 start x_fixed_domain_3e-4_s0 gpu 5
+12-17 17:20:52 done x_crossed_domain_3e-4_s0 gpu 1 rc 0 243s
+12-17 17:21:06 start x_fixed_random_3e-4_s0 gpu 1
+12-17 17:21:18 done x_coupled_shared_3e-4_s0 gpu 0 rc 0 217s
+12-17 17:21:21 done x_crossed_random_3e-4_s0 gpu 4 rc 0 249s
+12-17 17:21:31 start x_crossed_shared_3e-4_s1 gpu 0
+12-17 17:21:31 start x_crossed_adapter_3e-4_s1 gpu 4
+12-17 17:22:40 done x_coupled_adapter_3e-4_s0 gpu 6 rc 0 224s
+12-17 17:22:53 done x_coupled_random_3e-4_s0 gpu 3 rc 0 220s
+12-17 17:22:53 start x_crossed_domain_3e-4_s1 gpu 6
+12-17 17:23:06 start x_crossed_cell_3e-4_s1 gpu 3
+12-17 17:23:35 done x_crossed_cell_3e-4_s0 gpu 2 rc 0 386s
+12-17 17:23:45 done x_fixed_shared_3e-4_s0 gpu 7 rc 0 250s
+12-17 17:23:47 start x_crossed_random_3e-4_s1 gpu 2
+12-17 17:23:57 start x_coupled_shared_3e-4_s1 gpu 7
+12-17 17:24:10 done x_fixed_domain_3e-4_s0 gpu 5 rc 0 260s
+12-17 17:24:22 start x_coupled_adapter_3e-4_s1 gpu 5
+12-17 17:25:17 done x_crossed_shared_3e-4_s1 gpu 0 rc 0 226s
+12-17 17:25:28 done x_fixed_random_3e-4_s0 gpu 1 rc 0 262s
+12-17 17:25:31 start x_coupled_random_3e-4_s1 gpu 0
+12-17 17:25:38 done x_crossed_adapter_3e-4_s1 gpu 4 rc 0 247s
+12-17 17:25:41 start x_fixed_shared_3e-4_s1 gpu 1
+12-17 17:25:51 start x_fixed_domain_3e-4_s1 gpu 4
+12-17 17:26:47 done x_crossed_domain_3e-4_s1 gpu 6 rc 0 234s
+12-17 17:27:00 start x_fixed_random_3e-4_s1 gpu 6
+12-17 17:27:34 done x_coupled_shared_3e-4_s1 gpu 7 rc 0 217s
+12-17 17:27:39 done x_crossed_random_3e-4_s1 gpu 2 rc 0 231s
+12-17 17:27:47 start x_crossed_shared_3e-4_s2 gpu 7
+12-17 17:27:47 start x_crossed_adapter_3e-4_s2 gpu 2
+12-17 17:28:04 done x_coupled_adapter_3e-4_s1 gpu 5 rc 0 222s
+12-17 17:28:16 start x_crossed_domain_3e-4_s2 gpu 5
+12-17 17:29:25 done x_crossed_cell_3e-4_s1 gpu 3 rc 0 378s
+12-17 17:29:28 done x_coupled_random_3e-4_s1 gpu 0 rc 0 237s
+12-17 17:29:38 start x_crossed_cell_3e-4_s2 gpu 3
+12-17 17:29:38 start x_crossed_random_3e-4_s2 gpu 0
+12-17 17:29:44 done x_fixed_shared_3e-4_s1 gpu 1 rc 0 243s
+12-17 17:29:58 start x_coupled_shared_3e-4_s2 gpu 1
+12-17 17:30:22 done x_fixed_domain_3e-4_s1 gpu 4 rc 0 272s
+12-17 17:30:36 start x_coupled_adapter_3e-4_s2 gpu 4
+12-17 17:31:22 done x_fixed_random_3e-4_s1 gpu 6 rc 0 262s
+12-17 17:31:31 done x_crossed_shared_3e-4_s2 gpu 7 rc 0 224s
+12-17 17:31:36 start x_coupled_random_3e-4_s2 gpu 6
+12-17 17:31:45 start x_fixed_shared_3e-4_s2 gpu 7
+12-17 17:32:05 done x_crossed_adapter_3e-4_s2 gpu 2 rc 0 258s
+12-17 17:32:17 start x_fixed_domain_3e-4_s2 gpu 2
+12-17 17:32:20 done x_crossed_domain_3e-4_s2 gpu 5 rc 0 244s
+12-17 17:32:33 start x_fixed_random_3e-4_s2 gpu 5
+12-17 17:33:16 done x_coupled_shared_3e-4_s2 gpu 1 rc 0 198s
+12-17 17:33:42 done x_crossed_random_3e-4_s2 gpu 0 rc 0 244s
+12-17 17:34:24 done x_coupled_adapter_3e-4_s2 gpu 4 rc 0 228s
+12-17 17:35:37 done x_coupled_random_3e-4_s2 gpu 6 rc 0 241s
+12-17 17:35:48 done x_fixed_shared_3e-4_s2 gpu 7 rc 0 243s
+12-17 17:35:50 done x_crossed_cell_3e-4_s2 gpu 3 rc 0 372s
+12-17 17:36:21 done x_fixed_domain_3e-4_s2 gpu 2 rc 0 244s
+12-17 17:36:54 done x_fixed_random_3e-4_s2 gpu 5 rc 0 261s
+12-17 17:37:51 start qburst240_s0 gpu 0
+12-17 17:37:51 start qburst600_s0 gpu 1
+12-17 17:37:51 start qburst1200_s0 gpu 2
+12-17 17:37:51 start qevery2_s0 gpu 3
+12-17 17:37:51 start qevery4_s0 gpu 4
+12-17 17:37:51 start lburst240_s0 gpu 5
+12-17 17:37:52 start lburst600_s0 gpu 6
+12-17 17:37:52 start lburst1200_s0 gpu 7
+12-17 17:42:20 done qevery4_s0 gpu 4 rc 0 269s
+12-17 17:42:32 start levery2_s0 gpu 4
+12-17 17:43:29 done qevery2_s0 gpu 3 rc 0 338s
+12-17 17:43:42 start levery4_s0 gpu 3
+12-17 17:44:52 done lburst1200_s0 gpu 7 rc 0 421s
+12-17 17:44:53 done lburst600_s0 gpu 6 rc 0 422s
+12-17 17:45:04 start qburst240_s1 gpu 7
+12-17 17:45:04 start qburst600_s1 gpu 6
+12-17 17:45:16 done lburst240_s0 gpu 5 rc 0 445s
+12-17 17:45:30 start qburst1200_s1 gpu 5
+12-17 17:45:32 done qburst240_s0 gpu 0 rc 0 462s
+12-17 17:45:38 done qburst600_s0 gpu 1 rc 0 467s
+12-17 17:45:46 start qevery2_s1 gpu 0
+12-17 17:45:46 done qburst1200_s0 gpu 2 rc 0 475s
+12-17 17:45:50 start qevery4_s1 gpu 1
+12-17 17:45:59 start lburst240_s1 gpu 2
+12-17 17:47:32 done levery2_s0 gpu 4 rc 0 299s
+12-17 17:47:44 start lburst600_s1 gpu 4
+12-17 17:48:01 done levery4_s0 gpu 3 rc 0 259s
+12-17 17:48:12 start lburst1200_s1 gpu 3
+12-17 17:50:09 done qevery4_s1 gpu 1 rc 0 259s
+12-17 17:50:22 start levery2_s1 gpu 1
+12-17 17:51:23 done qevery2_s1 gpu 0 rc 0 338s
+12-17 17:51:37 start levery4_s1 gpu 0
+12-17 17:52:12 done qburst240_s1 gpu 7 rc 0 428s
+12-17 17:52:25 start qburst240_s2 gpu 7
+12-17 17:52:30 done qburst600_s1 gpu 6 rc 0 446s
+12-17 17:52:42 done qburst1200_s1 gpu 5 rc 0 432s
+12-17 17:52:44 start qburst600_s2 gpu 6
+12-17 17:52:54 start qburst1200_s2 gpu 5
+12-17 17:53:04 done lburst240_s1 gpu 2 rc 0 425s
+12-17 17:53:16 start qevery2_s2 gpu 2
+12-17 17:55:28 done lburst600_s1 gpu 4 rc 0 464s
+12-17 17:55:30 done lburst1200_s1 gpu 3 rc 0 438s
+12-17 17:55:41 start qevery4_s2 gpu 4
+12-17 17:55:41 start lburst240_s2 gpu 3
+12-17 17:55:43 done levery2_s1 gpu 1 rc 0 321s
+12-17 17:55:54 start lburst600_s2 gpu 1
+12-17 17:55:58 done levery4_s1 gpu 0 rc 0 261s
+12-17 17:56:10 start lburst1200_s2 gpu 0
+12-17 17:58:43 done qevery2_s2 gpu 2 rc 0 327s
+12-17 17:58:57 start levery2_s2 gpu 2
+12-17 17:59:40 done qburst240_s2 gpu 7 rc 0 435s
+12-17 17:59:54 start levery4_s2 gpu 7
+12-17 17:59:59 done qevery4_s2 gpu 4 rc 0 258s
+12-17 18:00:29 done qburst600_s2 gpu 6 rc 0 465s
+12-17 18:00:40 done qburst1200_s2 gpu 5 rc 0 466s
+12-17 18:02:46 done lburst240_s2 gpu 3 rc 0 425s
+12-17 18:02:51 done lburst600_s2 gpu 1 rc 0 417s
+12-17 18:03:25 done lburst1200_s2 gpu 0 rc 0 434s
+12-17 18:03:59 done levery4_s2 gpu 7 rc 0 245s
+12-17 18:04:00 done levery2_s2 gpu 2 rc 0 303s
+12-17 18:04:22 start bkn_none_r1 gpu 0
+12-17 18:04:22 start bkn_none_r2 gpu 1
+12-17 18:04:22 start bkn_none_r3 gpu 2
+12-17 18:19:27 done bkn_none_r3 gpu 2 rc 0 906s
+12-17 18:19:43 done bkn_none_r2 gpu 1 rc 0 921s
+12-17 18:19:48 done bkn_none_r1 gpu 0 rc 0 926s
+12-17 18:19:55 start qst_u0_stop0_s0 gpu 1
+12-17 18:19:55 start qst_u0_live_s0 gpu 2
+12-17 18:19:55 start qst_u0_burst240_s0 gpu 0
+12-17 18:19:55 start qst_u0_burst696_s0 gpu 3
+12-17 18:19:55 start qst_u0_stop696_s0 gpu 4
+12-17 18:19:56 start lst_u0_stop0_s0 gpu 5
+12-17 18:19:56 start lst_u0_live_s0 gpu 6
+12-17 18:19:56 start lst_u0_burst240_s0 gpu 7
+12-17 18:20:52 FAILED lst_u0_stop0_s0 gpu 5 rc 1 57s
+12-17 18:21:04 start lst_u0_burst696_s0 gpu 5
+12-17 18:21:42 FAILED qst_u0_stop0_s0 gpu 1 rc 1 107s
+12-17 18:21:48 FAILED lst_u0_burst240_s0 gpu 7 rc 1 112s
+12-17 18:21:54 start lst_u0_stop696_s0 gpu 1
+12-17 18:21:55 FAILED lst_u0_live_s0 gpu 6 rc 1 120s
+12-17 18:21:58 start qst_u0.3_stop0_s0 gpu 7
+12-17 18:22:08 start qst_u0.3_live_s0 gpu 6
+12-17 18:22:21 FAILED qst_u0_stop696_s0 gpu 4 rc 1 145s
+12-17 18:22:33 start qst_u0.3_burst240_s0 gpu 4
+12-17 18:22:54 FAILED qst_u0_burst240_s0 gpu 0 rc 1 179s
+12-17 18:22:55 FAILED qst_u0_live_s0 gpu 2 rc 1 180s
+12-17 18:22:55 FAILED qst_u0_burst696_s0 gpu 3 rc 1 180s
+12-17 18:22:56 FAILED lst_u0_burst696_s0 gpu 5 rc 1 113s
+12-17 18:23:05 start qst_u0.3_burst696_s0 gpu 0
+12-17 18:23:05 start qst_u0.3_stop696_s0 gpu 2
+12-17 18:23:05 start lst_u0.3_stop0_s0 gpu 3
+12-17 18:23:05 start lst_u0.3_live_s0 gpu 5
+12-17 18:23:16 done lst_u0_stop696_s0 gpu 1 rc 0 81s
+12-17 18:23:28 start lst_u0.3_burst240_s0 gpu 1
+12-17 18:23:34 done qst_u0.3_stop0_s0 gpu 7 rc 0 96s
+12-17 18:23:47 start lst_u0.3_burst696_s0 gpu 7
+12-17 18:24:10 done lst_u0.3_stop0_s0 gpu 3 rc 0 65s
+12-17 18:24:22 start lst_u0.3_stop696_s0 gpu 3
+12-17 18:25:06 done qst_u0.3_live_s0 gpu 6 rc 0 179s
+12-17 18:25:19 start sm_e_early gpu 6
+12-17 18:25:21 done qst_u0.3_stop696_s0 gpu 2 rc 0 136s
+12-17 18:25:21 done lst_u0.3_live_s0 gpu 5 rc 0 136s
+12-17 18:25:31 done qst_u0.3_burst240_s0 gpu 4 rc 0 178s
+12-17 18:25:34 start sm_e_periodic gpu 2
+12-17 18:25:35 start sm_e_words gpu 5
+12-17 18:25:39 done lst_u0.3_burst240_s0 gpu 1 rc 0 130s
+12-17 18:25:44 start sm_d_live gpu 4
+12-17 18:25:48 start sm_e_fix gpu 1
+12-17 18:25:56 done lst_u0.3_stop696_s0 gpu 3 rc 0 94s
+12-17 18:25:56 done lst_u0.3_burst696_s0 gpu 7 rc 0 129s
+12-17 18:26:07 start qst_u0.6_stop0_s0 gpu 3
+12-17 18:26:08 start qst_u0.6_live_s0 gpu 7
+12-17 18:26:15 done qst_u0.3_burst696_s0 gpu 0 rc 0 190s
+12-17 18:26:27 start qst_u0.6_burst240_s0 gpu 0
+12-17 18:27:26 done qst_u0.6_stop0_s0 gpu 3 rc 0 79s
+12-17 18:27:40 start qst_u0.6_burst696_s0 gpu 3
+12-17 18:28:58 done qst_u0.6_live_s0 gpu 7 rc 0 171s
+12-17 18:29:12 done qst_u0.6_burst240_s0 gpu 0 rc 0 164s
+12-17 18:29:12 start qst_u0.6_stop696_s0 gpu 7
+12-17 18:29:25 start lst_u0.6_stop0_s0 gpu 0
+12-17 18:30:24 done qst_u0.6_burst696_s0 gpu 3 rc 0 164s
+12-17 18:30:37 done lst_u0.6_stop0_s0 gpu 0 rc 0 72s
+12-17 18:30:37 start lst_u0.6_live_s0 gpu 3
+12-17 18:30:50 start lst_u0.6_burst240_s0 gpu 0
+12-17 18:31:16 done qst_u0.6_stop696_s0 gpu 7 rc 0 124s
+12-17 18:31:28 start lst_u0.6_burst696_s0 gpu 7
+12-17 18:32:32 done sm_e_early gpu 6 rc 0 433s
+12-17 18:32:44 done sm_e_fix gpu 1 rc 0 416s
+12-17 18:32:46 start lst_u0.6_stop696_s0 gpu 6
+12-17 18:32:56 start qst_uback0.6_stop0_s0 gpu 1
+12-17 18:33:00 done sm_e_periodic gpu 2 rc 0 446s
+12-17 18:33:01 done sm_e_words gpu 5 rc 0 446s
+12-17 18:33:01 done lst_u0.6_live_s0 gpu 3 rc 0 144s
+12-17 18:33:11 start qst_uback0.6_live_s0 gpu 2
+12-17 18:33:12 start qst_uback0.6_burst240_s0 gpu 3
+12-17 18:33:12 start qst_uback0.6_burst696_s0 gpu 5
+12-17 18:33:13 done sm_d_live gpu 4 rc 0 449s
+12-17 18:33:16 done lst_u0.6_burst240_s0 gpu 0 rc 0 146s
+12-17 18:33:25 start qst_uback0.6_stop696_s0 gpu 4
+12-17 18:33:25 start lst_uback0.6_stop0_s0 gpu 0
+12-17 18:33:51 done lst_u0.6_burst696_s0 gpu 7 rc 0 143s
+12-17 18:34:03 start lst_uback0.6_live_s0 gpu 7
+12-17 18:34:26 done lst_uback0.6_stop0_s0 gpu 0 rc 0 61s
+12-17 18:34:33 done lst_u0.6_stop696_s0 gpu 6 rc 0 108s
+12-17 18:34:36 done qst_uback0.6_stop0_s0 gpu 1 rc 0 101s
+12-17 18:34:38 start lst_uback0.6_burst240_s0 gpu 0
+12-17 18:34:48 start lst_uback0.6_burst696_s0 gpu 1
+12-17 18:34:48 start lst_uback0.6_stop696_s0 gpu 6
+12-17 18:35:47 done qst_uback0.6_stop696_s0 gpu 4 rc 0 143s
+12-17 18:36:01 start qst_u0.15_stop0_s0 gpu 4
+12-17 18:36:05 done qst_uback0.6_live_s0 gpu 2 rc 0 174s
+12-17 18:36:06 done qst_uback0.6_burst240_s0 gpu 3 rc 0 174s
+12-17 18:36:11 done qst_uback0.6_burst696_s0 gpu 5 rc 0 179s
+12-17 18:36:13 done lst_uback0.6_live_s0 gpu 7 rc 0 130s
+12-17 18:36:17 start qst_u0.15_live_s0 gpu 2
+12-17 18:36:17 start qst_u0.15_burst240_s0 gpu 3
+12-17 18:36:17 start qst_u0.15_burst696_s0 gpu 5
+12-17 18:36:19 done lst_uback0.6_stop696_s0 gpu 6 rc 0 91s
+12-17 18:36:27 start qst_u0.15_stop696_s0 gpu 7
+12-17 18:36:28 start lst_u0.15_stop0_s0 gpu 6
+12-17 18:36:48 done lst_uback0.6_burst240_s0 gpu 0 rc 0 130s
+12-17 18:36:58 done lst_uback0.6_burst696_s0 gpu 1 rc 0 130s
+12-17 18:37:00 start lst_u0.15_live_s0 gpu 0
+12-17 18:37:10 start lst_u0.15_burst240_s0 gpu 1
+12-17 18:37:25 done lst_u0.15_stop0_s0 gpu 6 rc 0 57s
+12-17 18:37:37 done qst_u0.15_stop0_s0 gpu 4 rc 0 96s
+12-17 18:37:38 start lst_u0.15_burst696_s0 gpu 6
+12-17 18:37:51 start lst_u0.15_stop696_s0 gpu 4
+12-17 18:38:43 done qst_u0.15_stop696_s0 gpu 7 rc 0 136s
+12-17 18:38:57 start qst_u0.05_stop0_s0 gpu 7
+12-17 18:39:10 done lst_u0.15_live_s0 gpu 0 rc 0 130s
+12-17 18:39:16 done qst_u0.15_live_s0 gpu 2 rc 0 179s
+12-17 18:39:18 done qst_u0.15_burst696_s0 gpu 5 rc 0 180s
+12-17 18:39:18 done lst_u0.15_burst240_s0 gpu 1 rc 0 128s
+12-17 18:39:19 done qst_u0.15_burst240_s0 gpu 3 rc 0 181s
+12-17 18:39:20 done lst_u0.15_stop696_s0 gpu 4 rc 0 89s
+12-17 18:39:22 start qst_u0.05_live_s0 gpu 0
+12-17 18:39:25 start qst_u0.05_burst240_s0 gpu 2
+12-17 18:39:29 start qst_u0.05_burst696_s0 gpu 1
+12-17 18:39:29 start qst_u0.05_stop696_s0 gpu 3
+12-17 18:39:30 start lst_u0.05_stop0_s0 gpu 4
+12-17 18:39:30 start lst_u0.05_live_s0 gpu 5
+12-17 18:39:52 done lst_u0.15_burst696_s0 gpu 6 rc 0 134s
+12-17 18:40:05 start lst_u0.05_burst240_s0 gpu 6
+12-17 18:40:25 done lst_u0.05_stop0_s0 gpu 4 rc 0 56s
+12-17 18:40:37 start lst_u0.05_burst696_s0 gpu 4
+12-17 18:40:39 done qst_u0.05_stop0_s0 gpu 7 rc 0 103s
+12-17 18:40:52 start lst_u0.05_stop696_s0 gpu 7
+12-17 18:41:35 done lst_u0.05_live_s0 gpu 5 rc 0 125s
+12-17 18:41:47 done qst_u0.05_stop696_s0 gpu 3 rc 0 138s
+12-17 18:41:49 start qst_u0_stop0_s1 gpu 5
+12-17 18:41:59 start qst_u0_live_s1 gpu 3
+12-17 18:42:15 done lst_u0.05_burst240_s0 gpu 6 rc 0 130s
+12-17 18:42:19 done lst_u0.05_stop696_s0 gpu 7 rc 0 87s
+12-17 18:42:27 start qst_u0_burst240_s1 gpu 6
+12-17 18:42:31 done qst_u0.05_live_s0 gpu 0 rc 0 189s
+12-17 18:42:31 start qst_u0_burst696_s1 gpu 7
+12-17 18:42:36 done qst_u0.05_burst696_s0 gpu 1 rc 0 187s
+12-17 18:42:37 done qst_u0.05_burst240_s0 gpu 2 rc 0 192s
+12-17 18:42:40 done lst_u0.05_burst696_s0 gpu 4 rc 0 123s
+12-17 18:42:44 start qst_u0_stop696_s1 gpu 0
+12-17 18:42:47 start lst_u0_stop0_s1 gpu 1
+12-17 18:42:48 start lst_u0_live_s1 gpu 2
+12-17 18:42:48 start lst_u0_burst240_s1 gpu 4
+12-17 18:43:25 done qst_u0_stop0_s1 gpu 5 rc 0 96s
+12-17 18:43:39 start lst_u0_burst696_s1 gpu 5
+12-17 18:44:11 done lst_u0_stop0_s1 gpu 1 rc 0 83s
+12-17 18:44:23 start lst_u0_stop696_s1 gpu 1
+12-17 18:44:50 done qst_u0_live_s1 gpu 3 rc 0 171s
+12-17 18:45:02 done qst_u0_stop696_s1 gpu 0 rc 0 137s
+12-17 18:45:04 start qst_u0.3_stop0_s1 gpu 3
+12-17 18:45:12 done lst_u0_live_s1 gpu 2 rc 0 144s
+12-17 18:45:14 start qst_u0.3_live_s1 gpu 0
+12-17 18:45:15 done lst_u0_burst240_s1 gpu 4 rc 0 146s
+12-17 18:45:20 done qst_u0_burst696_s1 gpu 7 rc 0 169s
+12-17 18:45:27 start qst_u0.3_burst240_s1 gpu 2
+12-17 18:45:27 start qst_u0.3_burst696_s1 gpu 4
+12-17 18:45:27 start qst_u0.3_stop696_s1 gpu 7
+12-17 18:45:30 done qst_u0_burst240_s1 gpu 6 rc 0 183s
+12-17 18:45:43 start lst_u0.3_stop0_s1 gpu 6
+12-17 18:46:03 done lst_u0_burst696_s1 gpu 5 rc 0 144s
+12-17 18:46:12 done lst_u0_stop696_s1 gpu 1 rc 0 109s
+12-17 18:46:15 start lst_u0.3_live_s1 gpu 5
+12-17 18:46:24 start lst_u0.3_burst240_s1 gpu 1
+12-17 18:46:40 done qst_u0.3_stop0_s1 gpu 3 rc 0 96s
+12-17 18:46:52 start lst_u0.3_burst696_s1 gpu 3
+12-17 18:47:02 done lst_u0.3_stop0_s1 gpu 6 rc 0 79s
+12-17 18:47:15 start lst_u0.3_stop696_s1 gpu 6
+12-17 18:47:47 done qst_u0.3_stop696_s1 gpu 7 rc 0 140s
+12-17 18:47:59 start qst_u0.6_stop0_s1 gpu 7
+12-17 18:48:18 done qst_u0.3_live_s1 gpu 0 rc 0 184s
+12-17 18:48:30 start qst_u0.6_live_s1 gpu 0
+12-17 18:48:32 done qst_u0.3_burst240_s1 gpu 2 rc 0 186s
+12-17 18:48:39 done qst_u0.3_burst696_s1 gpu 4 rc 0 192s
+12-17 18:48:46 start qst_u0.6_burst240_s1 gpu 2
+12-17 18:48:49 start qst_u0.6_burst696_s1 gpu 4
+12-17 18:48:57 done lst_u0.3_live_s1 gpu 5 rc 0 162s
+12-17 18:49:08 start qst_u0.6_stop696_s1 gpu 5
+12-17 18:49:14 done lst_u0.3_stop696_s1 gpu 6 rc 0 119s
+12-17 18:49:17 done lst_u0.3_burst240_s1 gpu 1 rc 0 173s
+12-17 18:49:26 done qst_u0.6_stop0_s1 gpu 7 rc 0 87s
+12-17 18:49:27 start lst_u0.6_stop0_s1 gpu 6
+12-17 18:49:27 start lst_u0.6_live_s1 gpu 1
+12-17 18:49:28 done lst_u0.3_burst696_s1 gpu 3 rc 0 156s
+12-17 18:49:37 start lst_u0.6_burst240_s1 gpu 7
+12-17 18:49:38 start lst_u0.6_burst696_s1 gpu 3
+12-17 18:51:02 done lst_u0.6_stop0_s1 gpu 6 rc 0 95s
+12-17 18:51:15 start lst_u0.6_stop696_s1 gpu 6
+12-17 18:51:24 done qst_u0.6_stop696_s1 gpu 5 rc 0 135s
+12-17 18:51:32 done qst_u0.6_live_s1 gpu 0 rc 0 182s
+12-17 18:51:37 start qst_uback0.6_stop0_s1 gpu 5
+12-17 18:51:40 start qst_uback0.6_live_s1 gpu 0
+12-17 18:51:41 done qst_u0.6_burst696_s1 gpu 4 rc 0 172s
+12-17 18:51:51 done qst_u0.6_burst240_s1 gpu 2 rc 0 185s
+12-17 18:51:54 start qst_uback0.6_burst240_s1 gpu 4
+12-17 18:52:04 start qst_uback0.6_burst696_s1 gpu 2
+12-17 18:52:18 done lst_u0.6_live_s1 gpu 1 rc 0 171s
+12-17 18:52:25 done lst_u0.6_burst240_s1 gpu 7 rc 0 167s
+12-17 18:52:29 done lst_u0.6_burst696_s1 gpu 3 rc 0 172s
+12-17 18:52:32 start qst_uback0.6_stop696_s1 gpu 1
+12-17 18:52:36 start lst_uback0.6_stop0_s1 gpu 7
+12-17 18:52:40 start lst_uback0.6_live_s1 gpu 3
+12-17 18:53:12 done qst_uback0.6_stop0_s1 gpu 5 rc 0 95s
+12-17 18:53:19 done lst_u0.6_stop696_s1 gpu 6 rc 0 124s
+12-17 18:53:24 start lst_uback0.6_burst240_s1 gpu 5
+12-17 18:53:28 start lst_uback0.6_burst696_s1 gpu 6
+12-17 18:54:02 done lst_uback0.6_stop0_s1 gpu 7 rc 0 87s
+12-17 18:54:16 start lst_uback0.6_stop696_s1 gpu 7
+12-17 18:54:50 done qst_uback0.6_live_s1 gpu 0 rc 0 189s
+12-17 18:54:52 done qst_uback0.6_burst240_s1 gpu 4 rc 0 178s
+12-17 18:54:53 done qst_uback0.6_stop696_s1 gpu 1 rc 0 141s
+12-17 18:55:03 start qst_u0.15_stop0_s1 gpu 0
+12-17 18:55:03 start qst_u0.15_live_s1 gpu 1
+12-17 18:55:03 start qst_u0.15_burst240_s1 gpu 4
+12-17 18:55:09 done qst_uback0.6_burst696_s1 gpu 2 rc 0 185s
+12-17 18:55:19 done lst_uback0.6_live_s1 gpu 3 rc 0 159s
+12-17 18:55:22 start qst_u0.15_burst696_s1 gpu 2
+12-17 18:55:32 start qst_u0.15_stop696_s1 gpu 3
+12-17 18:56:00 done lst_uback0.6_burst240_s1 gpu 5 rc 0 155s
+12-17 18:56:02 done lst_uback0.6_burst696_s1 gpu 6 rc 0 154s
+12-17 18:56:09 done lst_uback0.6_stop696_s1 gpu 7 rc 0 113s
+12-17 18:56:13 start lst_u0.15_stop0_s1 gpu 5
+12-17 18:56:13 start lst_u0.15_live_s1 gpu 6
+12-17 18:56:22 start lst_u0.15_burst240_s1 gpu 7
+12-17 18:56:43 done qst_u0.15_stop0_s1 gpu 0 rc 0 100s
+12-17 18:56:57 start lst_u0.15_burst696_s1 gpu 0
+12-17 18:57:37 done lst_u0.15_stop0_s1 gpu 5 rc 0 84s
+12-17 18:57:46 done qst_u0.15_stop696_s1 gpu 3 rc 0 135s
+12-17 18:57:50 start lst_u0.15_stop696_s1 gpu 5
+12-17 18:58:00 start qst_u0.05_stop0_s1 gpu 3
+12-17 18:58:05 done qst_u0.15_live_s1 gpu 1 rc 0 182s
+12-17 18:58:16 done qst_u0.15_burst240_s1 gpu 4 rc 0 193s
+12-17 18:58:19 start qst_u0.05_live_s1 gpu 1
+12-17 18:58:26 done qst_u0.15_burst696_s1 gpu 2 rc 0 184s
+12-17 18:58:28 start qst_u0.05_burst240_s1 gpu 4
+12-17 18:58:38 start qst_u0.05_burst696_s1 gpu 2
+12-17 18:58:53 done lst_u0.15_live_s1 gpu 6 rc 0 160s
+12-17 18:59:03 done lst_u0.15_burst240_s1 gpu 7 rc 0 161s
+12-17 18:59:07 start qst_u0.05_stop696_s1 gpu 6
+12-17 18:59:16 start lst_u0.05_stop0_s1 gpu 7
+12-17 18:59:36 done qst_u0.05_stop0_s1 gpu 3 rc 0 96s
+12-17 18:59:44 done lst_u0.15_burst696_s1 gpu 0 rc 0 167s
+12-17 18:59:48 start lst_u0.05_live_s1 gpu 3
+12-17 18:59:54 done lst_u0.15_stop696_s1 gpu 5 rc 0 123s
+12-17 18:59:57 start lst_u0.05_burst240_s1 gpu 0
+12-17 19:00:07 start lst_u0.05_burst696_s1 gpu 5
+12-17 19:00:36 done lst_u0.05_stop0_s1 gpu 7 rc 0 80s
+12-17 19:00:48 start lst_u0.05_stop696_s1 gpu 7
+12-17 19:01:25 done qst_u0.05_live_s1 gpu 1 rc 0 186s
+12-17 19:01:25 done qst_u0.05_stop696_s1 gpu 6 rc 0 139s
+12-17 19:01:32 done qst_u0.05_burst240_s1 gpu 4 rc 0 184s
+12-17 19:01:38 start qst_u0_stop0_s2 gpu 1
+12-17 19:01:38 start qst_u0_live_s2 gpu 6
+12-17 19:01:38 start qst_u0_burst240_s2 gpu 4
+12-17 19:01:42 done qst_u0.05_burst696_s1 gpu 2 rc 0 184s
+12-17 19:01:55 start qst_u0_burst696_s2 gpu 2
+12-17 19:02:24 done lst_u0.05_live_s1 gpu 3 rc 0 156s
+12-17 19:02:32 done lst_u0.05_burst240_s1 gpu 0 rc 0 154s
+12-17 19:02:36 start qst_u0_stop696_s2 gpu 3
+12-17 19:02:41 done lst_u0.05_stop696_s1 gpu 7 rc 0 114s
+12-17 19:02:45 start lst_u0_stop0_s2 gpu 0
+12-17 19:02:54 done lst_u0.05_burst696_s1 gpu 5 rc 0 167s
+12-17 19:02:55 start lst_u0_live_s2 gpu 7
+12-17 19:02:59 done qst_u0_stop0_s2 gpu 1 rc 0 81s
+12-17 19:03:08 start lst_u0_burst240_s2 gpu 5
+12-17 19:03:08 start lst_u0_burst696_s2 gpu 1
+12-17 19:04:03 done lst_u0_stop0_s2 gpu 0 rc 0 78s
+12-17 19:04:10 done qst_u0_burst240_s2 gpu 4 rc 0 152s
+12-17 19:04:14 done qst_u0_live_s2 gpu 6 rc 0 156s
+12-17 19:04:17 start lst_u0_stop696_s2 gpu 0
+12-17 19:04:21 start qst_u0.3_stop0_s2 gpu 4
+12-17 19:04:24 start qst_u0.3_live_s2 gpu 6
+12-17 19:04:25 done qst_u0_burst696_s2 gpu 2 rc 0 150s
+12-17 19:04:28 done qst_u0_stop696_s2 gpu 3 rc 0 113s
+12-17 19:04:38 start qst_u0.3_burst240_s2 gpu 2
+12-17 19:04:38 start qst_u0.3_burst696_s2 gpu 3
+12-17 19:05:14 done lst_u0_live_s2 gpu 7 rc 0 139s
+12-17 19:05:26 start qst_u0.3_stop696_s2 gpu 7
+12-17 19:05:28 done lst_u0_burst240_s2 gpu 5 rc 0 140s
+12-17 19:05:30 done lst_u0_burst696_s2 gpu 1 rc 0 142s
+12-17 19:05:40 done qst_u0.3_stop0_s2 gpu 4 rc 0 79s
+12-17 19:05:41 start lst_u0.3_stop0_s2 gpu 1
+12-17 19:05:42 start lst_u0.3_live_s2 gpu 5
+12-17 19:05:52 start lst_u0.3_burst240_s2 gpu 4
+12-17 19:06:13 done lst_u0_stop696_s2 gpu 0 rc 0 116s
+12-17 19:06:27 start lst_u0.3_burst696_s2 gpu 0
+12-17 19:06:56 done lst_u0.3_stop0_s2 gpu 1 rc 0 74s
+12-17 19:07:02 done qst_u0.3_live_s2 gpu 6 rc 0 158s
+12-17 19:07:08 start lst_u0.3_stop696_s2 gpu 1
+12-17 19:07:11 start qst_u0.6_stop0_s2 gpu 6
+12-17 19:07:12 done qst_u0.3_burst240_s2 gpu 2 rc 0 154s
+12-17 19:07:19 done qst_u0.3_burst696_s2 gpu 3 rc 0 161s
+12-17 19:07:20 done qst_u0.3_stop696_s2 gpu 7 rc 0 114s
+12-17 19:07:24 start qst_u0.6_live_s2 gpu 2
+12-17 19:07:28 start qst_u0.6_burst240_s2 gpu 3
+12-17 19:07:32 start qst_u0.6_burst696_s2 gpu 7
+12-17 19:08:13 done lst_u0.3_live_s2 gpu 5 rc 0 151s
+12-17 19:08:25 start qst_u0.6_stop696_s2 gpu 5
+12-17 19:08:26 done qst_u0.6_stop0_s2 gpu 6 rc 0 75s
+12-17 19:08:33 done lst_u0.3_burst240_s2 gpu 4 rc 0 161s
+12-17 19:08:38 start lst_u0.6_stop0_s2 gpu 6
+12-17 19:08:41 start lst_u0.6_live_s2 gpu 4
+12-17 19:09:03 done lst_u0.3_burst696_s2 gpu 0 rc 0 156s
+12-17 19:09:06 done lst_u0.3_stop696_s2 gpu 1 rc 0 118s
+12-17 19:09:17 start lst_u0.6_burst240_s2 gpu 0
+12-17 19:09:17 start lst_u0.6_burst696_s2 gpu 1
+12-17 19:09:57 done lst_u0.6_stop0_s2 gpu 6 rc 0 79s
+12-17 19:10:04 done qst_u0.6_live_s2 gpu 2 rc 0 160s
+12-17 19:10:11 start lst_u0.6_stop696_s2 gpu 6
+12-17 19:10:13 done qst_u0.6_burst240_s2 gpu 3 rc 0 165s
+12-17 19:10:15 start qst_uback0.6_stop0_s2 gpu 2
+12-17 19:10:19 done qst_u0.6_burst696_s2 gpu 7 rc 0 167s
+12-17 19:10:20 done qst_u0.6_stop696_s2 gpu 5 rc 0 115s
+12-17 19:10:25 start qst_uback0.6_live_s2 gpu 3
+12-17 19:10:28 start qst_uback0.6_burst240_s2 gpu 5
+12-17 19:10:29 start qst_uback0.6_burst696_s2 gpu 7
+12-17 19:11:10 done lst_u0.6_live_s2 gpu 4 rc 0 148s
+12-17 19:11:23 start qst_uback0.6_stop696_s2 gpu 4
+12-17 19:11:30 done qst_uback0.6_stop0_s2 gpu 2 rc 0 76s
+12-17 19:11:45 start lst_uback0.6_stop0_s2 gpu 2
+12-17 19:11:49 done lst_u0.6_burst696_s2 gpu 1 rc 0 152s
+12-17 19:11:57 done lst_u0.6_burst240_s2 gpu 0 rc 0 160s
+12-17 19:11:58 done lst_u0.6_stop696_s2 gpu 6 rc 0 107s
+12-17 19:12:01 start lst_uback0.6_live_s2 gpu 1
+12-17 19:12:11 start lst_uback0.6_burst240_s2 gpu 0
+12-17 19:12:11 start lst_uback0.6_burst696_s2 gpu 6
+12-17 19:12:59 done lst_uback0.6_stop0_s2 gpu 2 rc 0 74s
+12-17 19:13:01 done qst_uback0.6_live_s2 gpu 3 rc 0 156s
+12-17 19:13:04 done qst_uback0.6_burst696_s2 gpu 7 rc 0 155s
+12-17 19:13:06 done qst_uback0.6_burst240_s2 gpu 5 rc 0 158s
+12-17 19:13:11 start lst_uback0.6_stop696_s2 gpu 2
+12-17 19:13:12 start qst_u0.15_stop0_s2 gpu 3
+12-17 19:13:12 start qst_u0.15_live_s2 gpu 5
+12-17 19:13:12 start qst_u0.15_burst240_s2 gpu 7
+12-17 19:13:16 done qst_uback0.6_stop696_s2 gpu 4 rc 0 113s
+12-17 19:13:28 start qst_u0.15_burst696_s2 gpu 4
+12-17 19:14:32 done lst_uback0.6_live_s2 gpu 1 rc 0 150s
+12-17 19:14:36 done qst_u0.15_stop0_s2 gpu 3 rc 0 85s
+12-17 19:14:42 done lst_uback0.6_burst240_s2 gpu 0 rc 0 151s
+12-17 19:14:44 start qst_u0.15_stop696_s2 gpu 1
+12-17 19:14:47 start lst_u0.15_stop0_s2 gpu 3
+12-17 19:14:48 done lst_uback0.6_burst696_s2 gpu 6 rc 0 157s
+12-17 19:14:51 start lst_u0.15_live_s2 gpu 0
+12-17 19:15:01 start lst_u0.15_burst240_s2 gpu 6
+12-17 19:15:03 done lst_uback0.6_stop696_s2 gpu 2 rc 0 111s
+12-17 19:15:17 start lst_u0.15_burst696_s2 gpu 2
+12-17 19:15:54 done qst_u0.15_live_s2 gpu 5 rc 0 162s
+12-17 19:16:01 done qst_u0.15_burst240_s2 gpu 7 rc 0 169s
+12-17 19:16:03 done lst_u0.15_stop0_s2 gpu 3 rc 0 76s
+12-17 19:16:04 done qst_u0.15_burst696_s2 gpu 4 rc 0 156s
+12-17 19:16:07 start lst_u0.15_stop696_s2 gpu 5
+12-17 19:16:11 start qst_u0.05_stop0_s2 gpu 7
+12-17 19:16:14 start qst_u0.05_live_s2 gpu 3
+12-17 19:16:15 start qst_u0.05_burst240_s2 gpu 4
+12-17 19:16:51 done qst_u0.15_stop696_s2 gpu 1 rc 0 127s
+12-17 19:17:02 start qst_u0.05_burst696_s2 gpu 1
+12-17 19:17:25 done lst_u0.15_live_s2 gpu 0 rc 0 154s
+12-17 19:17:30 done qst_u0.05_stop0_s2 gpu 7 rc 0 80s
+12-17 19:17:32 done lst_u0.15_burst240_s2 gpu 6 rc 0 151s
+12-17 19:17:37 start qst_u0.05_stop696_s2 gpu 0
+12-17 19:17:40 start lst_u0.05_stop0_s2 gpu 7
+12-17 19:17:44 start lst_u0.05_live_s2 gpu 6
+12-17 19:17:55 done lst_u0.15_burst696_s2 gpu 2 rc 0 158s
+12-17 19:18:05 done lst_u0.15_stop696_s2 gpu 5 rc 0 118s
+12-17 19:18:07 start lst_u0.05_burst240_s2 gpu 2
+12-17 19:18:17 start lst_u0.05_burst696_s2 gpu 5
+12-17 19:18:50 done qst_u0.05_live_s2 gpu 3 rc 0 156s
+12-17 19:18:54 done qst_u0.05_burst240_s2 gpu 4 rc 0 159s
+12-17 19:18:56 done lst_u0.05_stop0_s2 gpu 7 rc 0 76s
+12-17 19:19:04 start lst_u0.05_stop696_s2 gpu 3
+12-17 19:19:04 start lv_D_e_fix_r1 gpu 4
+12-17 19:19:04 start lv_D_d_fix_r1 gpu 7
+12-17 19:19:32 done qst_u0.05_stop696_s2 gpu 0 rc 0 116s
+12-17 19:19:42 done qst_u0.05_burst696_s2 gpu 1 rc 0 160s
+12-17 19:19:46 start lv_D_e_live40_r1 gpu 0
+12-17 19:19:56 start lv_D_d_live160_r1 gpu 1
+12-17 19:20:15 done lst_u0.05_live_s2 gpu 6 rc 0 151s
+12-17 19:20:28 start lv_D_e_live160_r1 gpu 6
+12-17 19:20:33 done lst_u0.05_burst240_s2 gpu 2 rc 0 146s
+12-17 19:20:46 done lst_u0.05_burst696_s2 gpu 5 rc 0 149s
+12-17 19:20:47 start lv_D_d_early_r1 gpu 2
+12-17 19:20:50 done lst_u0.05_stop696_s2 gpu 3 rc 0 106s
+12-17 19:21:00 start lv_D_e_early_r1 gpu 5
+12-17 19:21:00 start lv_D_d_periodic_r1 gpu 3
+12-17 20:50:58 done lv_D_d_fix_r1 gpu 7 rc 0 5514s
+12-17 20:51:11 start lv_D_e_periodic_r1 gpu 7
+12-17 20:51:19 done lv_D_e_fix_r1 gpu 4 rc 0 5535s
+12-17 20:51:31 start lv_D_e_weights_r1 gpu 4
+12-17 20:52:16 done lv_D_d_live160_r1 gpu 1 rc 0 5540s
+12-17 20:52:28 start lv_D_e_words_r1 gpu 1
+12-17 20:52:37 done lv_D_e_live40_r1 gpu 0 rc 0 5571s
+12-17 20:52:50 done lv_D_d_early_r1 gpu 2 rc 0 5523s
+12-17 20:52:50 start bk_shared_1e-3_s0 gpu 0
+12-17 20:52:55 done lv_D_e_live160_r1 gpu 6 rc 0 5547s
+12-17 20:53:03 start bk_own_1e-3_s0 gpu 2
+12-17 20:53:03 start bk_shared_3e-4_s0 gpu 6
+12-17 20:53:17 done lv_D_e_early_r1 gpu 5 rc 0 5537s
+12-17 20:53:29 start bk_own_3e-4_s0 gpu 5
+12-17 20:53:41 done lv_D_d_periodic_r1 gpu 3 rc 0 5560s
+12-17 20:53:54 start bk_shared_3e-3_s0 gpu 3
+12-17 21:00:19 done bk_shared_1e-3_s0 gpu 0 rc 0 449s
+12-17 21:00:33 start bk_own_3e-3_s0 gpu 0
+12-17 21:00:37 done bk_shared_3e-4_s0 gpu 6 rc 0 454s
+12-17 21:00:49 start lv_D_k05_e_fix_r1 gpu 6
+12-17 21:01:11 done bk_shared_3e-3_s0 gpu 3 rc 0 437s
+12-17 21:01:24 start lv_D_k05_d_fix_r1 gpu 3
+12-17 21:07:10 done bk_own_1e-3_s0 gpu 2 rc 0 847s
+12-17 21:07:23 done bk_own_3e-4_s0 gpu 5 rc 0 834s
+12-17 21:07:23 start lv_D_k05_e_live40_r1 gpu 2
+12-17 21:07:36 start lv_D_k05_d_live160_r1 gpu 5
+12-17 21:15:07 done bk_own_3e-3_s0 gpu 0 rc 0 874s
+12-17 21:15:20 start lv_D_k05_e_live160_r1 gpu 0
+12-17 22:24:04 done lv_D_e_weights_r1 gpu 4 rc 0 5553s
+12-17 22:24:08 done lv_D_e_periodic_r1 gpu 7 rc 0 5577s
+12-17 22:24:18 start lv_D_k05_d_early_r1 gpu 4
+12-17 22:24:18 start lv_D_k05_e_early_r1 gpu 7
+12-17 22:24:58 done lv_D_e_words_r1 gpu 1 rc 0 5550s
+12-17 22:25:13 start lv_D_k05_d_periodic_r1 gpu 1
+12-17 22:32:48 done lv_D_k05_e_fix_r1 gpu 6 rc 0 5518s
+12-17 22:32:59 done lv_D_k05_d_fix_r1 gpu 3 rc 0 5496s
+12-17 22:33:01 start bks_copies_c64_r1 gpu 6
+12-17 22:33:12 FAILED bks_copies_c64_r1 gpu 6 rc 1 11s
+12-17 22:33:14 start bks_shared_c64_r1 gpu 3
+12-17 22:33:23 start bks_own_c64_r1 gpu 6
+12-17 22:33:24 FAILED bks_shared_c64_r1 gpu 3 rc 1 11s
+12-17 22:33:34 FAILED bks_own_c64_r1 gpu 6 rc 1 11s
+12-17 22:33:36 start bks_once_c64_r1 gpu 3
+12-17 22:33:46 start bks_once_c64_r2 gpu 6
+12-17 22:33:47 FAILED bks_once_c64_r1 gpu 3 rc 1 11s
+12-17 22:33:56 FAILED bks_once_c64_r2 gpu 6 rc 1 11s
+12-17 22:33:59 start bks_shared_c64_r2 gpu 3
+12-17 22:34:08 start bks_own_c64_r2 gpu 6
+12-17 22:34:09 FAILED bks_shared_c64_r2 gpu 3 rc 1 11s
+12-17 22:34:20 FAILED bks_own_c64_r2 gpu 6 rc 1 11s
+12-17 22:34:21 start bks_once_c64_r3 gpu 3
+12-17 22:34:32 FAILED bks_once_c64_r3 gpu 3 rc 1 11s
+12-17 22:34:34 start bks_shared_c64_r3 gpu 6
+12-17 22:34:44 start bks_own_c64_r3 gpu 3
+12-17 22:34:45 FAILED bks_shared_c64_r3 gpu 6 rc 1 11s
+12-17 22:34:55 FAILED bks_own_c64_r3 gpu 3 rc 1 11s
+12-17 22:34:57 start bks_once_c16_r1 gpu 6
+12-17 22:35:06 start bks_shared_c16_r1 gpu 3
+12-17 22:35:08 FAILED bks_once_c16_r1 gpu 6 rc 1 11s
+12-17 22:35:17 FAILED bks_shared_c16_r1 gpu 3 rc 1 11s
+12-17 22:35:19 start bks_own_c16_r1 gpu 6
+12-17 22:35:29 start bks_once_c16_r2 gpu 3
+12-17 22:35:30 FAILED bks_own_c16_r1 gpu 6 rc 1 11s
+12-17 22:35:40 FAILED bks_once_c16_r2 gpu 3 rc 1 11s
+12-17 22:35:42 start bks_shared_c16_r2 gpu 6
+12-17 22:35:51 start bks_own_c16_r2 gpu 3
+12-17 22:35:53 FAILED bks_shared_c16_r2 gpu 6 rc 1 11s
+12-17 22:36:02 FAILED bks_own_c16_r2 gpu 3 rc 1 11s
+12-17 22:36:04 start bks_once_c16_r3 gpu 6
+12-17 22:36:14 start bks_shared_c16_r3 gpu 3
+12-17 22:36:15 FAILED bks_once_c16_r3 gpu 6 rc 1 11s
+12-17 22:36:25 FAILED bks_shared_c16_r3 gpu 3 rc 1 11s
+12-17 22:36:27 start bks_own_c16_r3 gpu 6
+12-17 22:36:36 start lv_D_k05_e_periodic_r1 gpu 3
+12-17 22:36:38 FAILED bks_own_c16_r3 gpu 6 rc 1 11s
+12-17 22:36:49 start lv_D_k05_e_weights_r1 gpu 6
+12-17 22:39:28 done lv_D_k05_e_live40_r1 gpu 2 rc 0 5525s
+12-17 22:39:43 start lv_D_k05_e_words_r1 gpu 2
+12-17 22:39:48 done lv_D_k05_d_live160_r1 gpu 5 rc 0 5533s
+12-17 22:40:02 start lv_D_e_words_r2 gpu 5
+12-17 22:47:26 done lv_D_k05_e_live160_r1 gpu 0 rc 0 5526s
+12-17 22:47:40 start lv_D_e_weights_r2 gpu 0
+12-17 23:56:11 done lv_D_k05_e_early_r1 gpu 7 rc 0 5513s
+12-17 23:56:15 done lv_D_k05_d_early_r1 gpu 4 rc 0 5517s
+12-17 23:56:23 start lv_D_e_periodic_r2 gpu 7
+12-17 23:56:23 start lv_D_d_periodic_r2 gpu 4
+12-17 23:57:29 done lv_D_k05_d_periodic_r1 gpu 1 rc 0 5536s
+12-17 23:57:42 start lv_D_e_early_r2 gpu 1
+12-18 00:08:48 done lv_D_k05_e_periodic_r1 gpu 3 rc 0 5532s
+12-18 00:09:01 start lv_D_d_early_r2 gpu 3
+12-18 00:09:05 done lv_D_k05_e_weights_r1 gpu 6 rc 0 5536s
+12-18 00:09:17 start lv_D_e_live160_r2 gpu 6
+12-18 00:11:50 done lv_D_k05_e_words_r1 gpu 2 rc 0 5527s
+12-18 00:12:01 start lv_D_d_live160_r2 gpu 2
+12-18 00:12:32 done lv_D_e_words_r2 gpu 5 rc 0 5550s
+12-18 00:12:46 start lv_D_e_live40_r2 gpu 5
+12-18 00:20:27 done lv_D_e_weights_r2 gpu 0 rc 0 5567s
+12-18 00:20:39 start lv_D_d_fix_r2 gpu 0
+12-18 01:28:52 done lv_D_d_periodic_r2 gpu 4 rc 0 5548s
+12-18 01:29:06 start lv_D_e_fix_r2 gpu 4
+12-18 01:29:11 done lv_D_e_periodic_r2 gpu 7 rc 0 5568s
+12-18 01:29:25 start lv_D_k05_e_words_r2 gpu 7
+12-18 01:30:37 done lv_D_e_early_r2 gpu 1 rc 0 5575s
+12-18 01:30:51 start lv_D_k05_e_weights_r2 gpu 1
+12-18 01:41:14 done lv_D_d_early_r2 gpu 3 rc 0 5532s
+12-18 01:41:27 start lv_D_k05_e_periodic_r2 gpu 3
+12-18 01:41:48 done lv_D_e_live160_r2 gpu 6 rc 0 5551s
+12-18 01:42:02 start lv_D_k05_d_periodic_r2 gpu 6
+12-18 01:44:41 done lv_D_d_live160_r2 gpu 2 rc 0 5559s
+12-18 01:44:53 start lv_D_k05_e_early_r2 gpu 2
+12-18 01:45:29 done lv_D_e_live40_r2 gpu 5 rc 0 5563s
+12-18 01:45:43 start lv_D_k05_d_early_r2 gpu 5
+12-18 01:52:28 done lv_D_d_fix_r2 gpu 0 rc 0 5509s
+12-18 01:52:40 start lv_D_k05_e_live160_r2 gpu 0
+12-18 03:01:21 done lv_D_e_fix_r2 gpu 4 rc 0 5535s
+12-18 03:01:33 done lv_D_k05_e_words_r2 gpu 7 rc 0 5529s
+12-18 03:01:34 start lv_D_k05_d_live160_r2 gpu 4
+12-18 03:01:47 start lv_D_k05_e_live40_r2 gpu 7
+12-18 03:02:58 done lv_D_k05_e_weights_r2 gpu 1 rc 0 5527s
+12-18 03:03:10 start lv_D_k05_d_fix_r2 gpu 1
+12-18 03:13:50 done lv_D_k05_e_periodic_r2 gpu 3 rc 0 5543s
+12-18 03:14:04 start lv_D_k05_e_fix_r2 gpu 3
+12-18 03:14:17 done lv_D_k05_d_periodic_r2 gpu 6 rc 0 5535s
+12-18 03:16:59 done lv_D_k05_e_early_r2 gpu 2 rc 0 5526s
+12-18 03:17:41 done lv_D_k05_d_early_r2 gpu 5 rc 0 5518s
+12-18 03:24:49 done lv_D_k05_e_live160_r2 gpu 0 rc 0 5529s
+12-18 04:33:46 done lv_D_k05_d_live160_r2 gpu 4 rc 0 5532s
+12-18 04:34:00 done lv_D_k05_e_live40_r2 gpu 7 rc 0 5533s
+12-18 04:34:50 done lv_D_k05_d_fix_r2 gpu 1 rc 0 5500s
+12-18 04:45:42 done lv_D_k05_e_fix_r2 gpu 3 rc 0 5498s
+12-18 08:09:36 start bks2_copies_c64_r1 gpu 1
+12-18 08:09:36 start bks2_shared_c64_r1 gpu 3
+12-18 08:09:36 start bks2_own_c64_r1 gpu 4
+12-18 08:09:36 start bks2_once_c64_r1 gpu 7
+12-18 08:12:18 done bks2_shared_c64_r1 gpu 3 rc 0 161s
+12-18 08:12:23 done bks2_once_c64_r1 gpu 7 rc 0 166s
+12-18 08:12:29 start bks2_once_c64_r2 gpu 3
+12-18 08:12:33 start bks2_shared_c64_r2 gpu 7
+12-18 08:12:47 done bks2_own_c64_r1 gpu 4 rc 0 191s
+12-18 08:12:49 done bks2_copies_c64_r1 gpu 1 rc 0 193s
+12-18 08:12:59 start bks2_own_c64_r2 gpu 4
+12-18 08:12:59 start bks2_once_c64_r3 gpu 1
+12-18 08:14:45 done bks2_shared_c64_r2 gpu 7 rc 0 132s
+12-18 08:14:47 done bks2_once_c64_r2 gpu 3 rc 0 138s
+12-18 08:14:58 start bks2_shared_c64_r3 gpu 7
+12-18 08:14:58 start bks2_own_c64_r3 gpu 3
+12-18 08:15:14 done bks2_once_c64_r3 gpu 1 rc 0 136s
+12-18 08:15:17 done bks2_own_c64_r2 gpu 4 rc 0 139s
+12-18 08:15:27 start bks2_once_c16_r1 gpu 1
+12-18 08:15:27 start bks2_shared_c16_r1 gpu 4
+12-18 08:17:12 done bks2_shared_c64_r3 gpu 7 rc 0 134s
+12-18 08:17:17 done bks2_own_c64_r3 gpu 3 rc 0 139s
+12-18 08:17:27 start bks2_own_c16_r1 gpu 7
+12-18 08:17:27 start bks2_once_c16_r2 gpu 3
+12-18 08:18:44 done bks2_shared_c16_r1 gpu 4 rc 0 196s
+12-18 08:18:52 done bks2_once_c16_r1 gpu 1 rc 0 205s
+12-18 08:18:56 start bks2_shared_c16_r2 gpu 4
+12-18 08:19:05 start bks2_own_c16_r2 gpu 1
+12-18 08:20:23 done bks2_once_c16_r2 gpu 3 rc 0 176s
+12-18 08:20:36 start bks2_once_c16_r3 gpu 3
+12-18 08:21:15 done bks2_own_c16_r1 gpu 7 rc 0 229s
+12-18 08:21:27 start bks2_shared_c16_r3 gpu 7
+12-18 08:21:47 done bks2_shared_c16_r2 gpu 4 rc 0 171s
+12-18 08:21:59 start bks2_own_c16_r3 gpu 4
+12-18 08:22:02 done bks2_own_c16_r2 gpu 1 rc 0 177s
+12-18 08:23:33 done bks2_once_c16_r3 gpu 3 rc 0 177s
+12-18 08:24:19 done bks2_shared_c16_r3 gpu 7 rc 0 172s
+12-18 08:24:53 done bks2_own_c16_r3 gpu 4 rc 0 174s

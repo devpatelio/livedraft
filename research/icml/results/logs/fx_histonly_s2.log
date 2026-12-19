@@ -1,0 +1,10 @@
+  histonly s2 req 0 3s
+  histonly s2 req 400 43s
+  histonly s2 req 800 76s
+  histonly s2 req 1200 104s
+  histonly s2 req 1600 135s
+  histonly s2 req 2000 167s
+  histonly s2 req 2400 199s
+  histonly s2 req 2800 231s
+  histonly s2 req 3200 270s
+[fleetx] histonly s2 steps 450 all 2.915 known 3.113 arrivals-even 2.720 arrivals-odd 2.918 313s

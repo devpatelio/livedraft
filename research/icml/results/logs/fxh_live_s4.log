@@ -1,0 +1,10 @@
+  live s4 req 0 4s
+  live s4 req 400 48s
+  live s4 req 800 87s
+  live s4 req 1200 118s
+  live s4 req 1600 149s
+  live s4 req 2000 180s
+  live s4 req 2400 215s
+  live s4 req 2800 247s
+  live s4 req 3200 279s
+[fleetx] live s4 steps 450 all 2.828 known 3.085 arrivals-even 2.408 arrivals-odd 3.353 312s

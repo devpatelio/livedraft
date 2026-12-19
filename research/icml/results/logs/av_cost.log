@@ -1,0 +1,2 @@
+499/499 requests ok, 403862 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/av_cost.json
+[serve] tag=av_cost ok=499 n=499 tau=3.190 tok_s=5408.410 tpot_mean=8.964 tpot_p50=8.869 tpot_p95=15.306 lat_p50=6.719 lat_p95=20.673

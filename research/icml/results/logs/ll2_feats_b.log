@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 10346.56it/s]
+[feats] dialect maps 224 train 512 test 128 tokens 87054 greedy agreement 0.9963 23s
+[feats] lynx maps 224 train 512 test 128 tokens 220947 greedy agreement 0.9961 31s
+[feats] limo maps 224 train 512 test 128 tokens 332249 greedy agreement 0.9909 33s
+[feats] custsvc maps 224 train 512 test 128 tokens 315020 greedy agreement 0.9927 32s

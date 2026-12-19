@@ -1,0 +1,10 @@
+  once s1 req 0 31s
+  once s1 req 800 223s
+  once s1 req 1600 353s
+  once s1 req 2400 468s
+  once s1 req 3200 617s
+[treestream] once s1 drafter         tau all 2.915 ( +0.0%) arrivals ( +0.0%) known ( +0.0%) | verified per output token 2.74
+[treestream] once s1 tree hid1       tau all 3.150 ( +8.1%) arrivals (+12.0%) known ( +3.5%) | verified per output token 4.25
+[treestream] once s1 tree sfx1       tau all 3.122 ( +7.1%) arrivals (+10.9%) known ( +2.7%) | verified per output token 4.31
+[treestream] once s1 tree hid1+sfx1  tau all 3.189 ( +9.4%) arrivals (+13.9%) known ( +4.2%) | verified per output token 5.90
+[treestream] once s1 tree all        tau all 3.283 (+12.6%) arrivals (+17.9%) known ( +6.6%) | verified per output token 14.48

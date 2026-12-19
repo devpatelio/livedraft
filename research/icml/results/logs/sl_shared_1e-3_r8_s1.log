@@ -1,0 +1,11 @@
+  shared lr0.001 s1 tick 50 left 1210 banks 1 12GiB 35s
+  shared lr0.001 s1 tick 100 left 1125 banks 1 14GiB 120s
+  shared lr0.001 s1 tick 150 left 1107 banks 1 16GiB 244s
+  shared lr0.001 s1 tick 200 left 1085 banks 1 16GiB 359s
+  shared lr0.001 s1 tick 250 left 1067 banks 1 16GiB 493s
+  shared lr0.001 s1 tick 300 left 1044 banks 1 16GiB 613s
+  shared lr0.001 s1 tick 350 left 1028 banks 1 16GiB 744s
+  shared lr0.001 s1 tick 400 left 977 banks 1 16GiB 862s
+  shared lr0.001 s1 tick 450 left 679 banks 1 16GiB 930s
+  shared lr0.001 s1 tick 500 left 295 banks 1 16GiB 973s
+[shiftlora] shared lr0.001 r8 s1 order 01234 steps 536 passes 17152 by stage 1:2.939 2:3.983 3:3.710 4:2.077 5:3.016 all 3.2917 1003s

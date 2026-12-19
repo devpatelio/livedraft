@@ -1,0 +1,2 @@
+3494/3494 requests ok, 2693613 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bkn_bank8_k7_r3.json
+[serve] tag=bkn_bank8_k7_r3 ok=3494 n=3494 tau=3.125 tok_s=4283.542 tpot_mean=11.554 tpot_p50=11.302 tpot_p95=20.278 lat_p50=6.306 lat_p95=27.635

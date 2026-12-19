@@ -1,0 +1,3 @@
+[live] tag=lv_D_k05_e_words_r1 trace=D_k05 method=eagle3 args=['--every', '40', '--max-rows', '10000', '--lora-rank', '32', '--lora-lr', '3e-4', '--words-only', '1'] n=16893 ok=16853 errors=5 tau=2.368 tokens=12695250 tok_s=2346.450 lat_p50=2.573 lat_mean=4.835 lat_p95=14.341 lat_p99=37.892 ttft_p50=0.062 ttft_p99=0.190 tpot_p50=6.788 tpot_mean=7.149 swaps=309 trainer=running gpu=2
+00:10:04 livedraft: step 2448, version 306, loss 0.000, 105547 pieces from 24 adapters, 0.01 s/step
+00:10:49 livedraft: step 2464, version 308, loss 0.000, 106219 pieces from 24 adapters, 0.01 s/step

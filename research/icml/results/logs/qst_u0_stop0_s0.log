@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/lorafleet.py", line 76, in <module>
+    print(f"[lorafleet] {arm} lr{LR:g} r{RK} s{seed} stop {STOP if STOP < NR else None}{TAG} all {t(lambda r: 1):.3f} known {t(lambda r: r[0] in H):.3f} arrivals {t(lambda r: r[0] in N):.3f} first25 {t(lambda r: r[0] in N and r[3] < 25):.3f} later {t(lambda r: r[0] in N and r[3] >= 100):.3f} {time.time() - t0:.0f}s", flush=True)
+                                                                                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/lorafleet.py", line 75, in <lambda>
+    json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, H=H, N=N, upd=upd, stream=res, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + (f"_stop{STOP}" if STOP < NR else "") + TAG + ".json", "w")); t = lambda f: tau([r[4:] for r in res if f(r)])
+                                                                                                                                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/common.py", line 36, in tau
+    def tau(ts): return sum(a for a, _ in ts) / sum(b for _, b in ts) if ts else float("nan")
+                        ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+ZeroDivisionError: division by zero

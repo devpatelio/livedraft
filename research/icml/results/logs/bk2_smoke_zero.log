@@ -1,0 +1,2 @@
+234/234 requests ok, 182104 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/bk2_smoke_zero.json
+[serve] tag=bk2_smoke_zero ok=234 n=234 tau=3.057 tok_s=2267.385 tpot_mean=6.833 tpot_p50=6.689 tpot_p95=10.957 lat_p50=2.391 lat_p95=16.096

@@ -1,0 +1,4 @@
+[colo] alone     duty 1.00: step ms median   7.26 p90   7.29 p99   7.35 | trainer matmul triples/s     0.0
+[colo] green16   duty 1.00: step ms median  11.85 p90  11.92 p99  12.05 | trainer matmul triples/s   120.3
+[colo] green32   duty 1.00: step ms median  12.29 p90  12.53 p99  12.92 | trainer matmul triples/s   224.5
+[colo] green66   duty 1.00: step ms median  18.06 p90  18.29 p99  18.47 | trainer matmul triples/s   442.3

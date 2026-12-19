@@ -1,0 +1,6 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 10395.56it/s]
+[feats] atlasql maps 64 train 512 test 128 tokens 179188 greedy agreement 0.9960 28s
+[feats] football maps 224 train 512 test 128 tokens 194424 greedy agreement 0.9926 27s
+[feats] fitcoach maps 224 train 511 test 128 tokens 134777 greedy agreement 0.9912 20s
+[feats] textflow maps 224 train 505 test 128 tokens 403275 greedy agreement 0.9959 45s
+[feats] medqa maps 224 train 512 test 128 tokens 67172 greedy agreement 0.9893 18s

@@ -1,0 +1,4 @@
+07:44:04 start ll_pooled gpu 1
+07:44:04 start ll_swapfeats gpu 1
+07:44:04 start ll_swapscore gpu 1
+07:46:09 done ll_swapfeats gpu 1 rc 0 125s

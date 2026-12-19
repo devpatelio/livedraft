@@ -1,0 +1,5 @@
+  shared lr0.001 s1 req 0 loss 0.000 banks 1 12GiB 6s
+  shared lr0.001 s1 req 400 loss 0.000 banks 1 12GiB 26s
+  shared lr0.001 s1 req 800 loss 1.642 banks 1 14GiB 81s
+  shared lr0.001 s1 req 1200 loss 1.642 banks 1 14GiB 100s
+[lorafleet] shared lr0.001 r32 s1 stop None_uback0.6_burst696 all 3.266 known 3.391 arrivals 2.900 first25 2.930 later nan 150s

@@ -1,0 +1,3 @@
+[W1218 09:21:03.330515493 Context.cpp:720] Warning: Setting the SM carveout for matmuls is a temporary experimental mitigation for performance issues, while more robust solutions are developed. It may be removed at any moment without notice. (function operator())
+[colo] carve  16 alone     duty 1.00: step ms median   5.98 p90   6.00 p99   6.07 | trainer matmul triples/s     0.0
+[colo] carve  16 green16   duty 1.00: step ms median   6.74 p90   6.78 p99   6.81 | trainer matmul triples/s    97.7

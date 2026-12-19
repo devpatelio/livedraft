@@ -1,0 +1,10 @@
+  live s0 req 0 16s
+[treestream] live s0 drafter         tau all 3.135 ( +0.0%) arrivals ( +nan%) known ( +0.0%) | verified per output token 2.55
+[treestream] live s0 tree hid1       tau all 3.366 ( +7.4%) arrivals ( +nan%) known ( +7.4%) | verified per output token 3.94
+[treestream] live s0 tree sfx1       tau all 3.346 ( +6.7%) arrivals ( +nan%) known ( +6.7%) | verified per output token 3.98
+[treestream] live s0 tree hid1+sfx1  tau all 3.408 ( +8.7%) arrivals ( +nan%) known ( +8.7%) | verified per output token 5.44
+[treestream] live s0 tree all        tau all 3.518 (+12.2%) arrivals ( +nan%) known (+12.2%) | verified per output token 13.37
+[treestream] live s0 dyn 8           tau all 3.600 (+14.8%) arrivals ( +nan%) known (+14.8%) | verified per output token 2.50
+[treestream] live s0 dyn 16          tau all 3.872 (+23.5%) arrivals ( +nan%) known (+23.5%) | verified per output token 4.39
+[treestream] live s0 dyn 8 + hid1    tau all 3.789 (+20.9%) arrivals ( +nan%) known (+20.9%) | verified per output token 4.22
+[treestream] live s0 dyn 16 + hid1   tau all 4.054 (+29.3%) arrivals ( +nan%) known (+29.3%) | verified per output token 5.92

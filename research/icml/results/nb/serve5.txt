@@ -1,0 +1,6 @@
+tav_x4_k7_r1 COMMIT=eb23e2cbfb LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav_x4_k7_r1 plain 7 300 4
+tav_x4_k15_r1 COMMIT=eb23e2cbfb LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav_x4_k15_r1 plain 15 300 4
+tav_x1_k7_r1 COMMIT=eb23e2cbfb LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav_x1_k7_r1 plain 7 300 1
+tav_x1_k15_r1 COMMIT=eb23e2cbfb LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py tav_x1_k15_r1 plain 15 300 1
+av_x1_k15_r1 COMMIT=eb23e2cbfb LIVEDRAFT_LORA_PAGES=128 SPEC_EXTRA=,"enable_adaptive_verification":true serve_exp.py av_x1_k15_r1 plain 15 300 1
+fa_x1_k7_r2 COMMIT=eb23e2cbfb LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 serve_exp.py fa_x1_k7_r2 plain 7 300 1

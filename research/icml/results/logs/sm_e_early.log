@@ -1,0 +1,3 @@
+[live] tag=sm_e_early trace=A method=eagle3 args=['--every', '40', '--max-rows', '10000', '--lora-rank', '32', '--lora-lr', '3e-4', '--stop-after', '20'] n=1435 ok=1434 errors=0 tau=2.435 tokens=1079473 tok_s=3282.405 lat_p50=3.052 lat_mean=4.798 lat_p95=13.221 lat_p99=36.537 ttft_p50=0.050 ttft_p99=0.554 tpot_p50=6.877 tpot_mean=7.118 swaps=3 trainer=exit 0 gpu=6
+18:27:14 livedraft: step 16, version 2, loss 1.613, 682 pieces from 10 adapters, 0.55 s/step
+18:27:19 livedraft: stopped after 20 steps; version 3 stays

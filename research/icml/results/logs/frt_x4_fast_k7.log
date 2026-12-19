@@ -1,0 +1,2 @@
+2740/2740 requests ok, 2092607 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/frt_x4_fast_k7.json
+[serve] tag=frt_x4_fast_k7 ok=2740 n=2740 tau=3.165 tok_s=5310.779 tpot_mean=14.196 tpot_p50=14.374 tpot_p95=22.040 lat_p50=116.927 lat_p95=245.531

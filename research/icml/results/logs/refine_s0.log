@@ -1,0 +1,19 @@
+  refine_r64_lr0.0003_n1500_s0 step 0 loss 3.178 19GiB 8s
+  refine_r64_lr0.0003_n1500_s0 step 100 loss 1.684 22GiB 159s
+  refine_r64_lr0.0003_n1500_s0 step 200 loss 1.695 23GiB 316s
+  refine_r64_lr0.0003_n1500_s0 step 300 loss 1.462 23GiB 456s
+  refine_r64_lr0.0003_n1500_s0 step 400 loss 1.289 23GiB 605s
+  refine_r64_lr0.0003_n1500_s0 step 500 loss 2.011 23GiB 753s
+  refine_r64_lr0.0003_n1500_s0 step 600 loss 1.485 23GiB 877s
+  refine_r64_lr0.0003_n1500_s0 step 700 loss 1.016 23GiB 998s
+  refine_r64_lr0.0003_n1500_s0 step 800 loss 1.743 23GiB 1107s
+  refine_r64_lr0.0003_n1500_s0 step 900 loss 1.304 23GiB 1202s
+  refine_r64_lr0.0003_n1500_s0 step 1000 loss 1.639 23GiB 1279s
+  refine_r64_lr0.0003_n1500_s0 step 1100 loss 1.675 23GiB 1341s
+  refine_r64_lr0.0003_n1500_s0 step 1200 loss 1.565 23GiB 1403s
+  refine_r64_lr0.0003_n1500_s0 step 1300 loss 1.797 23GiB 1466s
+  refine_r64_lr0.0003_n1500_s0 step 1400 loss 1.484 23GiB 1530s
+[refine] refine_r64_lr0.0003_n1500_s0 pass 1               tau 2.888 | remora 6.17 medica 2.55 esgpt 3.94 homeom 3.39 homeop 3.30 magico 3.90 worker 2.88 thinks 2.31 torch 2.64 thread 4.72 thinki 4.89 reason 3.70 inquir 2.69 tmf 3.43 codegr 4.50 ifollo 2.30 json 2.53 chines 1.91 french 2.28 pirate 2.30 terse 2.27
+[refine] refine_r64_lr0.0003_n1500_s0 pass 2               tau 2.888 | remora 6.15 medica 2.55 esgpt 3.98 homeom 3.47 homeop 3.31 magico 3.92 worker 2.88 thinks 2.31 torch 2.63 thread 4.70 thinki 4.91 reason 3.70 inquir 2.70 tmf 3.44 codegr 4.53 ifollo 2.29 json 2.53 chines 1.91 french 2.27 pirate 2.30 terse 2.29
+[refine] refine_r64_lr0.0003_n1500_s0 pass 3               tau 2.890 | remora 6.14 medica 2.55 esgpt 3.94 homeom 3.47 homeop 3.33 magico 3.92 worker 2.88 thinks 2.31 torch 2.63 thread 4.72 thinki 4.91 reason 3.70 inquir 2.70 tmf 3.44 codegr 4.53 ifollo 2.29 json 2.53 chines 1.91 french 2.27 pirate 2.31 terse 2.29
+[refine] refine_r64_lr0.0003_n1500_s0 pass 2, keep surer   tau 2.890 | remora 6.18 medica 2.55 esgpt 4.00 homeom 3.43 homeop 3.31 magico 3.92 worker 2.88 thinks 2.31 torch 2.63 thread 4.70 thinki 4.90 reason 3.70 inquir 2.70 tmf 3.44 codegr 4.53 ifollo 2.30 json 2.53 chines 1.91 french 2.27 pirate 2.31 terse 2.29

@@ -1,0 +1,6 @@
+207769 blocks, 92s
+[calib] h0 vLLM: raw confidence     accepted per admitted draft slot at budget 1..5 per request: 0.992 0.909 0.749 0.607 0.494
+[calib] h0 calibrated               accepted per admitted draft slot at budget 1..5 per request: 0.948 0.889 0.751 0.602 0.490
+[calib] h0 calibrated + recall      accepted per admitted draft slot at budget 1..5 per request: 0.955 0.889 0.752 0.605 0.499
+[calib] h0 oracle                   accepted per admitted draft slot at budget 1..5 per request: 1.000 0.997 0.826 0.621 0.492
+[calib] h0 all 7 slots: 0.353 accepted per slot

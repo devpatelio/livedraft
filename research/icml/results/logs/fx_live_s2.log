@@ -1,0 +1,10 @@
+  live s2 req 0 3s
+  live s2 req 400 46s
+  live s2 req 800 81s
+  live s2 req 1200 112s
+  live s2 req 1600 144s
+  live s2 req 2000 178s
+  live s2 req 2400 213s
+  live s2 req 2800 247s
+  live s2 req 3200 291s
+[fleetx] live s2 steps 450 all 2.999 known 3.126 arrivals-even 2.873 arrivals-odd 2.997 338s

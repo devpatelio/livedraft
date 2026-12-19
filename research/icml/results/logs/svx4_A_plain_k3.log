@@ -1,0 +1,2 @@
+15051/15051 requests ok, 11321222 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/Ax4_plain_k3.json
+[serve] tag=Ax4_plain_k3 ok=15051 n=15051 tau=2.541 tok_s=6296.324 tpot_mean=11.713 tpot_p50=11.536 tpot_p95=17.332 lat_p50=582.087 lat_p95=1121.841

@@ -1,0 +1,7 @@
+[colo] carve   0 alone     duty 1.00: step ms median   5.68 p90   5.69 p99   5.72 | trainer matmul triples/s     0.0
+[colo] carve   0 process   duty 1.00: step ms median  11.21 p90  11.55 p99  11.60 | trainer matmul triples/s     nan
+[colo] carve   0 process   duty 0.30: step ms median   5.72 p90  11.32 p99  11.61 | trainer matmul triples/s     nan
+[colo] carve   0 green16   duty 1.00: step ms median   6.99 p90   7.03 p99   7.06 | trainer matmul triples/s    95.0
+[colo] carve   0 green16   duty 0.30: step ms median   5.82 p90   6.99 p99   7.03 | trainer matmul triples/s    29.3
+[colo] carve   0 green32   duty 1.00: step ms median   7.71 p90   7.76 p99   7.79 | trainer matmul triples/s   190.0
+[colo] carve   0 green32   duty 0.30: step ms median   5.82 p90   7.71 p99   7.77 | trainer matmul triples/s    57.3

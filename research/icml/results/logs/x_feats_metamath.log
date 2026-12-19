@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 9572.88it/s]
+[xfeats] metamath maps 224 rows 320 tokens 122982 greedy agreement 0.9943 25s

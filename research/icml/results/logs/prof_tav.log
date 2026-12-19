@@ -1,0 +1,3 @@
+[serve] profile written
+3494/3494 requests ok, 2754715 tokens -> /mnt/work/dev_patel/lora_research/specdecode/probe/icml/serve/prof_tav.json
+[serve] tag=prof_tav ok=3494 n=3494 tau=3.413 tok_s=7285.682 tpot_mean=10.531 tpot_p50=9.447 tpot_p95=16.413 lat_p50=106.654 lat_p95=197.580

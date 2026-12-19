@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 9669.04it/s]
+[feats] dax maps 224 train 512 test 128 tokens 280056 greedy agreement 0.9886 31s
+[feats] gorani maps 224 train 512 test 128 tokens 108462 greedy agreement 0.9985 24s

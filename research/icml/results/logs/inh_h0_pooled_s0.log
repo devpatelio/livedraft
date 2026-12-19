@@ -1,0 +1,22 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/302 loss 2.2055 11s 18GiB
+  step 20/302 loss 1.6520 22s 32GiB
+  step 40/302 loss 1.3369 32s 32GiB
+  step 60/302 loss 1.5445 42s 32GiB
+  step 80/302 loss 1.4777 51s 32GiB
+  step 100/302 loss 1.5630 62s 32GiB
+  step 120/302 loss 1.1721 71s 32GiB
+  step 140/302 loss 1.4560 81s 32GiB
+  step 160/302 loss 1.2103 91s 32GiB
+  step 180/302 loss 1.0646 101s 32GiB
+  step 200/302 loss 1.3616 110s 32GiB
+  step 220/302 loss 1.1698 120s 32GiB
+  step 240/302 loss 1.0446 130s 32GiB
+  step 260/302 loss 0.9378 140s 32GiB
+  step 280/302 loss 1.1953 150s 32GiB
+  step 300/302 loss 1.6105 159s 32GiB
+  step 301/302 loss 1.4337 160s 32GiB
+[inherit] h0_pooled_k7_s0 own: seen 3.3694 unseen-public 3.0768 style 2.0905 | remora=6.049 medical=2.592 esgpt=3.317 homeomix=3.329 homeopure=3.418 magicoder=3.885 worker=3.104 thinksafe=2.328 torch=2.492 threads=3.316 thinking=4.663 reasongen=3.535 inquirer=2.632 tmf=2.516 codegrpo=3.926 ifollow=2.268 json=2.295 chinese=1.818 french=2.176 pirate=1.992 terse=2.207
+[inherit] h0_pooled_k7_s0 done 262s

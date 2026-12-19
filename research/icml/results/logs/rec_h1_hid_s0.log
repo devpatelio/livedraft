@@ -1,0 +1,17 @@
+stores 32GiB 50s
+  step 0/294 loss 2.2071 52s 46GiB
+  step 40/294 loss 1.8185 74s 58GiB
+  step 80/294 loss 1.7005 95s 59GiB
+  step 120/294 loss 1.8127 115s 59GiB
+  step 160/294 loss 1.6272 136s 59GiB
+  step 200/294 loss 1.4733 157s 59GiB
+  step 240/294 loss 1.3703 178s 59GiB
+  step 280/294 loss 1.5903 199s 59GiB
+  step 293/294 loss 1.4380 205s 59GiB
+[recall] h1_hid_s0 none: seen 3.5042 unseen-public 2.7994 style 2.0870 | remora=2.494 medical=2.567 esgpt=2.864 homeomix=2.874 homeopure=2.887 magicoder=3.757 worker=2.885 thinksafe=2.287 torch=2.921 threads=4.689 thinking=4.891 reasongen=3.683 inquirer=2.741 tmf=3.277 codegrpo=4.485 ifollow=2.288 json=2.305 chinese=1.813 french=2.179 pirate=1.983 terse=2.193
+[recall] h1_hid_s0 own4: seen 3.5088 unseen-public 2.8067 style 2.0891 | remora=2.487 medical=2.568 esgpt=2.962 homeomix=2.856 homeopure=2.873 magicoder=3.757 worker=2.892 thinksafe=2.284 torch=2.928 threads=4.707 thinking=4.878 reasongen=3.677 inquirer=2.743 tmf=3.303 codegrpo=4.495 ifollow=2.283 json=2.330 chinese=1.814 french=2.170 pirate=1.980 terse=2.192
+[recall] h1_hid_s0 own16: seen 3.5144 unseen-public 2.8072 style 2.0903 | remora=2.486 medical=2.564 esgpt=2.973 homeomix=2.850 homeopure=2.868 magicoder=3.758 worker=2.899 thinksafe=2.285 torch=2.938 threads=4.707 thinking=4.892 reasongen=3.684 inquirer=2.745 tmf=3.312 codegrpo=4.497 ifollow=2.284 json=2.328 chinese=1.814 french=2.176 pirate=1.980 terse=2.193
+[recall] h1_hid_s0 own64: seen 3.5158 unseen-public 2.8098 style 2.0923 | remora=2.490 medical=2.566 esgpt=2.971 homeomix=2.866 homeopure=2.874 magicoder=3.761 worker=2.891 thinksafe=2.285 torch=2.939 threads=4.730 thinking=4.880 reasongen=3.680 inquirer=2.743 tmf=3.323 codegrpo=4.499 ifollow=2.281 json=2.334 chinese=1.816 french=2.172 pirate=1.982 terse=2.198
+[recall] h1_hid_s0 own: seen 3.5200 unseen-public 2.8117 style 2.0911 | remora=2.495 medical=2.568 esgpt=2.962 homeomix=2.872 homeopure=2.875 magicoder=3.766 worker=2.896 thinksafe=2.286 torch=2.930 threads=4.756 thinking=4.887 reasongen=3.682 inquirer=2.747 tmf=3.329 codegrpo=4.501 ifollow=2.284 json=2.329 chinese=1.815 french=2.169 pirate=1.982 terse=2.199
+[recall] h1_hid_s0 wrong: seen 3.5023 unseen-public 2.7941 style 2.0869 | remora=2.486 medical=2.566 esgpt=2.849 homeomix=2.863 homeopure=2.879 magicoder=3.754 worker=2.894 thinksafe=2.283 torch=2.921 threads=4.685 thinking=4.883 reasongen=3.680 inquirer=2.739 tmf=3.264 codegrpo=4.499 ifollow=2.289 json=2.307 chinese=1.813 french=2.176 pirate=1.980 terse=2.196
+[recall] h1_hid_s0 done 897s

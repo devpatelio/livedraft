@@ -1,0 +1,10 @@
+  step 0/302 loss 2.1659 6s
+  step 40/302 loss 1.4562 19s
+  step 80/302 loss 1.7229 32s
+  step 120/302 loss 1.4441 45s
+  step 160/302 loss 1.5273 59s
+  step 200/302 loss 1.7280 72s
+  step 240/302 loss 1.4364 84s
+  step 280/302 loss 1.5770 97s
+  step 301/302 loss 1.8179 104s
+[subset] h0_qv_r32_lr0.001_s0 params 2.13M peak 14.4GiB step 0.32s seen 3.2075 unseen-public 3.0747 style 2.0814 215s

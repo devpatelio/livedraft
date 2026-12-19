@@ -1,0 +1,58 @@
+    refit hid loss 1.406 unguarded 1.406 | held-out none 3.533 old 3.533 new 3.689 unguarded 3.689 -> new
+    refit sfx loss 1.472 unguarded 1.472 | held-out none 3.574 old 3.574 new 3.653 unguarded 3.653 -> new
+  live s2 req 200 drafter 3.795 hid 3.795 sfx 3.795 rows 398439 32GiB 46s
+    refit hid loss 1.436 unguarded 1.436 | held-out none 3.454 old 3.568 new 3.592 unguarded 3.592 -> new
+    refit sfx loss 1.451 unguarded 1.451 | held-out none 3.473 old 3.534 new 3.533 unguarded 3.533 -> old
+  live s2 req 400 drafter 3.770 hid 3.901 sfx 3.863 rows 458247 33GiB 80s
+    refit hid loss 1.567 unguarded 1.567 | held-out none 3.131 old 3.269 new 3.273 unguarded 3.273 -> new
+    refit sfx loss 1.545 unguarded 1.545 | held-out none 3.196 old 3.272 new 3.274 unguarded 3.274 -> new
+  live s2 req 600 drafter 3.033 hid 3.288 sfx 3.221 rows 505175 34GiB 112s
+    refit hid loss 1.682 unguarded 1.682 | held-out none 2.884 old 3.016 new 3.011 unguarded 3.011 -> old
+    refit sfx loss 1.679 unguarded 1.679 | held-out none 2.977 old 3.049 new 3.050 unguarded 3.050 -> new
+  live s2 req 800 drafter 2.944 hid 3.083 sfx 3.053 rows 545283 34GiB 143s
+    refit hid loss 1.741 unguarded 1.741 | held-out none 2.859 old 3.007 new 3.003 unguarded 3.003 -> old
+    refit sfx loss 1.760 unguarded 1.760 | held-out none 2.872 old 2.955 new 2.956 unguarded 2.956 -> new
+  live s2 req 1000 drafter 2.969 hid 3.059 sfx 3.045 rows 574088 35GiB 171s
+    refit hid loss 1.894 unguarded 1.894 | held-out none 2.502 old 2.670 new 2.679 unguarded 2.679 -> new
+    refit sfx loss 1.869 unguarded 1.869 | held-out none 2.527 old 2.665 new 2.663 unguarded 2.663 -> old
+  live s2 req 1200 drafter 2.904 hid 2.960 sfx 2.962 rows 602766 35GiB 199s
+    refit hid loss 1.894 unguarded 1.894 | held-out none 2.509 old 2.691 new 2.689 unguarded 2.689 -> old
+    refit sfx loss 1.939 unguarded 1.939 | held-out none 2.507 old 2.691 new 2.682 unguarded 2.682 -> old
+  live s2 req 1400 drafter 3.035 hid 3.076 sfx 3.069 rows 628802 36GiB 227s
+    refit hid loss 1.799 unguarded 1.799 | held-out none 2.618 old 2.819 new 2.822 unguarded 2.822 -> new
+    refit sfx loss 1.775 unguarded 1.775 | held-out none 2.613 old 2.820 new 2.834 unguarded 2.834 -> new
+  live s2 req 1600 drafter 3.346 hid 3.402 sfx 3.404 rows 661692 36GiB 257s
+    refit hid loss 1.743 unguarded 1.743 | held-out none 2.836 old 2.979 new 2.981 unguarded 2.981 -> new
+    refit sfx loss 1.746 unguarded 1.746 | held-out none 2.803 old 2.971 new 2.971 unguarded 2.971 -> old
+  live s2 req 1800 drafter 3.263 hid 3.289 sfx 3.287 rows 694422 36GiB 286s
+    refit hid loss 1.879 unguarded 1.879 | held-out none 2.772 old 2.880 new 2.871 unguarded 2.871 -> old
+    refit sfx loss 1.908 unguarded 1.908 | held-out none 2.742 old 2.831 new 2.826 unguarded 2.826 -> old
+  live s2 req 2000 drafter 2.514 hid 2.533 sfx 2.530 rows 737948 37GiB 317s
+    refit hid loss 1.879 unguarded 1.879 | held-out none 2.671 old 2.856 new 2.843 unguarded 2.843 -> old
+    refit sfx loss 1.876 unguarded 1.876 | held-out none 2.646 old 2.865 new 2.867 unguarded 2.867 -> new
+  live s2 req 2200 drafter 2.555 hid 2.585 sfx 2.583 rows 766367 38GiB 346s
+    refit hid loss 2.016 unguarded 2.016 | held-out none 2.561 old 2.689 new 2.690 unguarded 2.690 -> new
+    refit sfx loss 1.984 unguarded 1.984 | held-out none 2.576 old 2.677 new 2.674 unguarded 2.674 -> old
+  live s2 req 2400 drafter 2.815 hid 2.868 sfx 2.857 rows 807613 38GiB 378s
+    refit hid loss 2.093 unguarded 2.093 | held-out none 2.668 old 2.831 new 2.834 unguarded 2.834 -> new
+    refit sfx loss 2.098 unguarded 2.098 | held-out none 2.676 old 2.847 new 2.842 unguarded 2.842 -> old
+  live s2 req 2600 drafter 2.731 hid 2.786 sfx 2.771 rows 839685 39GiB 409s
+    refit hid loss 1.986 unguarded 1.986 | held-out none 2.780 old 2.890 new 2.889 unguarded 2.889 -> old
+    refit sfx loss 1.981 unguarded 1.981 | held-out none 2.792 old 2.917 new 2.915 unguarded 2.915 -> old
+  live s2 req 2800 drafter 2.954 hid 2.982 sfx 2.975 rows 876733 39GiB 440s
+    refit hid loss 1.938 unguarded 1.938 | held-out none 2.931 old 3.011 new 3.008 unguarded 3.008 -> old
+    refit sfx loss 1.980 unguarded 1.980 | held-out none 2.957 old 3.053 new 3.047 unguarded 3.047 -> old
+  live s2 req 3000 drafter 2.732 hid 2.757 sfx 2.755 rows 919847 40GiB 471s
+    refit hid loss 2.016 unguarded 2.016 | held-out none 2.944 old 3.012 new 3.010 unguarded 3.010 -> old
+    refit sfx loss 2.013 unguarded 2.013 | held-out none 2.960 old 3.053 new 3.041 unguarded 3.041 -> old
+  live s2 req 3200 drafter 2.866 hid 2.906 sfx 2.891 rows 980618 40GiB 508s
+    refit hid loss 2.003 unguarded 2.003 | held-out none 2.728 old 2.808 new 2.798 unguarded 2.798 -> old
+    refit sfx loss 1.965 unguarded 1.965 | held-out none 2.763 old 2.856 new 2.840 unguarded 2.840 -> old
+  live s2 req 3400 drafter 3.012 hid 3.051 sfx 3.033 rows 1043937 41GiB 545s
+    refit hid loss 2.039 unguarded 2.039 | held-out none 2.512 old 2.592 new 2.590 unguarded 2.590 -> old
+    refit sfx loss 2.048 unguarded 2.048 | held-out none 2.573 old 2.651 new 2.651 unguarded 2.651 -> new
+  live s2 req 3600 drafter 2.859 hid 2.895 sfx 2.883 rows 1104751 41GiB 579s
+[streamrec] live_g s2 all       drafter 3.001 | hid 3.061 (+2.0%) | sfx 3.047 (+1.5%)
+[streamrec] live_g s2 known     drafter 3.127 | hid 3.241 (+3.6%) | sfx 3.220 (+3.0%)
+[streamrec] live_g s2 arrivals  drafter 2.942 | hid 2.979 (+1.3%) | sfx 2.968 (+0.9%)
+[streamrec] live_g s2 first25   drafter 2.574 | hid 2.601 (+1.1%) | sfx 2.593 (+0.7%)

@@ -1,0 +1,5 @@
+tr2_x1_k7_r1 COMMIT=d0aab2535e LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py tr2_x1_k7_r1 plain 7 300 1
+pgt_x1_k7_r1 COMMIT=d0aab2535e LIVEDRAFT_LORA_PAGES=128 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py pgt_x1_k7_r1 plain 7 300 1
+tr3_x4_k7_r1 COMMIT=b703a669b9 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py tr3_x4_k7_r1 plain 7 300 4
+tr3_x1_k7_r1 COMMIT=b703a669b9 LIVEDRAFT_LORA_PAGES=128 LIVEDRAFT_TREE=1 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py tr3_x1_k7_r1 plain 7 300 1
+pgt_x1_k15_r1 COMMIT=d0aab2535e LIVEDRAFT_LORA_PAGES=128 SERVE_EXTRA=--attention-backend=TRITON_ATTN serve_exp.py pgt_x1_k15_r1 plain 15 300 1

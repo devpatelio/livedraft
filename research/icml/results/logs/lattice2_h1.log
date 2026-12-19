@@ -1,0 +1,53 @@
+207769 blocks 92s; rank hit rates by position:
+0.742 0.096 0.038 0.022
+0.602 0.106 0.049 0.030
+0.498 0.109 0.054 0.036
+0.422 0.106 0.057 0.039
+0.360 0.103 0.059 0.040
+0.312 0.098 0.060 0.041
+0.274 0.094 0.059 0.044
+[lattice] h1 K7 chain                                    nodes   7  tau 2.736 ( +0.0%)
+[lattice] h1 K7 chain + recall branch                    nodes  14  tau 2.968 ( +8.5%)
+[lattice] h1 K7 greedy tree 8 nodes                      nodes   8  tau 2.825 ( +3.3%)
+[lattice] h1 K7 greedy tree 8 nodes + recall branch      nodes  15  tau 3.031 (+10.8%)
+[lattice] h1 K7 greedy tree 12 nodes                     nodes  12  tau 3.044 (+11.3%)
+[lattice] h1 K7 greedy tree 12 nodes + recall branch     nodes  19  tau 3.240 (+18.4%)
+[lattice] h1 K7 greedy tree 16 nodes                     nodes  16  tau 3.120 (+14.0%)
+[lattice] h1 K7 greedy tree 16 nodes + recall branch     nodes  23  tau 3.313 (+21.1%)
+[lattice] h1 K7 greedy tree 24 nodes                     nodes  24  tau 3.239 (+18.4%)
+[lattice] h1 K7 greedy tree 24 nodes + recall branch     nodes  31  tau 3.425 (+25.2%)
+[lattice] h1 K7 greedy tree 32 nodes                     nodes  32  tau 3.377 (+23.4%)
+[lattice] h1 K7 greedy tree 32 nodes + recall branch     nodes  39  tau 3.563 (+30.2%)
+[lattice] h1 K7 greedy tree 48 nodes                     nodes  48  tau 3.452 (+26.2%)
+[lattice] h1 K7 greedy tree 48 nodes + recall branch     nodes  55  tau 3.638 (+33.0%)
+[lattice] h1 K7 greedy tree 64 nodes                     nodes  64  tau 3.571 (+30.5%)
+[lattice] h1 K7 greedy tree 64 nodes + recall branch     nodes  71  tau 3.753 (+37.2%)
+595 candidate paths
+[lattice] h1 K7 dynamic tree 8 nodes                     nodes   8  tau 3.163 (+15.6%)
+[lattice] h1 K7 dynamic tree 8 nodes + recall branch     nodes  15  tau 3.359 (+22.8%)
+[lattice] h1 K7 dynamic tree 8 nodes (batch budget)      nodes   8  tau 3.175 (+16.1%)
+[lattice] h1 K7 dynamic tree 8 nodes (batch budget) + recall branch nodes  15  tau 3.377 (+23.4%)
+[lattice] h1 K7 dynamic tree 12 nodes                    nodes  12  tau 3.317 (+21.2%)
+[lattice] h1 K7 dynamic tree 12 nodes + recall branch    nodes  19  tau 3.511 (+28.3%)
+[lattice] h1 K7 dynamic tree 12 nodes (batch budget)     nodes  12  tau 3.327 (+21.6%)
+[lattice] h1 K7 dynamic tree 12 nodes (batch budget) + recall branch nodes  19  tau 3.523 (+28.8%)
+[lattice] h1 K7 dynamic tree 16 nodes                    nodes  16  tau 3.401 (+24.3%)
+[lattice] h1 K7 dynamic tree 16 nodes + recall branch    nodes  23  tau 3.594 (+31.4%)
+[lattice] h1 K7 dynamic tree 16 nodes (batch budget)     nodes  16  tau 3.416 (+24.9%)
+[lattice] h1 K7 dynamic tree 16 nodes (batch budget) + recall branch nodes  23  tau 3.609 (+31.9%)
+[lattice] h1 K7 dynamic tree 24 nodes                    nodes  24  tau 3.505 (+28.1%)
+[lattice] h1 K7 dynamic tree 24 nodes + recall branch    nodes  31  tau 3.693 (+35.0%)
+[lattice] h1 K7 dynamic tree 24 nodes (batch budget)     nodes  24  tau 3.518 (+28.6%)
+[lattice] h1 K7 dynamic tree 24 nodes (batch budget) + recall branch nodes  31  tau 3.708 (+35.5%)
+[lattice] h1 K7 dynamic tree 32 nodes                    nodes  32  tau 3.564 (+30.3%)
+[lattice] h1 K7 dynamic tree 32 nodes + recall branch    nodes  39  tau 3.749 (+37.0%)
+[lattice] h1 K7 dynamic tree 32 nodes (batch budget)     nodes  32  tau 3.580 (+30.9%)
+[lattice] h1 K7 dynamic tree 32 nodes (batch budget) + recall branch nodes  39  tau 3.766 (+37.7%)
+[lattice] h1 K7 dynamic tree 48 nodes                    nodes  48  tau 3.637 (+32.9%)
+[lattice] h1 K7 dynamic tree 48 nodes + recall branch    nodes  55  tau 3.822 (+39.7%)
+[lattice] h1 K7 dynamic tree 48 nodes (batch budget)     nodes  48  tau 3.651 (+33.5%)
+[lattice] h1 K7 dynamic tree 48 nodes (batch budget) + recall branch nodes  55  tau 3.839 (+40.3%)
+[lattice] h1 K7 dynamic tree 64 nodes                    nodes  64  tau 3.677 (+34.4%)
+[lattice] h1 K7 dynamic tree 64 nodes + recall branch    nodes  71  tau 3.863 (+41.2%)
+[lattice] h1 K7 dynamic tree 64 nodes (batch budget)     nodes  64  tau 3.687 (+34.8%)
+[lattice] h1 K7 dynamic tree 64 nodes (batch budget) + recall branch nodes  71  tau 3.875 (+41.6%)
