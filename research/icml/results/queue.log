@@ -1476,3 +1476,20 @@
 12-18 08:23:33 done bks2_once_c16_r3 gpu 3 rc 0 177s
 12-18 08:24:19 done bks2_shared_c16_r3 gpu 7 rc 0 172s
 12-18 08:24:53 done bks2_own_c16_r3 gpu 4 rc 0 174s
+12-19 08:16:39 start xs_ll_plain_c64_r1 gpu 1
+12-19 08:20:35 start xs_ll_public_c64_r1 gpu 3
+12-19 08:21:40 done xs_ll_plain_c64_r1 gpu 1 rc 0 301s
+12-19 08:21:51 start xs_ll_history_c64_r1 gpu 1
+12-19 08:24:21 done xs_ll_public_c64_r1 gpu 3 rc 0 226s
+12-19 08:24:35 start xs_ll_pooled_c64_r1 gpu 3
+12-19 08:24:51 start sa_pub_r1 gpu 0
+12-19 08:24:52 start sa_once_r1 gpu 2
+12-19 08:25:25 done xs_ll_history_c64_r1 gpu 1 rc 0 214s
+12-19 08:25:39 start sa_live_r1 gpu 1
+12-19 08:28:08 done xs_ll_pooled_c64_r1 gpu 3 rc 0 214s
+12-19 08:28:20 start xs_ll_plain_c16_r1 gpu 3
+12-19 08:36:48 start xs_ll_public_c16_r1 gpu 2
+12-19 08:37:38 start xs_ll_history_c16_r1 gpu 0
+12-19 08:38:08 start xs_ll_pooled_c16_r1 gpu 1
+12-19 08:42:08 done xs_ll_public_c16_r1 gpu 2 rc 0 320s
+12-19 08:42:21 start sa_pub_r2 gpu 2

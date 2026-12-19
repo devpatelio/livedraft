@@ -1,0 +1,20 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:56: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+[W1219 08:30:09.999386503 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 9830400, total: 84929347584).
+[W1219 08:30:09.163559209 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21757952, total: 84929347584).
+[W1219 08:30:09.172282760 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19660800, total: 84929347584).
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 73, in <module>
+    if arm != "frozen": train()
+                        ^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 55, in train
+    with torch.autocast("cuda", dtype=torch.bfloat16): l, c = m.loss(s[q:q + 8], K)
+                                                              ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/dfl.py", line 60, in loss
+    x,t=s.blocks(seqs,starts,k); w=torch.exp(-torch.arange(k,device="cuda")/gamma).expand(t.shape); v=t>=0; ce=F.cross_entropy(cap(F.linear(x[v].to(torch.bfloat16),s.U[0]).float()),t[v],reduction="none"); return (ce*w[v]).sum(),float(w[v].sum())
+                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/dfl.py", line 68, in cap
+    def cap(l): return SOFTCAP*torch.tanh(l/SOFTCAP) if SOFTCAP else l
+                               ^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.28 GiB. GPU 0 has a total capacity of 79.10 GiB of which 456.75 MiB is free. Process 520078 has 0 bytes memory in use. Including non-PyTorch memory, this process has 0 bytes memory in use. Process 520549 has 0 bytes memory in use. Of the allocated memory 15.05 GiB is allocated by PyTorch, and 86.80 MiB is reserved by PyTorch but unallocated.

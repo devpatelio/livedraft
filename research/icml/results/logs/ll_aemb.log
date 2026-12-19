@@ -22,3 +22,31 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
   step 360/800 loss 1.4582 375s 29GiB
   step 380/800 loss 1.5021 396s 29GiB
   step 400/800 loss 1.5615 417s 29GiB
+  step 420/800 loss 1.3618 438s 29GiB
+  step 440/800 loss 1.6617 458s 29GiB
+  step 460/800 loss 1.4542 478s 29GiB
+  step 480/800 loss 1.8594 499s 29GiB
+  step 500/800 loss 1.5367 519s 29GiB
+  step 520/800 loss 1.4759 537s 29GiB
+  step 540/800 loss 1.3700 552s 29GiB
+  step 560/800 loss 1.4903 567s 29GiB
+  step 580/800 loss 1.1565 582s 29GiB
+  step 600/800 loss 1.4644 597s 29GiB
+  step 620/800 loss 1.2611 613s 29GiB
+  step 640/800 loss 1.4525 628s 29GiB
+  step 660/800 loss 1.3598 643s 29GiB
+  step 680/800 loss 1.4124 657s 29GiB
+  step 700/800 loss 1.2913 672s 29GiB
+  step 720/800 loss 1.5166 687s 29GiB
+  step 740/800 loss 1.2260 702s 29GiB
+  step 760/800 loss 1.1684 717s 29GiB
+  step 780/800 loss 1.2093 732s 29GiB
+  step 799/800 loss 1.5470 746s 29GiB
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/_methods.py:144: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[inherit] llama_all_aemb_k7_s0 own: seen 3.6005 unseen-public nan style nan | magicoder=4.110 metamath=4.389 ifollow=2.772 medo1=2.591 creative=2.564 svg=4.308 taiwan=2.754 funcall=7.013 bitext=3.711 alpaca4=3.559 atlasql=4.413 dax=2.613 gorani=3.514 football=2.914 fitcoach=3.825 textflow=5.167 medqa=3.114 dialect=3.592 lynx=4.720 limo=3.291 custsvc=3.259
+[inherit] llama_all_aemb_k7_s0 none: seen 3.5983 unseen-public nan style nan | magicoder=4.114 metamath=4.392 ifollow=2.774 medo1=2.584 creative=2.561 svg=4.281 taiwan=2.749 funcall=6.993 bitext=3.717 alpaca4=3.534 atlasql=4.420 dax=2.609 gorani=3.508 football=2.922 fitcoach=3.804 textflow=5.155 medqa=3.107 dialect=3.618 lynx=4.732 limo=3.287 custsvc=3.279
+[inherit] llama_all_aemb_k7_s0 wrong: seen 3.5918 unseen-public nan style nan | magicoder=4.109 metamath=4.378 ifollow=2.770 medo1=2.584 creative=2.559 svg=4.268 taiwan=2.749 funcall=7.017 bitext=3.692 alpaca4=3.535 atlasql=4.396 dax=2.613 gorani=3.502 football=2.911 fitcoach=3.818 textflow=5.151 medqa=3.109 dialect=3.592 lynx=4.710 limo=3.280 custsvc=3.259
+[inherit] llama_all_aemb_k7_s0 done 1065s

@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 6869.92it/s]
+[W1219 08:39:56.457651070 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 23855104, total: 84929347584).
+[W1219 08:39:56.473492840 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7077888, total: 84929347584).
+[W1219 08:39:56.480436905 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7077888, total: 84929347584).
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/llama_swap.py", line 70, in <module>
+    if __name__ == "__main__": dict(feats=feats, score=score)[sys.argv[1]]()
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/llama_swap.py", line 25, in feats
+    o = m(input_ids=torch.tensor([r["ids"]]).cuda(), output_hidden_states=True, use_cache=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/utils/generic.py", line 939, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/transformers/models/gemma4_unified/modeling_gemma4_unified.py", line 1327, in forward
+    logits = logits / final_logit_softcapping
+             ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 148.00 MiB. GPU 0 has a total capacity of 79.10 GiB of which 46.75 MiB is free. Process 521739 has 0 bytes memory in use. Process 521751 has 0 bytes memory in use. Including non-PyTorch memory, this process has 0 bytes memory in use. Of the allocated memory 22.85 GiB is allocated by PyTorch, and 58.60 MiB is reserved by PyTorch but unallocated.

@@ -1,0 +1,2 @@
+[check] embedding scale 1.0: coder=3.605 codemonkey=4.185 aether=2.768 lawgpt=2.017 heresy=2.073 roleplay=2.028 medqa=2.562 toolcall=4.989 msp=2.453 finance=2.467 humanizer=3.081 korean=1.744 sql=4.016
+[check] embedding scale 62.0: coder=3.612 codemonkey=4.195 aether=2.808 lawgpt=2.026 heresy=2.079 roleplay=2.037 medqa=2.574 toolcall=5.040 msp=2.483 finance=2.490 humanizer=3.084 korean=1.752 sql=4.218

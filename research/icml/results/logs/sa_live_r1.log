@@ -1,0 +1,3 @@
+[live] tag=sa_live_r1 trace=A method=dflash args=['--every', '160', '--max-rows', '10000', '--lora-rank', '32'] n=3494 ok=3490 errors=0 tau=3.193 tokens=2727507 tok_s=4357.352 lat_p50=5.360 lat_mean=7.935 lat_p95=25.150 lat_p99=42.987 ttft_p50=0.098 ttft_p99=9.189 tpot_p50=10.354 tpot_mean=10.812 swaps=7 trainer=running gpu=1
+08:30:21 livedraft: step 32, version 4, loss 0.644, 5136 pieces from 10 adapters, 1.05 s/step
+08:33:06 livedraft: step 48, version 6, loss 0.654, 9194 pieces from 10 adapters, 2.50 s/step

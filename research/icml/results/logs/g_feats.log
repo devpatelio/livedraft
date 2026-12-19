@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 8298.97it/s]
+[feats] coder maps (184, 0) train 160 test 64 tokens 83570 greedy agreement 0.9857 34s
+[feats] codemonkey maps (328, 0) train 160 test 64 tokens 56290 greedy agreement 0.9956 28s
+[feats] aether maps (328, 0) train 159 test 63 tokens 41015 greedy agreement 0.9961 29s
+[feats] lawgpt maps (328, 0) train 160 test 64 tokens 44274 greedy agreement 0.9784 29s
+[feats] heresy maps (96, 0) train 160 test 63 tokens 62323 greedy agreement 0.9890 23s
+[feats] roleplay maps (328, 0) train 160 test 64 tokens 65930 greedy agreement 0.9801 28s
+[feats] medqa maps (328, 0) train 160 test 64 tokens 64823 greedy agreement 0.9815 31s
+[feats] toolcall maps (328, 8) train 160 test 64 tokens 190086 greedy agreement 0.9987 52s
+[feats] msp maps (328, 0) train 160 test 64 tokens 77072 greedy agreement 0.9906 30s
+[feats] finance maps (328, 0) train 160 test 64 tokens 133095 greedy agreement 0.9797 40s
+[feats] humanizer maps (88, 0) train 160 test 64 tokens 38977 greedy agreement 0.9940 18s
+[feats] korean maps (184, 0) train 160 test 64 tokens 70092 greedy agreement 0.9882 21s
+[feats] sql maps (328, 0) train 160 test 64 tokens 21440 greedy agreement 1.0000 26s

@@ -28,3 +28,21 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
   step 480/788 loss 2.1953 392s 31GiB
   step 500/788 loss 1.7761 411s 31GiB
   step 520/788 loss 1.7367 428s 31GiB
+  step 540/788 loss 1.5469 447s 31GiB
+  step 560/788 loss 1.3361 463s 31GiB
+  step 580/788 loss 1.4571 486s 31GiB
+  step 600/788 loss 1.7617 519s 31GiB
+  step 620/788 loss 1.7150 551s 31GiB
+  step 640/788 loss 1.6302 583s 31GiB
+  step 660/788 loss 1.5952 616s 31GiB
+  step 680/788 loss 1.8998 649s 31GiB
+  step 700/788 loss 1.4223 682s 31GiB
+  step 720/788 loss 1.5170 715s 31GiB
+  step 740/788 loss 1.5130 747s 31GiB
+  step 760/788 loss 1.6218 780s 31GiB
+  step 780/788 loss 1.5485 813s 31GiB
+  step 787/788 loss 1.5525 824s 31GiB
+[inherit] all_aemb_k7_s0 own: seen 3.1053 unseen-public nan style 2.2142 | remora=6.078 medical=2.598 esgpt=3.276 homeomix=3.385 homeopure=3.409 magicoder=3.914 worker=3.102 thinksafe=2.334 torch=2.940 threads=4.697 thinking=4.904 reasongen=3.698 inquirer=2.774 tmf=3.325 codegrpo=4.519 ifollow=2.296 json=2.533 chinese=1.875 french=2.248 pirate=2.231 terse=2.233
+[inherit] all_aemb_k7_s0 none: seen 3.0964 unseen-public nan style 2.2097 | remora=6.057 medical=2.603 esgpt=3.272 homeomix=3.396 homeopure=3.392 magicoder=3.884 worker=3.104 thinksafe=2.330 torch=2.935 threads=4.715 thinking=4.833 reasongen=3.697 inquirer=2.760 tmf=3.296 codegrpo=4.481 ifollow=2.293 json=2.515 chinese=1.867 french=2.245 pirate=2.222 terse=2.249
+[inherit] all_aemb_k7_s0 wrong: seen 3.0873 unseen-public nan style 2.2028 | remora=6.041 medical=2.591 esgpt=3.283 homeomix=3.398 homeopure=3.412 magicoder=3.862 worker=3.100 thinksafe=2.313 torch=2.919 threads=4.717 thinking=4.842 reasongen=3.685 inquirer=2.740 tmf=3.276 codegrpo=4.449 ifollow=2.278 json=2.507 chinese=1.873 french=2.227 pirate=2.223 terse=2.231
+[inherit] all_aemb_k7_s0 done 1283s

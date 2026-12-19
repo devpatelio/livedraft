@@ -188,6 +188,8 @@ For every finished request the server saves the tokens and the target hidden sta
 
 \paragraph{The adapter's identity is in the drafter's input.} None of the 65 public Qwen3-8B adapters whose configurations we read trains the embedding or output head, so an adapter changes tokens only by moving the residual stream. Applying an adapter only in the layers below $L$ reproduces a median 52\% of its token changes at $L{=}18$ and 88\% at $L{=}33$, and a linear probe on one token's state names which of 16 adapters is active 79\% of the time at layer 18 and 86\% at layer 33 (Figure~\ref{fig:mech}a). EAGLE-3 reads layers 2, 18 and 33, so its input already carries the tenant, and it uses it: with base-model features in place of adapted ones, the pooled drafter's $\tau$ falls by 8.2\% on average and by 39\% on Remora, in proportion to how far the adapter moves the layer-33 state (Pearson $r{=}0.83$, Figure~\ref{fig:mech}b). A per-adapter FiLM layer or LoRA adds a signal the drafter already has, which is why neither helped.
 
+\paragraph{The signal is the adapter, not the text.} Each adapter above answers its own prompts, so the probe could be reading the topic. We therefore give all 16 adapters the same 64 prompts and the base model's answers to them. The probe still names the active adapter for 70\%, 80\%, 86\% and 95\% of held-out tokens at layers 2, 18 and 33 and the final layer (chance: 6\%). We then score the pooled DFlash drafter's first block after 6{,}288 cut points against each adapter's own continuation, changing only the features it reads. Where the adapter's next token differs from the base model's, the drafter accepts 0.93 drafts per block with that adapter's features, 0.55 with the base model's and 0.62 with another adapter's. Adding a learned vector per adapter to the drafter's input changes $\tau$ by less than 0.05\% on Qwen3-8B and on Llama-3.1-8B (Appendix~\ref{app:targets}).
+
 \paragraph{Larger mixed batches reduce interference.} The pooled drafter's geometric-mean ratio to the specialists is 1.005 when each training batch holds 40 sequences from many adapters and 0.961 when it holds 4: mixing tenants within an update averages their conflicting gradients away, so FleetSpec's trainer draws stored requests equally from every adapter into each batch. DFlash depends on the adapter signal even more than EAGLE-3: base-model features cost it 14.1\% against 8.8\%, and Remora falls from 6.05 to 2.30. Appendix~\ref{app:mech} gives the layer, distance and loss-weighting tests.
 
 \subsection{Live training follows the work as it changes}
@@ -245,6 +247,8 @@ DFlash & 12 specialists & 3.114 & 647.3 & --\\
 We compare a single live drafter with a server that routes each request in a mixed batch to its adapter's specialist. All start from the same history-trained checkpoint for each architecture. We split 200 updates evenly across the twelve specialists (16 or 17 each) or apply all 200 to one shared drafter. Each update uses 256 supervised labels from one adapter. In contrast, the replay uses larger batches that mix adapters (Figure~\ref{fig:sharing}). Replaying identical saved answers with this schedule gives shared EAGLE-3 only a 0.6\% advantage in $\tau$ over the evenly updated specialists (Appendix~\ref{app:livebanks}).
 
 Sharing raises throughput in all three EAGLE-3 pairs and both DFlash pairs, even though mean $\tau$ differs by less than 0.5\% (Table~\ref{tab:sharedserve}). With EAGLE-3 specialists updated in proportion to traffic, sharing gains 23.2\%. We fix each response's length, but its text can differ. These eager-mode vLLM timings include capture and weight installation through the last response. They measure our implementation as a whole, including routing and transfers of specialist training state. Some updates finish too late to affect responses (Appendix~\ref{app:livebanks}).
+
+\paragraph{Specialists in one batched drafter.} Specialists can also share one drafter as per-adapter LoRAs, served in mixed batches by vLLM's multi-LoRA kernels. We train rank-32 drafter LoRAs per adapter and one shared LoRA on the same batches for 21 adapters and serve both on held-out prompts (Appendix Table~\ref{tab:bank}). Per-adapter LoRAs raise $\tau$ by 0.6\% but lower output throughput by 3.2\% at 16 requests in flight and by 4.8\% at 64, while the shared LoRA, merged into the drafter, adds 3.9\% and 5.5\% over the drafter trained once. Loading the shared LoRA into every slot of the same kernels costs as much as the per-adapter LoRAs, so the loss comes from the kernels, not from the adapters' weights.
 
 \subsection{What does live training add to a shared drafter?}
 \label{sec:serve}
@@ -811,6 +815,57 @@ DFlash & trained once & 5{,}368 & 5{,}174\\
 \caption{\textbf{Where the time goes.} (a) GPU time per decode step by operation, 64 concurrent requests on long math and code answers; capture adds about 0.03\,ms of GPU time per step, host-side copying not shown. (b) One profiled training step of each trainer.}
 \label{fig:time}
 \end{figure}
+
+\section{Other targets and controls}
+\label{app:targets}
+
+\paragraph{Identical prefixes.} Qwen3-8B, 16 public adapters. We take 64 held-out prompts (four per adapter) and the base model's greedy answer to each (256 tokens), and run the same tokens through every adapter. The probe is a linear classifier on one answer token's state, trained on the tokens of 48 prompts and tested on the other 16. The drafter is DFlash pooled over all adapters; at eight cut points per answer each adapter gives its next eight greedy tokens, and we count the drafts the pooled drafter's first block gets right against each adapter's continuation (Table~\ref{tab:ident}).
+
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Identical text, different adapters.} Top: held-out accuracy of a linear probe for the active adapter (chance 0.062). Bottom: accepted drafts in the first block (of 7) after a cut, against each adapter's own continuation; only the features differ.}
+\label{tab:ident}
+\begin{tabular}{lcccc}
+\toprule
+State & Layer 2 & Layer 18 & Layer 33 & Final\\
+\midrule
+Identical tokens & 0.695 & 0.798 & 0.855 & 0.950\\
+Each adapter's own texts & 0.60 & 0.79 & 0.86 & 0.94\\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{lrccc}
+\toprule
+Cuts & $n$ & Own features & Base & Other adapter\\
+\midrule
+All & 6{,}288 & \textbf{2.830} & 2.747 & 2.691\\
+Adapter departs from base & 966 & \textbf{0.930} & 0.552 & 0.616\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Feature swap and adapter vectors on Llama-3.1-8B.} We repeat the swap of Figure~\ref{fig:mech}b on Llama-3.1-8B-Instruct with its public DFlash drafter and 21 public adapters, each answering prompts from its own training set. With base-model features, $\tau$ falls by 5.3\% for the public drafter (largest 14.0\%, Pearson $r{=}0.41$ with the change the adapter makes to the last layer the drafter reads), by 9.5\% for the drafter trained on the history of the changing fleet (largest 37.5\%, $r{=}0.72$) and by 13.1\% for the drafter pooled over all adapters (largest 43.5\%, $r{=}0.81$). A learned vector per adapter, trained with the pooled drafter and added to its view of the target features, gives geometric-mean $\tau$ 3.1053 against 3.1038 without it on Qwen3-8B, and 3.6005 against 3.6012 on Llama-3.1-8B.
+
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Per-adapter drafter LoRAs in batched kernels.} Qwen3-8B, DFlash with 7 drafts, 21 adapters, $21{\times}64$ held-out prompts, greedy, at most 384 tokens; mean of three runs. \emph{Copies} loads the shared LoRA into every kernel slot (one run).}
+\label{tab:bank}
+\begin{tabular}{llrr}
+\toprule
+In flight & Drafter & Output tok/s & $\tau$\\
+\midrule
+16 & Trained once & 2{,}461 & 2.695\\
+ & Shared LoRA (merged) & \textbf{2{,}556} & 2.834\\
+ & Per-adapter LoRAs & 2{,}475 & \textbf{2.851}\\
+\midrule
+64 & Trained once & 4{,}166 & 2.699\\
+ & Shared LoRA (merged) & \textbf{4{,}397} & 2.837\\
+ & Per-adapter LoRAs & 4{,}184 & \textbf{2.854}\\
+ & Copies of the shared LoRA & 4{,}153 & 2.829\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \input{serving_appendix}
 

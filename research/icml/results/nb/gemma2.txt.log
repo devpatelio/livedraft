@@ -1,0 +1,13 @@
+08:29:55 start g_hist_s0 gpu 3
+08:29:55 start g_hist_s1 gpu 3
+08:29:55 start g_hist_s2 gpu 3
+08:30:02 FAILED g_hist_s1 gpu 3 rc 1 7s
+08:30:02 start g_pooled gpu 3
+08:30:03 FAILED g_hist_s0 gpu 3 rc 1 8s
+08:30:03 start g_swapfeats gpu 3
+08:30:03 FAILED g_hist_s2 gpu 3 rc 1 8s
+08:30:03 start g_lf_shared_s0 gpu 3
+08:30:11 FAILED g_pooled gpu 3 rc 1 9s
+08:30:11 start g_lf_own_s0 gpu 3
+08:30:12 FAILED g_swapfeats gpu 3 rc 1 9s
+08:30:12 start g_lf_once_s0 gpu 3

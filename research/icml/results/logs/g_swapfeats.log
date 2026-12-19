@@ -1,0 +1,15 @@
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 8652.50it/s]
+[feats] AutoModelForCausalLM failed: AcceleratorError("CUDA error: out of memory\nSearch for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nThe CUDA driver logged these messages, which may provide useful details:\nReturni
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 8494.23it/s]
+[feats] AutoModelForImageTextToText failed: AcceleratorError("CUDA error: out of memory\nSearch for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nThe CUDA driver logged these messages, which may provide useful details:\n
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/llama_swap.py", line 70, in <module>
+    if __name__ == "__main__": dict(feats=feats, score=score)[sys.argv[1]]()
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/llama_swap.py", line 17, in feats
+    if T == "gemma": import gemma_prep; m = gemma_prep.load_target()
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/gemma_prep.py", line 91, in load_target
+    return m
+           ^
+UnboundLocalError: cannot access local variable 'm' where it is not associated with a value

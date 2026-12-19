@@ -3,3 +3,8 @@
   shared lr0.003 s1 req 800 loss 1.088 banks 1 13GiB 204s
   shared lr0.003 s1 req 1200 loss 1.432 banks 1 13GiB 305s
   shared lr0.003 s1 req 1600 loss 1.798 banks 1 13GiB 434s
+  shared lr0.003 s1 req 2000 loss 1.610 banks 1 13GiB 548s
+  shared lr0.003 s1 req 2400 loss 1.331 banks 1 13GiB 668s
+  shared lr0.003 s1 req 2800 loss 1.824 banks 1 13GiB 764s
+  shared lr0.003 s1 req 3200 loss 1.847 banks 1 13GiB 868s
+[lorafleet] shared maps qo lr0.003 r32 s1 stop None_mapsqo all 3.086 known 3.341 arrivals 3.003 first25 2.969 later 2.994 951s

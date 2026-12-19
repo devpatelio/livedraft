@@ -26,7 +26,7 @@ while not os.path.exists(Q + "stop"):
     M = mem()
     with lock:
         for g in range(8): seen[g] = seen[g] + 1 if g not in taken and M[g] < 500 else 0
-        free = [g for g in range(8) if seen[g] >= 3]
+        free = [g for g in range(8) if seen[g] >= 3 and str(g) not in os.environ.get("EXCLUDE", "").split(",")]   # EXCLUDE: GPUs other queues own
     if todo:
         name, *rest = todo[0]; env = []
         while "=" in rest[0]: env.append(rest.pop(0))

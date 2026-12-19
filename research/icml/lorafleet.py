@@ -15,7 +15,7 @@ CK = W + f"fleetx_hist_s{seed}.pt"
 while not os.path.exists(CK):
     if time.time() - t0 > 3600: sys.exit("no history checkpoint")
     time.sleep(3)
-torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); INIT = E("INIT"); m.load_state_dict({k: v.float() for k, v in torch.load(INIT or W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()})   # INIT: another starting drafter, e.g. one trained offline on every adapter; m.requires_grad_(False); tr = random.Random(900 + seed)
+torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); INIT = E("INIT"); m.load_state_dict({k: v.float() for k, v in torch.load(INIT or W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()}); m.requires_grad_(False); tr = random.Random(900 + seed)   # INIT: another starting drafter, e.g. one trained offline on every adapter
 
 
 class Banks(nn.Module):

@@ -4,25 +4,26 @@ score  tau of three DFlash drafters on each adapter's test rows, reading the ada
        the public drafter, the drafter pooled over all 21 adapters (inherit.py all pooled, TARGET=llama) and the history drafter of the changing fleet (seed 0).
        Also the relative change the adapter makes to the last state the drafter reads (layer 30), per adapter, for the correlation in Figure 6b."""
 import json, math, os, sys, time
-os.environ["TARGET"] = "llama"
+os.environ.setdefault("TARGET", "llama"); T = os.environ["TARGET"]
 from common import *          # configures dfl for Llama
 import dfl
 from dfl import DF, fetch, load
-from llama_ids import D
-F = D + "feats5/"; OUT = out("swap"); K = 7; H = 4096
+if T == "llama": from llama_ids import D; HS = (2, 9, 16, 23, 30); H = 4096
+else: from gemma_ids import D, HS, H
+F = D + "feats5/"; OUT = out("swap"); K = 7
 
 
 def feats():
-    from transformers import AutoModelForCausalLM
-    m = AutoModelForCausalLM.from_pretrained(D + "base", dtype=torch.bfloat16, attn_implementation="sdpa").cuda().eval()
+    if T == "gemma": import gemma_prep; m = gemma_prep.load_target()
+    else: from transformers import AutoModelForCausalLM; m = AutoModelForCausalLM.from_pretrained(D + "base", dtype=torch.bfloat16, attn_implementation="sdpa").cuda().eval()
     for n in ALL:
         if os.path.exists(F + n + "@base.json"): continue
         t0 = time.time(); src = load(n); rows = src["test"]; tot = sum(r["L"] for r in rows)
-        mm = np.memmap(F + n + "@base.bin.tmp", dtype=np.uint16, mode="w+", shape=(tot, 5 * H)); meta = []; off = 0
+        mm = np.memmap(F + n + "@base.bin.tmp", dtype=np.uint16, mode="w+", shape=(tot, len(HS) * H)); meta = []; off = 0
         with torch.no_grad():
             for r in rows:
-                o = m(torch.tensor([r["ids"]]).cuda(), output_hidden_states=True, use_cache=False)
-                mm[off:off + r["L"]] = torch.cat([o.hidden_states[j][0] for j in (2, 9, 16, 23, 30)], -1).view(torch.int16).cpu().numpy().view(np.uint16)
+                o = m(input_ids=torch.tensor([r["ids"]]).cuda(), output_hidden_states=True, use_cache=False)
+                mm[off:off + r["L"]] = torch.cat([o.hidden_states[j][0] for j in HS], -1).view(torch.int16).cpu().numpy().view(np.uint16)
                 meta.append(dict(off=off, L=r["L"], P=r["P"], ids=r["ids"])); off += r["L"]
         mm.flush(); del mm; os.rename(F + n + "@base.bin.tmp", F + n + "@base.bin")
         json.dump(dict(ntok=tot, train=[], test=meta), open(F + n + "@base.json.tmp", "w")); os.rename(F + n + "@base.json.tmp", F + n + "@base.json")
@@ -33,15 +34,15 @@ def displacement(n):
     """mean over answer tokens of |h_adapted - h_base| / |h_base| at the last layer the drafter reads"""
     load(n); load(n + "@base"); num = den = 0.
     for j, r in enumerate(load(n)["test"]):
-        a = torch.from_numpy(np.array(dfl.MM[n][r["off"] + r["P"]:r["off"] + r["L"]]).view(np.int16)).view(torch.bfloat16)[:, 4 * H:].float()
-        b0 = load(n + "@base")["test"][j]; b = torch.from_numpy(np.array(dfl.MM[n + "@base"][b0["off"] + b0["P"]:b0["off"] + b0["L"]]).view(np.int16)).view(torch.bfloat16)[:, 4 * H:].float()
+        a = torch.from_numpy(np.array(dfl.MM[n][r["off"] + r["P"]:r["off"] + r["L"]]).view(np.int16)).view(torch.bfloat16)[:, (len(HS) - 1) * H:].float()
+        b0 = load(n + "@base")["test"][j]; b = torch.from_numpy(np.array(dfl.MM[n + "@base"][b0["off"] + b0["P"]:b0["off"] + b0["L"]]).view(np.int16)).view(torch.bfloat16)[:, (len(HS) - 1) * H:].float()
         num += float((a - b).norm(dim=-1).sum()); den += float(b.norm(dim=-1).sum())
     return num / den
 
 
 def score():
     while not all(os.path.exists(F + n + "@base.json") for n in ALL): time.sleep(30)
-    drafters = dict(public=None, pooled="/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt", history=D + "fleetx_hist_s0.pt")
+    drafters = dict(public=None, pooled=f"/dev/shm/dev_patel_pool/inh_{T}_all_pooled_k7_s0.pt", history=D + "fleetx_hist_s0.pt")
     if os.environ.get("ONLY"): drafters = {k: v for k, v in drafters.items() if k in os.environ["ONLY"].split(",")}
     while drafters.get("pooled") and not os.path.exists(drafters["pooled"]): time.sleep(30)
     res = dict(disp={n: displacement(n) for n in ALL})

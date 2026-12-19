@@ -6,3 +6,5 @@
 07:58:30 done ll_swapscore gpu 1 rc 0 866s
 07:58:40 start ll_aemb gpu 1
 08:01:06 done ll_pooled gpu 1 rc 0 1022s
+08:07:36 done ll_swapscore_pooled gpu 1 rc 0 646s
+08:16:31 done ll_aemb gpu 1 rc 0 1071s

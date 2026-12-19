@@ -1,0 +1,9 @@
+g_hist_s1_c TARGET=gemma fleetx.py hist 1
+g_lf_shared_s1_c TARGET=gemma lorafleet.py shared 1
+g_lf_own_s1_c TARGET=gemma lorafleet.py own 1
+g_lf_once_s1_c TARGET=gemma STOP=0 lorafleet.py shared 1
+g_lf_shared_s2_c TARGET=gemma lorafleet.py shared 2
+g_lf_own_s2_c TARGET=gemma lorafleet.py own 2
+g_lf_once_s2_c TARGET=gemma STOP=0 lorafleet.py shared 2
+g_swapfeats_c TARGET=gemma llama_swap.py feats
+g_swapscore_c TARGET=gemma llama_swap.py score

@@ -17,8 +17,8 @@ EP, BS, NT, LIM = int(E("EP", 3)), 40, int(E("NT", 128)), int(E("LIM", 0)); tag 
 OUT = "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/inherit/"; os.makedirs(OUT, exist_ok=True)
 STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = PUB + STY
 SEEN = dict(h0=HALF[0], h1=HALF[1], pub=PUB, all=ALL)[fold]
-if E("TARGET") == "llama":    # second target: common configures dfl for Llama-3.1-8B; every adapter is "public", none style
-    import common; ALL = PUB = list(common.ALL); STY = []; SEEN = dict(all=ALL)[fold]; tag = "llama_" + tag; OUT = OUT.replace("/inherit/", "/llama_inherit/"); os.makedirs(OUT, exist_ok=True)
+if E("TARGET") in ("llama", "gemma"):    # second target: common configures dfl for Llama-3.1-8B; every adapter is "public", none style
+    import common; ALL = PUB = list(common.ALL); STY = []; SEEN = [fold[5:]] if fold.startswith("only_") else dict(all=ALL)[fold]; T_ = E("TARGET"); tag = T_ + "_" + tag; OUT = OUT.replace("/inherit/", f"/{T_}_inherit/"); os.makedirs(OUT, exist_ok=True)   # only_<name>: a specialist
 MAN = {e["id"]: e["path"] for e in json.load(open("/mnt/work/dev_patel/lora_research/specdecode/adapters/manifest.json"))}
 torch.manual_seed(seed); np.random.seed(seed); t0 = time.time()
 for n in ALL: load(n)
@@ -47,7 +47,7 @@ def train():
     B = [fl[i:i + BS] for i in range(0, len(fl) - BS + 1, BS)][:LIM or None]; opt = torch.optim.AdamW(groups, betas=(0.9, 0.95), weight_decay=0, fused=True)
     ps = [p for g in groups for p in g["params"]]
     for i, b in enumerate(B):
-        for g in opt.param_groups: g["lr"] = g["base"] * min(1, (i + 1) / 20) * (0.5 + 0.5 * math.cos(math.pi * i / len(B)))
+        for g in opt.param_groups: g["lr"] = g["base"] * min(1, (i + 1) / int(E("WARM", 20))) * (0.5 + 0.5 * math.cos(math.pi * i / len(B)))
         opt.zero_grad(set_to_none=True); n = tot = 0.
         for a in sorted({x[0] for x in b}):        # one adapter per micro-batch, the same for every arm
             use(a); s = sorted(fetch([x for x in b if x[0] == a]), key=lambda x: len(x[0]))
@@ -77,7 +77,7 @@ if st is not None: res |= dict(none=score(lambda n: None), wrong=score(wrong))
 tau = lambda r, ns: math.exp(np.mean([math.log(sum(a for a, _ in r[n]["ts"]) / sum(b for _, b in r[n]["ts"])) for n in ns]))
 extra = {} if st is None else dict(alpha=[[float(x) for x in a] for a in al]) if arm != "aemb" else dict(aemb_norm=[float(x) for x in AE.norm(dim=-1)])
 json.dump(dict(fold=fold, arm=arm, seed=seed, seen=SEEN, res=res, **extra), open(OUT + tag + ".json", "w"))
-if arm != "frozen" and not LIM:
+if arm != "frozen" and not LIM and not fold.startswith("only_"):
     torch.save({k: v.bfloat16() for k, v in m.state_dict().items() if v.requires_grad or arm == "pooled"} if arm == "pooled" else {f"g{i}.{j}": p.detach().cpu() for i, g in enumerate(groups[-(2 if br else 1):]) for j, p in enumerate(g["params"])}, "/dev/shm/dev_patel_pool/inh_" + tag + ".pt")
 for w, r in res.items():
     U = [n for n in ALL if n not in SEEN]

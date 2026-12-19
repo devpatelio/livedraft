@@ -1,0 +1,15 @@
+g_pooled_c TARGET=gemma inherit.py all pooled 0
+g_spec_coder_c TARGET=gemma WARM=2 inherit.py only_coder pooled 0
+g_spec_codemonkey_c TARGET=gemma WARM=2 inherit.py only_codemonkey pooled 0
+g_spec_aether_c TARGET=gemma WARM=2 inherit.py only_aether pooled 0
+g_spec_lawgpt_c TARGET=gemma WARM=2 inherit.py only_lawgpt pooled 0
+g_spec_heresy_c TARGET=gemma WARM=2 inherit.py only_heresy pooled 0
+g_spec_roleplay_c TARGET=gemma WARM=2 inherit.py only_roleplay pooled 0
+g_spec_medqa_c TARGET=gemma WARM=2 inherit.py only_medqa pooled 0
+g_spec_toolcall_c TARGET=gemma WARM=2 inherit.py only_toolcall pooled 0
+g_spec_msp_c TARGET=gemma WARM=2 inherit.py only_msp pooled 0
+g_spec_finance_c TARGET=gemma WARM=2 inherit.py only_finance pooled 0
+g_spec_humanizer_c TARGET=gemma WARM=2 inherit.py only_humanizer pooled 0
+g_spec_korean_c TARGET=gemma WARM=2 inherit.py only_korean pooled 0
+g_spec_sql_c TARGET=gemma WARM=2 inherit.py only_sql pooled 0
+g_aemb_c TARGET=gemma inherit.py all aemb 0

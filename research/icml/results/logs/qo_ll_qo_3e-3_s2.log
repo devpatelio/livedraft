@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/lorafleet.py", line 70, in <module>
+    ks = list(rows); wait.append(new + [tr.choice(rows[k]) for k in tr.choices(ks, k=BS - len(new))])
+                                                                    ^^
+NameError: name 'tr' is not defined. Did you mean: 't0'?

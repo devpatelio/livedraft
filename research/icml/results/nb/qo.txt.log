@@ -24,3 +24,107 @@
 08:05:44 start qo_lf_qo_3e-3_s2 gpu 4
 08:05:55 FAILED qo_lf_qo_3e-3_s2 gpu 4 rc 1 11s
 08:05:55 start qo_ll_qo_3e-3_s2 gpu 4
+08:06:05 FAILED qo_ll_qo_3e-3_s2 gpu 4 rc 1 10s
+08:06:05 start qo_sh_qo_3e-3_s2 gpu 4
+08:12:32 done qo_lf_qo_3e-3_s1 gpu 7 rc 0 898s
+08:12:32 start qo_lf_qomlp_1e-3_s0 gpu 7
+08:12:43 FAILED qo_lf_qomlp_1e-3_s0 gpu 7 rc 1 11s
+08:12:43 start qo_ll_qomlp_1e-3_s0 gpu 7
+08:12:54 FAILED qo_ll_qomlp_1e-3_s0 gpu 7 rc 1 11s
+08:12:54 start qo_sh_qomlp_1e-3_s0 gpu 7
+08:12:55 done qo_ll_qo_3e-3_s0 gpu 4 rc 0 930s
+08:12:55 start qo_lf_qomlp_1e-3_s1 gpu 4
+08:13:08 FAILED qo_lf_qomlp_1e-3_s1 gpu 4 rc 1 13s
+08:13:08 start qo_ll_qomlp_1e-3_s1 gpu 4
+08:13:16 done qo_lf_qo_3e-3_s0 gpu 4 rc 0 963s
+08:13:16 start qo_sh_qomlp_1e-3_s1 gpu 4
+08:13:19 FAILED qo_ll_qomlp_1e-3_s1 gpu 4 rc 1 11s
+08:13:19 start qo_lf_qomlp_1e-3_s2 gpu 4
+08:13:31 FAILED qo_lf_qomlp_1e-3_s2 gpu 4 rc 1 12s
+08:13:31 start qo_ll_qomlp_1e-3_s2 gpu 4
+08:13:41 FAILED qo_ll_qomlp_1e-3_s2 gpu 4 rc 1 11s
+08:13:41 start qo_sh_qomlp_1e-3_s2 gpu 4
+08:13:49 done qo_ll_qo_3e-3_s1 gpu 4 rc 0 956s
+08:13:49 start qo_lf_qomlp_3e-3_s0 gpu 4
+08:14:01 FAILED qo_lf_qomlp_3e-3_s0 gpu 4 rc 1 12s
+08:14:01 start qo_ll_qomlp_3e-3_s0 gpu 4
+08:14:11 FAILED qo_ll_qomlp_3e-3_s0 gpu 4 rc 1 10s
+08:14:11 start qo_sh_qomlp_3e-3_s0 gpu 4
+08:20:53 done qo_sh_qo_1e-3_s2 gpu 7 rc 0 1423s
+08:20:53 start qo_lf_qomlp_3e-3_s1 gpu 7
+08:21:05 FAILED qo_lf_qomlp_3e-3_s1 gpu 7 rc 1 12s
+08:21:05 start qo_ll_qomlp_3e-3_s1 gpu 7
+08:21:06 done qo_sh_qo_3e-3_s0 gpu 7 rc 0 1414s
+08:21:06 start qo_sh_qomlp_3e-3_s1 gpu 7
+08:21:16 FAILED qo_ll_qomlp_3e-3_s1 gpu 7 rc 1 11s
+08:21:16 start qo_lf_qomlp_3e-3_s2 gpu 7
+08:21:27 FAILED qo_lf_qomlp_3e-3_s2 gpu 7 rc 1 11s
+08:21:27 start qo_ll_qomlp_3e-3_s2 gpu 7
+08:21:37 FAILED qo_ll_qomlp_3e-3_s2 gpu 7 rc 1 10s
+08:21:37 start qo_sh_qomlp_3e-3_s2 gpu 7
+08:29:36 done qo_sh_qo_3e-3_s1 gpu 7 rc 0 1441s
+08:29:36 start bo_once_s0 gpu 7
+08:29:50 done qo_sh_qo_3e-3_s2 gpu 4 rc 0 1425s
+08:29:50 start bo_live_s0 gpu 4
+08:30:03 FAILED bo_live_s0 gpu 4 rc 1 13s
+08:30:03 start bo_once_s1 gpu 4
+08:37:03 done qo_sh_qomlp_1e-3_s0 gpu 7 rc 0 1449s
+08:37:03 start bo_live_s1 gpu 7
+08:37:31 done bo_once_s0 gpu 7 rc 0 475s
+08:37:31 start bo_once_s2 gpu 7
+08:37:56 done qo_sh_qomlp_1e-3_s1 gpu 4 rc 0 1479s
+08:37:56 start bo_live_s2 gpu 4
+08:38:00 done qo_sh_qomlp_1e-3_s2 gpu 4 rc 0 1459s
+08:38:00 start once_lf_s0 gpu 4
+08:38:06 done bo_once_s1 gpu 4 rc 0 483s
+08:38:06 start once_ll_s0 gpu 4
+08:38:44 done qo_sh_qomlp_3e-3_s0 gpu 4 rc 0 1472s
+08:38:44 start bo_ll_once_s0 gpu 4
+08:41:32 start bo_ll_live_s0 gpu 4
+08:41:32 start once_lf_s1 gpu 4
+08:41:32 start once_ll_s1 gpu 4
+08:41:32 start bo_ll_once_s1 gpu 4
+08:41:41 FAILED bo_ll_once_s1 gpu 4 rc 1 9s
+08:41:41 start bo_ll_live_s1 gpu 4
+08:41:42 FAILED bo_ll_live_s0 gpu 4 rc 1 10s
+08:41:42 start once_lf_s2 gpu 4
+08:41:42 FAILED once_ll_s1 gpu 4 rc 1 10s
+08:41:42 start once_ll_s2 gpu 4
+08:41:42 FAILED once_lf_s1 gpu 4 rc 1 10s
+08:41:42 start bo_ll_once_s2 gpu 4
+08:41:51 FAILED bo_ll_once_s2 gpu 4 rc 1 9s
+08:41:51 start bo_ll_live_s2 gpu 4
+08:41:51 FAILED once_ll_s2 gpu 4 rc 1 9s
+08:41:51 start qo_lf_qo_3e-3_s2_b gpu 4
+08:41:52 FAILED once_lf_s2 gpu 4 rc 1 10s
+08:41:52 start qo_ll_qo_3e-3_s2_b gpu 4
+08:41:52 FAILED bo_ll_live_s1 gpu 4 rc 1 10s
+08:41:52 start qo_lf_qomlp_1e-3_s0_b gpu 4
+08:42:01 FAILED qo_lf_qo_3e-3_s2_b gpu 4 rc 1 10s
+08:42:01 start qo_ll_qomlp_1e-3_s0_b gpu 4
+08:42:01 FAILED qo_lf_qomlp_1e-3_s0_b gpu 4 rc 1 10s
+08:42:01 start qo_lf_qomlp_1e-3_s1_b gpu 4
+08:42:01 FAILED qo_ll_qo_3e-3_s2_b gpu 4 rc 1 10s
+08:42:01 start qo_ll_qomlp_1e-3_s1_b gpu 4
+08:42:02 FAILED bo_ll_live_s2 gpu 4 rc 1 11s
+08:42:02 start qo_lf_qomlp_1e-3_s2_b gpu 4
+08:42:11 FAILED qo_ll_qomlp_1e-3_s1_b gpu 4 rc 1 10s
+08:42:11 start qo_ll_qomlp_1e-3_s2_b gpu 4
+08:42:11 FAILED qo_lf_qomlp_1e-3_s2_b gpu 4 rc 1 10s
+08:42:11 start qo_lf_qomlp_3e-3_s0_b gpu 4
+08:42:11 FAILED qo_ll_qomlp_1e-3_s0_b gpu 4 rc 1 10s
+08:42:11 start qo_ll_qomlp_3e-3_s0_b gpu 4
+08:42:12 FAILED qo_lf_qomlp_1e-3_s1_b gpu 4 rc 1 10s
+08:42:12 start qo_lf_qomlp_3e-3_s1_b gpu 4
+08:42:20 FAILED qo_lf_qomlp_3e-3_s1_b gpu 4 rc 1 9s
+08:42:20 start qo_ll_qomlp_3e-3_s1_b gpu 4
+08:42:21 FAILED qo_ll_qomlp_1e-3_s2_b gpu 4 rc 1 10s
+08:42:21 start qo_lf_qomlp_3e-3_s2_b gpu 4
+08:42:21 FAILED qo_lf_qomlp_3e-3_s0_b gpu 4 rc 1 10s
+08:42:21 start qo_ll_qomlp_3e-3_s2_b gpu 4
+08:42:22 FAILED qo_ll_qomlp_3e-3_s0_b gpu 4 rc 1 10s
+08:42:22 start bo_live_s0_b gpu 4
+08:42:30 FAILED qo_ll_qomlp_3e-3_s2_b gpu 4 rc 1 9s
+08:42:31 FAILED qo_ll_qomlp_3e-3_s1_b gpu 4 rc 1 10s
+08:42:31 FAILED bo_live_s0_b gpu 4 rc 1 9s
+08:42:31 FAILED qo_lf_qomlp_3e-3_s2_b gpu 4 rc 1 10s

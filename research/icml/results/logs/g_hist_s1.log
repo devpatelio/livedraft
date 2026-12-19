@@ -1,0 +1,10 @@
+[W1219 08:30:01.532482946 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 11730944, total: 84929347584).
+[W1219 08:30:01.540881646 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 11730944, total: 84929347584).
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/fleetx.py", line 16, in <module>
+    torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); ps = list(m.parameters()); CK = W + f"fleetx_hist_s{seed}.pt"; tr = random.Random(900 + seed); t0 = time.time()
+                                                       ^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/dfl.py", line 36, in make
+    m.E=[g(EKEY)*ESCALE if ESCALE!=1. else g(EKEY)]; m.U=[g(UKEY) if UKEY!=EKEY else g(EKEY)]; m.inv=(1/(1e6**(torch.arange(0,D,2).float()/D))).cuda(); return m
+         ~~~~~~~^~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.88 GiB. GPU 0 has a total capacity of 79.10 GiB of which 1.03 GiB is free. Process 520078 has 0 bytes memory in use. Process 520446 has 0 bytes memory in use. Including non-PyTorch memory, this process has 0 bytes memory in use. Process 520445 has 0 bytes memory in use. Of the allocated memory 4.59 GiB is allocated by PyTorch, and 6.82 MiB is reserved by PyTorch but unallocated.

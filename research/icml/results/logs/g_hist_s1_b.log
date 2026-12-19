@@ -1,0 +1,17 @@
+[W1219 08:39:29.889290672 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 4980736, total: 84929347584).
+[W1219 08:39:29.937301695 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15466496, total: 84929347584).
+[W1219 08:39:29.949391021 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15466496, total: 84929347584).
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/fleetx.py", line 24, in <module>
+    step(m, o, ps, b, K)
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/common.py", line 30, in step
+    l.backward(); n += c; tot += float(l.detach())
+    ^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.68 GiB. GPU 0 has a total capacity of 79.10 GiB of which 1.05 GiB is free. Process 521739 has 0 bytes memory in use. Process 521751 has 0 bytes memory in use. Including non-PyTorch memory, this process has 0 bytes memory in use. Of the allocated memory 23.22 GiB is allocated by PyTorch, and 126.91 MiB is reserved by PyTorch but unallocated.

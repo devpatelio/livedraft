@@ -1,0 +1,8 @@
+  shared lr0.003 s1 tick 50 left 1210 banks 1 12GiB 64s
+  shared lr0.003 s1 tick 100 left 1125 banks 1 12GiB 191s
+  shared lr0.003 s1 tick 150 left 1107 banks 1 13GiB 367s
+  shared lr0.003 s1 tick 200 left 1085 banks 1 13GiB 528s
+  shared lr0.003 s1 tick 250 left 1067 banks 1 13GiB 704s
+  shared lr0.003 s1 tick 300 left 1044 banks 1 13GiB 870s
+  shared lr0.003 s1 tick 350 left 1028 banks 1 14GiB 1048s
+  shared lr0.003 s1 tick 400 left 977 banks 1 14GiB 1215s

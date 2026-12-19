@@ -320,6 +320,7 @@ Qwen3-8B, DFlash (7 drafts), 21 adapters. Both arms start from the drafter train
 
 - Per-adapter LoRAs buy +0.6% tau over one shared LoRA and lose 3.2% (c16) / 4.8% (c64) of throughput. `copies` matches `own`'s throughput with `shared`'s tau, so the cost is the batched-LoRA kernels in the draft forward, not the per-adapter weights.
 - Both trained arms beat the drafter trained once by +5.2 to +5.9% tau; only `shared` turns that into throughput (+3.9% c16, +5.5% c64). `own` gets +0.4 to +0.6%.
+- Per adapter, in simulation on the served half of the held-out prompts: per-adapter LoRAs lead on 14 of 21 adapters (own / shared from 0.965 on terse to 1.060 on tmf), geometric mean 3.112 vs 3.084 (+0.9 %); the worst tenant is chinese for both (1.858 vs 1.838). Memory is not the issue: a rank-32 LoRA on every linear map of the DFlash drafter is 12.9 M weights (26 MB in bf16) per adapter.
 - With E8 (tie in tau in simulation on the changing fleet), E10, E11 and E13: specialising the drafter per adapter, even implemented efficiently in one batched backbone, does not buy enough acceptance to pay for itself.
 
 ## E18. Identical-prefix intervention: the adapted features carry the adapter, not the text (Qwen3-8B, ident.py)
@@ -353,3 +354,26 @@ The paper's Figure 6b on Llama: tau of each adapter's held-out rows when the dra
 
 - The finding reproduces on a second target: a drafter trained on adapted outputs relies on the adapted features, more so where the adapter moves them more.
 - The public drafter, never trained on adapted outputs, relies on them less (5.3 %, r 0.41).
+
+## E20. Telling the drafter which adapter is active adds nothing (inherit.py all aemb)
+The DFlash drafter pooled over every adapter (3 passes over all training rows, as inherit.py all pooled), trained together with one learned vector per adapter added to its view of the target features (after fc and hidden_norm; zero at the start, LR 3e-3). Scored on every adapter's 128 held-out prompts with its own vector, with none, and with another adapter's. Geometric-mean tau:
+
+| target | pooled, no adapter vector | + adapter vector, own | vector off | wrong adapter's vector |
+|---|---|---|---|---|
+| Qwen3-8B (21 adapters) | 3.1038 | 3.1053 (+0.05 %) | 3.0964 | 3.0873 |
+| Llama-3.1-8B (21 adapters) | 3.6012 | 3.6005 (−0.02 %) | 3.5983 | 3.5918 |
+
+- An explicit adapter identity, learned jointly, does not raise tau: the adapted features already tell the drafter which adapter is active (E18, E19). The paper's per-adapter FiLM and LoRA results point the same way.
+- Llama pooled drafter feature swap (llama_swap.py, ONLY=pooled): base features cost 13.1 % of tau on average (median 10.6 %, largest 43.5 % on dialect), Pearson r with displacement 0.81 (Qwen DFlash in the paper: 14.1 %).
+
+## E21. End-to-end serving on the second target, Llama-3.1-8B-Instruct (xserve.py, stock vLLM 0.33)
+All 21 adapters' held-out prompts (2,671; the first 128 warm up) in mixed batches, greedy, at most 384 tokens, DFlash with 7 drafts, one H100, 64 requests in flight, run 1:
+
+| drafter | output tok/s | speed-up over plain | tau |
+|---|---|---|---|
+| none (plain decoding) | 2,362 | 1.00x | – |
+| public, frozen | 4,291 | 1.82x | 2.851 |
+| trained once on the fleet's history (6 adapters) | 4,642 | 1.97x | 3.022 |
+| pooled over all 21 adapters (offline, every adapter seen) | **4,977** | **2.11x** | **3.370** |
+
+- Training the drafter on adapted outputs turns into wall-clock throughput on a second target: +8.2 % (history) and +16.0 % (every adapter) over the public drafter.

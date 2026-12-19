@@ -13,7 +13,7 @@ GEMMA = os.environ.get("TARGET") == "gemma"      # third target: Gemma-4-12B-it 
 if GEMMA:
     import dfl, gemma_ids as gi; ADP, D = gi.ADP, gi.D
     W = D; dfl.W, dfl.CK, dfl.BASE, dfl.MASK, dfl.H, dfl.I, dfl.NT = D, D + "drafter/", gi.BASE, gi.MASK, gi.H, 7680, len(gi.HS)
-    dfl.EKEY = dfl.UKEY = "model.language_model.embed_tokens.weight"; dfl.SOFTCAP = 30.; dfl.ESCALE = float(os.environ.get("ESCALE", 1.0))
+    dfl.EKEY = dfl.UKEY = "model.language_model.embed_tokens.weight"; dfl.SOFTCAP = 30.; dfl.ESCALE = float(os.environ.get("ESCALE", gi.H ** 0.5))   # the drafter drafts slightly better with the embedding scaled as in Gemma (gemma_prep.py check)
 POOL, ICML = "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/", "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/"
 STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = list(ADP) if LLAMA or GEMMA else PUB + STY
 

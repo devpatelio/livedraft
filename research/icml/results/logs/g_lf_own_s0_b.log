@@ -1,0 +1,2 @@
+  own lr0.001 s0 req 0 loss 1.657 banks 6 17GiB 8s
+  own lr0.001 s0 req 400 loss 1.719 banks 8 18GiB 83s

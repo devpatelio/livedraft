@@ -12,6 +12,12 @@ O = f"/mnt/work/dev_patel/lora_research/specdecode/probe/icml/{T}_serve/"; os.ma
 CK = dict(history=D + "fleetx_hist_s0.pt", pooled=f"/dev/shm/dev_patel_pool/inh_{T}_all_pooled_k7_s0.pt").get(arm)
 
 
+t0 = time.time()
+while CK and not os.path.exists(CK):          # a trained drafter may still be training in another queue
+    if time.time() - t0 > 7200: sys.exit(f"no drafter at {CK}")
+    time.sleep(30)
+
+
 def drafter_dir():
     """the public drafter's directory, with the trained weights in place of its own"""
     if arm == "public": return D + "drafter"

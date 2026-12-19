@@ -1,0 +1,29 @@
+g_hist_s0_b TARGET=gemma fleetx.py hist 0
+g_hist_s1_b TARGET=gemma fleetx.py hist 1
+g_hist_s2_b TARGET=gemma fleetx.py hist 2
+g_pooled_b TARGET=gemma inherit.py all pooled 0
+g_swapfeats_b TARGET=gemma llama_swap.py feats
+g_lf_shared_s0_b TARGET=gemma lorafleet.py shared 0
+g_lf_own_s0_b TARGET=gemma lorafleet.py own 0
+g_lf_once_s0_b TARGET=gemma STOP=0 lorafleet.py shared 0
+g_lf_shared_s1_b TARGET=gemma lorafleet.py shared 1
+g_lf_own_s1_b TARGET=gemma lorafleet.py own 1
+g_lf_once_s1_b TARGET=gemma STOP=0 lorafleet.py shared 1
+g_lf_shared_s2_b TARGET=gemma lorafleet.py shared 2
+g_lf_own_s2_b TARGET=gemma lorafleet.py own 2
+g_lf_once_s2_b TARGET=gemma STOP=0 lorafleet.py shared 2
+g_spec_coder_b TARGET=gemma WARM=2 inherit.py only_coder pooled 0
+g_spec_codemonkey_b TARGET=gemma WARM=2 inherit.py only_codemonkey pooled 0
+g_spec_aether_b TARGET=gemma WARM=2 inherit.py only_aether pooled 0
+g_spec_lawgpt_b TARGET=gemma WARM=2 inherit.py only_lawgpt pooled 0
+g_spec_heresy_b TARGET=gemma WARM=2 inherit.py only_heresy pooled 0
+g_spec_roleplay_b TARGET=gemma WARM=2 inherit.py only_roleplay pooled 0
+g_spec_medqa_b TARGET=gemma WARM=2 inherit.py only_medqa pooled 0
+g_spec_toolcall_b TARGET=gemma WARM=2 inherit.py only_toolcall pooled 0
+g_spec_msp_b TARGET=gemma WARM=2 inherit.py only_msp pooled 0
+g_spec_finance_b TARGET=gemma WARM=2 inherit.py only_finance pooled 0
+g_spec_humanizer_b TARGET=gemma WARM=2 inherit.py only_humanizer pooled 0
+g_spec_korean_b TARGET=gemma WARM=2 inherit.py only_korean pooled 0
+g_spec_sql_b TARGET=gemma WARM=2 inherit.py only_sql pooled 0
+g_swapscore_b TARGET=gemma llama_swap.py score
+g_aemb_b TARGET=gemma inherit.py all aemb 0
