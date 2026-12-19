@@ -23,10 +23,14 @@ MAN = {e["id"]: e["path"] for e in json.load(open("/mnt/work/dev_patel/lora_rese
 torch.manual_seed(seed); np.random.seed(seed); t0 = time.time()
 for n in ALL: load(n)
 m = DF.make(); dense = list(m.parameters()); st = None; groups = []
-if arm not in ("frozen", "pooled"):
+if arm not in ("frozen", "pooled", "aemb"):
     st, al, br = graft.attach(m, bridge=64 if arm.endswith("bridge") else 0)
     GR = {n: graft.load_adapter(MAN[IDS[n] if n in IDS else "style_" + n], "cuda") for n in ALL}
     groups += [dict(params=al, lr=LRA, base=LRA)] + ([dict(params=br, lr=LRB, base=LRB)] if br else [])
+if arm == "aemb":     # pooled drafter + an explicit adapter embedding: a learned vector per adapter added to the drafter's view of the target features
+    st = {"cur": None}; AE = torch.nn.Parameter(torch.zeros(len(ALL), dfl.H, device="cuda")); AIX = {n: i for i, n in enumerate(ALL)}; GR = {n: n for n in ALL}; al, br = [AE], []
+    m.hidden_norm.register_forward_hook(lambda mod, inp, o: o + AE[AIX[st["cur"]]].to(o.dtype) if st["cur"] is not None else o)
+    groups += [dict(params=[AE], lr=LRA, base=LRA)]
 if arm[0] == "f" and arm != "frozen":
     for p in dense: p.requires_grad_(False)
 elif arm != "frozen": groups.insert(0, dict(params=dense, lr=LR, base=LR))
@@ -71,7 +75,7 @@ wrong = lambda n: (PUB if n in PUB else STY)[((PUB if n in PUB else STY).index(n
 res = dict(own=score(lambda n: n))
 if st is not None: res |= dict(none=score(lambda n: None), wrong=score(wrong))
 tau = lambda r, ns: math.exp(np.mean([math.log(sum(a for a, _ in r[n]["ts"]) / sum(b for _, b in r[n]["ts"])) for n in ns]))
-extra = {} if st is None else dict(alpha=[[float(x) for x in a] for a in al])
+extra = {} if st is None else dict(alpha=[[float(x) for x in a] for a in al]) if arm != "aemb" else dict(aemb_norm=[float(x) for x in AE.norm(dim=-1)])
 json.dump(dict(fold=fold, arm=arm, seed=seed, seen=SEEN, res=res, **extra), open(OUT + tag + ".json", "w"))
 if arm != "frozen" and not LIM:
     torch.save({k: v.bfloat16() for k, v in m.state_dict().items() if v.requires_grad or arm == "pooled"} if arm == "pooled" else {f"g{i}.{j}": p.detach().cpu() for i, g in enumerate(groups[-(2 if br else 1):]) for j, p in enumerate(g["params"])}, "/dev/shm/dev_patel_pool/inh_" + tag + ".pt")

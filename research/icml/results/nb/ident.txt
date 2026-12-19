@@ -1,1 +1,3 @@
 id_gen ident.py gen
+id_run ident.py run
+id_aemb inherit.py all aemb 0

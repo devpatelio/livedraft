@@ -1,0 +1,6 @@
+  shared lr0.003 s0 req 0 loss 1.452 banks 1 12GiB 8s
+  shared lr0.003 s0 req 400 loss 1.717 banks 1 12GiB 90s
+  shared lr0.003 s0 req 800 loss 1.725 banks 1 12GiB 189s
+  shared lr0.003 s0 req 1200 loss 1.815 banks 1 13GiB 294s
+  shared lr0.003 s0 req 1600 loss 1.615 banks 1 13GiB 380s
+  shared lr0.003 s0 req 2000 loss 1.855 banks 1 13GiB 489s

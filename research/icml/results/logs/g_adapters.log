@@ -1,0 +1,27 @@
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.30it/s]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.47s/it]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.06s/it]
+[adapters] coder r16 alpha 32 ok 41 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.40it/s]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.55s/it]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.13s/it]
+[adapters] codemonkey r16 alpha 32 ok 250 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.40it/s]Fetching 2 files: 100%|██████████| 2/2 [00:08<00:00,  4.61s/it]Fetching 2 files: 100%|██████████| 2/2 [00:08<00:00,  4.02s/it]
+[adapters] aether r32 alpha 64 ok 500 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.28it/s]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.94s/it]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.46s/it]
+[adapters] lawgpt r64 alpha 128 ok 500 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.38it/s]Fetching 2 files: 100%|██████████| 2/2 [00:02<00:00,  1.55s/it]Fetching 2 files: 100%|██████████| 2/2 [00:02<00:00,  1.43s/it]
+[adapters] heresy r32 alpha 32 ok 163 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.41it/s]Fetching 2 files: 100%|██████████| 2/2 [00:08<00:00,  4.79s/it]Fetching 2 files: 100%|██████████| 2/2 [00:08<00:00,  4.18s/it]
+[adapters] roleplay r32 alpha 64 ok 500 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.39it/s]Fetching 2 files: 100%|██████████| 2/2 [00:05<00:00,  3.11s/it]Fetching 2 files: 100%|██████████| 2/2 [00:05<00:00,  2.75s/it]
+[adapters] medqa r16 alpha 32 ok 125 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.42it/s]Fetching 2 files: 100%|██████████| 2/2 [00:10<00:00,  6.14s/it]Fetching 2 files: 100%|██████████| 2/2 [00:10<00:00,  5.33s/it]
+[adapters] toolcall r64 alpha 128 ok 1009 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.27it/s]Fetching 2 files: 100%|██████████| 2/2 [00:05<00:00,  3.34s/it]Fetching 2 files: 100%|██████████| 2/2 [00:05<00:00,  2.96s/it]
+[adapters] msp r32 alpha 64 ok 500 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.40it/s]Fetching 2 files: 100%|██████████| 2/2 [00:07<00:00,  4.14s/it]Fetching 2 files: 100%|██████████| 2/2 [00:07<00:00,  3.62s/it]
+[adapters] finance r16 alpha 32 ok 250 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.32it/s]Fetching 2 files: 100%|██████████| 2/2 [00:03<00:00,  1.68s/it]Fetching 2 files: 100%|██████████| 2/2 [00:03<00:00,  1.54s/it]
+[adapters] humanizer r8 alpha 16 ok 20 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.30it/s]Fetching 2 files: 100%|██████████| 2/2 [00:05<00:00,  2.98s/it]Fetching 2 files: 100%|██████████| 2/2 [00:05<00:00,  2.65s/it]
+[adapters] korean r16 alpha 32 ok 81 MiB
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:00<00:00,  1.31it/s]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.74s/it]Fetching 2 files: 100%|██████████| 2/2 [00:06<00:00,  3.30s/it]
+[adapters] sql r32 alpha 32 ok 250 MiB

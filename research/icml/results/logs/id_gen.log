@@ -76,3 +76,17 @@ W1219 07:46:18.268000 514468 torch/_library/opaque_object.py:211] typ='value' is
 [ident] gen threads: first token differs from base at 0.17 of cuts
 [ident] gen thinking: first token differs from base at 0.07 of cuts
 [ident] gen reasongen: first token differs from base at 0.14 of cuts
+[ident] gen inquirer: first token differs from base at 0.12 of cuts
+[ident] gen tmf: first token differs from base at 0.15 of cuts
+[ident] gen codegrpo: first token differs from base at 0.23 of cuts
+[ident] gen ifollow: first token differs from base at 0.19 of cuts
+(MainProcess pid=514468) INFO 12-19 07:48:10 [core_client.py:792] [shutdown] MPClient: start timeout=default
+(MainProcess pid=514468) INFO 12-19 07:48:10 [core_client.py:794] [shutdown] MPClient: stopping engine manager
+(MainProcess pid=514468) INFO 12-19 07:48:10 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=514510) INFO 12-19 07:48:10 [core.py:1525] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=514510) INFO 12-19 07:48:10 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=514510) INFO 12-19 07:48:10 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=514510) INFO 12-19 07:48:10 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=514468) INFO 12-19 07:48:14 [core_client.py:796] [shutdown] MPClient: engine manager stopped
+(MainProcess pid=514468) INFO 12-19 07:48:14 [core_client.py:797] [shutdown] MPClient: cleaning up background resources
+(MainProcess pid=514468) INFO 12-19 07:48:14 [core_client.py:799] [shutdown] MPClient: complete

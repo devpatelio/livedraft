@@ -1,3 +1,5 @@
 ll_pooled TARGET=llama inherit.py all pooled 0
 ll_swapfeats llama_swap.py feats
 ll_swapscore llama_swap.py score
+ll_swapscore_pooled ONLY=pooled llama_swap.py score
+ll_aemb TARGET=llama inherit.py all aemb 0

@@ -733,3 +733,22 @@ bks2_own_c16_r2 COMMIT=b868224853 bank.py serve own 16 2
 bks2_once_c16_r3 COMMIT=b868224853 bank.py serve once 16 3
 bks2_shared_c16_r3 COMMIT=b868224853 bank.py serve shared 16 3
 bks2_own_c16_r3 COMMIT=b868224853 bank.py serve own 16 3
+# 2026-12-19 ICML gaps: Llama serving benchmark (xserve.py), then per-adapter static vs live speed-ups on trace A (serve_live.py, plain = bkn_none)
+xs_ll_plain_c64_r1 TARGET=llama xserve.py plain 64 1
+xs_ll_public_c64_r1 TARGET=llama xserve.py public 64 1
+xs_ll_history_c64_r1 TARGET=llama xserve.py history 64 1
+xs_ll_pooled_c64_r1 TARGET=llama xserve.py pooled 64 1
+sa_pub_r1 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/hf/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4/ K=7 serve_live.py sa_pub_r1 A dflash 600
+sa_once_r1 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_once_r1 A dflash 600
+sa_live_r1 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_live_r1 A dflash 600 --every 160 --max-rows 10000 --lora-rank 32
+xs_ll_plain_c16_r1 TARGET=llama xserve.py plain 16 1
+xs_ll_public_c16_r1 TARGET=llama xserve.py public 16 1
+xs_ll_history_c16_r1 TARGET=llama xserve.py history 16 1
+xs_ll_pooled_c16_r1 TARGET=llama xserve.py pooled 16 1
+sa_pub_r2 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/hf/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4/ K=7 serve_live.py sa_pub_r2 A dflash 600
+sa_once_r2 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_once_r2 A dflash 600
+sa_live_r2 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_live_r2 A dflash 600 --every 160 --max-rows 10000 --lora-rank 32
+xs_ll_plain_c64_r2 TARGET=llama xserve.py plain 64 2
+xs_ll_public_c64_r2 TARGET=llama xserve.py public 64 2
+xs_ll_history_c64_r2 TARGET=llama xserve.py history 64 2
+xs_ll_pooled_c64_r2 TARGET=llama xserve.py pooled 64 2

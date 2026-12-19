@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 8529.05it/s]
+[ident] base done 24s
+[ident] remora done 51s
+[ident] medical done 78s
+[ident] esgpt done 104s
+[ident] homeomix done 133s
+[ident] homeopure done 163s
+[ident] magicoder done 189s
+[ident] worker done 218s
+[ident] thinksafe done 243s
+[ident] torch done 274s
+[ident] threads done 304s
+[ident] thinking done 334s
+[ident] reasongen done 363s
+[ident] inquirer done 393s
+[ident] tmf done 424s
+[ident] codegrpo done 455s
+[ident] ifollow done 486s
+[ident] probe layer2: held-out accuracy 0.695 (train 0.989, chance 0.062)
+[ident] probe layer18: held-out accuracy 0.798 (train 1.000, chance 0.062)
+[ident] probe layer33: held-out accuracy 0.855 (train 1.000, chance 0.062)
+[ident] probe final: held-out accuracy 0.950 (train 1.000, chance 0.062)
+[ident] drafter, cuts where any (n=6288): accepted drafts in the first block with the adapter's own features 2.830, base features 2.747, another adapter's 2.691
+[ident] drafter, cuts where the adapter differs from base (n=966): accepted drafts in the first block with the adapter's own features 0.930, base features 0.552, another adapter's 0.616

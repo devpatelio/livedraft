@@ -13,3 +13,38 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
   step 180/800 loss 1.6772 193s 29GiB
   step 200/800 loss 1.8260 214s 29GiB
   step 220/800 loss 1.5706 236s 29GiB
+  step 240/800 loss 1.7874 257s 29GiB
+  step 260/800 loss 1.4449 279s 29GiB
+  step 280/800 loss 1.6955 300s 29GiB
+  step 300/800 loss 1.6985 320s 29GiB
+  step 320/800 loss 1.3494 342s 29GiB
+  step 340/800 loss 1.7052 363s 29GiB
+  step 360/800 loss 1.4586 385s 29GiB
+  step 380/800 loss 1.5004 407s 29GiB
+  step 400/800 loss 1.5603 429s 29GiB
+  step 420/800 loss 1.3614 450s 29GiB
+  step 440/800 loss 1.6614 471s 29GiB
+  step 460/800 loss 1.4534 493s 29GiB
+  step 480/800 loss 1.8574 514s 29GiB
+  step 500/800 loss 1.5356 534s 29GiB
+  step 520/800 loss 1.4758 556s 29GiB
+  step 540/800 loss 1.3703 577s 29GiB
+  step 560/800 loss 1.4923 598s 29GiB
+  step 580/800 loss 1.1598 620s 29GiB
+  step 600/800 loss 1.4644 642s 29GiB
+  step 620/800 loss 1.2656 664s 29GiB
+  step 640/800 loss 1.4537 685s 29GiB
+  step 660/800 loss 1.3607 706s 29GiB
+  step 680/800 loss 1.4113 727s 29GiB
+  step 700/800 loss 1.2915 748s 29GiB
+  step 720/800 loss 1.5205 770s 29GiB
+  step 740/800 loss 1.2286 790s 29GiB
+  step 760/800 loss 1.1682 811s 29GiB
+  step 780/800 loss 1.2105 833s 29GiB
+  step 799/800 loss 1.5481 852s 29GiB
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/_methods.py:144: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[inherit] llama_all_pooled_k7_s0 own: seen 3.6012 unseen-public nan style nan | magicoder=4.110 metamath=4.410 ifollow=2.774 medo1=2.587 creative=2.560 svg=4.296 taiwan=2.750 funcall=7.032 bitext=3.703 alpaca4=3.531 atlasql=4.414 dax=2.613 gorani=3.517 football=2.914 fitcoach=3.821 textflow=5.160 medqa=3.124 dialect=3.605 lynx=4.718 limo=3.292 custsvc=3.285
+[inherit] llama_all_pooled_k7_s0 done 1015s

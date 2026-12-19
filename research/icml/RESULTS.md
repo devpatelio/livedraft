@@ -321,3 +321,35 @@ Qwen3-8B, DFlash (7 drafts), 21 adapters. Both arms start from the drafter train
 - Per-adapter LoRAs buy +0.6% tau over one shared LoRA and lose 3.2% (c16) / 4.8% (c64) of throughput. `copies` matches `own`'s throughput with `shared`'s tau, so the cost is the batched-LoRA kernels in the draft forward, not the per-adapter weights.
 - Both trained arms beat the drafter trained once by +5.2 to +5.9% tau; only `shared` turns that into throughput (+3.9% c16, +5.5% c64). `own` gets +0.4 to +0.6%.
 - With E8 (tie in tau in simulation on the changing fleet), E10, E11 and E13: specialising the drafter per adapter, even implemented efficiently in one batched backbone, does not buy enough acceptance to pay for itself.
+
+## E18. Identical-prefix intervention: the adapted features carry the adapter, not the text (Qwen3-8B, ident.py)
+The paper's probe and feature swap use each adapter's own texts, so they could read the text's domain instead of the adapter. Here all 16 public adapters read the same tokens: 64 held-out prompts (4 per adapter) and the base model's greedy answer to each (256 tokens). At 8 cut points per answer every adapter (and the base model) gives its next 8 greedy tokens (vLLM).
+**Probe.** Linear probe for which of the 16 adapters is active, from one answer token's state; trained on the tokens of 48 prompts, tested on the other 16 (texts it never saw; chance 0.062):
+
+| state | layer 2 | layer 18 | layer 33 | final |
+|---|---|---|---|---|
+| held-out accuracy, identical tokens | 0.695 | 0.798 | 0.855 | 0.950 |
+| paper, each adapter's own texts | 0.60 | 0.79 | 0.86 | 0.94 |
+
+**Drafter.** The DFlash drafter pooled over all adapters (inherit.py all pooled) drafts the first block after each cut, scored against adapter a's own continuation. Same tokens in every case; only the features it reads differ. Accepted drafts in the block (of 7):
+
+| cuts | n | a's own features | base model's | another adapter's (mean of 15) |
+|---|---|---|---|---|
+| all | 6,288 | **2.830** | 2.747 (−2.9 %) | 2.691 (−4.9 %) |
+| where a's next token differs from the base model's | 966 | **0.930** | 0.552 (−41 %) | 0.616 (−34 %) |
+
+- Adapter identity is readable from the states of identical text, as well as from each adapter's own texts: the probe does not depend on the domain of the text.
+- Where an adapter departs from the base model, the drafter follows it only when it reads that adapter's features: 13 of 16 adapters lose 22–58 % of their accepted drafts with the base model's features. The three exceptions (homeomix, homeopure, thinksafe: 0–7 %, n = 19–31) depart from the base model least often.
+- One shared drafter specialises implicitly: the adapter is identified from the features the target already sends it.
+
+## E19. Feature swap on the second target, Llama-3.1-8B-Instruct (llama_swap.py)
+The paper's Figure 6b on Llama: tau of each adapter's held-out rows when the drafter reads the adapted features (as served) or the base model's features for the same tokens, 21 adapters.
+
+| drafter | mean tau drop with base features | median | largest | Pearson r with feature displacement (layer 30) |
+|---|---|---|---|---|
+| public (frozen) | 5.3 % | 3.7 % | 14.0 % (custsvc) | 0.41 |
+| trained once on the fleet's history | 9.5 % | 4.0 % | 37.5 % (dialect) | 0.72 |
+| Qwen3-8B, paper (pooled EAGLE-3) | 8.2 % | | 39 % (remora) | 0.83 |
+
+- The finding reproduces on a second target: a drafter trained on adapted outputs relies on the adapted features, more so where the adapter moves them more.
+- The public drafter, never trained on adapted outputs, relies on them less (5.3 %, r 0.41).

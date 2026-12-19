@@ -1,0 +1,13 @@
+[prompts] coder rows 111183 kept 224 of 677 too long 23 mean tokens 146
+[prompts] codemonkey rows 20022 kept 224 of 700 too long 0 mean tokens 40
+[prompts] aether rows 20022 kept 224 of 700 too long 0 mean tokens 47
+[prompts] lawgpt rows 24607 kept 224 of 674 too long 0 mean tokens 95
+[prompts] heresy rows 29980 kept 224 of 700 too long 0 mean tokens 71
+[prompts] roleplay rows 3052 kept 224 of 494 too long 0 mean tokens 38
+[prompts] medqa rows 19704 kept 224 of 700 too long 0 mean tokens 73
+[prompts] toolcall rows 1893 kept 224 of 697 too long 796 mean tokens 723
+[prompts] msp rows 61765 kept 224 of 729 too long 0 mean tokens 88
+[prompts] finance rows 306242 kept 224 of 737 too long 137 mean tokens 471
+[prompts] humanizer rows 320 kept 224 of 320 too long 0 mean tokens 89
+[prompts] korean rows 152630 kept 224 of 740 too long 28 mean tokens 77
+[prompts] sql rows 78577 kept 224 of 700 too long 0 mean tokens 63

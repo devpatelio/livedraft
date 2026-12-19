@@ -1,1 +1,5 @@
 07:46:14 start id_gen gpu 3
+07:48:14 done id_gen gpu 3 rc 0 120s
+07:48:44 start id_run gpu 3
+07:57:17 done id_run gpu 3 rc 0 512s
+07:58:42 start id_aemb gpu 3

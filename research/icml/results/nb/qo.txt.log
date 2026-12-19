@@ -6,3 +6,21 @@
 07:41:35 start qo_sh_qo_1e-3_s1 gpu 7
 07:41:35 start qo_lf_qo_1e-3_s2 gpu 7
 07:41:35 start qo_ll_qo_1e-3_s2 gpu 7
+07:57:10 done qo_ll_qo_1e-3_s2 gpu 7 rc 0 935s
+07:57:10 start qo_sh_qo_1e-3_s2 gpu 7
+07:57:14 done qo_ll_qo_1e-3_s0 gpu 4 rc 0 938s
+07:57:14 start qo_lf_qo_3e-3_s0 gpu 4
+07:57:24 done qo_lf_qo_1e-3_s1 gpu 4 rc 0 949s
+07:57:24 start qo_ll_qo_3e-3_s0 gpu 4
+07:57:33 done qo_ll_qo_1e-3_s1 gpu 7 rc 0 957s
+07:57:33 start qo_sh_qo_3e-3_s0 gpu 7
+07:57:34 done qo_lf_qo_1e-3_s2 gpu 7 rc 0 959s
+07:57:34 start qo_lf_qo_3e-3_s1 gpu 7
+07:57:52 done qo_lf_qo_1e-3_s0 gpu 4 rc 0 977s
+07:57:52 start qo_ll_qo_3e-3_s1 gpu 4
+08:05:34 done qo_sh_qo_1e-3_s1 gpu 7 rc 0 1439s
+08:05:34 start qo_sh_qo_3e-3_s1 gpu 7
+08:05:44 done qo_sh_qo_1e-3_s0 gpu 4 rc 0 1448s
+08:05:44 start qo_lf_qo_3e-3_s2 gpu 4
+08:05:55 FAILED qo_lf_qo_3e-3_s2 gpu 4 rc 1 11s
+08:05:55 start qo_ll_qo_3e-3_s2 gpu 4

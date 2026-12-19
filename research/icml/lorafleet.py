@@ -15,7 +15,7 @@ CK = W + f"fleetx_hist_s{seed}.pt"
 while not os.path.exists(CK):
     if time.time() - t0 > 3600: sys.exit("no history checkpoint")
     time.sleep(3)
-torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); m.load_state_dict({k: v.float() for k, v in torch.load(W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()}); m.requires_grad_(False); tr = random.Random(900 + seed)
+torch.manual_seed(seed); np.random.seed(seed); m = DF.make(); INIT = E("INIT"); m.load_state_dict({k: v.float() for k, v in torch.load(INIT or W + f"fleetx_hist_s{seed}.pt", map_location="cuda").items()})   # INIT: another starting drafter, e.g. one trained offline on every adapter; m.requires_grad_(False); tr = random.Random(900 + seed)
 
 
 class Banks(nn.Module):
@@ -58,7 +58,7 @@ def train(rows):
     return tot / max(sum(c for b, c in cnt.items() if arm != "both" or b == "*"), 1e-9)
 
 
-EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = ("" if MAPS == "all" else f"_maps{MAPS}") + (f"_u{COND}" if COND else "") + (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
+EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = ("" if MAPS == "all" else f"_maps{MAPS}") + (f"_init{os.path.basename(INIT).removesuffix('.pt')}" if INIT else "") + (f"_u{COND}" if COND else "") + (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
 rows = collections.defaultdict(list); res = []; cur = {}
 for x in HR: rows[x[0]].append(x)
 for i in range(0, NR, 8):

@@ -34,3 +34,21 @@ qo_sh_qomlp_3e-3_s1 MAPS=qomlp LR=3e-3 shiftlora.py shared 1
 qo_lf_qomlp_3e-3_s2 MAPS=qomlp LR=3e-3 lorafleet.py shared 2
 qo_ll_qomlp_3e-3_s2 MAPS=qomlp LR=3e-3 TARGET=llama lorafleet.py shared 2
 qo_sh_qomlp_3e-3_s2 MAPS=qomlp LR=3e-3 shiftlora.py shared 2
+bo_once_s0 INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 0
+bo_live_s0 INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt lorafleet.py shared 0
+bo_once_s1 INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 1
+bo_live_s1 INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt lorafleet.py shared 1
+bo_once_s2 INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 2
+bo_live_s2 INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt lorafleet.py shared 2
+once_lf_s0 STOP=0 lorafleet.py shared 0
+once_ll_s0 STOP=0 TARGET=llama lorafleet.py shared 0
+bo_ll_once_s0 TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 0
+bo_ll_live_s0 TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt lorafleet.py shared 0
+once_lf_s1 STOP=0 lorafleet.py shared 1
+once_ll_s1 STOP=0 TARGET=llama lorafleet.py shared 1
+bo_ll_once_s1 TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 1
+bo_ll_live_s1 TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt lorafleet.py shared 1
+once_lf_s2 STOP=0 lorafleet.py shared 2
+once_ll_s2 STOP=0 TARGET=llama lorafleet.py shared 2
+bo_ll_once_s2 TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 2
+bo_ll_live_s2 TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt lorafleet.py shared 2

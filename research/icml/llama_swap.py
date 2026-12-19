@@ -42,6 +42,8 @@ def displacement(n):
 def score():
     while not all(os.path.exists(F + n + "@base.json") for n in ALL): time.sleep(30)
     drafters = dict(public=None, pooled="/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt", history=D + "fleetx_hist_s0.pt")
+    if os.environ.get("ONLY"): drafters = {k: v for k, v in drafters.items() if k in os.environ["ONLY"].split(",")}
+    while drafters.get("pooled") and not os.path.exists(drafters["pooled"]): time.sleep(30)
     res = dict(disp={n: displacement(n) for n in ALL})
     for name, ck in drafters.items():
         if ck and not os.path.exists(ck): print(f"[swap] no {name} drafter at {ck}", flush=True); continue
@@ -61,7 +63,7 @@ def score():
         print(f"[swap] {name}: mean tau drop with base features {100 * np.mean(drops):.1f}% (median {100 * np.median(drops):.1f}%, max {100 * max(drops):.1f}% {ALL[int(np.argmax(drops))]}), "
               f"Pearson r with displacement {rr:.2f} | " + " ".join(f"{n}={100 * x:.1f}" for n, x in zip(ALL, drops)), flush=True)
         del m; torch.cuda.empty_cache()
-    json.dump(res, open(OUT + "swap.json", "w"))
+    json.dump(res, open(OUT + "swap" + ("_" + os.environ["ONLY"].replace(",", "_") if os.environ.get("ONLY") else "") + ".json", "w"))
 
 
 if __name__ == "__main__": dict(feats=feats, score=score)[sys.argv[1]]()
