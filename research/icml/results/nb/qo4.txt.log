@@ -15,3 +15,10 @@
 09:35:44 start qo_lf_qomlp_3e-3_s2_e gpu 7
 09:35:50 done qo_lf_qomlp_1e-3_s1_e gpu 3 rc 0 968s
 09:35:50 start qo_ll_qomlp_3e-3_s2_e gpu 3
+09:37:36 done qo_lf_qomlp_1e-3_s2_e gpu 3 rc 0 1014s
+09:38:51 done qo_lf_qomlp_3e-3_s0_e gpu 3 rc 0 1028s
+09:44:45 done qo_lf_qomlp_3e-3_s1_e gpu 3 rc 0 680s
+09:45:14 done qo_ll_qomlp_3e-3_s0_e gpu 7 rc 0 749s
+09:45:34 done qo_ll_qomlp_3e-3_s2_e gpu 3 rc 0 584s
+09:46:47 done qo_ll_qomlp_3e-3_s1_e gpu 7 rc 0 728s
+09:47:18 done qo_lf_qomlp_3e-3_s2_e gpu 7 rc 0 694s

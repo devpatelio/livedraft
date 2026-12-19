@@ -449,10 +449,13 @@ A rank-32 LoRA on the q and o maps only (and the MLP for qomlp) never changes th
 
 | stream | all linear maps (LR 1e-3) | q,o (1e-3) | q,o (3e-3) | q,o + MLP (1e-3) |
 |---|---|---|---|---|
-| Qwen changing fleet, tau s0 / s1 / s2 | 2.798 / 3.048 / 2.990 | 2.780 / 3.006 / 2.979 | 2.770 / 3.008 / – | (running) |
-| share of gain kept (s0, s1; once 2.729 / 2.915) | 100 % | 74 / 68 % | 59 / 70 % | |
-| Llama changing fleet, tau | 3.005 / 3.131 / 3.009 | 2.966 / 3.094 / 2.982 | 2.966 / 3.086 / – | (running) |
-| share kept (once 2.873 / 3.017) | 100 % | 70 / 68 % | 70 / 61 % | |
+| Qwen changing fleet, tau s0 / s1 / s2 | 2.798 / 3.048 / 2.990 | 2.780 / 3.006 / 2.979 | 2.770 / 3.008 / 2.955 | **2.790 / 3.038 / 2.982** |
+| share of gain kept (once 2.729 / 2.915 / 2.926) | 100 % | 75 / 69 / 83 % | 60 / 70 / 45 % | **89 / 92 / 87 %** |
+| Llama changing fleet, tau | 3.005 / 3.131 / 3.009 | 2.966 / 3.094 / 2.982 | 2.966 / 3.086 / 2.971 | **3.002 / 3.123 / 3.006** |
+| share kept (once 2.873 / 3.017 / 2.926) | 100 % | 71 / 68 / 68 % | 70 / 61 / 55 % | **97 / 93 / 96 %** |
 | Qwen shifting stream (once 3.0608), mean of 3 seeds | 3.3159 | 3.2720 (83 %) | 3.2799 (86 %) | **3.3005 (94 %)** |
 
-- Keeping the cached context valid costs 0.4–1.3 % of tau on the changing fleets and keeps 70–86 % of the live gain with q,o alone; adding the MLP (which also leaves K/V valid) keeps 94 % on the shifting stream.
+- q,o alone keeps 68–86 % of the live gain (0.4–1.4 % lower tau than all maps); q,o plus the MLP, which also leaves cached K/V valid, keeps 87–97 % (within 0.3 % of all maps on the changing fleets). With the MLP at LR 3e-3 the gain drops (34–77 %), so 1e-3 stays.
+
+## E22 update: per-adapter speed-ups, three runs each
+Public 1.36–2.42x (median 1.59x, 3 adapters below 1.5x); trained once 1.54–2.75x (median 1.77x); live 1.54–2.78x (median 1.78x). None slower than plain; live beats once on 7 of 11 adapters and public on 11 of 11.

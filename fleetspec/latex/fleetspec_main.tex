@@ -113,7 +113,7 @@ For every finished request the server saves the tokens and the target hidden sta
 \label{fig:lora}
 \end{figure}
 
-\paragraph{Training a LoRA on the drafter.} Training all 1.05B weights of the DFlash drafter takes 27.5\,GiB, and on a shared GPU that memory comes out of the server's KV cache. The \texttt{livedraft} plugin instead freezes the drafter and trains a rank-32 LoRA on its linear layers, merging it into the weights it publishes, so the server still runs an ordinary drafter. The trainer then needs 11.7\,GiB, 57\% less, and $\tau$ on the shifting stream is 3.346 against 3.367 (Figure~\ref{fig:lora}). Ranks 16 and 208 give 3.338 and 3.351. EAGLE-3's output layer is trained whole, because its rows change words when its vocabulary follows the traffic (Appendix~\ref{app:vocab}). Appendix~\ref{app:lora} compares further trainers. A published update to the key and value maps leaves the keys and values already cached for requests in flight computed with the old weights. A LoRA on the query and output maps (and the MLP) never invalidates them; it keeps 70--86\% of the live gain with query and output maps alone and 94\% with the MLP added (Appendix Table~\ref{tab:qo}).
+\paragraph{Training a LoRA on the drafter.} Training all 1.05B weights of the DFlash drafter takes 27.5\,GiB, and on a shared GPU that memory comes out of the server's KV cache. The \texttt{livedraft} plugin instead freezes the drafter and trains a rank-32 LoRA on its linear layers, merging it into the weights it publishes, so the server still runs an ordinary drafter. The trainer then needs 11.7\,GiB, 57\% less, and $\tau$ on the shifting stream is 3.346 against 3.367 (Figure~\ref{fig:lora}). Ranks 16 and 208 give 3.338 and 3.351. EAGLE-3's output layer is trained whole, because its rows change words when its vocabulary follows the traffic (Appendix~\ref{app:vocab}). Appendix~\ref{app:lora} compares further trainers. A published update to the key and value maps leaves the keys and values already cached for requests in flight computed with the old weights. A LoRA on the query and output maps (and the MLP) never invalidates them; it keeps 69--83\% of the live gain with query and output maps alone and 89--96\% with the MLP added (Appendix Table~\ref{tab:qo}).
 
 \paragraph{Sharing the serving GPU.} The trainer can have a GPU of its own or use the serving GPU, where the server keeps 80\% of the memory. When it shares, it reads the server's queue before every update and between the parts of an update. It pauses while any request waits or more than 32 requests run, half of the server's 64 slots, so it trains in the gaps that real traffic leaves. It takes a step for every 40 new pieces, or for every 160 when DFlash, whose steps are the more expensive, shares the GPU.
 
@@ -299,7 +299,7 @@ Live, shared GPU & 2{,}950 & 2{,}458 & -- & --\\
 
 \paragraph{The live drafter drafts better at every load.} At 0.5$\times$, 0.8$\times$ and 1$\times$ the trace's arrival rate, sharing the serving GPU raises $\tau$ by 16--18\% for EAGLE-3 and by 4--5\% for DFlash (Figure~\ref{fig:trace}d). What this buys depends on how busy the server is, because the trainer also takes time from it. EAGLE-3's median falls by 70\% at full load, 27\% at 0.8$\times$ and 3\% at 0.5$\times$. DFlash starts from a faster drafter and gains less per step, so its median falls by 33\% at full load and is unchanged, within 1.3\%, at the two lighter loads, where few requests wait.
 
-\paragraph{No adapter is slowed down.} Against plain decoding over the first 600\,s of the trace, all 11 adapters seen decode faster with every DFlash drafter we serve: by $1.35$--$2.39\times$ with the public drafter (median $1.58\times$), $1.52$--$2.69\times$ with the drafter trained once (median $1.74\times$) and $1.53$--$2.77\times$ with the live drafter (median $1.76\times$). Training on adapted traffic lifts the four adapters below $1.5\times$ with the public drafter above that mark. Over these ten minutes, the live drafter beats the drafter trained once on only six of the 11 adapters (Appendix~\ref{app:targets}).
+\paragraph{No adapter is slowed down.} Against plain decoding over the first 600\,s of the trace, all 11 adapters seen decode faster with every DFlash drafter we serve: by $1.36$--$2.42\times$ with the public drafter (median $1.59\times$), $1.54$--$2.75\times$ with the drafter trained once (median $1.77\times$) and $1.54$--$2.78\times$ with the live drafter (median $1.78\times$; three runs each). Training on adapted traffic lifts the three adapters below $1.5\times$ with the public drafter above that mark. Over these ten minutes, the live drafter beats the drafter trained once on seven of the 11 adapters (Appendix~\ref{app:targets}).
 
 \paragraph{Vocabulary gives about half of EAGLE-3's cut.} Live training also changes which 32{,}000 tokens EAGLE-3 can draft, while the drafter trained once keeps the tokens it was released with. In runs that train the whole drafter on the serving GPU, the median falls by 69\% when the vocabulary follows the traffic and by 35\% when it stays fixed. DFlash drafts over the full vocabulary, so all of its gain comes from the weights.
 
@@ -939,7 +939,7 @@ Gemma-4-12B & 2.785/2.780/2.790 & 2.923/2.926/2.934 & 2.974/2.974/2.974 & 2.976/
 \toprule
 Stream & q,o & q,o (LR $3{\times}10^{-3}$) & q,o + MLP\\
 \midrule
-Qwen fleet & 75\% & 58\% & 91\%\\
+Qwen fleet & 75\% & 58\% & 90\%\\
 Llama fleet & 69\% & 62\% & 95\%\\
 Qwen shifting stream & 83\% & 86\% & 94\%\\
 \bottomrule
@@ -955,19 +955,19 @@ Qwen shifting stream & 83\% & 86\% & 94\%\\
 \toprule
 Adapter & Requests & Public & Once & Live\\
 \midrule
-Qwen3-8B-InstructionFollow & 1363 & 1.58$\times$ & 1.74$\times$ & 1.73$\times$\\
-qwen3-8b-npc-dialogue-lora & 419 & 1.54$\times$ & 1.74$\times$ & 1.72$\times$\\
-Qwen3-8B-Magicoder-50K-LoR & 392 & 2.17$\times$ & 2.62$\times$ & 2.74$\times$\\
-threads-qwen3-8b-lora & 370 & 1.45$\times$ & 1.65$\times$ & 1.71$\times$\\
-torchlight-qwen3-8b-lora & 297 & 2.39$\times$ & 2.69$\times$ & 2.77$\times$\\
-style\_chinese & 209 & 1.35$\times$ & 1.52$\times$ & 1.53$\times$\\
-style\_french & 143 & 1.49$\times$ & 1.70$\times$ & 1.76$\times$\\
-style\_terse & 100 & 1.59$\times$ & 1.74$\times$ & 1.71$\times$\\
-remora-lite-8b-v1 & 95 & 1.36$\times$ & 1.75$\times$ & 2.06$\times$\\
-qwen3-8b-thinking & 51 & 1.76$\times$ & 2.09$\times$ & 1.98$\times$\\
-qwen3-8b-code-grpo-v10 & 49 & 2.32$\times$ & 2.37$\times$ & 2.34$\times$\\
+Qwen3-8B-InstructionFollow & 1362 & 1.59$\times$ & 1.76$\times$ & 1.74$\times$\\
+qwen3-8b-npc-dialogue-lora & 419 & 1.55$\times$ & 1.77$\times$ & 1.73$\times$\\
+Qwen3-8B-Magicoder-50K-LoR & 392 & 2.19$\times$ & 2.65$\times$ & 2.77$\times$\\
+threads-qwen3-8b-lora & 370 & 1.44$\times$ & 1.69$\times$ & 1.72$\times$\\
+torchlight-qwen3-8b-lora & 297 & 2.42$\times$ & 2.75$\times$ & 2.78$\times$\\
+style\_chinese & 209 & 1.36$\times$ & 1.54$\times$ & 1.54$\times$\\
+style\_french & 143 & 1.50$\times$ & 1.77$\times$ & 1.78$\times$\\
+style\_terse & 100 & 1.59$\times$ & 1.76$\times$ & 1.73$\times$\\
+remora-lite-8b-v1 & 95 & 1.38$\times$ & 1.77$\times$ & 2.00$\times$\\
+qwen3-8b-thinking & 51 & 1.76$\times$ & 2.12$\times$ & 2.03$\times$\\
+qwen3-8b-code-grpo-v10 & 49 & 2.22$\times$ & 2.39$\times$ & 2.45$\times$\\
 \midrule
-Median & & 1.58$\times$ & 1.74$\times$ & 1.76$\times$\\
+Median & & 1.59$\times$ & 1.77$\times$ & 1.78$\times$\\
 \bottomrule
 \end{tabular}
 \end{table}

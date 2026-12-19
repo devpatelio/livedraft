@@ -1553,3 +1553,6 @@
 12-19 09:25:26 start sa_live_r3 gpu 5
 12-19 09:25:59 FAILED sa_live_r3 gpu 5 rc 1 33s
 12-19 09:31:05 start sa_live_r3b gpu 6
+12-19 09:37:24 done sa_once_r3 gpu 1 rc 0 719s
+12-19 09:37:41 done sa_pub_r3 gpu 0 rc 0 735s
+12-19 09:43:37 done sa_live_r3b gpu 6 rc 0 752s
