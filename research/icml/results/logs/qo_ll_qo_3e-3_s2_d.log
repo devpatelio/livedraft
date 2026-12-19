@@ -1,2 +1,10 @@
   shared lr0.003 s2 req 0 loss 1.860 banks 1 12GiB 8s
   shared lr0.003 s2 req 400 loss 2.257 banks 1 13GiB 133s
+  shared lr0.003 s2 req 800 loss 1.643 banks 1 13GiB 262s
+  shared lr0.003 s2 req 1200 loss 2.057 banks 1 13GiB 360s
+  shared lr0.003 s2 req 1600 loss 1.703 banks 1 13GiB 462s
+  shared lr0.003 s2 req 2000 loss 1.873 banks 1 13GiB 550s
+  shared lr0.003 s2 req 2400 loss 1.820 banks 1 13GiB 637s
+  shared lr0.003 s2 req 2800 loss 1.577 banks 1 13GiB 729s
+  shared lr0.003 s2 req 3200 loss 1.340 banks 1 13GiB 795s
+[lorafleet] shared maps qo lr0.003 r32 s2 stop None_mapsqo all 2.971 known 3.358 arrivals 2.855 first25 3.045 later 2.783 842s

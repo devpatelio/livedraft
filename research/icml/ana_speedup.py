@@ -4,7 +4,7 @@ and runs, on the requests answered in every run. S = plain / drafter; S < 1 mean
 import collections, glob, json, statistics as st
 Q = "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/"
 R = {"plain": [json.load(open(f))["requests"] for f in sorted(glob.glob(Q + "serve/bkn_none_r[0-9].json"))]}
-for a in ("pub", "once", "live"): R[a] = [json.load(open(f))["requests"] for f in sorted(glob.glob(Q + f"live/sa_{a}_r[0-9].json"))]
+for a in ("pub", "once", "live"): R[a] = [json.load(open(f))["requests"] for f in sorted(glob.glob(Q + f"live/sa_{a}_r[0-9]*.json")) if f.count(".") == 1]
 R = {k: v for k, v in R.items() if v}; print({k: len(v) for k, v in R.items()}, "runs")
 ok = set.intersection(*({x["i"] for x in q if not x["error"] and x["tokens"] > 1} for v in R.values() for q in v))
 

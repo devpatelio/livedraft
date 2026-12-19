@@ -1546,3 +1546,10 @@
 12-19 09:17:40 start xs_ll_pooled_c16_r2 gpu 0
 12-19 09:19:50 done xs_ll_history_c16_r2 gpu 5 rc 0 269s
 12-19 09:19:50 done xs_ll_public_c16_r2 gpu 1 rc 0 282s
+12-19 09:21:54 done xs_ll_pooled_c16_r2 gpu 0 rc 0 253s
+12-19 09:25:25 done xs_ll_plain_c16_r2 gpu 6 rc 0 617s
+12-19 09:25:25 start sa_pub_r3 gpu 0
+12-19 09:25:25 start sa_once_r3 gpu 1
+12-19 09:25:26 start sa_live_r3 gpu 5
+12-19 09:25:59 FAILED sa_live_r3 gpu 5 rc 1 33s
+12-19 09:31:05 start sa_live_r3b gpu 6

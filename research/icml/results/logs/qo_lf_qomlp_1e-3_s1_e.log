@@ -1,1 +1,10 @@
   shared lr0.001 s1 req 0 loss 1.554 banks 1 14GiB 9s
+  shared lr0.001 s1 req 400 loss 1.535 banks 1 15GiB 83s
+  shared lr0.001 s1 req 800 loss 1.903 banks 1 15GiB 185s
+  shared lr0.001 s1 req 1200 loss 1.678 banks 1 15GiB 288s
+  shared lr0.001 s1 req 1600 loss 1.397 banks 1 15GiB 392s
+  shared lr0.001 s1 req 2000 loss 1.930 banks 1 15GiB 494s
+  shared lr0.001 s1 req 2400 loss 1.805 banks 1 15GiB 601s
+  shared lr0.001 s1 req 2800 loss 1.812 banks 1 15GiB 714s
+  shared lr0.001 s1 req 3200 loss 1.555 banks 1 15GiB 834s
+[lorafleet] shared maps qomlp lr0.001 r32 s1 stop None_mapsqomlp all 3.038 known 2.993 arrivals 3.075 first25 2.572 later 3.279 963s

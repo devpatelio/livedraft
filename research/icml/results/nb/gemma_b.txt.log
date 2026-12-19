@@ -81,3 +81,4 @@
 09:18:29 start g_spec12_sql gpu 7
 09:19:38 done g_spec12_sql gpu 7 rc 0 69s
 09:19:58 start g_aemb_e gpu 7
+09:28:20 done g_aemb_e gpu 7 rc 0 502s

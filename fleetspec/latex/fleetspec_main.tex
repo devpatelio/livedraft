@@ -188,7 +188,7 @@ For every finished request the server saves the tokens and the target hidden sta
 
 \paragraph{The adapter's identity is in the drafter's input.} None of the 65 public Qwen3-8B adapters whose configurations we read trains the embedding or output head, so an adapter changes tokens only by moving the residual stream. Applying an adapter only in the layers below $L$ reproduces a median 52\% of its token changes at $L{=}18$ and 88\% at $L{=}33$, and a linear probe on one token's state names which of 16 adapters is active 79\% of the time at layer 18 and 86\% at layer 33 (Figure~\ref{fig:mech}a). EAGLE-3 reads layers 2, 18 and 33, so its input already carries the tenant, and it uses it: with base-model features in place of adapted ones, the pooled drafter's $\tau$ falls by 8.2\% on average and by 39\% on Remora, in proportion to how far the adapter moves the layer-33 state (Pearson $r{=}0.83$, Figure~\ref{fig:mech}b). A per-adapter FiLM layer or LoRA adds a signal the drafter already has, which is why neither helped.
 
-\paragraph{The signal is the adapter, not the text.} Each adapter above answers its own prompts, so the probe could be reading the topic. We therefore give all 16 adapters the same 64 prompts and the base model's answers to them. The probe still names the active adapter for 70\%, 80\%, 86\% and 95\% of held-out tokens at layers 2, 18 and 33 and the final layer (chance: 6\%). We then score the pooled DFlash drafter's first block after 6{,}288 cut points against each adapter's own continuation, changing only the features it reads. Where the adapter's next token differs from the base model's, the drafter accepts 0.93 drafts per block with that adapter's features, 0.55 with the base model's and 0.62 with another adapter's. Adding a learned vector per adapter to the drafter's input changes $\tau$ by less than 0.05\% on Qwen3-8B and on Llama-3.1-8B (Appendix~\ref{app:targets}).
+\paragraph{The signal is the adapter, not the text.} Each adapter above answers its own prompts, so the probe could be reading the topic. We therefore give all 16 adapters the same 64 prompts and the base model's answers to them. The probe still names the active adapter for 70\%, 80\%, 86\% and 95\% of held-out tokens at layers 2, 18 and 33 and the final layer (chance: 6\%). We then score the pooled DFlash drafter's first block after 6{,}288 cut points against each adapter's own continuation, changing only the features it reads. Where the adapter's next token differs from the base model's, the drafter accepts 0.93 drafts per block with that adapter's features, 0.55 with the base model's and 0.62 with another adapter's. Adding a learned vector per adapter to the drafter's input changes $\tau$ by less than 0.05\% on Qwen3-8B and Llama-3.1-8B and by 0.5\% on Gemma-4-12B (Appendix~\ref{app:targets}).
 
 \paragraph{Larger mixed batches reduce interference.} The pooled drafter's geometric-mean ratio to the specialists is 1.005 when each training batch holds 40 sequences from many adapters and 0.961 when it holds 4: mixing tenants within an update averages their conflicting gradients away, so FleetSpec's trainer draws stored requests equally from every adapter into each batch. DFlash depends on the adapter signal even more than EAGLE-3: base-model features cost it 14.1\% against 8.8\%, and Remora falls from 6.05 to 2.30. Appendix~\ref{app:mech} gives the layer, distance and loss-weighting tests.
 
@@ -221,11 +221,11 @@ Pre-warm only & 3.109 & 2.526\\
 
 \paragraph{New languages remain difficult.} EAGLE-3 improves by 13.8\% on the Chinese adapter but still emits only 1.38 tokens per step. Its draft vocabulary lacks many Chinese tokens, and each new language contributes only about 40K output tokens, compared with 368K for long math. Practice answers help when available (Appendix~\ref{sec:prewarm}). Appendix~\ref{sec:long} examines previously unseen tasks and reasoning answers up to 16K tokens.
 
-\paragraph{Knowing the fleet in advance is worth more than live training.} On the changing fleet, a drafter trained offline on every adapter it will meet, including those that arrive later, beats live training from the history drafter by 1.4--5.5\% on held-out requests across our three targets, and live training on top of it changes $\tau$ by $-0.5$ to $+0.1\%$ (Appendix Table~\ref{tab:broad}). Live training pays for the data it collects on adapters and traffic not known in advance, not for continued optimization.
+\paragraph{Knowing the fleet in advance is worth more than live training.} On the changing fleet, a drafter trained offline on every adapter it will meet, including those that arrive later, beats live training from the history drafter by 1.4--5.5\% on held-out requests across our three targets, and live training on top of it changes $\tau$ by $-0.5$ to $+0.3\%$ (Appendix Table~\ref{tab:broad}). Live training pays for the data it collects on adapters and traffic not known in advance, not for continued optimization.
 
 \subsection{Two more targets}
 \label{sec:targets}
-We repeat the central tests on Llama-3.1-8B-Instruct with 21 public adapters and on Gemma-4-12B-it, from another model family, with 13, each with its public DFlash drafter and prompts from the adapters' own domains (Appendix~\ref{app:targets}). \emph{Sharing costs little.} On the changing fleet, per-adapter live LoRAs lead a shared one by 0.2--0.7\% in $\tau$ on Llama and trail it by 0.2--0.3\% on Gemma, while live training adds 2.9--4.6\% and 5.3--6.1\% over training once. Offline, one Gemma drafter pooled over 13 adapters beats specialists trained with the same three passes by 5.8\% and trails them by 0.9\% when each specialist gets four times the passes. \emph{The adapter is in the features.} With base-model features in place of adapted ones, the pooled drafter loses 13.1\% of $\tau$ on Llama and 9.0\% on Gemma, more where the adapter moves the drafter's input further (Pearson $r{=}0.81$ and $0.65$). \emph{Trained drafters pay off in serving.} With 64 requests in flight on one H100, the public drafter speeds up plain decoding by $1.82\times$ on Llama and $1.50\times$ on Gemma, the drafter trained on the fleet's history by $1.97\times$ and $1.55\times$, and one pooled over every adapter by $2.11\times$ and $1.63\times$ (Appendix Table~\ref{tab:targets}).
+We repeat the central tests on Llama-3.1-8B-Instruct with 21 public adapters and on Gemma-4-12B-it, from another model family, with 13, each with its public DFlash drafter and prompts from the adapters' own domains (Appendix~\ref{app:targets}). \emph{Sharing costs little.} On the changing fleet, per-adapter live LoRAs lead a shared one by 0.2--0.7\% in $\tau$ on Llama and trail it by 0.2--0.3\% on Gemma, while live training adds 2.8--4.6\% and 5.3--6.2\% over training once. Offline, one Gemma drafter pooled over 13 adapters beats specialists trained with the same three passes by 5.8\% and trails them by 0.9\% when each specialist gets four times the passes. \emph{The adapter is in the features.} With base-model features in place of adapted ones, the pooled drafter loses 13.1\% of $\tau$ on Llama and 9.0\% on Gemma, more where the adapter moves the drafter's input further (Pearson $r{=}0.81$ and $0.65$). \emph{Trained drafters pay off in serving.} With 64 requests in flight on one H100, the public drafter speeds up plain decoding by $1.87\times$ on Llama and $1.49\times$ on Gemma, the drafter trained on the fleet's history by $1.98\times$ and $1.56\times$, and one pooled over every adapter by $2.15\times$ and $1.61\times$ (Appendix Table~\ref{tab:targets}).
 
 \section{End-to-end serving}
 \label{sec:serving}
@@ -853,7 +853,7 @@ Adapter departs from base & 966 & \textbf{0.930} & 0.552 & 0.616\\
 \end{tabular}
 \end{table}
 
-\paragraph{Feature swap and adapter vectors on Llama-3.1-8B.} We repeat the swap of Figure~\ref{fig:mech}b on Llama-3.1-8B-Instruct with its public DFlash drafter and 21 public adapters, each answering prompts from its own training set. With base-model features, $\tau$ falls by 5.3\% for the public drafter (largest 14.0\%, Pearson $r{=}0.41$ with the change the adapter makes to the last layer the drafter reads), by 9.5\% for the drafter trained on the history of the changing fleet (largest 37.5\%, $r{=}0.72$) and by 13.1\% for the drafter pooled over all adapters (largest 43.5\%, $r{=}0.81$). A learned vector per adapter, trained with the pooled drafter and added to its view of the target features, gives geometric-mean $\tau$ 3.1053 against 3.1038 without it on Qwen3-8B, and 3.6005 against 3.6012 on Llama-3.1-8B.
+\paragraph{Feature swap and adapter vectors on Llama-3.1-8B.} We repeat the swap of Figure~\ref{fig:mech}b on Llama-3.1-8B-Instruct with its public DFlash drafter and 21 public adapters, each answering prompts from its own training set. With base-model features, $\tau$ falls by 5.3\% for the public drafter (largest 14.0\%, Pearson $r{=}0.41$ with the change the adapter makes to the last layer the drafter reads), by 9.5\% for the drafter trained on the history of the changing fleet (largest 37.5\%, $r{=}0.72$) and by 13.1\% for the drafter pooled over all adapters (largest 43.5\%, $r{=}0.81$). A learned vector per adapter, trained with the pooled drafter and added to its view of the target features, gives geometric-mean $\tau$ 3.1053 against 3.1038 without it on Qwen3-8B, 3.6005 against 3.6012 on Llama-3.1-8B and 3.4808 against 3.4640 on Gemma-4-12B.
 
 \begin{table}[h]
 \centering\small
@@ -891,10 +891,10 @@ In flight & Drafter & tok/s & $\tau$ & tok/s & $\tau$\\
  & Trained once (history) & 4{,}731 (1.98$\times$) & 3.024 & 2{,}541 (1.56$\times$) & 2.798\\
  & Pooled, all adapters & 5{,}132 (2.15$\times$) & 3.376 & 2{,}632 (1.61$\times$) & 2.963\\
 \midrule
-16 & None & 922 & -- & 600 & --\\
- & Public, frozen & 2{,}373 (2.57$\times$) & 2.866 & 1{,}445 (2.41$\times$) & 2.596\\
- & Trained once (history) & 2{,}467 (2.68$\times$) & 3.018 & 1{,}543 (2.57$\times$) & 2.795\\
- & Pooled, all adapters & 2{,}724 (2.95$\times$) & 3.369 & 1{,}628 (2.71$\times$) & 2.967\\
+16 & None & 930 & -- & 600 & --\\
+ & Public, frozen & 2{,}399 (2.58$\times$) & 2.860 & 1{,}445 (2.41$\times$) & 2.596\\
+ & Trained once (history) & 2{,}499 (2.69$\times$) & 3.020 & 1{,}543 (2.57$\times$) & 2.795\\
+ & Pooled, all adapters & 2{,}744 (2.95$\times$) & 3.370 & 1{,}628 (2.71$\times$) & 2.967\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -924,9 +924,9 @@ Gemma-4-12B & +5.3 / +6.2 / +5.7 & +5.0 / +5.8 / +5.4\\
 \toprule
 Target & Once & Live & Broad, once & Broad, live\\
 \midrule
-Qwen3-8B & 2.837/2.910/-- & 2.911/3.008/2.960 & 2.994/3.106/3.060 & 2.991/3.100/3.045\\
-Llama-3.1-8B & 2.841/3.002/-- & 2.961/3.111/3.031 & 3.123/3.240/-- & 3.118/--/--\\
-Gemma-4-12B & 2.785/2.780/2.790 & 2.923/2.926/2.934 & 2.974/2.974/2.974 & --/2.978/--\\
+Qwen3-8B & 2.837/2.910/2.908 & 2.911/3.008/2.960 & 2.994/3.106/3.060 & 2.991/3.100/3.045\\
+Llama-3.1-8B & 2.841/3.002/2.948 & 2.961/3.111/3.031 & 3.123/3.240/3.154 & 3.118/3.237/3.156\\
+Gemma-4-12B & 2.785/2.780/2.790 & 2.923/2.926/2.934 & 2.974/2.974/2.974 & 2.976/2.978/2.984\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -939,8 +939,8 @@ Gemma-4-12B & 2.785/2.780/2.790 & 2.923/2.926/2.934 & 2.974/2.974/2.974 & --/2.9
 \toprule
 Stream & q,o & q,o (LR $3{\times}10^{-3}$) & q,o + MLP\\
 \midrule
-Qwen fleet & 75\% & 65\% & --\\
-Llama fleet & 69\% & 65\% & --\\
+Qwen fleet & 75\% & 58\% & 91\%\\
+Llama fleet & 69\% & 62\% & 95\%\\
 Qwen shifting stream & 83\% & 86\% & 94\%\\
 \bottomrule
 \end{tabular}

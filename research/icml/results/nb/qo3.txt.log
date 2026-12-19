@@ -17,3 +17,8 @@
 09:15:22 start qo_lf_qo_3e-3_s2_d gpu 4
 09:16:27 done once_ll_s2_d gpu 4 rc 0 687s
 09:16:28 start qo_ll_qo_3e-3_s2_d gpu 4
+09:21:21 done bo_ll_once_s2_d gpu 4 rc 0 682s
+09:23:58 done bo_ll_live_s1_d gpu 4 rc 0 1319s
+09:29:26 done bo_ll_live_s2_d gpu 4 rc 0 1081s
+09:30:19 done qo_lf_qo_3e-3_s2_d gpu 4 rc 0 897s
+09:30:34 done qo_ll_qo_3e-3_s2_d gpu 4 rc 0 846s

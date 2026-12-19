@@ -85,3 +85,44 @@ W1219 09:15:11.787000 533617 torch/_library/opaque_object.py:211] typ='value' is
 (MainProcess pid=533617) INFO 12-19 09:19:57 [loggers.py:335] Engine 000: Avg prompt throughput: 829.0 tokens/s, Avg generation throughput: 898.1 tokens/s, Running: 15 reqs, Waiting: 1485 reqs, GPU KV cache usage: 1.3%
 (MainProcess pid=533617) INFO 12-19 09:20:07 [loggers.py:335] Engine 000: Avg prompt throughput: 645.1 tokens/s, Avg generation throughput: 900.5 tokens/s, Running: 16 reqs, Waiting: 1429 reqs, GPU KV cache usage: 1.3%
 (MainProcess pid=533617) INFO 12-19 09:20:17 [loggers.py:335] Engine 000: Avg prompt throughput: 817.8 tokens/s, Avg generation throughput: 945.0 tokens/s, Running: 16 reqs, Waiting: 1383 reqs, GPU KV cache usage: 1.7%
+(MainProcess pid=533617) INFO 12-19 09:20:27 [loggers.py:335] Engine 000: Avg prompt throughput: 776.4 tokens/s, Avg generation throughput: 924.1 tokens/s, Running: 16 reqs, Waiting: 1340 reqs, GPU KV cache usage: 1.6%
+(MainProcess pid=533617) INFO 12-19 09:20:37 [loggers.py:335] Engine 000: Avg prompt throughput: 952.7 tokens/s, Avg generation throughput: 905.8 tokens/s, Running: 16 reqs, Waiting: 1287 reqs, GPU KV cache usage: 1.3%
+(MainProcess pid=533617) INFO 12-19 09:20:47 [loggers.py:335] Engine 000: Avg prompt throughput: 688.4 tokens/s, Avg generation throughput: 944.1 tokens/s, Running: 16 reqs, Waiting: 1240 reqs, GPU KV cache usage: 1.5%
+(MainProcess pid=533617) INFO 12-19 09:20:57 [loggers.py:335] Engine 000: Avg prompt throughput: 880.1 tokens/s, Avg generation throughput: 884.3 tokens/s, Running: 16 reqs, Waiting: 1194 reqs, GPU KV cache usage: 1.8%
+(MainProcess pid=533617) INFO 12-19 09:21:07 [loggers.py:335] Engine 000: Avg prompt throughput: 984.1 tokens/s, Avg generation throughput: 915.1 tokens/s, Running: 16 reqs, Waiting: 1140 reqs, GPU KV cache usage: 1.6%
+(MainProcess pid=533617) INFO 12-19 09:21:17 [loggers.py:335] Engine 000: Avg prompt throughput: 705.0 tokens/s, Avg generation throughput: 921.5 tokens/s, Running: 16 reqs, Waiting: 1096 reqs, GPU KV cache usage: 1.6%
+(MainProcess pid=533617) INFO 12-19 09:21:27 [loggers.py:335] Engine 000: Avg prompt throughput: 495.5 tokens/s, Avg generation throughput: 968.0 tokens/s, Running: 16 reqs, Waiting: 1052 reqs, GPU KV cache usage: 1.3%
+(MainProcess pid=533617) INFO 12-19 09:21:37 [loggers.py:335] Engine 000: Avg prompt throughput: 763.9 tokens/s, Avg generation throughput: 923.2 tokens/s, Running: 16 reqs, Waiting: 1007 reqs, GPU KV cache usage: 1.7%
+(MainProcess pid=533617) INFO 12-19 09:21:47 [loggers.py:335] Engine 000: Avg prompt throughput: 497.8 tokens/s, Avg generation throughput: 965.8 tokens/s, Running: 16 reqs, Waiting: 964 reqs, GPU KV cache usage: 1.5%
+(MainProcess pid=533617) INFO 12-19 09:21:57 [loggers.py:335] Engine 000: Avg prompt throughput: 522.2 tokens/s, Avg generation throughput: 923.1 tokens/s, Running: 16 reqs, Waiting: 919 reqs, GPU KV cache usage: 1.7%
+(MainProcess pid=533617) INFO 12-19 09:22:07 [loggers.py:335] Engine 000: Avg prompt throughput: 785.1 tokens/s, Avg generation throughput: 913.9 tokens/s, Running: 16 reqs, Waiting: 864 reqs, GPU KV cache usage: 1.5%
+(MainProcess pid=533617) INFO 12-19 09:22:18 [loggers.py:335] Engine 000: Avg prompt throughput: 456.3 tokens/s, Avg generation throughput: 960.5 tokens/s, Running: 16 reqs, Waiting: 820 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:22:28 [loggers.py:335] Engine 000: Avg prompt throughput: 898.0 tokens/s, Avg generation throughput: 932.0 tokens/s, Running: 16 reqs, Waiting: 771 reqs, GPU KV cache usage: 1.3%
+(MainProcess pid=533617) INFO 12-19 09:22:38 [loggers.py:335] Engine 000: Avg prompt throughput: 510.8 tokens/s, Avg generation throughput: 937.0 tokens/s, Running: 16 reqs, Waiting: 728 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:22:48 [loggers.py:335] Engine 000: Avg prompt throughput: 731.0 tokens/s, Avg generation throughput: 918.6 tokens/s, Running: 16 reqs, Waiting: 678 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:22:58 [loggers.py:335] Engine 000: Avg prompt throughput: 937.0 tokens/s, Avg generation throughput: 897.5 tokens/s, Running: 16 reqs, Waiting: 621 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:23:08 [loggers.py:335] Engine 000: Avg prompt throughput: 830.7 tokens/s, Avg generation throughput: 971.2 tokens/s, Running: 16 reqs, Waiting: 567 reqs, GPU KV cache usage: 1.6%
+(MainProcess pid=533617) INFO 12-19 09:23:18 [loggers.py:335] Engine 000: Avg prompt throughput: 810.3 tokens/s, Avg generation throughput: 923.2 tokens/s, Running: 16 reqs, Waiting: 521 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:23:28 [loggers.py:335] Engine 000: Avg prompt throughput: 517.4 tokens/s, Avg generation throughput: 957.2 tokens/s, Running: 16 reqs, Waiting: 484 reqs, GPU KV cache usage: 1.6%
+(MainProcess pid=533617) INFO 12-19 09:23:38 [loggers.py:335] Engine 000: Avg prompt throughput: 879.4 tokens/s, Avg generation throughput: 993.0 tokens/s, Running: 16 reqs, Waiting: 432 reqs, GPU KV cache usage: 1.3%
+(MainProcess pid=533617) INFO 12-19 09:23:48 [loggers.py:335] Engine 000: Avg prompt throughput: 445.0 tokens/s, Avg generation throughput: 977.4 tokens/s, Running: 16 reqs, Waiting: 394 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:23:58 [loggers.py:335] Engine 000: Avg prompt throughput: 845.1 tokens/s, Avg generation throughput: 969.8 tokens/s, Running: 16 reqs, Waiting: 349 reqs, GPU KV cache usage: 1.4%
+(MainProcess pid=533617) INFO 12-19 09:24:08 [loggers.py:335] Engine 000: Avg prompt throughput: 815.8 tokens/s, Avg generation throughput: 992.9 tokens/s, Running: 16 reqs, Waiting: 303 reqs, GPU KV cache usage: 1.5%
+(MainProcess pid=533617) INFO 12-19 09:24:18 [loggers.py:335] Engine 000: Avg prompt throughput: 574.3 tokens/s, Avg generation throughput: 945.8 tokens/s, Running: 16 reqs, Waiting: 262 reqs, GPU KV cache usage: 1.2%
+(MainProcess pid=533617) INFO 12-19 09:24:28 [loggers.py:335] Engine 000: Avg prompt throughput: 758.5 tokens/s, Avg generation throughput: 932.9 tokens/s, Running: 16 reqs, Waiting: 218 reqs, GPU KV cache usage: 1.5%
+(MainProcess pid=533617) INFO 12-19 09:24:38 [loggers.py:335] Engine 000: Avg prompt throughput: 421.1 tokens/s, Avg generation throughput: 985.8 tokens/s, Running: 16 reqs, Waiting: 172 reqs, GPU KV cache usage: 1.2%
+(MainProcess pid=533617) INFO 12-19 09:24:48 [loggers.py:335] Engine 000: Avg prompt throughput: 567.6 tokens/s, Avg generation throughput: 951.3 tokens/s, Running: 16 reqs, Waiting: 124 reqs, GPU KV cache usage: 1.3%
+(MainProcess pid=533617) INFO 12-19 09:24:58 [loggers.py:335] Engine 000: Avg prompt throughput: 460.4 tokens/s, Avg generation throughput: 976.8 tokens/s, Running: 16 reqs, Waiting: 86 reqs, GPU KV cache usage: 1.9%
+(MainProcess pid=533617) INFO 12-19 09:25:08 [loggers.py:335] Engine 000: Avg prompt throughput: 462.2 tokens/s, Avg generation throughput: 986.0 tokens/s, Running: 16 reqs, Waiting: 46 reqs, GPU KV cache usage: 1.2%
+(MainProcess pid=533617) INFO 12-19 09:25:18 [loggers.py:335] Engine 000: Avg prompt throughput: 729.3 tokens/s, Avg generation throughput: 957.0 tokens/s, Running: 16 reqs, Waiting: 4 reqs, GPU KV cache usage: 1.6%
+[xserve] {'target': 'llama', 'arm': 'plain', 'conc': 16, 'rep': 2, 'n': 2543, 'tokens': 513387, 'seconds': 546.9537518024445, 'tok_s': 938.6296342390416, 'tau': 1.0}
+(MainProcess pid=533617) INFO 12-19 09:25:23 [core_client.py:792] [shutdown] MPClient: start timeout=default
+(MainProcess pid=533617) INFO 12-19 09:25:23 [core_client.py:794] [shutdown] MPClient: stopping engine manager
+(MainProcess pid=533617) INFO 12-19 09:25:23 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=533695) INFO 12-19 09:25:23 [core.py:1525] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=533695) INFO 12-19 09:25:23 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=533695) INFO 12-19 09:25:23 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=533695) INFO 12-19 09:25:23 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=533617) INFO 12-19 09:25:25 [core_client.py:796] [shutdown] MPClient: engine manager stopped
+(MainProcess pid=533617) INFO 12-19 09:25:25 [core_client.py:797] [shutdown] MPClient: cleaning up background resources
+(MainProcess pid=533617) INFO 12-19 09:25:25 [core_client.py:799] [shutdown] MPClient: complete

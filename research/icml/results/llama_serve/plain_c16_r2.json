@@ -1,0 +1,1 @@
+{"target": "llama", "arm": "plain", "conc": 16, "rep": 2, "n": 2543, "tokens": 513387, "seconds": 546.9537518024445, "tok_s": 938.6296342390416, "tau": 1.0}

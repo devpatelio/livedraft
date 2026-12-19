@@ -773,3 +773,7 @@ xs_ll_plain_c16_r2 TARGET=llama xserve.py plain 16 2
 xs_ll_public_c16_r2 TARGET=llama xserve.py public 16 2
 xs_ll_history_c16_r2 TARGET=llama xserve.py history 16 2
 xs_ll_pooled_c16_r2 TARGET=llama xserve.py pooled 16 2
+sa_pub_r3 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/hf/hub/models--z-lab--Qwen3-8B-DFlash-b16/snapshots/9b41424b7109f9c5413454f481b09a82b85333f4/ K=7 serve_live.py sa_pub_r3 A dflash 600
+sa_once_r3 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_once_r3 A dflash 600
+sa_live_r3 COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_live_r3 A dflash 600 --every 160 --max-rows 10000 --lora-rank 32
+sa_live_r3b COMMIT=46ee710f06 DRAFTER=/mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7 K=7 serve_live.py sa_live_r3b A dflash 600 --every 160 --max-rows 10000 --lora-rank 32

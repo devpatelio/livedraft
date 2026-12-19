@@ -2,3 +2,19 @@
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
   l.backward(); n += c; tot += float(l)
   step 0/155 loss 2.4092 7s 18GiB
+  step 20/155 loss 2.1792 34s 28GiB
+  step 40/155 loss 1.6819 62s 28GiB
+  step 60/155 loss 1.5878 96s 29GiB
+  step 80/155 loss 1.3958 129s 29GiB
+  step 100/155 loss 1.8812 162s 29GiB
+  step 120/155 loss 1.7443 195s 29GiB
+  step 140/155 loss 1.7325 228s 29GiB
+  step 154/155 loss 1.6097 250s 29GiB
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/_methods.py:144: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[inherit] gemma_all_aemb_k7_s0 own: seen 3.4808 unseen-public nan style nan | coder=4.100 codemonkey=4.729 aether=4.564 lawgpt=2.378 heresy=2.287 roleplay=2.245 medqa=3.061 toolcall=6.911 msp=2.778 finance=3.629 humanizer=3.636 korean=1.949 sql=6.744
+[inherit] gemma_all_aemb_k7_s0 none: seen 3.4466 unseen-public nan style nan | coder=4.103 codemonkey=4.683 aether=4.499 lawgpt=2.382 heresy=2.274 roleplay=2.221 medqa=3.041 toolcall=6.839 msp=2.766 finance=3.546 humanizer=3.551 korean=1.943 sql=6.614
+[inherit] gemma_all_aemb_k7_s0 wrong: seen 3.4554 unseen-public nan style nan | coder=4.090 codemonkey=4.702 aether=4.526 lawgpt=2.389 heresy=2.274 roleplay=2.229 medqa=3.046 toolcall=6.818 msp=2.770 finance=3.600 humanizer=3.574 korean=1.940 sql=6.614
+[inherit] gemma_all_aemb_k7_s0 done 499s

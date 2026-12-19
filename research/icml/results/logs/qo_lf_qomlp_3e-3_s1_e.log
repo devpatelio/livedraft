@@ -1,0 +1,2 @@
+  shared lr0.003 s1 req 0 loss 1.554 banks 1 14GiB 10s
+  shared lr0.003 s1 req 400 loss 1.485 banks 1 15GiB 128s

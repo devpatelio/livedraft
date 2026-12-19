@@ -362,8 +362,9 @@ The DFlash drafter pooled over every adapter (3 passes over all training rows, a
 |---|---|---|---|---|
 | Qwen3-8B (21 adapters) | 3.1038 | 3.1053 (+0.05 %) | 3.0964 | 3.0873 |
 | Llama-3.1-8B (21 adapters) | 3.6012 | 3.6005 (−0.02 %) | 3.5983 | 3.5918 |
+| Gemma-4-12B (13 adapters) | 3.4640 | 3.4808 (+0.48 %) | 3.4466 | 3.4554 |
 
-- An explicit adapter identity, learned jointly, does not raise tau: the adapted features already tell the drafter which adapter is active (E18, E19). The paper's per-adapter FiLM and LoRA results point the same way.
+- An explicit adapter identity, learned jointly, raises tau by at most 0.5 % (Gemma) and not at all on Qwen and Llama: the adapted features already tell the drafter which adapter is active (E18, E19). The paper's per-adapter FiLM and LoRA results point the same way.
 - Llama pooled drafter feature swap (llama_swap.py, ONLY=pooled): base features cost 13.1 % of tau on average (median 10.6 %, largest 43.5 % on dialect), Pearson r with displacement 0.81 (Qwen DFlash in the paper: 14.1 %).
 
 ## E21. End-to-end serving on the second target, Llama-3.1-8B-Instruct (xserve.py, stock vLLM 0.33)
@@ -377,6 +378,7 @@ All 21 adapters' held-out prompts (2,671; the first 128 warm up) in mixed batche
 | pooled over all 21 adapters (offline, every adapter seen) | **4,977** | **2.11x** | **3.370** |
 
 - Training the drafter on adapted outputs turns into wall-clock throughput on a second target: +8.2 % (history) and +16.0 % (every adapter) over the public drafter.
+- Means of two runs (paper Table tab:targets, research/icml/paper_tables.py): c64 plain 2,388, public 4,475 (1.87x), history 4,731 (1.98x), pooled 5,132 (2.15x); c16 plain 922, public 2,373 (2.57x), history 2,467 (2.68x), pooled 2,724 (2.95x).
 
 ## E22. Per-adapter speed-up over plain decoding: public, trained once, live (vLLM, Qwen3-8B, trace A, first 600 s; ana_speedup.py)
 serve_live.py at commit 46ee710f06, DFlash with 7 drafts, two runs per drafter; plain decoding is E14's three bkn_none runs (made earlier, not interleaved). Live: rank-32 LoRA trained on the serving GPU from the drafter trained once, published every 160 steps. Seconds of decoding per token pooled over each adapter's requests; S = plain / drafter, 3,488 requests answered in every run, 11 adapters.
@@ -425,17 +427,21 @@ Public DFlash drafter z-lab/gemma4-12B-it-DFlash (5 layers, reads 6 target layer
 | trained once on history | 2,569 | 1.55x | 2.804 |
 | pooled over all 13 | **2,696** | **1.63x** | **2.968** |
 
+Means of two runs: c64 plain 1,633, public 2,440 (1.49x), history 2,541 (1.56x), pooled 2,632 (1.61x); c16 plain 600, public 1,445 (2.41x), history 1,543 (2.57x), pooled 1,628 (2.71x).
+
+**Fleet, all three seeds**: live shared vs once +5.3 / +6.2 / +5.7 %, per adapter +5.0 / +5.8 / +5.4 % (shared ahead by 0.2-0.3 %). Feature swap with the history drafter: 7.3 % (median 7.5 %, largest 21.3 %, r 0.52).
+
 ## E24. Broad offline training vs live training (changing fleet, ana_broad.py)
 "Broad offline": the drafter trained offline on every adapter's training rows, including adapters that only arrive later in the stream (inherit.py all pooled; it knows the whole fleet in advance). It has seen the training-row prompts the stream replays, so tau is over the stream's held-out rows only. Seeds 0 / 1 / 2 (– still running):
 
 | target | once, from history | live, from history | once, broad offline | live, from broad offline |
 |---|---|---|---|---|
-| Qwen3-8B | 2.837 / 2.910 / – | 2.911 / 3.008 / 2.960 | **2.994 / 3.106 / 3.060** | 2.991 / 3.100 / 3.045 |
-| Llama-3.1-8B | 2.841 / 3.002 / – | 2.961 / 3.111 / 3.031 | **3.123 / 3.240 / –** | 3.118 / – / – |
-| Gemma-4-12B | 2.785 / 2.780 / 2.790 | 2.923 / 2.926 / 2.934 | **2.974 / 2.974 / 2.974** | – / 2.978 / – |
+| Qwen3-8B | 2.837 / 2.910 / 2.908 | 2.911 / 3.008 / 2.960 | **2.994 / 3.106 / 3.060** | 2.991 / 3.100 / 3.045 |
+| Llama-3.1-8B | 2.841 / 3.002 / 2.948 | 2.961 / 3.111 / 3.031 | **3.123 / 3.240 / 3.154** | 3.118 / 3.237 / 3.156 |
+| Gemma-4-12B | 2.785 / 2.780 / 2.790 | 2.923 / 2.926 / 2.934 | **2.974 / 2.974 / 2.974** | 2.976 / 2.978 / 2.984 |
 
-- A drafter trained in advance on every adapter it will serve beats live training from a partial history: +2.9 / +3.3 / +3.4 % (Qwen), +5.5 / +4.1 % (Llama), +1.7 / +1.6 / +1.4 % (Gemma).
-- Live training on top of it adds nothing (−0.5 to +0.1 %): the gain from live training is the data it collects about adapters and traffic not known in advance, not continued optimisation. This bounds when the trainer must stay on: when the fleet is known and its outputs can be generated up front, broad offline training is enough.
+- A drafter trained in advance on every adapter it will serve beats live training from a partial history: +2.9 / +3.3 / +3.4 % (Qwen), +5.5 / +4.1 / +4.1 % (Llama), +1.7 / +1.6 / +1.4 % (Gemma).
+- Live training on top of it adds nothing (−0.5 to +0.3 %): the gain from live training is the data it collects about adapters and traffic not known in advance, not continued optimisation. This bounds when the trainer must stay on: when the fleet is known and its outputs can be generated up front, broad offline training is enough.
 - Gemma's held-out rows and drafter are the same in every seed (all prompts are used), hence the identical once-broad numbers.
 
 ## E25. Q/O-only drafter LoRA (MAPS=qo / qomlp): updates that leave cached context keys and values valid
