@@ -455,7 +455,7 @@ A rank-32 LoRA on the q and o maps only (and the MLP for qomlp) never changes th
 | share kept (once 2.873 / 3.017 / 2.926) | 100 % | 71 / 68 / 68 % | 70 / 61 / 55 % | **97 / 93 / 96 %** |
 | Qwen shifting stream (once 3.0608), mean of 3 seeds | 3.3159 | 3.2720 (83 %) | 3.2799 (86 %) | **3.3005 (94 %)** |
 
-- q,o alone keeps 68–86 % of the live gain (0.4–1.4 % lower tau than all maps); q,o plus the MLP, which also leaves cached K/V valid, keeps 87–97 % (within 0.3 % of all maps on the changing fleets). With the MLP at LR 3e-3 the gain drops (34–77 %), so 1e-3 stays.
+- q,o alone keeps 68–86 % of the live gain (0.4–1.4 % lower tau than all maps); q,o plus the MLP, which also leaves cached K/V valid, keeps 87–97 % (within 0.3 % of all maps on the changing fleets). With the MLP at LR 3e-3 the gain drops (11–77 %; Qwen 34 / 66 / 11 %, Llama 77 / 59 / 52 %), so 1e-3 stays.
 
 ## E22 update: per-adapter speed-ups, three runs each
 Public 1.36–2.42x (median 1.59x, 3 adapters below 1.5x); trained once 1.54–2.75x (median 1.77x); live 1.54–2.78x (median 1.78x). None slower than plain; live beats once on 7 of 11 adapters and public on 11 of 11.
