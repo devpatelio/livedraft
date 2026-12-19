@@ -1,0 +1,4 @@
+seed	held_per_fold	history_vs_once	others_vs_once	others_vs_history	all_vs_others
+0	6	-0.7959	0.61204	1.41924	7.61035
+1	6	-0.58085	1.06352	1.65398	10.23794
+2	6	-1.19438	0.65578	1.87253	6.74258

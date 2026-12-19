@@ -1,0 +1,5 @@
+run	model	requests	absent	request_pct	token_pct
+Adpre_fix	dflash	52878	1371	2.59276	7.32833
+Adpre_fix_s1	dflash	52879	1365	2.58137	7.43052
+Apre_vocab_fix	eagle3	52878	1371	2.59276	7.50405
+Apre_vocab_fix_s1	eagle3	52879	1365	2.58137	7.41569
