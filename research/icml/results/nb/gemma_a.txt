@@ -7,3 +7,9 @@ g_lf_own_s2_c TARGET=gemma lorafleet.py own 2
 g_lf_once_s2_c TARGET=gemma STOP=0 lorafleet.py shared 2
 g_swapfeats_c TARGET=gemma llama_swap.py feats
 g_swapscore_c TARGET=gemma llama_swap.py score
+g_bo_once_s1 TARGET=gemma INIT=/dev/shm/dev_patel_pool/inh_gemma_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 1
+g_bo_live_s1 TARGET=gemma INIT=/dev/shm/dev_patel_pool/inh_gemma_all_pooled_k7_s0.pt lorafleet.py shared 1
+g_bo_once_s2 TARGET=gemma INIT=/dev/shm/dev_patel_pool/inh_gemma_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 2
+g_bo_live_s2 TARGET=gemma INIT=/dev/shm/dev_patel_pool/inh_gemma_all_pooled_k7_s0.pt lorafleet.py shared 2
+g_bo_once_s0 TARGET=gemma INIT=/dev/shm/dev_patel_pool/inh_gemma_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 0
+g_bo_live_s0 TARGET=gemma INIT=/dev/shm/dev_patel_pool/inh_gemma_all_pooled_k7_s0.pt lorafleet.py shared 0

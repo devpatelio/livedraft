@@ -1,0 +1,29 @@
+08:46:20 start g_hist_s1_c gpu 3
+08:46:48 done g_hist_s1_c gpu 3 rc 0 28s
+08:46:48 start g_lf_shared_s1_c gpu 3
+08:49:13 start g_lf_own_s1_c gpu 3
+08:50:14 start g_lf_once_s1_c gpu 3
+08:52:54 done g_lf_once_s1_c gpu 3 rc 0 159s
+08:52:54 start g_lf_shared_s2_c gpu 3
+08:54:43 done g_lf_own_s1_c gpu 3 rc 0 329s
+08:54:43 start g_lf_own_s2_c gpu 3
+08:57:57 done g_lf_shared_s2_c gpu 3 rc 0 303s
+08:57:57 start g_lf_once_s2_c gpu 3
+08:59:45 done g_lf_own_s2_c gpu 3 rc 0 302s
+08:59:45 start g_swapfeats_c gpu 3
+09:00:08 done g_lf_once_s2_c gpu 3 rc 0 130s
+09:00:49 start g_swapscore_c gpu 3
+09:00:55 done g_swapfeats_c gpu 3 rc 0 70s
+09:01:56 start g_bo_once_s1 gpu 3
+09:04:02 done g_bo_once_s1 gpu 3 rc 0 126s
+09:04:02 start g_bo_live_s1 gpu 3
+09:05:12 done g_swapscore_c gpu 3 rc 0 263s
+09:05:12 start g_bo_once_s2 gpu 3
+09:07:30 done g_bo_once_s2 gpu 3 rc 0 138s
+09:07:30 start g_bo_live_s2 gpu 3
+09:08:57 done g_bo_live_s1 gpu 3 rc 0 295s
+09:08:58 start g_bo_once_s0 gpu 3
+09:11:16 done g_bo_once_s0 gpu 3 rc 0 139s
+09:11:16 start g_bo_live_s0 gpu 3
+09:12:37 done g_bo_live_s2 gpu 3 rc 0 307s
+09:15:27 done g_bo_live_s0 gpu 3 rc 0 250s

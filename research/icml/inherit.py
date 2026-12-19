@@ -16,7 +16,7 @@ E = os.environ.get; K, LR, LRA, LRB = int(E("K", 7)), float(E("LR", 1e-4)), floa
 EP, BS, NT, LIM = int(E("EP", 3)), 40, int(E("NT", 128)), int(E("LIM", 0)); tag = f"{fold}_{arm}{E('TAG', '')}_k{K}_s{seed}"
 OUT = "/mnt/work/dev_patel/lora_research/specdecode/probe/icml/inherit/"; os.makedirs(OUT, exist_ok=True)
 STY = ["json", "chinese", "french", "pirate", "terse"]; PUB = HALF[0] + HALF[1]; ALL = PUB + STY
-SEEN = dict(h0=HALF[0], h1=HALF[1], pub=PUB, all=ALL)[fold]
+SEEN = dict(h0=HALF[0], h1=HALF[1], pub=PUB, all=ALL).get(fold)
 if E("TARGET") in ("llama", "gemma"):    # second target: common configures dfl for Llama-3.1-8B; every adapter is "public", none style
     import common; ALL = PUB = list(common.ALL); STY = []; SEEN = [fold[5:]] if fold.startswith("only_") else dict(all=ALL)[fold]; T_ = E("TARGET"); tag = T_ + "_" + tag; OUT = OUT.replace("/inherit/", f"/{T_}_inherit/"); os.makedirs(OUT, exist_ok=True)   # only_<name>: a specialist
 MAN = {e["id"]: e["path"] for e in json.load(open("/mnt/work/dev_patel/lora_research/specdecode/adapters/manifest.json"))}
@@ -71,7 +71,7 @@ def score(wear):
 
 
 if arm != "frozen": train()
-wrong = lambda n: (PUB if n in PUB else STY)[((PUB if n in PUB else STY).index(n) + 5 if n in PUB else STY.index(n) + 2) % (16 if n in PUB else 5)]
+wrong = lambda n: (PUB if n in PUB else STY)[((PUB if n in PUB else STY).index(n) + 5 if n in PUB else STY.index(n) + 2) % (len(PUB) if n in PUB else 5)]
 res = dict(own=score(lambda n: n))
 if st is not None: res |= dict(none=score(lambda n: None), wrong=score(wrong))
 tau = lambda r, ns: math.exp(np.mean([math.log(sum(a for a, _ in r[n]["ts"]) / sum(b for _, b in r[n]["ts"])) for n in ns]))

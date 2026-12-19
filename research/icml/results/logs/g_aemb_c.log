@@ -1,0 +1,24 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:56: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/155 loss 2.4092 7s 18GiB
+  step 20/155 loss 2.1792 35s 28GiB
+  step 40/155 loss 1.6820 64s 28GiB
+[W1219 08:48:16.638712163 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 9175040, total: 84929347584).
+  step 60/155 loss 1.5875 92s 29GiB
+  step 80/155 loss 1.3959 120s 29GiB
+  step 100/155 loss 1.8814 147s 29GiB
+  step 120/155 loss 1.7442 175s 29GiB
+  step 140/155 loss 1.7322 200s 29GiB
+  step 154/155 loss 1.6100 217s 29GiB
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 76, in <module>
+    if st is not None: res |= dict(none=score(lambda n: None), wrong=score(wrong))
+                                                                     ^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 65, in score
+    use(wear(n)); ts, sv = [], np.zeros(K + 1, dtype=np.int64)
+        ^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 74, in <lambda>
+    wrong = lambda n: (PUB if n in PUB else STY)[((PUB if n in PUB else STY).index(n) + 5 if n in PUB else STY.index(n) + 2) % (16 if n in PUB else 5)]
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range

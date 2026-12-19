@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 9213.49it/s]
+[swap] feats coder rows 64 tokens 22766 6s
+[swap] feats codemonkey rows 64 tokens 16705 4s
+[swap] feats aether rows 63 tokens 12126 4s
+[swap] feats lawgpt rows 64 tokens 13522 4s
+[swap] feats heresy rows 63 tokens 17645 4s
+[swap] feats roleplay rows 64 tokens 18852 4s
+[swap] feats medqa rows 64 tokens 18417 4s
+[swap] feats toolcall rows 64 tokens 55972 7s
+[swap] feats msp rows 64 tokens 21884 4s
+[swap] feats finance rows 64 tokens 38194 5s
+[swap] feats humanizer rows 64 tokens 11387 4s
+[swap] feats korean rows 64 tokens 21291 4s
+[swap] feats sql rows 64 tokens 6098 3s

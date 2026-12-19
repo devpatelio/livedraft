@@ -140,3 +140,6 @@ W1219 08:37:42.253000 520890 torch/_library/opaque_object.py:211] typ='value' is
 (EngineCore pid=520933) INFO 12-19 08:42:40 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
 (EngineCore pid=520933) INFO 12-19 08:42:40 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
 (EngineCore pid=520933) INFO 12-19 08:42:40 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=520890) INFO 12-19 08:42:42 [core_client.py:796] [shutdown] MPClient: engine manager stopped
+(MainProcess pid=520890) INFO 12-19 08:42:42 [core_client.py:797] [shutdown] MPClient: cleaning up background resources
+(MainProcess pid=520890) INFO 12-19 08:42:42 [core_client.py:799] [shutdown] MPClient: complete

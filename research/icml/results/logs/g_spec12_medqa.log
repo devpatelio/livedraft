@@ -1,0 +1,13 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:56: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/48 loss 2.4862 5s 20GiB
+  step 20/48 loss 1.7637 15s 28GiB
+  step 40/48 loss 1.5986 24s 28GiB
+  step 47/48 loss 1.4634 27s 28GiB
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/_methods.py:144: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[inherit] gemma_only_medqa_pooled_ep12_k7_s0 own: seen 3.0637 unseen-public 3.1258 style nan | coder=3.983 codemonkey=4.548 aether=3.375 lawgpt=2.153 heresy=2.245 roleplay=2.152 medqa=3.064 toolcall=5.689 msp=2.659 finance=2.937 humanizer=3.365 korean=1.868 sql=4.898
+[inherit] gemma_only_medqa_pooled_ep12_k7_s0 done 57s

@@ -6,3 +6,6 @@
   shared lr0.003 s2 tick 300 left 1050 banks 1 14GiB 873s
   shared lr0.003 s2 tick 350 left 1028 banks 1 14GiB 1036s
   shared lr0.003 s2 tick 400 left 978 banks 1 14GiB 1213s
+  shared lr0.003 s2 tick 450 left 680 banks 1 14GiB 1321s
+  shared lr0.003 s2 tick 500 left 304 banks 1 14GiB 1412s
+[shiftlora] shared maps qomlp lr0.003 r32 s2 order 01234 steps 536 passes 17152 by stage 1:2.941 2:4.013 3:3.701 4:2.049 5:2.949 all 3.2799 1470s

@@ -1,0 +1,12 @@
+qo_lf_qomlp_1e-3_s0_e MAPS=qomlp LR=1e-3 lorafleet.py shared 0
+qo_ll_qomlp_1e-3_s0_e MAPS=qomlp LR=1e-3 TARGET=llama lorafleet.py shared 0
+qo_lf_qomlp_1e-3_s1_e MAPS=qomlp LR=1e-3 lorafleet.py shared 1
+qo_ll_qomlp_1e-3_s1_e MAPS=qomlp LR=1e-3 TARGET=llama lorafleet.py shared 1
+qo_lf_qomlp_1e-3_s2_e MAPS=qomlp LR=1e-3 lorafleet.py shared 2
+qo_ll_qomlp_1e-3_s2_e MAPS=qomlp LR=1e-3 TARGET=llama lorafleet.py shared 2
+qo_lf_qomlp_3e-3_s0_e MAPS=qomlp LR=3e-3 lorafleet.py shared 0
+qo_ll_qomlp_3e-3_s0_e MAPS=qomlp LR=3e-3 TARGET=llama lorafleet.py shared 0
+qo_lf_qomlp_3e-3_s1_e MAPS=qomlp LR=3e-3 lorafleet.py shared 1
+qo_ll_qomlp_3e-3_s1_e MAPS=qomlp LR=3e-3 TARGET=llama lorafleet.py shared 1
+qo_lf_qomlp_3e-3_s2_e MAPS=qomlp LR=3e-3 lorafleet.py shared 2
+qo_ll_qomlp_3e-3_s2_e MAPS=qomlp LR=3e-3 TARGET=llama lorafleet.py shared 2

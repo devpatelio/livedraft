@@ -13,3 +13,31 @@ g_spec_humanizer_c TARGET=gemma WARM=2 inherit.py only_humanizer pooled 0
 g_spec_korean_c TARGET=gemma WARM=2 inherit.py only_korean pooled 0
 g_spec_sql_c TARGET=gemma WARM=2 inherit.py only_sql pooled 0
 g_aemb_c TARGET=gemma inherit.py all aemb 0
+g_spec_coder_d TARGET=gemma WARM=2 inherit.py only_coder pooled 0
+g_spec_codemonkey_d TARGET=gemma WARM=2 inherit.py only_codemonkey pooled 0
+g_spec_aether_d TARGET=gemma WARM=2 inherit.py only_aether pooled 0
+g_spec_lawgpt_d TARGET=gemma WARM=2 inherit.py only_lawgpt pooled 0
+g_spec_heresy_d TARGET=gemma WARM=2 inherit.py only_heresy pooled 0
+g_spec_roleplay_d TARGET=gemma WARM=2 inherit.py only_roleplay pooled 0
+g_spec_medqa_d TARGET=gemma WARM=2 inherit.py only_medqa pooled 0
+g_spec_toolcall_d TARGET=gemma WARM=2 inherit.py only_toolcall pooled 0
+g_spec_msp_d TARGET=gemma WARM=2 inherit.py only_msp pooled 0
+g_spec_finance_d TARGET=gemma WARM=2 inherit.py only_finance pooled 0
+g_spec_humanizer_d TARGET=gemma WARM=2 inherit.py only_humanizer pooled 0
+g_spec_korean_d TARGET=gemma WARM=2 inherit.py only_korean pooled 0
+g_spec_sql_d TARGET=gemma WARM=2 inherit.py only_sql pooled 0
+g_frozen_d TARGET=gemma inherit.py all frozen 0
+g_spec12_coder TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_coder pooled 0
+g_spec12_codemonkey TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_codemonkey pooled 0
+g_spec12_aether TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_aether pooled 0
+g_spec12_lawgpt TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_lawgpt pooled 0
+g_spec12_heresy TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_heresy pooled 0
+g_spec12_roleplay TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_roleplay pooled 0
+g_spec12_medqa TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_medqa pooled 0
+g_spec12_toolcall TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_toolcall pooled 0
+g_spec12_msp TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_msp pooled 0
+g_spec12_finance TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_finance pooled 0
+g_spec12_humanizer TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_humanizer pooled 0
+g_spec12_korean TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_korean pooled 0
+g_spec12_sql TARGET=gemma WARM=5 EP=12 TAG=_ep12 inherit.py only_sql pooled 0
+g_aemb_e TARGET=gemma inherit.py all aemb 0

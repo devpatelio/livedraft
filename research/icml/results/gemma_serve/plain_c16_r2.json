@@ -1,0 +1,1 @@
+{"target": "gemma", "arm": "plain", "conc": 16, "rep": 2, "n": 702, "tokens": 158591, "seconds": 266.00829005241394, "tok_s": 596.1881863484458, "tau": 1.0}

@@ -1,0 +1,6 @@
+  shared lr0.001 s2 req 0 loss 1.555 banks 1 17GiB 11s
+  shared lr0.001 s2 req 400 loss 1.604 banks 1 18GiB 74s
+  shared lr0.001 s2 req 800 loss 1.365 banks 1 18GiB 129s
+  shared lr0.001 s2 req 1200 loss 1.615 banks 1 18GiB 189s
+  shared lr0.001 s2 req 1600 loss 1.506 banks 1 18GiB 248s
+[lorafleet] shared maps all lr0.001 r32 s2 stop None_initinh_gemma_all_pooled_k7_s0 all 3.078 known 2.619 arrivals 3.550 first25 3.551 later 3.521 304s

@@ -1,0 +1,12 @@
+bo_live_s0_d INIT=/dev/shm/dev_patel_pool/inh_all_pooled_k7_s0.pt lorafleet.py shared 0
+bo_ll_live_s0_d TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt lorafleet.py shared 0
+once_lf_s1_d STOP=0 lorafleet.py shared 1
+once_ll_s1_d STOP=0 TARGET=llama lorafleet.py shared 1
+bo_ll_once_s1_d TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 1
+bo_ll_live_s1_d TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt lorafleet.py shared 1
+once_lf_s2_d STOP=0 lorafleet.py shared 2
+once_ll_s2_d STOP=0 TARGET=llama lorafleet.py shared 2
+bo_ll_once_s2_d TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt STOP=0 lorafleet.py shared 2
+bo_ll_live_s2_d TARGET=llama INIT=/dev/shm/dev_patel_pool/inh_llama_all_pooled_k7_s0.pt lorafleet.py shared 2
+qo_lf_qo_3e-3_s2_d MAPS=qo LR=3e-3 lorafleet.py shared 2
+qo_ll_qo_3e-3_s2_d MAPS=qo LR=3e-3 TARGET=llama lorafleet.py shared 2

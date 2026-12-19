@@ -1,0 +1,1 @@
+[live] tag=sa_pub_r2 trace=A method=dflash args=[] n=3494 ok=3491 errors=0 tau=2.882 tokens=2665516 tok_s=4152.218 lat_p50=8.702 lat_mean=11.371 lat_p95=33.834 lat_p99=57.882 ttft_p50=0.119 ttft_p99=15.607 tpot_p50=11.761 tpot_mean=12.004 swaps=0 trainer= gpu=2

@@ -1493,3 +1493,56 @@
 12-19 08:38:08 start xs_ll_pooled_c16_r1 gpu 1
 12-19 08:42:08 done xs_ll_public_c16_r1 gpu 2 rc 0 320s
 12-19 08:42:21 start sa_pub_r2 gpu 2
+12-19 08:42:43 done xs_ll_history_c16_r1 gpu 0 rc 0 304s
+12-19 08:42:53 done xs_ll_pooled_c16_r1 gpu 1 rc 0 286s
+12-19 08:42:57 start sa_once_r2 gpu 0
+12-19 08:43:06 start sa_live_r2 gpu 1
+12-19 08:54:01 start xs_ll_plain_c64_r2 gpu 5
+12-19 08:54:01 start xs_ll_public_c64_r2 gpu 6
+12-19 08:54:38 done sa_pub_r2 gpu 2 rc 0 737s
+12-19 08:54:49 start xs_ll_history_c64_r2 gpu 2
+12-19 08:54:53 done sa_once_r2 gpu 0 rc 0 717s
+12-19 08:55:05 start xs_ll_pooled_c64_r2 gpu 0
+12-19 08:55:40 done sa_live_r2 gpu 1 rc 0 754s
+12-19 08:55:53 start xs_g_plain_c64_r1 gpu 1
+12-19 08:57:05 done xs_ll_public_c64_r2 gpu 6 rc 0 184s
+12-19 08:57:18 start xs_g_public_c64_r1 gpu 6
+12-19 08:57:48 done xs_ll_history_c64_r2 gpu 2 rc 0 178s
+12-19 08:57:52 done xs_ll_pooled_c64_r2 gpu 0 rc 0 167s
+12-19 08:57:59 start xs_g_history_c64_r1 gpu 2
+12-19 08:58:03 start xs_g_pooled_c64_r1 gpu 0
+12-19 08:58:33 done xs_ll_plain_c64_r2 gpu 5 rc 0 273s
+12-19 08:58:47 start xs_g_plain_c16_r1 gpu 5
+12-19 08:59:52 done xs_g_plain_c64_r1 gpu 1 rc 0 238s
+12-19 09:00:06 start xs_g_public_c16_r1 gpu 1
+12-19 09:01:40 done xs_g_public_c64_r1 gpu 6 rc 0 262s
+12-19 09:01:53 start xs_g_history_c16_r1 gpu 6
+12-19 09:02:08 done xs_g_pooled_c64_r1 gpu 0 rc 0 245s
+12-19 09:02:09 done xs_g_history_c64_r1 gpu 2 rc 0 249s
+12-19 09:02:22 start xs_g_pooled_c16_r1 gpu 0
+12-19 09:04:51 done xs_g_public_c16_r1 gpu 1 rc 0 285s
+12-19 09:05:50 done xs_g_plain_c16_r1 gpu 5 rc 0 423s
+12-19 09:06:34 done xs_g_history_c16_r1 gpu 6 rc 0 281s
+12-19 09:06:57 done xs_g_pooled_c16_r1 gpu 0 rc 0 276s
+12-19 09:07:12 start xs_g_plain_c64_r2 gpu 0
+12-19 09:07:12 start xs_g_public_c64_r2 gpu 1
+12-19 09:07:12 start xs_g_history_c64_r2 gpu 5
+12-19 09:07:12 start xs_g_pooled_c64_r2 gpu 6
+12-19 09:10:38 done xs_g_plain_c64_r2 gpu 0 rc 0 206s
+12-19 09:10:47 done xs_g_pooled_c64_r2 gpu 6 rc 0 215s
+12-19 09:10:48 done xs_g_history_c64_r2 gpu 5 rc 0 216s
+12-19 09:10:51 start xs_g_plain_c16_r2 gpu 0
+12-19 09:10:52 done xs_g_public_c64_r2 gpu 1 rc 0 220s
+12-19 09:11:00 start xs_g_public_c16_r2 gpu 5
+12-19 09:11:00 start xs_g_history_c16_r2 gpu 1
+12-19 09:11:01 start xs_g_pooled_c16_r2 gpu 6
+12-19 09:14:56 done xs_g_pooled_c16_r2 gpu 6 rc 0 235s
+12-19 09:14:59 done xs_g_history_c16_r2 gpu 1 rc 0 239s
+12-19 09:15:07 done xs_g_public_c16_r2 gpu 5 rc 0 247s
+12-19 09:15:08 start xs_ll_plain_c16_r2 gpu 6
+12-19 09:15:08 start xs_ll_public_c16_r2 gpu 1
+12-19 09:15:21 start xs_ll_history_c16_r2 gpu 5
+12-19 09:17:27 done xs_g_plain_c16_r2 gpu 0 rc 0 396s
+12-19 09:17:40 start xs_ll_pooled_c16_r2 gpu 0
+12-19 09:19:50 done xs_ll_history_c16_r2 gpu 5 rc 0 269s
+12-19 09:19:50 done xs_ll_public_c16_r2 gpu 1 rc 0 282s

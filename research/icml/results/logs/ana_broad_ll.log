@@ -1,0 +1,3 @@
+once, history          held-out rows s0 2.841  | all rows s0 2.873
+live, history          held-out rows s0 2.961 s1 3.111 s2 3.031  | all rows s0 3.005 s1 3.131 s2 3.009
+once, broad offline    held-out rows s0 3.123  | all rows s0 3.407

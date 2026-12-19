@@ -1,0 +1,19 @@
+08:49:04 start bo_live_s0_d gpu 4
+08:50:05 start bo_ll_live_s0_d gpu 4
+08:51:05 start once_lf_s1_d gpu 4
+08:52:06 start once_ll_s1_d gpu 4
+08:53:07 start bo_ll_once_s1_d gpu 4
+09:01:59 done once_lf_s1_d gpu 4 rc 0 654s
+09:01:59 start bo_ll_live_s1_d gpu 4
+09:03:55 done once_ll_s1_d gpu 4 rc 0 709s
+09:03:55 start once_lf_s2_d gpu 4
+09:05:01 done bo_ll_once_s1_d gpu 4 rc 0 714s
+09:05:01 start once_ll_s2_d gpu 4
+09:09:59 done bo_live_s0_d gpu 4 rc 0 1255s
+09:09:59 start bo_ll_once_s2_d gpu 4
+09:11:25 done bo_ll_live_s0_d gpu 4 rc 0 1280s
+09:11:25 start bo_ll_live_s2_d gpu 4
+09:15:22 done once_lf_s2_d gpu 4 rc 0 687s
+09:15:22 start qo_lf_qo_3e-3_s2_d gpu 4
+09:16:27 done once_ll_s2_d gpu 4 rc 0 687s
+09:16:28 start qo_ll_qo_3e-3_s2_d gpu 4
