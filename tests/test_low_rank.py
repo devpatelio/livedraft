@@ -78,3 +78,26 @@ def test_each_kind_of_weight_has_its_own_learning_rate(tmp_path):
     assert rate[id(m.lm_head.weight)] == LOW_RANK.lr
     assert {rate[id(p)] for n, p in tr.params.items() if "lora_" in n} == {LOW_RANK.lora_lr}
     assert len(rate) == len(tr.params)
+
+
+def test_a_lora_per_adapter_trains_only_on_its_adapter_and_is_published_as_a_file(tmp_path):
+    m, width = make("dflash")
+    slots = WeightSlots.create(tmp_path / "weights", m.trainable(), drafter="d")
+    tr = Trainer(tmp_path, m, slots, replace(LOW_RANK, bank=1), device="cpu")
+    before = {k: v.clone() for k, v in slots.read().items()}
+    _, a = server(tmp_path, width=width)
+    losses = []
+    for i in range(60):
+        serve(a, f"r{i}", "x" if i % 2 else "y", width=width, odd=i % 2 == 1)
+        a.flush()
+        tr.read()
+        if (l := tr.step()) is not None:
+            losses.append(l)
+    assert np.mean(losses[-5:]) < 0.5 * np.mean(losses[:5])
+    assert len(tr.banks) == 2 and slots.latest == 0  # one LoRA per adapter; the shared weights are never published
+    assert all(torch.equal(before[k], v) for k, v in slots.read().items())
+    v = int((tmp_path / "bank.version").read_text())
+    data = torch.load(tmp_path / f"bank_{v}.pt")
+    assert len(data) == 2 and set(next(iter(data.values()))) == set(tr.low_rank)
+    (x, y) = data.values()
+    assert any(not torch.equal(x[n][1], y[n][1]) for n in x)  # the two adapters learned different changes
