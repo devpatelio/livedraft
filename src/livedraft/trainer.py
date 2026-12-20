@@ -285,8 +285,9 @@ class Trainer:
             if self.steps // 16 != seen:
                 seen = self.steps // 16
                 log.info(
-                    "step %d, version %d, loss %.3f, %d pieces from %d adapters, %.2f s/step",
+                    "step %d, version %d, loss %.3f, %d pieces from %d adapters, %.2f s/step, peak %.2f GiB allocated, %.2f GiB reserved",
                     self.steps, self.slots.latest, sum(recent) / len(recent), self.pieces, len(self.replay.by), busy / self.steps,
+                    torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else 0., torch.cuda.max_memory_reserved() / 2**30 if torch.cuda.is_available() else 0.,
                 )
         if failed:
             raise failed[0]
