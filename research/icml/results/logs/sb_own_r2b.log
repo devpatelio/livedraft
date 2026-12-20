@@ -1,0 +1,3 @@
+[live] tag=sb_own_r2b trace=A method=dflash args=['--every', '160', '--max-rows', '10000', '--lora-rank', '32', '--bank', '1'] n=3494 ok=3490 errors=0 tau=3.165 tokens=2705755 tok_s=4266.854 lat_p50=7.508 lat_mean=10.215 lat_p95=30.234 lat_p99=48.404 ttft_p50=0.132 ttft_p99=14.254 tpot_p50=11.933 tpot_mean=12.056 swaps=0 trainer=running gpu=5
+10:41:34 livedraft: step 16, version 0, loss 0.652, 2566 pieces from 10 adapters, 1.30 s/step, peak 9.81 GiB allocated, 10.09 GiB reserved
+10:43:41 livedraft: step 32, version 0, loss 0.581, 7040 pieces from 10 adapters, 2.93 s/step, peak 9.81 GiB allocated, 10.09 GiB reserved

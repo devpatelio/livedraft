@@ -1,0 +1,2 @@
+  shared lr0.001 s0 req 0 loss 1.657 banks 1 17GiB 8s
+[lorafleet] shared maps all lr0.001 r32 s0 stop 200 all 2.762 known 2.814 arrivals 2.728 first25 2.723 later 2.693 271s

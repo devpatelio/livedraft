@@ -44,7 +44,24 @@ def train():
     rng = random.Random(seed); fl = []
     for _ in range(EP):
         ep = [(n, "train", j) for n in SEEN for j in range(len(load(n)["train"]) // 4 * 4)]; rng.shuffle(ep); fl += ep
-    B = [fl[i:i + BS] for i in range(0, len(fl) - BS + 1, BS)][:LIM or None]; opt = torch.optim.AdamW(groups, betas=(0.9, 0.95), weight_decay=0, fused=True)
+    B = [fl[i:i + BS] for i in range(0, len(fl) - BS + 1, BS)][:LIM or None]
+    if E("TPB"):       # TPB=m: every batch of 40 holds exactly m adapters, 40/m rows each; same rows, same number of steps, only the mixing changes
+        m_, B = int(E("TPB")), []; c = BS // m_; assert c * m_ == BS
+        for _ in range(EP):
+            ch = []
+            for n in SEEN:
+                xs = [(n, "train", j) for j in range(len(load(n)["train"]) // 4 * 4)]; rng.shuffle(xs); ch += [xs[i:i + c] for i in range(0, len(xs) - c + 1, c)]
+            rng.shuffle(ch)
+            while True:
+                pick, used = [], set()
+                for k in ch:
+                    if k[0][0] not in used: pick.append(k); used.add(k[0][0])
+                    if len(pick) == m_: break
+                if len(pick) < m_: break
+                for k in pick: ch.remove(k)
+                B.append([x for k in pick for x in k])
+        rng.shuffle(B)
+    opt = torch.optim.AdamW(groups, betas=(0.9, 0.95), weight_decay=0, fused=True)
     ps = [p for g in groups for p in g["params"]]
     for i, b in enumerate(B):
         for g in opt.param_groups: g["lr"] = g["base"] * min(1, (i + 1) / int(E("WARM", 20))) * (0.5 + 0.5 * math.cos(math.pi * i / len(B)))
@@ -55,7 +72,7 @@ def train():
                 with torch.autocast("cuda", dtype=torch.bfloat16): l, c = m.loss(s[q:q + 8], K)
                 l.backward(); n += c; tot += float(l)
         G = [p.grad for p in ps if p.grad is not None]; torch._foreach_div_(G, n); torch.nn.utils.clip_grad_norm_(G, 1.0, foreach=True); opt.step()
-        if i % 20 == 0 or i == len(B) - 1: print(f"  step {i}/{len(B)} loss {tot / n:.4f} {time.time() - t0:.0f}s {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB", flush=True)
+        if i % 20 == 0 or i == len(B) - 1: print(f"  step {i}/{len(B)} adapters/batch {len({x[0] for x in b})} loss {tot / n:.4f} {time.time() - t0:.0f}s {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB", flush=True)
 
 
 def score(wear):
@@ -77,7 +94,7 @@ if st is not None: res |= dict(none=score(lambda n: None), wrong=score(wrong))
 tau = lambda r, ns: math.exp(np.mean([math.log(sum(a for a, _ in r[n]["ts"]) / sum(b for _, b in r[n]["ts"])) for n in ns]))
 extra = {} if st is None else dict(alpha=[[float(x) for x in a] for a in al]) if arm != "aemb" else dict(aemb_norm=[float(x) for x in AE.norm(dim=-1)])
 json.dump(dict(fold=fold, arm=arm, seed=seed, seen=SEEN, res=res, **extra), open(OUT + tag + ".json", "w"))
-if arm != "frozen" and not LIM and not fold.startswith("only_"):
+if arm != "frozen" and not LIM and not fold.startswith("only_") and not E("TPB"):
     torch.save({k: v.bfloat16() for k, v in m.state_dict().items() if v.requires_grad or arm == "pooled"} if arm == "pooled" else {f"g{i}.{j}": p.detach().cpu() for i, g in enumerate(groups[-(2 if br else 1):]) for j, p in enumerate(g["params"])}, "/dev/shm/dev_patel_pool/inh_" + tag + ".pt")
 for w, r in res.items():
     U = [n for n in ALL if n not in SEEN]

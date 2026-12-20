@@ -115,7 +115,7 @@ rows.append(r"""\bottomrule
 S = json.load(open(Q + "live/speedup.json")); nn = S["n"]; S = S["S"]
 rows.append(r"""\begin{table}[h]
 \centering\small
-\caption{\textbf{Speed-up over plain decoding per adapter} (seconds of decoding per token, pooled over each adapter's requests; trace A, first 600\,s, DFlash with 7 drafts; two runs per drafter, three of plain decoding).}
+\caption{\textbf{Speed-up over plain decoding per adapter} (seconds of decoding per token, pooled over each adapter's requests; trace A, first 600\,s, DFlash with 7 drafts; three runs each).}
 \label{tab:speedup}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrr}

@@ -1,0 +1,45 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:73: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/771 adapters/batch 20 loss 2.4649 7s 18GiB
+  step 20/771 adapters/batch 20 loss 2.4039 47s 26GiB
+  step 40/771 adapters/batch 20 loss 2.2347 81s 26GiB
+  step 60/771 adapters/batch 20 loss 2.2362 110s 26GiB
+  step 80/771 adapters/batch 20 loss 2.2326 140s 26GiB
+  step 100/771 adapters/batch 20 loss 1.9981 173s 26GiB
+  step 120/771 adapters/batch 20 loss 2.1403 200s 26GiB
+  step 140/771 adapters/batch 20 loss 2.1972 223s 26GiB
+  step 160/771 adapters/batch 20 loss 1.8321 245s 26GiB
+  step 180/771 adapters/batch 20 loss 1.9830 267s 26GiB
+  step 200/771 adapters/batch 20 loss 1.9563 286s 26GiB
+  step 220/771 adapters/batch 20 loss 1.9037 302s 26GiB
+  step 240/771 adapters/batch 20 loss 1.9215 317s 26GiB
+  step 260/771 adapters/batch 20 loss 1.8757 332s 26GiB
+  step 280/771 adapters/batch 20 loss 1.7444 355s 26GiB
+  step 300/771 adapters/batch 20 loss 1.9759 383s 26GiB
+  step 320/771 adapters/batch 20 loss 1.5666 412s 26GiB
+  step 340/771 adapters/batch 20 loss 1.7691 440s 26GiB
+  step 360/771 adapters/batch 20 loss 1.6616 467s 26GiB
+  step 380/771 adapters/batch 20 loss 1.8816 496s 26GiB
+  step 400/771 adapters/batch 20 loss 1.6664 524s 26GiB
+  step 420/771 adapters/batch 20 loss 1.8998 552s 26GiB
+  step 440/771 adapters/batch 20 loss 1.8223 579s 26GiB
+  step 460/771 adapters/batch 20 loss 1.6585 607s 26GiB
+  step 480/771 adapters/batch 20 loss 1.8934 634s 26GiB
+  step 500/771 adapters/batch 20 loss 1.8929 662s 26GiB
+  step 520/771 adapters/batch 20 loss 1.7784 690s 26GiB
+  step 540/771 adapters/batch 20 loss 1.7003 719s 26GiB
+  step 560/771 adapters/batch 20 loss 1.6052 746s 26GiB
+  step 580/771 adapters/batch 20 loss 1.7216 774s 26GiB
+  step 600/771 adapters/batch 20 loss 1.6065 802s 26GiB
+  step 620/771 adapters/batch 20 loss 1.7114 830s 26GiB
+  step 640/771 adapters/batch 20 loss 1.7792 858s 26GiB
+  step 660/771 adapters/batch 20 loss 1.7978 881s 26GiB
+  step 680/771 adapters/batch 20 loss 1.5884 904s 26GiB
+  step 700/771 adapters/batch 20 loss 1.8625 926s 26GiB
+  step 720/771 adapters/batch 20 loss 1.6067 948s 26GiB
+  step 740/771 adapters/batch 20 loss 1.7718 970s 26GiB
+  step 760/771 adapters/batch 20 loss 1.5442 992s 26GiB
+  step 770/771 adapters/batch 20 loss 1.4122 1003s 26GiB
+[inherit] all_pooled_tpb20_k7_s0 own: seen 3.1043 unseen-public nan style 2.2119 | remora=6.073 medical=2.601 esgpt=3.357 homeomix=3.387 homeopure=3.348 magicoder=3.900 worker=3.109 thinksafe=2.322 torch=2.955 threads=4.726 thinking=4.891 reasongen=3.688 inquirer=2.769 tmf=3.306 codegrpo=4.518 ifollow=2.295 json=2.522 chinese=1.870 french=2.254 pirate=2.232 terse=2.231
+[inherit] all_pooled_tpb20_k7_s0 done 1162s

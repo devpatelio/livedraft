@@ -1,0 +1,50 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:73: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/783 adapters/batch 20 loss 2.7899 6s 18GiB
+  step 20/783 adapters/batch 20 loss 2.2737 28s 25GiB
+  step 40/783 adapters/batch 20 loss 1.9417 50s 25GiB
+  step 60/783 adapters/batch 20 loss 1.7941 72s 25GiB
+  step 80/783 adapters/batch 20 loss 1.7832 94s 25GiB
+  step 100/783 adapters/batch 20 loss 1.9928 115s 25GiB
+  step 120/783 adapters/batch 20 loss 1.7609 132s 25GiB
+  step 140/783 adapters/batch 20 loss 1.7261 157s 25GiB
+  step 160/783 adapters/batch 20 loss 1.8399 185s 25GiB
+  step 180/783 adapters/batch 20 loss 1.6623 213s 25GiB
+  step 200/783 adapters/batch 20 loss 1.6202 241s 25GiB
+  step 220/783 adapters/batch 20 loss 1.3893 264s 25GiB
+  step 240/783 adapters/batch 20 loss 1.6100 285s 25GiB
+  step 260/783 adapters/batch 20 loss 1.5495 302s 25GiB
+  step 280/783 adapters/batch 20 loss 1.5385 330s 25GiB
+  step 300/783 adapters/batch 20 loss 1.5232 357s 25GiB
+  step 320/783 adapters/batch 20 loss 1.4385 385s 25GiB
+  step 340/783 adapters/batch 20 loss 1.5833 413s 25GiB
+  step 360/783 adapters/batch 20 loss 1.4272 435s 25GiB
+  step 380/783 adapters/batch 20 loss 1.5071 456s 25GiB
+  step 400/783 adapters/batch 20 loss 1.6169 474s 25GiB
+  step 420/783 adapters/batch 20 loss 1.6344 501s 25GiB
+  step 440/783 adapters/batch 20 loss 1.5831 529s 25GiB
+  step 460/783 adapters/batch 20 loss 1.5453 557s 25GiB
+  step 480/783 adapters/batch 20 loss 1.2602 585s 25GiB
+  step 500/783 adapters/batch 20 loss 1.2862 608s 25GiB
+  step 520/783 adapters/batch 20 loss 1.3018 629s 25GiB
+  step 540/783 adapters/batch 20 loss 1.5435 648s 25GiB
+  step 560/783 adapters/batch 20 loss 1.4952 673s 25GiB
+  step 580/783 adapters/batch 20 loss 1.4220 699s 25GiB
+  step 600/783 adapters/batch 20 loss 1.3544 726s 25GiB
+  step 620/783 adapters/batch 20 loss 1.5448 752s 25GiB
+  step 640/783 adapters/batch 20 loss 1.3689 779s 25GiB
+  step 660/783 adapters/batch 20 loss 1.3159 800s 25GiB
+  step 680/783 adapters/batch 20 loss 1.3345 821s 25GiB
+  step 700/783 adapters/batch 20 loss 1.4298 839s 25GiB
+  step 720/783 adapters/batch 20 loss 1.6100 861s 25GiB
+  step 740/783 adapters/batch 20 loss 1.2993 884s 25GiB
+  step 760/783 adapters/batch 20 loss 1.2804 908s 25GiB
+  step 780/783 adapters/batch 20 loss 1.3891 941s 25GiB
+  step 782/783 adapters/batch 20 loss 1.5697 944s 25GiB
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/numpy/_core/_methods.py:144: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+[inherit] llama_all_pooled_tpb20_k7_s0 own: seen 3.5949 unseen-public nan style nan | magicoder=4.125 metamath=4.369 ifollow=2.776 medo1=2.580 creative=2.569 svg=4.272 taiwan=2.748 funcall=6.974 bitext=3.721 alpaca4=3.542 atlasql=4.418 dax=2.607 gorani=3.475 football=2.921 fitcoach=3.773 textflow=5.188 medqa=3.105 dialect=3.618 lynx=4.715 limo=3.283 custsvc=3.283
+[inherit] llama_all_pooled_tpb20_k7_s0 done 1185s

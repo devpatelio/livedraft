@@ -1,0 +1,11 @@
+  shared lr0.001 s0 tick 50 left 1213 banks 1 12GiB 86s
+  shared lr0.001 s0 tick 100 left 1124 banks 1 15GiB 203s
+  shared lr0.001 s0 tick 150 left 1103 banks 1 16GiB 330s
+  shared lr0.001 s0 tick 200 left 1088 banks 1 16GiB 458s
+  shared lr0.001 s0 tick 250 left 1070 banks 1 16GiB 582s
+  shared lr0.001 s0 tick 300 left 1046 banks 1 16GiB 706s
+  shared lr0.001 s0 tick 350 left 1027 banks 1 16GiB 827s
+  shared lr0.001 s0 tick 400 left 958 banks 1 16GiB 952s
+  shared lr0.001 s0 tick 450 left 679 banks 1 16GiB 1017s
+  shared lr0.001 s0 tick 500 left 286 banks 1 16GiB 1036s
+[shiftlora] shared maps all stopf 0.5 arrive 0 lr0.001 r32 s0 order 01234 steps 428 passes 13696 by stage 1:2.941 2:4.026 3:3.749 4:2.076 5:3.009 all 3.3112 1049s

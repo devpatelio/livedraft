@@ -1,0 +1,32 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:73: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/771 adapters/batch 2 loss 2.5891 7s 18GiB
+[W1220 09:42:09.064787095 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15466496, total: 84929347584).
+[W1220 09:42:09.097543560 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 4980736, total: 84929347584).
+Traceback (most recent call last):
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 90, in <module>
+    if arm != "frozen": train()
+                        ^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py", line 72, in train
+    with torch.autocast("cuda", dtype=torch.bfloat16): l, c = m.loss(s[q:q + 8], K)
+                                                              ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/dfl.py", line 60, in loss
+    x,t=s.blocks(seqs,starts,k); w=torch.exp(-torch.arange(k,device="cuda")/gamma).expand(t.shape); v=t>=0; ce=F.cross_entropy(cap(F.linear(x[v].to(torch.bfloat16),s.U[0]).float()),t[v],reduction="none"); return (ce*w[v]).sum(),float(w[v].sum())
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/dfl.py", line 54, in blocks
+    x=x+t.o_proj(F.scaled_dot_product_attention(q.transpose(1,2),kk,v,attn_mask=mask).transpose(1,2).reshape(B,M*b,NH*D)); x=x+l.mlp(l.post_attention_layernorm(x))
+                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/specdecode/probe/pool/dfl.py", line 26, in forward
+    def forward(s,x): return s.down_proj(F.silu(s.gate_proj(x))*s.up_proj(x))
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/work/dev_patel/lora_research/venv/skyrl-megatron/lib/python3.12/site-packages/torch/nn/functional.py", line 2451, in silu
+    return torch._C._nn.silu(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 48.00 MiB. GPU 0 has a total capacity of 79.10 GiB of which 24.75 MiB is free. Process 539597 has 0 bytes memory in use. Process 539700 has 0 bytes memory in use. Including non-PyTorch memory, this process has 0 bytes memory in use. Of the allocated memory 26.97 GiB is allocated by PyTorch, and 77.65 MiB is reserved by PyTorch but unallocated.

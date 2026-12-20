@@ -1,0 +1,438 @@
+{
+ "EAGLE-3": {
+  "tianzl66/Qwen3-8B-Magicoder-50K-LoRA-E1-Seed43": {
+   "late": false,
+   "arrive_min": 7.866183295845985e-06,
+   "S_once": 2.2586545132663916,
+   "S_live": 2.5715473824165342,
+   "S_own": 2.91071088763042,
+   "live_over_once": 1.1385306461489975,
+   "own_over_once": 1.2886923921007496
+  },
+  "NicoDeVargas/qwen3-8b-npc-dialogue-lora": {
+   "late": false,
+   "arrive_min": 0.0004782661562785506,
+   "S_once": 1.7430757812016346,
+   "S_live": 1.924737360790365,
+   "S_own": 2.1566626399492304,
+   "live_over_once": 1.1042189797757944,
+   "own_over_once": 1.237274169722259
+  },
+  "tianzl66/Qwen3-8B-InstructionFollowing-LoRA-Seed44": {
+   "late": false,
+   "arrive_min": 0.0016776586882770062,
+   "S_once": 1.9081123421160981,
+   "S_live": 2.0258349759687535,
+   "S_own": 2.2084470562761465,
+   "live_over_once": 1.0616958610110456,
+   "own_over_once": 1.1573988635422676
+  },
+  "style_terse": {
+   "late": false,
+   "arrive_min": 0.002396855185118814,
+   "S_once": 1.286554731672824,
+   "S_live": 1.6396662062421437,
+   "S_own": 1.8652506323861064,
+   "live_over_once": 1.2744628470723445,
+   "own_over_once": 1.4498027844962658
+  },
+  "samadpls/torchlight-qwen3-8b-lora": {
+   "late": false,
+   "arrive_min": 0.005489959986880422,
+   "S_once": 1.4794377606782987,
+   "S_live": 1.9964083256539542,
+   "S_own": 2.3357965074333467,
+   "live_over_once": 1.3494371839871335,
+   "own_over_once": 1.5788406714469834
+  },
+  "style_french": {
+   "late": false,
+   "arrive_min": 0.021678618706452348,
+   "S_once": 1.4311867454109806,
+   "S_live": 1.7000908602002582,
+   "S_own": 1.9775227247576774,
+   "live_over_once": 1.1878889080348902,
+   "own_over_once": 1.381736332521589
+  },
+  "style_chinese": {
+   "late": false,
+   "arrive_min": 0.1288212214363739,
+   "S_once": 1.1245624606030868,
+   "S_live": 1.5104636882792357,
+   "S_own": 1.7154226185342845,
+   "live_over_once": 1.3431567753641673,
+   "own_over_once": 1.5254133750955263
+  },
+  "u-opsd/qwen3-8b-thinking": {
+   "late": false,
+   "arrive_min": 0.24763722375500946,
+   "S_once": 1.6855143282920209,
+   "S_live": 2.090539689072385,
+   "S_own": 2.3672292780642126,
+   "live_over_once": 1.2402977856561965,
+   "own_over_once": 1.4044551495821413
+  },
+  "Madhu2133/qwen3-8b-code-grpo-v10": {
+   "late": false,
+   "arrive_min": 0.2809592576387028,
+   "S_once": 1.4176305471974302,
+   "S_live": 2.283809499372377,
+   "S_own": 2.801295522120225,
+   "live_over_once": 1.6110047176165398,
+   "own_over_once": 1.9760406035678455
+  },
+  "e1879/threads-qwen3-8b-lora": {
+   "late": false,
+   "arrive_min": 0.31167573301742474,
+   "S_once": 1.1876787062942535,
+   "S_live": 1.7800598684721551,
+   "S_own": 2.1187508740531067,
+   "live_over_once": 1.4987722344759593,
+   "own_over_once": 1.7839427976813242
+  },
+  "RemoraAI/remora-lite-8b-v1": {
+   "late": true,
+   "arrive_min": 8.476682222619031,
+   "S_once": 2.1757401637495195,
+   "S_live": 2.3321588629947714,
+   "S_own": 2.57782714933088,
+   "live_over_once": 1.0718921780511192,
+   "own_over_once": 1.1848046895859254
+  },
+  "nowzero/ESGPT": {
+   "late": true,
+   "arrive_min": 16.64429587633349,
+   "S_once": 2.103957323487242,
+   "S_live": 2.2666884067434347,
+   "S_own": 2.471753886929059,
+   "live_over_once": 1.0773452395823653,
+   "own_over_once": 1.1748117983839168
+  },
+  "d-michail/Mitos-Qwen3-8B-Dialogue-LoRA": {
+   "late": true,
+   "arrive_min": 26.44479149033626,
+   "S_once": 2.0720803727239634,
+   "S_live": 2.3665304159716865,
+   "S_own": 2.675525942024025,
+   "live_over_once": 1.1421035820442806,
+   "own_over_once": 1.291226912451649
+  },
+  "Alghayth/qwen3-studygenie-lora": {
+   "late": true,
+   "arrive_min": 30.44763084691949,
+   "S_once": 1.928861717151551,
+   "S_live": 2.0561365488507706,
+   "S_own": 2.242313538416301,
+   "live_over_once": 1.0659844252013944,
+   "own_over_once": 1.162506113568183
+  },
+  "atlas-institute/qwen3-8b-worker-sft": {
+   "late": true,
+   "arrive_min": 33.6423921305531,
+   "S_once": 2.1489437721563434,
+   "S_live": 2.4311713070802954,
+   "S_own": 2.718136246215866,
+   "live_over_once": 1.1313331407646616,
+   "own_over_once": 1.264870808363855
+  },
+  "AustinWay/qwen3-8b-first-grade-tutor": {
+   "late": true,
+   "arrive_min": 35.28548362327274,
+   "S_once": 1.1634582806181568,
+   "S_live": 1.864339655309958,
+   "S_own": 2.2018716707066095,
+   "live_over_once": 1.6024121245838021,
+   "own_over_once": 1.8925230989260167
+  },
+  "su42436/qwen-3-8B-myself": {
+   "late": true,
+   "arrive_min": 41.50906050321646,
+   "S_once": 1.4481457277628689,
+   "S_live": 2.2225266027007904,
+   "S_own": 2.534077349657793,
+   "live_over_once": 1.5347396053394464,
+   "own_over_once": 1.7498773093592577
+  },
+  "cho00/qwen3-8b-m22-lora": {
+   "late": true,
+   "arrive_min": 45.61668036245586,
+   "S_once": 1.9956748217711302,
+   "S_live": 2.1400348137732146,
+   "S_own": 2.3243337962549933,
+   "live_over_once": 1.0723364299770877,
+   "own_over_once": 1.164685634602627
+  },
+  "jrosado1974/qwen3-8b-product-analyst-lora": {
+   "late": true,
+   "arrive_min": 61.035244694903184,
+   "S_once": 1.8893881522697533,
+   "S_live": 2.01861763695816,
+   "S_own": 2.1697666199224193,
+   "live_over_once": 1.068397530985447,
+   "own_over_once": 1.1483964358069263
+  },
+  "style_pirate": {
+   "late": true,
+   "arrive_min": 68.56739788693376,
+   "S_once": 1.6164860806289312,
+   "S_live": 1.921844122206925,
+   "S_own": 2.141040983502432,
+   "live_over_once": 1.1889023637365235,
+   "own_over_once": 1.3245031981156379
+  },
+  "dolev31/ProactiveInquirer-Qwen3-8B": {
+   "late": true,
+   "arrive_min": 78.46976484298551,
+   "S_once": 1.741234500888757,
+   "S_live": 1.8644246068304142,
+   "S_own": 2.0075933662878134,
+   "live_over_once": 1.0707487164300837,
+   "own_over_once": 1.1529712771387781
+  },
+  "jrosado1974/qwen3-8b-cicd-pipeline-lora": {
+   "late": true,
+   "arrive_min": 89.58264789599926,
+   "S_once": 1.8942778450017146,
+   "S_live": 2.1694217566487257,
+   "S_own": 2.3331998190353405,
+   "live_over_once": 1.145250028855594,
+   "own_over_once": 1.2317093953201088
+  },
+  "mahendra1980/triage-qwen3-8b-public-v5": {
+   "late": true,
+   "arrive_min": 92.5359819890388,
+   "S_once": 1.187910615531297,
+   "S_live": 1.4905091861143005,
+   "S_own": 1.671172307174893,
+   "live_over_once": 1.2547317673793708,
+   "own_over_once": 1.4068165443807028
+  },
+  "hikewa/dialectic-qwen3-8b-lora": {
+   "late": true,
+   "arrive_min": 108.5307386497346,
+   "S_once": 1.5434018287436198,
+   "S_live": 1.9017263056633043,
+   "S_own": 2.0132569644357776,
+   "live_over_once": 1.2321653831467678,
+   "own_over_once": 1.3044282616113236
+  }
+ },
+ "DFlash": {
+  "tianzl66/Qwen3-8B-Magicoder-50K-LoRA-E1-Seed43": {
+   "late": false,
+   "arrive_min": 7.866183295845985e-06,
+   "S_once": 2.6173933417806023,
+   "S_live": 2.8742868307563536,
+   "S_own": 3.030596017007462,
+   "live_over_once": 1.0981485987891249,
+   "own_over_once": 1.1578680088433937
+  },
+  "NicoDeVargas/qwen3-8b-npc-dialogue-lora": {
+   "late": false,
+   "arrive_min": 0.0004782661562785506,
+   "S_once": 1.8433238541169479,
+   "S_live": 2.0093796769583974,
+   "S_own": 2.1367217516025785,
+   "live_over_once": 1.0900849964430148,
+   "own_over_once": 1.1591678515038715
+  },
+  "tianzl66/Qwen3-8B-InstructionFollowing-LoRA-Seed44": {
+   "late": false,
+   "arrive_min": 0.0016776586882770062,
+   "S_once": 2.0363943677418765,
+   "S_live": 2.1773076514730487,
+   "S_own": 2.2709139164246213,
+   "live_over_once": 1.0691974432670568,
+   "own_over_once": 1.1151641118231925
+  },
+  "style_terse": {
+   "late": false,
+   "arrive_min": 0.002396855185118814,
+   "S_once": 1.7918669787053485,
+   "S_live": 1.9823770016851148,
+   "S_own": 2.0907390425634453,
+   "live_over_once": 1.1063192889002356,
+   "own_over_once": 1.1667936668345975
+  },
+  "samadpls/torchlight-qwen3-8b-lora": {
+   "late": false,
+   "arrive_min": 0.005489959986880422,
+   "S_once": 2.534143038555,
+   "S_live": 2.703762365508845,
+   "S_own": 2.8533230533783374,
+   "live_over_once": 1.066933604130951,
+   "own_over_once": 1.1259518543220584
+  },
+  "style_french": {
+   "late": false,
+   "arrive_min": 0.021678618706452348,
+   "S_once": 2.0132912522150432,
+   "S_live": 2.216871273681335,
+   "S_own": 2.2984039452496807,
+   "live_over_once": 1.1011180181915117,
+   "own_over_once": 1.1416152246829432
+  },
+  "style_chinese": {
+   "late": false,
+   "arrive_min": 0.1288212214363739,
+   "S_once": 1.7909153019993003,
+   "S_live": 1.9254982914660645,
+   "S_own": 2.0092170011512014,
+   "live_over_once": 1.0751476015177948,
+   "own_over_once": 1.1218939270373078
+  },
+  "u-opsd/qwen3-8b-thinking": {
+   "late": false,
+   "arrive_min": 0.24763722375500946,
+   "S_once": 2.149144912766307,
+   "S_live": 2.376699674972096,
+   "S_own": 2.5191147996213807,
+   "live_over_once": 1.105881534955634,
+   "own_over_once": 1.1721474827767016
+  },
+  "Madhu2133/qwen3-8b-code-grpo-v10": {
+   "late": false,
+   "arrive_min": 0.2809592576387028,
+   "S_once": 2.558685361366311,
+   "S_live": 2.8002878417896877,
+   "S_own": 2.9482195510471283,
+   "live_over_once": 1.0944244587753311,
+   "own_over_once": 1.1522399727463208
+  },
+  "e1879/threads-qwen3-8b-lora": {
+   "late": false,
+   "arrive_min": 0.31167573301742474,
+   "S_once": 1.9615382949133051,
+   "S_live": 2.1533622241703387,
+   "S_own": 2.2802987095982683,
+   "live_over_once": 1.0977925996930442,
+   "own_over_once": 1.162505323251439
+  },
+  "RemoraAI/remora-lite-8b-v1": {
+   "late": true,
+   "arrive_min": 8.476682222619031,
+   "S_once": 2.455706334876875,
+   "S_live": 2.6293835485307917,
+   "S_own": 2.7250236696631607,
+   "live_over_once": 1.0707239343675938,
+   "own_over_once": 1.1096700085679378
+  },
+  "nowzero/ESGPT": {
+   "late": true,
+   "arrive_min": 16.64429587633349,
+   "S_once": 2.312721782803257,
+   "S_live": 2.4676816248855205,
+   "S_own": 2.581033902402191,
+   "live_over_once": 1.0670032354235173,
+   "own_over_once": 1.116015735915157
+  },
+  "d-michail/Mitos-Qwen3-8B-Dialogue-LoRA": {
+   "late": true,
+   "arrive_min": 26.44479149033626,
+   "S_once": 2.5609298333678523,
+   "S_live": 2.716866691168412,
+   "S_own": 2.8988705093774167,
+   "live_over_once": 1.0608907185854008,
+   "own_over_once": 1.1319601465086382
+  },
+  "Alghayth/qwen3-studygenie-lora": {
+   "late": true,
+   "arrive_min": 30.44763084691949,
+   "S_once": 2.1299198588612915,
+   "S_live": 2.2942287654423614,
+   "S_own": 2.3768197358923175,
+   "live_over_once": 1.0771432342383593,
+   "own_over_once": 1.115919796702128
+  },
+  "atlas-institute/qwen3-8b-worker-sft": {
+   "late": true,
+   "arrive_min": 33.6423921305531,
+   "S_once": 2.598252277719083,
+   "S_live": 2.824358156124802,
+   "S_own": 2.977006703050192,
+   "live_over_once": 1.0870222958504283,
+   "own_over_once": 1.1457727675557374
+  },
+  "AustinWay/qwen3-8b-first-grade-tutor": {
+   "late": true,
+   "arrive_min": 35.28548362327274,
+   "S_once": 1.913935005321693,
+   "S_live": 2.097637982229625,
+   "S_own": 2.22556244624379,
+   "live_over_once": 1.0959818261315801,
+   "own_over_once": 1.1628202838944988
+  },
+  "su42436/qwen-3-8B-myself": {
+   "late": true,
+   "arrive_min": 41.50906050321646,
+   "S_once": 2.675794921228262,
+   "S_live": 2.8621234395297437,
+   "S_own": 3.0331188264632027,
+   "live_over_once": 1.0696348277004546,
+   "own_over_once": 1.1335393465321772
+  },
+  "cho00/qwen3-8b-m22-lora": {
+   "late": true,
+   "arrive_min": 45.61668036245586,
+   "S_once": 2.248474645243131,
+   "S_live": 2.3598077871782155,
+   "S_own": 2.4720436842859272,
+   "live_over_once": 1.0495149643651178,
+   "own_over_once": 1.099431425440255
+  },
+  "jrosado1974/qwen3-8b-product-analyst-lora": {
+   "late": true,
+   "arrive_min": 61.035244694903184,
+   "S_once": 2.123271492918647,
+   "S_live": 2.2721679981852483,
+   "S_own": 2.3553447167069574,
+   "live_over_once": 1.0701259851899243,
+   "own_over_once": 1.10929983497744
+  },
+  "style_pirate": {
+   "late": true,
+   "arrive_min": 68.56739788693376,
+   "S_once": 1.8464221492605035,
+   "S_live": 2.049414701173334,
+   "S_own": 2.177999118840734,
+   "live_over_once": 1.1099383215231304,
+   "own_over_once": 1.1795780936190718
+  },
+  "dolev31/ProactiveInquirer-Qwen3-8B": {
+   "late": true,
+   "arrive_min": 78.46976484298551,
+   "S_once": 1.9695860002973946,
+   "S_live": 2.1142196598327034,
+   "S_own": 2.1787392768387237,
+   "live_over_once": 1.0734335335006797,
+   "own_over_once": 1.1061914922779448
+  },
+  "jrosado1974/qwen3-8b-cicd-pipeline-lora": {
+   "late": true,
+   "arrive_min": 89.58264789599926,
+   "S_once": 2.1503437922298585,
+   "S_live": 2.4243357080471064,
+   "S_own": 2.5122291280566165,
+   "live_over_once": 1.12741772585728,
+   "own_over_once": 1.168291850416854
+  },
+  "mahendra1980/triage-qwen3-8b-public-v5": {
+   "late": true,
+   "arrive_min": 92.5359819890388,
+   "S_once": 1.5619805927464956,
+   "S_live": 1.7260586315030968,
+   "S_own": 1.7973572876029205,
+   "live_over_once": 1.1050448638853416,
+   "own_over_once": 1.1506911775661386
+  },
+  "hikewa/dialectic-qwen3-8b-lora": {
+   "late": true,
+   "arrive_min": 108.5307386497346,
+   "S_once": 1.822932919719936,
+   "S_live": 1.9976097777032609,
+   "S_own": 2.053357529883235,
+   "live_over_once": 1.0958218791781769,
+   "own_over_once": 1.1264032305690657
+  }
+ }
+}

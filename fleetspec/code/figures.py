@@ -1285,6 +1285,33 @@ def mech():
     return {"pearson": round(r, 3), "mean_drop": round(float(y.mean()), 2), "max_drop": round(float(y.max()), 2),
             "prefix18": P[list(L).index(18), 0], "prefix33": P[list(L).index(33), 0], "probe": M["probe"]}
 
+def ident():
+    """Figure: identical text, different adapters (probe/icml/ident). (a) Held-out accuracy of a linear probe for the
+    active adapter on identical tokens, by layer. (b) Accepted drafts in the pooled DFlash drafter's first block after a
+    cut, against the adapter's own continuation, reading the adapter's own, the base model's or another adapter's
+    features; over all cuts and over the cuts where the adapter's next token differs from the base model's."""
+    D = read(ROOT / "probe/icml/ident/ident.json"); P, R = D["probe"], D["drafter"]
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(3.45, 1.72), gridspec_kw={"wspace": .55, "width_ratios": [1, 1.25]})
+    ks = ["layer2", "layer18", "layer33", "final"]; acc = [100 * P[k]["test"] for k in ks]
+    axa.bar(range(4), acc, color=RUST, width=.62, zorder=3)
+    for i, a in enumerate(acc): axa.text(i, a + 2, f"{a:.0f}", ha="center", fontsize=5.8)
+    axa.axhline(100 / 16, color=MUTED, lw=.6, ls=":")  # chance: one in 16
+    axa.set(xticks=range(4), xticklabels=["2", "18", "33", "final"], ylim=(0, 108), xlabel="layer", ylabel="probe accuracy (%)")
+    axa.grid(axis="y", color=GRID, lw=.5); panel(axa, "a", "Same tokens")
+    cols, labs = [TEAL, GRAY, GRAY_L], ["own", "base", "other"]
+    for g, sub in enumerate(("all", "differs")):
+        r = R[sub]
+        for j, k in enumerate(("correct", "base", "wrong")):
+            axb.bar(g + (j - 1) * .26, r[k], width=.24, color=cols[j], zorder=3, label=labs[j] if g == 0 else None)
+            axb.text(g + (j - 1) * .26, r[k] + .06, f"{r[k]:.2f}", ha="center", fontsize=5.0, rotation=90, va="bottom")
+    a, d = R["all"], R["differs"]; share = d["n"] * (d["correct"] - d["base"]) / (a["n"] * (a["correct"] - a["base"]))
+    axb.text(1, 1.75, f"{100 * d['n'] / a['n']:.0f}% of cuts,\n{100 * share:.0f}% of the gain", ha="center", fontsize=5.8, color=TEAL)
+    axb.set(xticks=[0, 1], xticklabels=["all cuts", "adapter changes\nnext token"], ylim=(0, 3.6), ylabel="accepted drafts")
+    axb.legend(frameon=False, fontsize=5.6, loc="upper right", handlelength=1, borderaxespad=0, ncol=1)
+    axb.grid(axis="y", color=GRID, lw=.5); panel(axb, "b", "Features decide")
+    save(fig, "fig21_ident")
+    return {"share_of_cuts": round(d["n"] / a["n"], 4), "share_of_gain": round(share, 4)}
+
 def trace_inputs():
     """Per-run summaries of the WildChat trace replays (probe/ld/logs/rp_<tag>.json) and the trace's own shape."""
     key = "trace/wildchat"
@@ -1540,6 +1567,7 @@ if __name__ == "__main__":
     print("real traffic", trace())
     print("low-rank trainer", lora())
     print("mechanism", mech())
+    print("identical text", ident())
     print("against Aurora", aurora())
     if RAW:
         with gzip.open(SNAP_PATH, "wt") as file:
