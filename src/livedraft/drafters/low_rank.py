@@ -49,8 +49,11 @@ def add_low_rank(model: nn.Module, rank: int) -> tuple[dict[str, nn.Parameter], 
     largest. Returns what to train and what to publish."""
     for name, p in model.named_parameters():
         p.requires_grad_(name == "lm_head.weight")
+    import os
+    maps = os.environ.get("LIVEDRAFT_LORA_MAPS", "all")  # qomlp: only the query, output and MLP maps, which leave the keys and values cached for the context valid
+    keep = None if maps == "all" else {"qomlp": {"q_proj", "o_proj", "gate_proj", "up_proj", "down_proj"}, "qo": {"q_proj", "o_proj"}}[maps]
     for name, m in list(model.named_modules()):
-        if isinstance(m, nn.Linear) and name != "lm_head":
+        if isinstance(m, nn.Linear) and name != "lm_head" and (keep is None or name.rpartition(".")[2] in keep):
             parent, _, child = name.rpartition(".")
             setattr(model.get_submodule(parent), child, LowRankLinear(m, max(1, rank // 2) if ".mlp." in name else rank))
     return {n: p for n, p in model.named_parameters() if p.requires_grad}, Merged(model)
