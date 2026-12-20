@@ -236,10 +236,10 @@ class Trainer:
     def _train_bank(self, pieces: list[Piece]) -> float | None:
         """Each adapter's pieces train only that adapter's LoRAs; gradients are averaged and clipped per adapter."""
         total, count = 0.0, 0.0
-        by: dict[int, list] = {}
-        for p in pieces:
-            by.setdefault(p.req.adapter, []).append(p)
-        with self.pool.using(pieces) as pieces:
+        with self.pool.using(pieces) as pieces:  # group what the pool still holds: it drops pieces whose rows are gone
+            by: dict[int, list] = {}
+            for p in pieces:
+                by.setdefault(p.req.adapter, []).append(p)
             items = {a: [(p, *self._example(p)) for p in ps] for a, ps in by.items()}
             for a, its in items.items():
                 params = self._use(a)
