@@ -28,7 +28,9 @@ def locate(drafter: nn.Module, name: str, shape) -> torch.Tensor:
     """The part of vLLM's parameters that holds this checkpoint tensor."""
     params = dict(drafter.named_parameters())
     parent, _, leaf = name.removesuffix(".weight").rpartition(".")
-    get = lambda n: params.get("model." + n, params.get(n))
+    # with per-adapter LoRAs on (draft_lora.py), each linear layer is wrapped and its weight is at <name>.base.weight
+    keys = lambda n: ("model." + n, n, "model." + n.removesuffix(".weight") + ".base.weight", n.removesuffix(".weight") + ".base.weight")
+    get = lambda n: next((params[k] for k in keys(n) if k in params), None)
     if leaf in ("q_proj", "k_proj", "v_proj"):
         attn = drafter.get_submodule("model." + parent)
         first = {"q_proj": 0, "k_proj": attn.q_size, "v_proj": attn.q_size + attn.kv_size}[leaf]
