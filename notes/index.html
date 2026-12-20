@@ -62,13 +62,13 @@
   <li><b>Question.</b> A server hosting many LoRA adapters needs a speculative drafter. Keep one drafter per adapter, or one shared drafter for all of them, trained continually on live traffic?</li>
   <li><b>Pooling is free in draft quality.</b> One EAGLE-3 drafter pooled over 16 public Qwen3-8B adapters reaches <b>0.9997×</b> the τ of 16 specialists (95% CI 0.9964–1.0033) and 1.241× the public checkpoint.</li>
   <li><b>Why.</b> The adapted target's hidden states already name the adapter: a linear probe on one token's state names which of 16 adapters is active 80–95% of the time on <i>identical text</i> (chance 6%). Where an adapter departs from the base model, the drafter accepts 0.93 drafts per block with that adapter's features vs 0.55 with the base model's. An explicit adapter vector adds ≤0.5% τ.</li>
-  <li><b>Shared vs per-adapter, all follow-ups.</b> In simulation, per-adapter LoRAs on the drafter are within about ±1% of one shared LoRA: −1.1% on Qwen shifting work, 0.0 on the Qwen changing fleet, −0.3% on Gemma, +0.2 to +0.7% on Llama. Served in vLLM, per-adapter LoRAs in batched kernels cost <b>3.2–4.8% throughput</b> for +0.6% τ. Sharing wins on cost, not on quality.</li>
+  <li><b>Shared vs per-adapter, all follow-ups.</b> In simulation, per-adapter LoRAs on the drafter are within about ±1% of one shared LoRA: −1.1% on Qwen shifting work, 0.0 on the Qwen changing fleet, −0.3% on Gemma, +0.2 to +0.7% on Llama. Served in vLLM, per-adapter LoRAs in batched kernels cost <b>3.2–4.8% throughput</b> for +0.6% τ; trained live end to end they tie the shared LoRA on τ (+0.06%) but raise median latency 62% (E29). Sharing wins on cost, not on quality.</li>
   <li><b>Live training tracks changing work.</b> On a 1,651-request stream that moves from chat to long math/code to new style adapters and back, live training lifts τ by 7.3% (DFlash) and 13.8% (EAGLE-3) over training once, and gets within 2.3% / 0.5% of a drafter trained in advance on every stage.</li>
-  <li><b>When it pays.</b> Live training pays for data about adapters and traffic not known in advance. A drafter trained offline on the whole fleet beats live-from-history by 1.4–5.5%, and live training on top of it adds −0.5 to +0.3%.</li>
-  <li><b>Serving.</b> On a WildChat replay (52,878 requests, 24 adapters) near saturation on one H100, live training on the serving GPU cuts median latency <b>70%</b> (EAGLE-3, 24.2 s → 7.3 s) and <b>33%</b> (DFlash, 6.9 s → 4.6 s). An M/M/1 model with the measured 1.15× capacity gain predicts 75% at ρ = 0.95; measured 76%.</li>
-  <li><b>Trainer fits beside the server.</b> A rank-32 LoRA on DFlash cuts trainer memory 27.5 → 11.7 GiB for −0.6% τ.</li>
+  <li><b>When it pays.</b> Live training pays for data about adapters and traffic not known in advance. A drafter trained offline on the whole fleet beats live-from-history by 1.4–5.5%, and live training on top of it adds −0.5 to +0.3%. When it can't be trained in advance, training for 300 requests after each new adapter keeps 91–95% of the live gain at ~80% of the steps, while freezing at half keeps 68–79% because adapters keep arriving (E31). On the server, EAGLE-3 frozen at 11% of the trace halves the trained-once median latency (24.4 → 11.4 s) but stays well above continuous training (7.4 s) (E32).</li>
+  <li><b>Serving.</b> On a WildChat replay (52,878 requests, 24 adapters) near saturation on one H100, live training on the serving GPU cuts median latency <b>70%</b> (EAGLE-3, 24.2 s → 7.3 s) and <b>33%</b> (DFlash, 6.9 s → 4.6 s). An M/M/1 model with the measured 1.15× capacity gain predicts 75% at ρ = 0.95; measured 76%. Over the whole trace, live beats trained once on <b>all 24 adapters</b> for both drafters, late arrivals included (E26). On one GPU it raises SLO goodput 1.7–2.1× (EAGLE-3) and 1.2–1.4× (DFlash) (E27).</li>
+  <li><b>Trainer fits beside the server.</b> A rank-32 LoRA on DFlash cuts trainer memory 27.5 → 11.7 GiB for −0.6% τ. Restricting it to maps that keep cached keys/values valid (q,o + MLP) keeps 75% of the gain served end to end, at the same throughput (E28).</li>
   <li><b>Three targets.</b> Central results hold on Llama-3.1-8B (21 adapters) and Gemma-4-12B-it (13 adapters).</li>
-  <li><b>Where it doesn't pay.</b> On eight GPUs, giving one to the trainer loses 4.9% (EAGLE-3) and 8.8% (DFlash) of aggregate throughput against eight trained-once servers.</li>
+  <li><b>Where it doesn't pay.</b> On eight GPUs, giving one to the trainer loses 4.9% (EAGLE-3) and 8.8% (DFlash) of aggregate throughput against eight trained-once servers. With two GPUs on the WildChat trace, two live servers beat one server plus a trainer GPU in goodput at every latency target (E27).</li>
 </ul>
 
 <h2 id="setup">1. Models, adapters, workloads, metrics</h2>
@@ -104,7 +104,7 @@
 </ul>
 
 <h2 id="method">2. Method</h2>
-<img src="./figures/method_diagram.png?v=1" alt="FleetSpec method diagram">
+<img src="./figures/method_diagram.png?v=2" alt="FleetSpec method diagram">
 <p class="cap">Top: per-adapter specialists route each request to its own drafter and trainer. Bottom: FleetSpec passes the adapted target's hidden states to one drafter and trains it on all adapters' traffic with replay.</p>
 <ul>
   <li><b>Objective</b>, identical for training once and live:</li>
@@ -122,14 +122,21 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 </ul>
 
 <h2 id="pooling">3. One drafter serves all adapters</h2>
-<img src="./figures/pooling.png?v=1" alt="Pooled vs specialists per adapter">
+<img src="./figures/pooling.png?v=2" alt="Pooled vs specialists per adapter">
 <p class="cap">EAGLE-3 on 16 public Qwen3-8B adapters, held-out prompts (≤128 per adapter), greedy. Same public start, same recipe (3 epochs, batch 40, lr 10⁻⁴ cosine, seed 0). Source: <code>fleetspec/data/adapters.csv</code>.</p>
 <ul>
   <li>Pooled / specialist geometric mean <b>0.9997</b> [0.9964, 1.0033]; per-adapter span 0.974 (threads, ifollow) – 1.034 (codegrpo). Pooled / public 1.241.</li>
   <li>The pooled run sees the union of the specialists' data and takes more optimizer steps than any single specialist.</li>
   <li><b>Teacher control.</b> 8 adapters × two EAGLE-3 copies on the same 512 prompts: one learns from the adapted model, one from the base. Adapted teacher wins on all 8 adapted targets (+20.2% geo-mean at T = 0, +18.5% at T = 0.7); ranking flips on all 8 with the adapter off. Remora: 2.40 → 4.94. So the drafter must learn from adapted traffic.</li>
-  <li><b>Interference is a small-batch effect.</b> Pooled/specialist ratio 1.005 with 40-sequence mixed batches, 0.961 with 4.</li>
+  <li><b>Interference is mostly a batch-size effect.</b> Pooled/specialist ratio 1.005 with 40-sequence mixed batches, 0.961 with 4. Holding the batch at 40 and varying how many adapters it holds (E30) moves τ by at most 0.9%:</li>
 </ul>
+<div class="scroll"><table>
+<tr><th>Adapters per 40-sequence batch</th><th>1</th><th>2</th><th>5</th><th>10</th><th>20</th><th>random (default, seed 1)</th></tr>
+<tr><td>Qwen3-8B, Δτ vs random (s0 / s1)</td><td>−0.36 / −0.41%</td><td>−0.07 / −0.15%</td><td>−0.06 / +0.04%</td><td>−0.09 / −0.15%</td><td>−0.09 / +0.02%</td><td>−0.02%</td></tr>
+<tr><td>Llama-3.1-8B</td><td>−0.75 / −0.89%</td><td>−0.57 / −0.40%</td><td>−0.25 / −0.07%</td><td>−0.30 / −0.22%</td><td>−0.14 / −0.17%</td><td>−0.04%</td></tr>
+<tr><td>Gemma-4-12B (13 adapters)</td><td>−0.70 / −0.38%</td><td>−0.25 / −0.41%</td><td>+0.06 / −0.09%</td><td>−0.02 / +0.19%</td><td>–</td><td>+0.15%</td></tr>
+</table></div>
+<p class="cap">Pooled DFlash trained offline, same rows and steps, batches of exactly 40 sequences holding m adapters (40/m rows each); geometric-mean τ over adapters on held-out prompts, seeds 0 and 1 (E30, <code>inherit.py TPB=m</code>, <code>ana_tpb.py</code>). Gemma pooled/specialist (13 offline specialists): 1.051–1.054 at m = 1 vs 1.058–1.060 with random batches. Mixing several adapters per batch helps slightly; the 4-vs-40 batch gap (4.4%) is much larger.</p>
 <h3>Ten harder targets at once (simulated EAGLE-3)</h3>
 <div class="scroll"><table>
 <tr><th>Drafter</th><th>lr</th><th>vs frozen</th><th>vs specialists</th></tr>
@@ -145,7 +152,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 <p class="cap">Base model on 3 prompt sets + 5 style adapters + Remora + a PyTorch-forum adapter. Seed 0; specialist and frozen+LoRA rows repeat on seed 1 within 0.1 pt. Per-adapter FiLM/LoRA on a shared drafter does not close the gap.</p>
 
 <h2 id="mechanism">4. Why one drafter suffices: the adapter is in the features</h2>
-<img src="./figures/mechanism.png?v=1" alt="Probe accuracy and identical-prefix intervention">
+<img src="./figures/mechanism.png?v=2" alt="Probe accuracy and identical-prefix intervention">
 <p class="cap">(a) Linear probe for the active adapter from one token's state, held-out texts (E18 + paper). (b) Pooled DFlash first block after 6,288 cut points; same tokens, only the hidden states it reads change (E18, <code>ident.py</code>).</p>
 <ul>
   <li>None of the 65 public Qwen3-8B adapter configs we read trains the embedding or output head; adapters change tokens only by moving the residual stream. They change the greedy token at 5–33% of positions (median 14%).</li>
@@ -159,8 +166,8 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 </ul>
 
 <h2 id="peradapter">5. Shared vs per-adapter, at fixed budgets and in vLLM</h2>
-<img src="./figures/shared_vs_peradapter.png?v=1" alt="Per-adapter minus shared, and served cost">
-<p class="cap">(a) Per-adapter − shared τ (%), each arm at its best rate; dots are seeds. (b) vLLM, DFlash k = 7, 21 adapters, 21 × 64 held-out prompts, mean of 3 runs (E17, <code>bank.py</code>).</p>
+<img src="./figures/shared_vs_peradapter.png?v=2" alt="Per-adapter minus shared, and served cost">
+<p class="cap">(a) Per-adapter − shared τ (%), each arm at its best rate; dots are seeds; "fleet" is the changing fleet. (b) vLLM, DFlash k = 7, 21 adapters, 21 × 64 held-out prompts, mean of 3 runs (E17, <code>bank.py</code>).</p>
 <h3>Simulated sharing at equal total updates (paper)</h3>
 <ul>
   <li>Shifting stream: shared leads full live specialists by 3.6% (EAGLE-3) and 2.6–2.7% (DFlash, 2 seeds). Changing fleet: 0.6–1.1% / 0.7–1.3%.</li>
@@ -204,6 +211,17 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
   <li>Per-adapter: +0.6% τ, −3.2% (c16) / −4.8% (c64) throughput. "Copies" matches per-adapter throughput with shared τ, so the cost is the batched-LoRA kernels in the draft forward, not the weights (26 MB bf16 per adapter).</li>
   <li><b>E9 (zero-output LoRAs, trace A, 4× load):</b> −4.5% / −4.7% (k = 7, rank 8/32), −4.4% / −3.8% (k = 3). At normal load the gap grows: +13.7% ms/token, median latency 4.5 → 6.8 s (+49%), because slower steps keep more requests in flight.</li>
 </ul>
+<h3>E29: live per-adapter LoRAs vs one live shared LoRA, served end to end</h3>
+<div class="scroll"><table>
+<tr><th>Arm</th><th>τ (3 runs)</th><th>Output tok/s</th><th>Median / mean latency (s)</th><th>Trainer s/step</th></tr>
+<tr><td>Trained once</td><td>3.1315 / 3.1155 / 3.0967 (3.115)</td><td>4,280</td><td>5.22 / 7.84</td><td>–</td></tr>
+<tr><td><b>Live shared LoRA, merged</b></td><td>3.1823 / 3.1753 / 3.1533 (3.170)</td><td>4,270</td><td><b>4.77 / 7.19</b></td><td>0.9–2.5</td></tr>
+<tr><td>Live LoRA per adapter</td><td>3.1893 / 3.1653 / 3.1617 (<b>3.172</b>)</td><td>4,283</td><td>7.73 / 10.45</td><td>1.4–2.9</td></tr>
+</table></div>
+<ul>
+  <li>Trace A, first 600 s, DFlash k = 7, trainer on the serving GPU (step per 160 pieces, rank 32). New plugin mode <code>livedraft train --bank 1</code>: one rank-32 LoRA and optimizer per adapter, each trained only on its own adapter's pieces (fresh + equal replay as usual), published to vLLM's batched multi-LoRA drafter kernels (32 slots).</li>
+  <li>Per-adapter LoRAs match the shared LoRA's τ (+0.06%), but running multi-LoRA kernels on every drafting step raises median latency 62% near saturation, so they end up <b>slower than not training at all</b>. Their trainer does one backward per adapter in the batch; peak memory 9.8–10.6 GiB.</li>
+</ul>
 <h3>One live drafter vs 12 live specialists, served (paper)</h3>
 <div class="scroll"><table>
 <tr><th>Drafter</th><th>Live training</th><th>τ</th><th>Output tok/s</th><th>Gain</th><th>Paired range</th></tr>
@@ -216,7 +234,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 <p class="cap">Shifting stream, 16 in flight, eager vLLM, 1,015,631 output tokens per run; 200 updates of 256 labels each. Timer runs through the last response and includes routing, capture, weight installation and specialist-state transfers, so it measures the implementation as a whole. For DFlash only 147/153 specialist updates landed before the last response (vs 199 shared). On identical saved answers the τ advantage is only 0.4–0.6%.</p>
 
 <h2 id="shift">6. Live training follows the work as it changes</h2>
-<img src="./figures/shifting.png?v=1" alt="Per-stage tau on shifting stream">
+<img src="./figures/shifting.png?v=2" alt="Per-stage tau on shifting stream">
 <p class="cap">Simulated τ per stage, seed 0; legend gives τ over all 1,651 requests. Source: <code>fleetspec/data/shifting_work.csv</code>.</p>
 <div class="scroll"><table>
 <tr><th>Drafter</th><th>DFlash</th><th>EAGLE-3</th></tr>
@@ -242,7 +260,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 </ul>
 
 <h2 id="when">7. When live training pays</h2>
-<img src="./figures/broad_qo.png?v=1" alt="Broad offline vs live, and Q/O LoRA">
+<img src="./figures/broad_qo.png?v=2" alt="Broad offline vs live, and Q/O LoRA">
 <p class="cap">(a) Changing fleet, τ over held-out requests only, seeds as dots (E24, <code>ana_broad.py</code>). (b) Share of the all-linear LoRA's live gain kept by LoRA maps that never invalidate cached K/V (E25).</p>
 <h3>E24: a drafter trained in advance on the whole fleet</h3>
 <div class="scroll"><table>
@@ -266,18 +284,52 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 <tr><td>Qwen shifting (once 3.0608), mean of 3</td><td>3.3159</td><td>3.2720 (83%)</td><td>3.2799 (86%)</td><td><b>3.3005 (94%)</b></td></tr>
 </table></div>
 <p class="cap">A published update to the k/v maps leaves keys/values cached for in-flight requests computed with old weights; q,o (+MLP) never does. q,o + MLP at lr 3e-3 drops to 11–77% of the gain, so 1e-3 stays.</p>
+<p><b>E28: q,o + MLP served end to end.</b> Trace A, first 600 s, DFlash k = 7, trainer on the serving GPU (step per 160 pieces, r32), 3 runs each, same plugin commit for both arms:</p>
+<div class="scroll"><table>
+<tr><th>Arm</th><th>τ (3 runs)</th><th>Output tok/s</th><th>Median / mean latency (s)</th><th>Trainer peak alloc. / reserved</th></tr>
+<tr><td>Trained once</td><td>3.1315 / 3.1155 / 3.0967 (3.115)</td><td>4,280</td><td>5.22 / 7.84</td><td>–</td></tr>
+<tr><td>Live, all linear maps</td><td>3.1823 / 3.1753 / 3.1533 (3.170)</td><td>4,270</td><td>4.77 / 7.19</td><td>10.45 / 10.78 GiB</td></tr>
+<tr><td><b>Live, q,o + MLP</b></td><td>3.1809 / 3.1328 / 3.1555 (3.156)</td><td>4,268</td><td><b>4.75 / 7.22</b></td><td>10.22 / 10.61 GiB</td></tr>
+</table></div>
+<p class="cap">q,o + MLP keeps 75% of the all-map τ gain end to end (87–97% offline) at the same throughput and latency, and saves 0.2 GiB of trainer memory. Both publish merged weights, so publication cost is unchanged. Throughput is set by the arrival rate in these runs.</p>
 
-<img src="./figures/freshness.png?v=1" alt="Bursts and steady fleet">
+<h3>When to stop training: freeze and per-arrival policies (E31, E32)</h3>
+<img src="./figures/freeze.png?v=2" alt="Freeze and per-arrival policies, and freeze on the WildChat trace">
+<p class="cap">(a) Shared live LoRA (r32, lr 10⁻³) on the changing fleet; share of continuous training's τ gain over trained once, all requests, seeds as dots; (E31, <code>lorafleet.py STOPF / ARRIVE</code>, <code>ana_policies.py</code>). (b) Full 2.4 h WildChat trace A, depth 3, trainer on the serving GPU stops after a fixed number of steps and the server keeps the last drafter; one trace sample (E32, <code>ana_trace_freeze.py</code>).</p>
+<div class="scroll"><table>
+<tr><th>Policy (simulation)</th><th>Qwen fleet</th><th>Llama fleet</th><th>Gemma fleet</th><th>Steps trained (Q / L / G)</th><th>Qwen shifting stream</th></tr>
+<tr><td>Freeze after 10%</td><td>10% (10 / 6 / 12)</td><td>7% (7 / 8 / 6)</td><td>45% (45 / 45 / 46)</td><td>10%</td><td>1%</td></tr>
+<tr><td>Freeze after a third (E12)</td><td>46% (50 / 35 / 53)</td><td>43% (58 / 21 / 51)</td><td>62% (56 / 70 / 60)</td><td>33%</td><td>–</td></tr>
+<tr><td>Freeze at half</td><td>72% (80 / 73 / 62)</td><td>68% (69 / 63 / 72)</td><td>79% (81 / 85 / 70)</td><td>50%</td><td>98%</td></tr>
+<tr><td>Train 100 requests after each new adapter or version (shift: 64)</td><td>73% (71 / 73 / 75)</td><td>72% (68 / 75 / 72)</td><td>75% (78 / 77 / 70)</td><td>39 / 41 / 34%</td><td>94%</td></tr>
+<tr><td>Train 300 after each (shift: 192)</td><td><b>95%</b> (97 / 97 / 91)</td><td><b>94%</b> (92 / 94 / 95)</td><td><b>91%</b> (96 / 92 / 87)</td><td>84 / 82 / 77%</td><td>98%</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>WildChat trace A</th><th>Froze at</th><th>EAGLE-3 τ</th><th>EAGLE-3 median / mean / p99 (s)</th><th>DFlash τ</th><th>DFlash median / mean / p99 (s)</th></tr>
+<tr><td>Trained once</td><td>–</td><td>2.046</td><td>24.4 / 51.4 / 207</td><td>2.502</td><td>7.2 / 11.2 / 62</td></tr>
+<tr><td>Freeze early (EAGLE-3 160 steps, DFlash 80)</td><td>11% / 12% of trace</td><td>2.216</td><td>11.4 / 21.6 / 95</td><td>2.598</td><td>4.9 / 7.8 / 53</td></tr>
+<tr><td>Freeze late (1,104 / 512 steps)</td><td>57% / 55%</td><td>2.360</td><td><b>7.1</b> / 12.5 / 69</td><td>2.627</td><td><b>4.5</b> / 7.4 / 51</td></tr>
+<tr><td>Continuous</td><td>–</td><td><b>2.372</b></td><td>7.4 / 12.2 / 64</td><td><b>2.628</b></td><td>4.7 / 7.6 / 52</td></tr>
+</table></div>
+<ul>
+  <li><b>Training past the arrivals is what matters, not training forever.</b> On the changing fleet, adapters keep arriving to the end. Freezing at half keeps only 68–79% of the gain there, while training for 300 requests after each arrival or new version keeps 91–95% at 77–84% of the steps. On the shifting stream, freezing at half keeps 98%, because the long math/code stage that holds most of that stream's gain has already passed; freezing at 10% keeps 1%.</li>
+  <li>Gemma keeps 45% after only 10% (200 of 2,013 requests). In seed 0, those first steps give 63% of the gain on the six adapters present from the start and 35% on adapters arriving later. So part of Gemma's live gain is general rather than about new adapters, consistent with E24: a broad offline drafter reaches 1.7× the live gain on Gemma vs 4.3–4.4× on Qwen and Llama.</li>
+  <li><b>On the real server (E32).</b> EAGLE-3 frozen at 11% halves the trained-once median (24.4 → 11.4 s) but stays well above continuous (7.4 s). The 13 adapters that first arrive after that freeze decode a median 8.4% faster than trained once (13/13 faster), against 14.2% with continuous training. Freezing at 57% (3 adapters still to come) matches continuous, and its median is slightly lower because the trainer stops taking GPU time.</li>
+  <li>DFlash gains less from live training and gets most of it early: frozen at 12%, τ 2.598 vs 2.628, median 4.9 vs 4.7 s. The 12 adapters arriving after that freeze decode 9.3% faster than trained once, vs 8.8% with continuous training. Frozen at 55%: 4.5 s, slightly below continuous.</li>
+  <li>Held-out rows give the same picture (Qwen: freeze 10% 16%, freeze at half 67%, 300 per arrival 90%; Gemma freeze after a third 67%). Gemma's third is 671 requests (659 in seed 2, whose stream has 1,978 requests). A drafter trained in advance on every adapter is far above all of these (E24); these policies matter when that isn't possible.</li>
+</ul>
+
+<img src="./figures/freshness.png?v=2" alt="Bursts and steady fleet">
 <p class="cap">(a) Shared live LoRA (r32, lr 10⁻³), changing fleet: the same batches delivered in bursts, or a fraction of them; share of every-8-requests gain kept, seeds as dots (E12, <code>ana_burst.py</code>). (b) Steady fleet with equal incumbent traffic; gain vs share of new-adapter requests (E15, <code>ana_steady.py</code>).</p>
 <ul>
   <li><b>Freshness has value at equal compute (E12).</b> Every variant is below every-batch training on every seed (30/30 intervals exclude 0). Bursts every 240 requests keep 84–93% (Qwen) / 84–89% (Llama); every 1,200 keeps 32–66%.</li>
-  <li><b>Adapt then freeze (E12).</b> Frozen after 1,200 of 3,600 requests keeps 6–39% of the live gain on later requests. Live vs frozen on adapters first seen after the stop: +1.2 to +5.4% (Qwen), +1.6 to +6.4% (Llama).</li>
+  <li><b>Adapt then freeze (E12).</b> Frozen after 1,200 of 3,600 requests keeps 6–39% of the live gain on later requests. Live vs frozen on adapters first seen after the stop: +1.2 to +5.4% (Qwen), +1.6 to +6.4% (Llama). More policies and the served version are in the subsection above (E31/E32).</li>
   <li><b>No churn needed (E15).</b> With 0% new-adapter traffic, live still gains +0.65 to +1.29% (Qwen) and +1.70 to +3.06% (Llama); last third +1.0 to +2.1 / +2.6 to +5.5. On Qwen the gain roughly doubles–triples at 60% new traffic; Llama shows no trend. After the old mixture returns, live still leads on it (+0.7 to +1.5 Qwen, +1.8 to +4.3 Llama). Bursts every 240 keep 62–95%; one refresh at half time 43–87%.</li>
   <li><b>Learning rate × budget (paper App. E).</b> What matters is roughly lr × updates (EAGLE-3 best at ≈0.01–0.02, DFlash ≈0.05–0.11). Defaults are within 0.5% (EAGLE-3) and 1.7% (DFlash) of the best shared setting found. No replay at all costs EAGLE-3 1.4% on average, Remora 3% / 9%.</li>
 </ul>
 
 <h2 id="targets">8. Two more targets: Llama-3.1-8B and Gemma-4-12B</h2>
-<img src="./figures/targets.png?v=1" alt="Serving speed-ups on Llama and Gemma, and feature swap">
+<img src="./figures/targets.png?v=2" alt="Serving speed-ups on Llama and Gemma, and feature swap">
 <p class="cap">(a) Stock vLLM 0.33, one H100, every adapter's held-out prompts in mixed batches, DFlash k = 7, mean of 2 runs (E21/E23, <code>paper_tables.py</code>). (b) τ lost when the drafter reads base-model features for the same tokens; r = Pearson with adapter displacement of the last state read (E19/E20/E23).</p>
 <div class="scroll"><table>
 <tr><th>In flight</th><th>Drafter</th><th>Llama tok/s</th><th>Llama τ</th><th>Gemma tok/s</th><th>Gemma τ</th></tr>
@@ -295,7 +347,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
   <li><b>Gemma.</b> Public z-lab DFlash (5 layers, reads 6 target layers, 262k vocabulary); 13 public plain-LoRA adapters, 160 train + 64 held-out prompts each; cached answers match the model's greedy tokens 97.8–100%.</li>
   <li><b>Gemma pooled vs specialists (offline).</b> Same 3 passes: pooled / specialist 1.058 (ahead on 13/13). With 4× passes for specialists: 0.991 (pooled ahead on 3/13).</li>
   <li><b>Changing fleet, three targets</b> (live r32 LoRA, lr 10⁻³, Δτ vs once, seeds 0/1/2): Qwen shared +2.5/+4.6/+2.2, per-adapter +2.4/+4.4/+2.2; Llama +4.6/+3.8/+2.8 vs +5.3/+4.0/+3.4; Gemma +5.3/+6.2/+5.7 vs +5.0/+5.8/+5.4.</li>
-  <li>Live training was served only on Qwen3-8B.</li>
+  <li>Live training served end to end on Llama and Gemma (E33): runs in progress, results in the next update.</li>
 </ul>
 
 <h2 id="serving">9. End-to-end serving</h2>
@@ -316,7 +368,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
   <li>Publication path: the old path paused the engine a median 16–22 ms per install (cost up to 1.4%); the pinned-host async path installs in ~1 ms at no measurable cost (swap-only controls).</li>
 </ul>
 <h3>9.2 WildChat trace: single-GPU latency</h3>
-<img src="./figures/trace.png?v=1" alt="WildChat median latency and M/M/1">
+<img src="./figures/trace.png?v=2" alt="WildChat median latency and M/M/1">
 <p class="cap">(a) Trace A, draft depth 3, live trainers train a rank-32 LoRA; dots are two trace samples (DFlash trained once has an extra repeated pair). (b) Reduction in mean latency with the trainer on the serving GPU vs the trained-once server's utilisation; curves are 1 − W′/W = (s − 1)/(s − ρ).</p>
 <div class="scroll"><table>
 <tr><th>Trace</th><th>Arm</th><th>τ</th><th>ms/tok</th><th>E2E p50</th><th>E2E mean</th><th>TTFT p50</th><th>TTFT p99</th></tr>
@@ -360,9 +412,41 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 <tr><td>qwen3-8b-code-grpo-v10</td><td>49</td><td>2.22×</td><td>2.39×</td><td>2.45×</td></tr>
 <tr><td><b>Median</b></td><td></td><td>1.59×</td><td>1.77×</td><td>1.78×</td></tr>
 </table></div>
+<p class="cap">Unrounded live/once per adapter (table order): 0.990, 0.975, 1.044, 1.020, 1.009, 1.0003, 1.009, 0.979, 1.131, 0.958, 1.023, i.e. six wins, one tie and four losses at two decimals. 600 s is short for the live drafter; the whole trace (below) is the fairer test.</p>
+
+<h3>9.3 Whole trace: every adapter, and goodput under latency targets (E26, E27)</h3>
+<img src="./figures/trace_extra.png?v=2" alt="Per-adapter speed-ups over the whole trace, and SLO goodput">
+<p class="cap">(a) Decoding seconds per output token after the first, pooled over each adapter's requests, whole 2.4 h trace A (52,878 requests, depth 3), live vs trained once; bars are medians (E26, <code>ana_trace_adapters.py</code>, existing replay logs). (b) Requests per second of trace that meet both a time-to-first-token and a time-per-output-token target; failed or timed-out requests miss (E27, <code>ana_goodput.py</code>). "Two servers" each replay half the trace.</p>
+<div class="scroll"><table>
+<tr><th>Drafter</th><th>Adapters</th><th>Speed-up over plain: once</th><th>live, shared GPU</th><th>live, own GPU</th><th>Live / once: median (min–max)</th><th>Faster</th></tr>
+<tr><td>EAGLE-3</td><td>10 present at start</td><td>1.46×</td><td>1.96×</td><td>2.18×</td><td><b>1.257</b> (1.062–1.611)</td><td>10 / 10</td></tr>
+<tr><td></td><td>14 arriving later</td><td>1.89×</td><td>2.10×</td><td>2.28×</td><td><b>1.137</b> (1.066–1.602)</td><td>14 / 14</td></tr>
+<tr><td>DFlash</td><td>10 present at start</td><td>2.02×</td><td>2.20×</td><td>2.29×</td><td><b>1.096</b> (1.067–1.106)</td><td>10 / 10</td></tr>
+<tr><td></td><td>14 arriving later</td><td>2.14×</td><td>2.33×</td><td>2.42×</td><td><b>1.075</b> (1.050–1.127)</td><td>14 / 14</td></tr>
+</table></div>
+<ul>
+  <li>Over the whole trace, <b>live beats trained once on 24 / 24 adapters</b> for both drafters, late arrivals included. Per-token time includes queueing, so part of the ratio is the live server's shorter queue. At lighter loads: EAGLE-3 is faster on 24/24 at 0.8× (median 1.30 / 1.12) and 16/24 at 0.5× (1.17 / 1.02); DFlash on 21/24 at 0.8× (about 1.02) and shows no gain at 0.5× (0.99–1.00).</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>SLO (TTFT s, TPOT ms)</th><th>(0.25, 8)</th><th>(0.5, 10)</th><th>(0.5, 12)</th><th>(1, 15)</th><th>(2, 30)</th><th>(10, 50)</th></tr>
+<tr><td>EAGLE-3, 1 GPU: trained once</td><td>0.50</td><td>1.08</td><td>1.51</td><td>1.85</td><td>2.37</td><td>2.90</td></tr>
+<tr><td>  live on it</td><td><b>0.85</b></td><td><b>2.26</b></td><td><b>3.04</b></td><td><b>3.66</b></td><td><b>4.13</b></td><td><b>5.01</b></td></tr>
+<tr><td>EAGLE-3, 2 GPUs: two trained-once servers</td><td>3.34</td><td>4.49</td><td>5.12</td><td>5.82</td><td>6.09</td><td>6.09</td></tr>
+<tr><td>  two live servers</td><td><b>3.50</b></td><td><b>5.15</b></td><td><b>5.73</b></td><td><b>6.01</b></td><td>6.09</td><td>6.09</td></tr>
+<tr><td>  server + trainer GPU</td><td>1.75</td><td>3.26</td><td>4.10</td><td>4.68</td><td>5.11</td><td>5.86</td></tr>
+<tr><td>DFlash, 1 GPU: trained once</td><td>1.21</td><td>2.40</td><td>3.25</td><td>3.79</td><td>4.11</td><td>5.04</td></tr>
+<tr><td>  live on it</td><td><b>1.64</b></td><td><b>3.27</b></td><td><b>4.19</b></td><td><b>4.76</b></td><td><b>5.19</b></td><td><b>6.01</b></td></tr>
+<tr><td>DFlash, 2 GPUs: two trained-once servers</td><td>4.49</td><td>5.67</td><td>5.96</td><td>6.07</td><td>6.09</td><td>6.09</td></tr>
+<tr><td>  two live servers</td><td>4.48</td><td>5.65</td><td>5.95</td><td>6.06</td><td>6.09</td><td>6.09</td></tr>
+<tr><td>  server + trainer GPU</td><td>2.20</td><td>3.74</td><td>4.57</td><td>5.10</td><td>5.43</td><td>6.08</td></tr>
+</table></div>
+<ul>
+  <li>Goodput in requests/s; the trace offers 6.09 req/s. One GPU: live training on it gives 1.7–2.1× the trained-once goodput for EAGLE-3 and 1.2–1.4× for DFlash.</li>
+  <li>Two GPUs: two live servers beat two trained-once servers by 3–15% for EAGLE-3 at the four tighter targets and tie for DFlash. Both beat one server plus a dedicated trainer GPU at every target. At the loosest target (10 s, 50 ms) every two-GPU setup meets ≥ 96% of requests.</li>
+</ul>
 
 <h2 id="trainer">10. Fitting the trainer beside the server</h2>
-<img src="./figures/lora_trainer.png?v=1" alt="LoRA trainer tau and memory">
+<img src="./figures/lora_trainer.png?v=2" alt="LoRA trainer tau and memory">
 <p class="cap">DFlash live trainers. (a) Simulated shifting stream, k = 7, each trainer at its best lr, LoRA scored after merging, 3 seeds. (b) GPU memory of one profiled trainer. Source: <code>fleetspec/data/lora_trainer.csv</code>.</p>
 <div class="scroll"><table>
 <tr><th>Trainer</th><th>GPU GiB</th><th>s/step</th><th>CPU-s/step</th><th>τ</th><th>KV cache (tok)</th><th>A p50 (s)</th><th>C p50 (s)</th></tr>
@@ -404,7 +488,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 </ul>
 
 <h2 id="many">12. Serving 256 adapters</h2>
-<img src="./figures/multilora.png?v=1" alt="Rank-aware adapter memory throughput and TTFT">
+<img src="./figures/multilora.png?v=2" alt="Rank-aware adapter memory throughput and TTFT">
 <p class="cap">(a) 256 adapter names, long math with thinking (≤4,096 tok), 64 in flight, DFlash k = 7; dots are seeds (3 left, 2 right). Baseline is vLLM with tuned kernels, its best slot count (16/20/24 tried) and the same plugin and trainer. Trainer GPU not charged. (b) Random arrivals, 70% short / 30% long; median wait for the first token of a short request.</p>
 <ul>
   <li>Only 2.6% of 344 surveyed Qwen3-8B adapters have rank ≥128 (0.3% rank 256), but one rank-256 adapter makes every vLLM slot that large; vLLM then does best with 20 slots and the median request waits 35–48 s for its first token.</li>
@@ -425,13 +509,13 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 </ul>
 
 <h2 id="cost">13. Counting the trainer's GPU</h2>
-<img src="./figures/fleet_cost.png?v=1" alt="One trainer feeding N servers; 8-GPU totals">
+<img src="./figures/fleet_cost.png?v=2" alt="One trainer feeding N servers; 8-GPU totals">
 <p class="cap">Each server on its own H100 with its own shifting-work stream at 16 concurrent requests. (a) Gain per live server; above the 1/N curve a dedicated trainer GPU pays for itself. (b) Total throughput of 8 H100s vs 8 trained-once servers; dots are runs. Source: <code>fleetspec/data/fleet_scaling.csv</code>.</p>
 <ul>
   <li>Gain per server 10.2% → 8.9% (EAGLE-3) and 1.7% → 4.4% (DFlash) from 1 to 7 servers; DFlash's capture cost falls as each server saves fewer requests. Never above 1/N.</li>
   <li>7 live + trainer GPU vs 8 trained-once: −4.9% (EAGLE-3), −8.8% (DFlash).</li>
   <li>Trainer sharing one server's GPU: +4.6% (EAGLE-3, same in 2 runs), −0.5% (DFlash). A trainer 2–5× faster per step: +6.7–7.2% EAGLE-3 over 4 runs; DFlash −0.3% to +0.6%.</li>
-  <li>WildChat agrees: with half the trace (what each of two servers would get), EAGLE-3 live on the serving GPU has a 3.0 s median vs 4.8 s for one server plus a trainer GPU. A second GPU is worth more as a server.</li>
+  <li>WildChat agrees: with half the trace (what each of two servers would get), EAGLE-3 live on the serving GPU has a 3.0 s median vs 4.8 s for one server plus a trainer GPU. A second GPU is worth more as a server. In SLO goodput (§9.3), two live servers beat one server + trainer GPU at every target (EAGLE-3 at 0.5 s / 10 ms: 5.15 vs 3.26 req/s; DFlash 5.65 vs 3.74).</li>
 </ul>
 
 <h2 id="dropped">14. Explored and dropped</h2>
@@ -460,7 +544,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
 </table></div>
 <ul>
   <li><b>Compute:</b> one 8×H100 node shared with other users. Hidden-state extraction &lt;1 GPU-min per adapter; one-time training 2 min (DFlash, 8 adapters, 302 steps) to 7 min (EAGLE-3, 16 adapters, 596 steps); one simulated stream ≈ 11 GPU-min; one serving run ≈ 5 min on 2 GPUs.</li>
-  <li><b>Code paths:</b> plugin <code>src/livedraft/</code> (capture, shared-memory ring, trainer, hooks, <code>draft_lora.py</code>, <code>recall.py</code>); paper figures <code>fleetspec/code/figures.py</code> from <code>figure-inputs.json.gz</code>; data tables <code>fleetspec/data/*.csv</code>; follow-up drivers <code>research/icml/</code> (<code>lorafleet.py</code>, <code>shiftlora.py</code>, <code>factorial.py</code>, <code>bank.py</code>, <code>ident.py</code>, <code>llama_swap.py</code>, <code>inherit.py</code>, <code>xserve.py</code>, <code>serve_live.py</code>, <code>ana_*.py</code>); appendix tables <code>research/icml/paper_tables.py</code>; light-trainer optimizers <code>fleetspec/code/optimizers.py</code>.</li>
+  <li><b>Code paths:</b> plugin <code>src/livedraft/</code> (capture, shared-memory ring, trainer, hooks, <code>draft_lora.py</code>, <code>recall.py</code>); paper figures <code>fleetspec/code/figures.py</code> from <code>figure-inputs.json.gz</code>; data tables <code>fleetspec/data/*.csv</code>; follow-up drivers <code>research/icml/</code> (<code>lorafleet.py</code>, <code>shiftlora.py</code>, <code>factorial.py</code>, <code>bank.py</code>, <code>ident.py</code>, <code>llama_swap.py</code>, <code>inherit.py</code>, <code>xserve.py</code>, <code>serve_live.py</code>, <code>xlive.py</code> + <code>xlive_trace.py</code> (live serving on Llama/Gemma), <code>ana_*.py</code> incl. <code>ana_trace_adapters.py</code>, <code>ana_goodput.py</code>, <code>ana_tpb.py</code>, <code>ana_policies.py</code>, <code>ana_trace_freeze.py</code>; analysis outputs in <code>research/icml/results/live/</code>); plugin follow-ups on branch <code>icml/lora-maps</code> (<code>LIVEDRAFT_LORA_MAPS</code>, trainer peak-memory log, <code>train --bank 1</code> live per-adapter LoRAs); appendix tables <code>research/icml/paper_tables.py</code>, <code>tpb_table.py</code>, <code>policy_table.py</code>; light-trainer optimizers <code>fleetspec/code/optimizers.py</code>.</li>
   <li><b>Tests:</b> 118 unit tests pass (pytest, ~8 s CPU): capture, request assembly, ring, drafters (packed loss/grad = unpacked reference), training, publication, vLLM hooks (weights installed only between steps; capture errors never reach a request), CLI, install, kernel settings, live vocabulary, low-rank training, pre-warming, rank-aware memory (19). Follow-ups add <code>test_draft_lora.py</code> (= row-by-row reference at r8/r32), <code>test_recall_server.py</code>, <code>test_pointer.py</code>.</li>
 </ul>
 <h3>Corrections after the 2026-12-17 internal review</h3>
@@ -481,10 +565,12 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
   <li><b>Publication path</b> paused the engine 16–22 ms per install (up to 1.4% throughput); replaced with pinned async copies (~1 ms).</li>
   <li><b>vLLM small-batch LoRA kernel default</b> wasted most of the untuned gap (plain 2,135 → 3,647 tok/s after tuning); fixed upstream in <a href="https://github.com/vllm-project/vllm/pull/61087">vLLM PR #61087</a>. All serving runs use tuned settings.</li>
   <li><b>Aurora config</b> needed four changes to run at all on our traffic (above); its default 1-minute update timeout would otherwise abort updates.</li>
+  <li><b>E29 per-adapter trainer</b> (first three runs) crashed on a piece already evicted from the capture ring; fixed in plugin commit <code>99e1dba</code> and all three runs repeated.</li>
+  <li><b>Plugin DFlash trainer assumed Qwen/Llama checkpoints</b>: it looked up the target embedding as <code>model.embed_tokens.weight</code> and RoPE as a top-level <code>rope_theta</code>; Gemma 4 has <code>model.language_model.embed_tokens.weight</code> and <code>rope_parameters</code>. Found by the Gemma live-serving smoke run (trainer died at start); live serving on Gemma uses a copy of plugin <code>99e1dba</code> with both lookups falling back (and serves unscaled embeddings with no soft-cap, as vLLM's DFlash path does).</li>
 </ul>
 <h3>Caveats</h3>
 <ul>
-  <li>Live training was served only on Qwen3-8B; Llama and Gemma are simulation + offline-trained serving.</li>
+  <li>Live serving on Llama and Gemma (E33) is in progress; until it lands, their live-training results are simulation + offline-trained serving.</li>
   <li>Apart from WildChat, streams are replayed in prescribed orders; in WildChat only prompts and timing are real.</li>
   <li>Most offline comparisons use one training seed with bootstrap over prompts; follow-up seeds change request order and replay, not the starting drafter, so they vary little.</li>
   <li>Learning rates in E8/E10/E11/E13 were compared on the scored streams themselves.</li>
@@ -492,6 +578,7 @@ DFlash: k = 7, 32 random starts per sequence, w<sub>i</sub> = e<sup>−(i−1)/4
   <li>Long-answer study rests on 44 answers. Greedy decoding throughout except the plugin sampling check (T = 0.7 / 1.0: EAGLE-3 +7.9% / +6.2%, DFlash +3.0% / +2.8%).</li>
   <li>Rank-aware memory doesn't support adapters that change embedding/output layers. Pooling traffic across tenants needs permission to use their data together.</li>
   <li>Comparisons with other online trainers (TTS, Aurora objective) use our implementations, except the Aurora system comparison (one model, one hardware setup).</li>
+  <li>E32 (freeze on the trace) is one trace sample per arm. E26 per-token times include queueing, so they mix drafter quality with the live server's shorter queue.</li>
 </ul>
 <h3>Open questions</h3>
 <ul>

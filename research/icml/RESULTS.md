@@ -522,3 +522,17 @@ EAGLE-3, depth 3, trainer on the serving GPU (--every 40 --max-rows 10000 --lora
 | continuous (1,488 steps) | 2.372 | 7.4 / 12.2 / 64 | 37 |
 
 The 13 adapters that first arrive after the 11 % freeze decode a median 8.4 % faster per token than with the drafter trained once (all 13 faster), against 14.2 % with continuous training. Freezing at 57 % (3 adapters still to come) matches continuous; its median is slightly lower because the trainer no longer takes GPU time. DFlash runs (stop after 80 / 512 of about 720 steps) are running.
+
+## E30–E32 completed (2026-12-20 evening; analyses re-run on the finished queue)
+- **E30, seed 1 done** (Δτ vs random batches, s0 / s1): Qwen m=1 −0.36 / −0.41 %, m=2 −0.07 / −0.15, m=5 −0.06 / +0.04, m=10 −0.09 / −0.15, m=20 −0.09 / +0.02; Llama m=1 −0.75 / −0.89, m=2 −0.57 / −0.40, m=5 −0.25 / −0.07, m=10 −0.30 / −0.22, m=20 −0.14 / −0.17; Gemma m=1 −0.70 / −0.38, m=2 −0.25 / −0.41, m=5 +0.06 / −0.09, m=10 −0.02 / +0.19 (random batches, seed 1: −0.02 / −0.04 / +0.15). One adapter per batch costs up to 0.9 % (Llama); from 5 adapters per batch up, at most 0.3 %. Still far below the batch-4 vs batch-40 gap.
+- **E31, all three seeds** (share of the continuous live gain, all rows): train 300 after each arrival 95 % Qwen (97 / 97 / 91), 94 % Llama (92 / 94 / 95), 91 % Gemma (96 / 92 / 87) at 84 / 82 / 77 % of steps. Gemma freeze after a third (new, STOP=671; 659 in seed 2, whose stream has 1,978 requests): 62 % (56 / 70 / 60), held-out 67 %. Seed-0 Gemma split: freezing at 10 % keeps 63 % of the gain on the six history adapters and 35 % on arrivals.
+- **E32, DFlash** (Ad3_fz_e80 / e512 vs Lt_once and Ad3_share_lora_e160; depth 3, trainer on the serving GPU, one sample):
+
+| arm | tau | median / mean / p99 latency (s) | TTFT p99 (s) |
+|---|---|---|---|
+| trained once | 2.502 | 7.2 / 11.2 / 62 | 31 |
+| freeze after 80 steps (1003 s, 12 %) | 2.598 | 4.9 / 7.8 / 53 | 12 |
+| freeze after 512 steps (4725 s, 55 %) | 2.627 | 4.5 / 7.4 / 51 | 11 |
+| continuous | 2.628 | 4.7 / 7.6 / 52 | 11 |
+
+  The 12 adapters first arriving after the 12 % freeze decode a median 9.3 % faster than trained once (12 / 12), vs 8.8 % with continuous training: DFlash gets most of its (smaller) live gain early.

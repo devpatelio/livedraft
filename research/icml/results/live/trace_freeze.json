@@ -62,6 +62,36 @@
    "ttft_p99": 30.56864109438844,
    "tau_second_half": 2.4889704241994277
   },
+  "freeze ~10%": {
+   "tag": "Ad3_fz_e80",
+   "n": 52868,
+   "tau": 2.5983424631395002,
+   "lat_p50": 4.853660080116242,
+   "lat_mean": 7.820657274284737,
+   "lat_p99": 52.88183649531568,
+   "ttft_p99": 11.67423691418022,
+   "tau_second_half": 2.5909859369197044,
+   "freeze_s": 1003.4196632904932,
+   "freeze_frac": 0.11587608665558123,
+   "late_adapters": 12,
+   "late_speedup_vs_once_freeze ~10%": 1.0933010673174697,
+   "late_speedup_vs_once_continuous": 1.088049631615801
+  },
+  "freeze ~50%": {
+   "tag": "Ad3_fz_e512",
+   "n": 52859,
+   "tau": 2.627251217195611,
+   "lat_p50": 4.450570931658149,
+   "lat_mean": 7.39985760295303,
+   "lat_p99": 51.290096174329456,
+   "ttft_p99": 11.232601968534286,
+   "tau_second_half": 2.6257354744808215,
+   "freeze_s": 4725.155798490159,
+   "freeze_frac": 0.5458092598165144,
+   "late_adapters": 3,
+   "late_speedup_vs_once_freeze ~50%": 1.1449776724449552,
+   "late_speedup_vs_once_continuous": 1.1133349075652708
+  },
   "continuous": {
    "tag": "Ad3_share_lora_e160",
    "n": 52851,

@@ -34,7 +34,8 @@ def bars(a, xs, means, color, width, label, dots=None, fmt="{:.2f}", lab=True, d
         for x, ds in zip(xs, dots):
             a.scatter([x] * len(ds), ds, s=16, color="#222", zorder=3, edgecolor="white", linewidth=0.6)
     if lab:
-        for x, m, ds in zip(xs, means, dots if dots is not None else [[m]] * len(xs)):
+        for x, m, ds in zip(xs, means, dots if dots is not None else [[mm] for mm in means]):
+            if not np.isfinite(m): continue
             top = max([m] + list(ds)) if m >= 0 else min([m] + list(ds))
             a.text(x, top + (dy if m >= 0 else -dy), fmt.format(m), ha="center", va="bottom" if m >= 0 else "top", fontsize=8)
 
@@ -111,11 +112,11 @@ save(f, "shifting")
 # 4. Shared vs per-adapter: simulation deltas (E8/E10/E11/E23 + paper) and served cost (E17)
 f, ax = fig2()
 a = ax[0]
-studies = [("Qwen shifting\nfull specialists\n(paper, equal total)", [-2.7, -2.6]),
-           ("Qwen shifting\nper-adapter LoRA\n(E10)", [-1.09, -1.08, -1.01]),
-           ("Qwen changing\nfleet, LoRA\n(E8)", [-0.11, -0.12, 0.00]),
-           ("Gemma changing\nfleet, LoRA\n(E23)", [(2.834 / 2.840 - 1) * 100, (2.895 / 2.904 - 1) * 100, (2.957 / 2.965 - 1) * 100]),
-           ("Llama changing\nfleet, LoRA\n(E11)", [0.65, 0.22, 0.55])]
+studies = [("Qwen shifting,\nfull specialists\n(paper)", [-2.7, -2.6]),
+           ("Qwen shifting,\nLoRA\n(E10)", [-1.09, -1.08, -1.01]),
+           ("Qwen fleet,\nLoRA\n(E8)", [-0.11, -0.12, 0.00]),
+           ("Gemma fleet,\nLoRA\n(E23)", [(2.834 / 2.840 - 1) * 100, (2.895 / 2.904 - 1) * 100, (2.957 / 2.965 - 1) * 100]),
+           ("Llama fleet,\nLoRA\n(E11)", [0.65, 0.22, 0.55])]
 xs = np.arange(len(studies))
 means = [np.mean(v) for _, v in studies]
 cols = [ORANGE if m > 0 else BLUE for m in means]
@@ -209,7 +210,7 @@ ev = {"Qwen": [2.52, 4.56, 2.17], "Llama": [4.59, 3.76, 2.85]}
 var = {"burst / 240": {"Qwen": [2.11, 4.25, 1.87], "Llama": [3.86, 3.16, 2.54]},
        "burst / 600": {"Qwen": [1.84, 3.69, 1.34], "Llama": [2.24, 2.15, 2.14]},
        "burst / 1,200": {"Qwen": [1.31, 3.00, 1.03], "Llama": [1.59, 1.21, 1.73]},
-       "half the batches": {"Qwen": [2.00, 3.56, 1.85], "Llama": [3.50, 2.79, 2.05]},
+       "half the\nbatches": {"Qwen": [2.00, 3.56, 1.85], "Llama": [3.50, 2.79, 2.05]},
        "a quarter": {"Qwen": [1.24, 2.22, 1.29], "Llama": [2.23, 1.82, 1.42]}}
 xs = np.arange(len(var)); w = 0.36
 for k, (t, c) in enumerate(zip(["Qwen", "Llama"], [BLUE, ORANGE])):
@@ -326,6 +327,92 @@ a.axhline(0, color="#999", lw=0.8)
 a.set_xticks(range(4)); a.set_xticklabels([l for _, l in cfg], fontsize=8.4); a.set_ylim(-11, 9.5)
 a.set_ylabel("8-GPU throughput vs 8 trained-once servers (%)"); a.set_title("(b) Counting the trainer's GPU"); a.grid(axis="y"); a.legend(loc="lower right", fontsize=7.8)
 save(f, "fleet_cost")
+
+
+# 12. When to stop training: policies in simulation (E31) and freeze on the WildChat replay (E32)
+import json, os
+R = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../research/icml/results/live")
+pol = json.load(open(f"{R}/policies.json")); tf = json.load(open(f"{R}/trace_freeze.json"))
+f, ax = fig2()
+a = ax[0]
+P = ["freeze 10%", "freeze 1/3", "freeze 50%", "per arrival 100", "per arrival 300"]
+PL = ["freeze\nafter 10%", "freeze\nafter 1/3", "freeze\nat half", "train 100 req.\nafter arrivals", "train 300 req.\nafter arrivals"]
+F = [("fleet qwen", "Qwen3-8B", BLUE), ("fleet llama", "Llama-3.1-8B", ORANGE), ("fleet gemma", "Gemma-4-12B", GREEN)]
+x = np.arange(len(P)); w = 0.26
+for k, (key, lab, c) in enumerate(F):
+    ms, ds = [], []
+    for p in P:
+        v = pol[key].get(p, {}).get("share all", {})
+        vals = [100 * y for y in v.values()]; ds.append(vals); ms.append(np.mean(vals) if vals else np.nan)
+    bars(a, x + (k - 1) * w, ms, c, w, lab, dots=ds, fmt="{:.0f}", lab=False)
+tr = [np.mean(list(pol["fleet qwen"][p]["trained"].values())) * 100 for p in P]
+a.scatter(x, tr, marker="_", s=420, color="#222", zorder=4, linewidth=2, label="share of steps trained (Qwen)")
+a.axhline(100, color="#999", lw=0.8, ls="--")
+a.set_xticks(x); a.set_xticklabels(PL, fontsize=8.4); a.set_ylim(0, 118); a.grid(axis="y")
+a.set_ylabel("% of continuous live gain over trained once"); a.set_title("(a) Changing fleet: when to stop (E31)"); a.legend(loc="upper left", fontsize=8)
+a = ax[1]
+arms = ["trained once", "freeze ~10%", "freeze ~50%", "continuous"]; AL = ["trained\nonce", "freeze at\n11–12%", "freeze at\n55–57%", "continuous\nlive"]
+x = np.arange(len(arms)); w = 0.36
+for k, (dr, c) in enumerate([("EAGLE-3", BLUE), ("DFlash", ORANGE)]):
+    ms = [tf[dr][n]["lat_p50"] for n in arms]
+    bars(a, x + (k - 0.5) * w, ms, c, w, dr, fmt="{:.1f}", dy=0.3)
+    for xi, n in zip(x, arms):
+        a.text(xi + (k - 0.5) * w, 0.5, f"τ\n{tf[dr][n]['tau']:.2f}", ha="center", va="bottom", fontsize=7.4, color="white", fontweight="bold")
+a.set_xticks(x); a.set_xticklabels(AL, fontsize=8.6); a.set_ylim(0, 27.5); a.grid(axis="y")
+a.set_ylabel("median end-to-end latency (s)"); a.set_title("(b) WildChat trace A, trainer on serving GPU (E32)"); a.legend(loc="upper right")
+save(f, "freeze")
+
+# 13. Whole trace: per-adapter speed-ups (E26) and SLO goodput (E27)
+ta = json.load(open(f"{R}/trace_adapters.json")); gp = json.load(open(f"{R}/goodput.json"))
+f, ax = fig2()
+a = ax[0]
+groups = [("EAGLE-3", False, "EAGLE-3\npresent at start"), ("EAGLE-3", True, "EAGLE-3\narriving later"), ("DFlash", False, "DFlash\npresent at start"), ("DFlash", True, "DFlash\narriving later")]
+rng = np.random.default_rng(0)
+for k, (dr, late, lab) in enumerate(groups):
+    v = [100 * (r["live_over_once"] - 1) for r in ta[dr].values() if r["late"] == late]
+    o = [100 * (r["own_over_once"] - 1) for r in ta[dr].values() if r["late"] == late]
+    c = BLUE if dr == "EAGLE-3" else ORANGE
+    a.scatter(k - 0.12 + rng.uniform(-0.07, 0.07, len(v)), v, s=22, color=c, edgecolor="white", linewidth=0.5, zorder=3)
+    a.scatter(k + 0.14 + rng.uniform(-0.05, 0.05, len(o)), o, s=18, facecolor="none", edgecolor=c, linewidth=1.0, zorder=3)
+    a.hlines(np.median(v), k - 0.26, k + 0.02, color="#222", lw=1.6, zorder=4)
+    a.text(k, 106, f"n = {len(v)}\nmedian +{np.median(v):.1f}%\n{sum(y > 0 for y in v)}/{len(v)} faster", ha="center", va="bottom", fontsize=7.6)
+a.axhline(0, color="#999", lw=0.8)
+a.scatter([], [], s=22, color=GRAY, label="live, trainer on the serving GPU"); a.scatter([], [], s=18, facecolor="none", edgecolor=GRAY, label="live, trainer on its own GPU")
+a.set_xticks(range(4)); a.set_xticklabels([g[2] for g in groups], fontsize=8.4); a.set_ylim(-3, 128); a.grid(axis="y")
+a.set_ylabel("decoding speed vs trained once (%)"); a.set_title("(a) Every adapter, whole 2.4 h trace (E26)"); a.legend(loc="center right", fontsize=8)
+a = ax[1]
+setups = ["1 GPU, trained once", "1 GPU, live on it", "2 GPUs, two trained-once servers", "2 GPUs, two live servers", "2 GPUs, server + trainer GPU"]
+SL = ["1 GPU\nonce", "1 GPU\nlive", "2 GPUs\n2× once", "2 GPUs\n2× live", "2 GPUs\nserver +\ntrainer"]
+x = np.arange(len(setups)); w = 0.36
+for k, (dr, c) in enumerate([("EAGLE-3", BLUE), ("DFlash", ORANGE)]):
+    bars(a, x + (k - 0.5) * w, [gp[dr][s][1][0] for s in setups], c, w, dr, fmt="{:.2f}", dy=0.05)
+a.axvline(1.5, color="#ccc", lw=0.9)
+a.set_xticks(x); a.set_xticklabels(SL, fontsize=8.4); a.set_ylim(0, 6.6); a.grid(axis="y")
+a.set_ylabel("goodput (req/s meeting the SLO)"); a.set_title("(b) Goodput, SLO TTFT ≤ 0.5 s and TPOT ≤ 10 ms (E27)"); a.legend(loc="upper left")
+save(f, "trace_extra")
+
+
+# 14. Live training served on Llama-3.1-8B and Gemma-4-12B (E33)
+if os.path.exists(f"{R}/xlive.json"):
+    xl = json.load(open(f"{R}/xlive.json"))
+    G = [(T, r) for T in ("llama", "gemma") if T in xl for r in sorted(xl[T], key=int)]
+    arms = [("live", "live, step / 20 pieces", BLUE), ("live160", "live, step / 160 pieces", GREEN), ("pooled", "offline on every adapter (reference)", GRAY)]
+    f, ax = fig2(); x = np.arange(len(G)); w = 0.26
+    for j, (key, ylab, title) in enumerate([("tau", "Δτ vs trained once (%)", "(a) Draft quality served end to end"),
+                                            ("lat_p50", "Δ median latency vs trained once (%)", "(b) Median end-to-end latency")]):
+        a = ax[j]
+        for k, (arm, lab, c) in enumerate(arms):
+            ms, ds = [], []
+            for T, r in G:
+                once = xl[T][r].get("once"); rows = xl[T][r].get(arm)
+                if not once or not rows: ms.append(np.nan); ds.append([]); continue
+                base = np.mean([z[key] for z in once]); v = [100 * (z[key] / base - 1) for z in rows]; ms.append(np.mean(v)); ds.append(v)
+            bars(a, x + (k - 1) * w, ms, c, w, lab, dots=ds, fmt="{:+.1f}", dy=0.25 if j == 0 else 2)
+        a.axhline(0, color="#999", lw=0.8)
+        a.set_xticks(x); a.set_xticklabels([f"{'Llama' if T == 'llama' else 'Gemma'}\n{r} req/s" for T, r in G], fontsize=8.6); a.grid(axis="y")
+        a.set_ylabel(ylab); a.set_title(title)
+    ax[0].legend(loc="upper left", fontsize=8)
+    save(f, "xlive")
 
 
 # 0. Method diagram
