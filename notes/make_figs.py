@@ -407,11 +407,12 @@ if os.path.exists(f"{R}/xlive.json"):
                 once = xl[T][r].get("once"); rows = xl[T][r].get(arm)
                 if not once or not rows: ms.append(np.nan); ds.append([]); continue
                 base = np.mean([z[key] for z in once]); v = [100 * (z[key] / base - 1) for z in rows]; ms.append(np.mean(v)); ds.append(v)
-            bars(a, x + (k - 1) * w, ms, c, w, lab, dots=ds, fmt="{:+.1f}", dy=0.25 if j == 0 else 2)
+            bars(a, x + (k - 1) * w, ms, c, w, lab, dots=ds, fmt="{:+.1f}", dy=0.3 if j == 0 else 1.5, lab=arm != "live160")
         a.axhline(0, color="#999", lw=0.8)
         a.set_xticks(x); a.set_xticklabels([f"{'Llama' if T == 'llama' else 'Gemma'}\n{r} req/s" for T, r in G], fontsize=8.6); a.grid(axis="y")
         a.set_ylabel(ylab); a.set_title(title)
-    ax[0].legend(loc="upper left", fontsize=8)
+    ax[0].set_ylim(-1.5, 21); ax[1].set_ylim(-40, 50)
+    ax[0].legend(loc="upper right", fontsize=8)
     save(f, "xlive")
 
 

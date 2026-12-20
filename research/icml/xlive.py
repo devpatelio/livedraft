@@ -26,6 +26,12 @@ cmd = ["vllm", "serve", BASE, "--port", str(port), "--dtype", "bfloat16", "--ena
        "--lora-modules", *[f"{n}={D}adapters/{n}" for n in ADP], "--max-model-len", str(MLEN), "--gpu-memory-utilization", E("GMU", "0.80"), "--max-num-seqs", "64",
        "--no-enable-prefix-caching", "--seed", "0", "--disable-uvicorn-access-log", "--speculative-config", spec]
 if T == "gemma": cmd += ["--limit-mm-per-prompt", json.dumps({"image": 0, "audio": 0, "video": 0})]
+lock = None
+if args:  # the capture ring lives in /dev/shm (about 7-8 GB per server); start one live server at a time, and only when there is room for its ring
+    import fcntl; lock = open("/dev/shm/dev_patel_xl.lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX); t0 = time.time()
+    while shutil.disk_usage("/dev/shm").free < 12e9:
+        if time.time() - t0 > 4 * 3600: sys.exit("no room in /dev/shm for the capture ring")
+        time.sleep(20)
 sv = pop(cmd, O + tag + ".server.log", env); tr = None; note = ""
 try:
     for _ in range(1500):
@@ -33,6 +39,7 @@ try:
         try: urllib.request.urlopen(url + "/health", timeout=2); break
         except OSError: time.sleep(1)
     else: sys.exit("server not up in 25 minutes")
+    if lock is not None: lock.close(); lock = None   # its ring now exists
     if args:
         if not os.path.isdir(L): sys.exit("the server did not load the plugin")
         tr = pop([sys.executable, "-m", "livedraft", "train", "--dir", L, "--memory-gb", "32", "--share", url, *args], O + tag + ".trainer.log", dict(env, PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"))
