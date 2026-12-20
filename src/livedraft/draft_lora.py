@@ -144,20 +144,21 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
 
         def watch():
             seen = None
+            log.info("livedraft: watching %s for drafter LoRAs", live)
             while True:
                 try:
-                    v = (Path(live) / "bank.version").read_text()
+                    v = (Path(live) / "bank.version").read_text().strip()
                 except OSError:
                     v = None
                 if v and v != seen and not pending:
                     try:
-                        data = torch.load(Path(live) / f"bank_{v.strip()}.pt", map_location="cpu")
-                    except Exception as e:  # the trainer may have replaced it while we read
-                        log.warning("livedraft: could not read drafter LoRAs %s: %s", v, e)
+                        data = torch.load(Path(live) / f"bank_{v}.pt", map_location="cpu", weights_only=True)
+                        pending.extend((key, {n: (a.contiguous(), b.contiguous()) for n, (a, b) in mods.items()}) for key, mods in data.items())
+                    except Exception:  # the trainer may have replaced the file while we read it
+                        log.exception("livedraft: could not read drafter LoRAs version %s", v)
                     else:
                         seen = v
-                        pending.extend((key, {n: (a.pin_memory(), b.pin_memory()) for n, (a, b) in mods.items()}) for key, mods in data.items())
-                        log.info("livedraft: drafter LoRAs version %s for %d adapters", v.strip(), len(data))
+                        log.info("livedraft: drafter LoRAs version %s for %d adapters", v, len(data))
                 time.sleep(1)
 
         threading.Thread(target=watch, daemon=True, name="livedraft-draft-lora").start()
@@ -169,8 +170,8 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0) -> None:
         for n, (a, b) in mods.items():
             bank, j = named[n]
             r = a.shape[0]
-            bank.a[j][row, :r].copy_(a, non_blocking=True)
-            bank.b[j][row, :, :r].copy_(b, non_blocking=True)
+            bank.a[j][row, :r].copy_(a)
+            bank.b[j][row, :, :r].copy_(b)
             if r < bank.a[j].shape[1]:
                 bank.b[j][row, :, r:].zero_()
 
