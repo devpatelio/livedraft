@@ -1,0 +1,7 @@
+10:17:45 livedraft: waiting for a vLLM server with LIVEDRAFT_DIR=/dev/shm/dev_patel_ld_sq_all_r3
+10:17:48 livedraft: training the dflash drafter in /mnt/work/dev_patel/lora_research/specdecode/probe/ld/once_dflash_k7
+10:18:01 livedraft: reading from server 543448-d1ade5
+10:18:10 livedraft: step 1, version 0, loss 0.820, 160 pieces from 6 adapters, 1.27 s/step, peak 9.95 GiB allocated, 10.20 GiB reserved
+10:19:45 livedraft: step 16, version 2, loss 0.632, 2561 pieces from 10 adapters, 0.95 s/step, peak 10.35 GiB allocated, 10.66 GiB reserved
+10:21:22 livedraft: step 32, version 4, loss 0.650, 5575 pieces from 10 adapters, 1.06 s/step, peak 10.37 GiB allocated, 10.68 GiB reserved
+10:24:01 livedraft: step 48, version 6, loss 0.646, 11119 pieces from 10 adapters, 1.30 s/step, peak 10.45 GiB allocated, 10.77 GiB reserved

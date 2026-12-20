@@ -1,0 +1,32 @@
+09:28:24 start sb_smoke gpu 2
+09:29:39 FAILED sb_smoke gpu 2 rc 1 75s
+09:50:17 start sb_smoke2 gpu 3
+09:50:55 FAILED sb_smoke2 gpu 3 rc 1 37s
+09:51:10 start sq_qomlp_r1 gpu 2
+09:51:25 start sq_all_r1 gpu 3
+10:03:41 done sq_qomlp_r1 gpu 2 rc 0 751s
+10:03:41 start sb_smoke3 gpu 2
+10:03:54 done sq_all_r1 gpu 3 rc 0 749s
+10:03:54 start sq_qomlp_r2 gpu 3
+10:05:46 start sq_all_r2 gpu 5
+10:10:59 done sb_smoke3 gpu 2 rc 0 437s
+10:10:59 start sq_qomlp_r3 gpu 2
+10:16:19 done sq_qomlp_r2 gpu 3 rc 0 746s
+10:16:20 start sb_smoke4 gpu 3
+10:16:21 start sq_all_r3 gpu 0
+10:18:15 done sq_all_r2 gpu 5 rc 0 749s
+10:18:15 start sb_own_r1 gpu 5
+10:23:37 done sq_qomlp_r3 gpu 2 rc 0 759s
+10:23:37 start sb_own_r2 gpu 2
+10:23:42 done sb_smoke4 gpu 3 rc 0 442s
+10:23:42 start sb_own_r3 gpu 3
+10:29:01 done sq_all_r3 gpu 0 rc 0 760s
+10:32:30 FAILED sb_own_r1 gpu 5 rc 1 855s
+10:36:08 FAILED sb_own_r2 gpu 2 rc 1 751s
+10:37:15 start sb_own_r1b gpu 2
+10:37:16 start sb_own_r2b gpu 5
+10:38:50 FAILED sb_own_r3 gpu 3 rc 1 908s
+10:38:50 start sb_own_r3b gpu 3
+10:50:46 done sb_own_r1b gpu 2 rc 0 812s
+10:50:52 done sb_own_r2b gpu 5 rc 0 816s
+10:51:39 done sb_own_r3b gpu 3 rc 0 769s

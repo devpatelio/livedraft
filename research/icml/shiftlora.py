@@ -6,7 +6,7 @@ own      a LoRA per adapter on the same rows as `shared`           both   shared
 ownp     a LoRA per adapter with the paper's specialist recipe: a step per 16 new pieces of that adapter + 16 replayed from that adapter
 LR, RK (rank) and STAGES (order of the five stages) from the environment. The seed changes the order of requests and the replay, not the starting drafter."""
 import collections, json, os, random, sys, time
-arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; LR, RK = float(E("LR", 1e-3)), int(E("RK", 32))
+arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; LR, RK = float(E("LR", 1e-3)), int(E("RK", 32)); STOPF, ARRIVE = float(E("STOPF", 1)), int(E("ARRIVE", 0))   # STOPF=f: adapt while the first fraction f of the requests start, then freeze; ARRIVE=n: adapt only while n requests start after an event (a new stage or a new adapter)
 from common import POOL, out
 import torch.nn as nn
 OUT = out("shiftlora"); SRC = open(POOL + "shift.py").read(); CUT = 'if arm=="ckall":'; assert SRC.count(CUT) == 1
@@ -59,8 +59,11 @@ def train(rows):
 
 tr = random.Random(70 + seed); ORD = E("STAGES", "01234"); assert sorted(ORD) == list("01234"); todo = [(s, i) for s in map(int, ORD) for i in ST[s]]; act = {}; tick = 0; by = collections.defaultdict(list); buf = collections.defaultdict(list)
 for z in HS: by[X[z[0]]["a"]].append(z)
+NTOT = len(todo); started = 0; last_ev = -10 ** 9; prev = None; seen = set(by); frozen = lambda: started > STOPF * NTOT or (ARRIVE and started - last_ev > ARRIVE)
 while todo or act:
-    while todo and len(act) < SL: s, i = todo.pop(0); act[i] = (s, 0)
+    while todo and len(act) < SL:
+        s, i = todo.pop(0); act[i] = (s, 0); started += 1
+        if s != prev or X[i]["a"] not in seen: last_ev = started; prev = s; seen.add(X[i]["a"])
     now = []
     for i in list(act):
         s, p = act[i]; q = min(p + SEG, N[i]); use(X[i]["a"]); score(s, i, p, q, tick)
@@ -70,11 +73,13 @@ while todo or act:
     if arm == "ownp":
         for z in now: buf[X[z[0]]["a"]].append(z)
         for a in list(buf):
-            while len(buf[a]) >= 16: b, buf[a] = buf[a][:16], buf[a][16:]; by[a] += b; train(b + [tr.choice(by[a]) for _ in range(16)])
+            while len(buf[a]) >= 16:
+                b, buf[a] = buf[a][:16], buf[a][16:]; by[a] += b
+                if not frozen(): train(b + [tr.choice(by[a]) for _ in range(16)])
     else:
         for z in now: by[X[z[0]]["a"]].append(z)
-        if now and arm != "once": ks = list(by); train(now + [tr.choice(by[a]) for a in tr.choices(ks, k=32 - len(now))])
+        if now and arm != "once" and not frozen(): ks = list(by); train(now + [tr.choice(by[a]) for a in tr.choices(ks, k=32 - len(now))])
     tick += 1
     if tick % 50 == 0: print(f"  {arm} lr{LR:g} s{seed} tick {tick} left {len(todo)} banks {len(OPT)} {torch.cuda.max_memory_allocated() / 2**30:.0f}GiB {time.time() - t0:.0f}s", flush=True)
-json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, res=res, info=[(x["a"], x["kind"], n) for x, n in zip(X, N)], steps=nstep, passes=passes, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + ("" if ORD == "01234" else "_o" + ORD) + ("" if MAPS == "all" else f"_maps{MAPS}") + ".json", "w")); t = lambda z: sum(r[4] for r in z) / max(1, sum(r[5] for r in z))
-print(f"[shiftlora] {arm} maps {MAPS} lr{LR:g} r{RK} s{seed} order {ORD} steps {nstep} passes {passes} by stage " + " ".join(f"{s + 1}:{t([r for r in res if r[0] == s]):.3f}" for s in range(5)) + f" all {t(res):.4f} {time.time() - t0:.0f}s", flush=True)
+json.dump(dict(arm=arm, lr=LR, rank=RK, seed=seed, res=res, info=[(x["a"], x["kind"], n) for x, n in zip(X, N)], steps=nstep, passes=passes, banks=len(OPT)), open(OUT + f"{arm}_lr{LR:g}_r{RK}_s{seed}" + ("" if ORD == "01234" else "_o" + ORD) + ("" if MAPS == "all" else f"_maps{MAPS}") + (f"_stopf{STOPF:g}" if STOPF < 1 else "") + (f"_arrive{ARRIVE}" if ARRIVE else "") + ".json", "w")); t = lambda z: sum(r[4] for r in z) / max(1, sum(r[5] for r in z))
+print(f"[shiftlora] {arm} maps {MAPS} stopf {STOPF:g} arrive {ARRIVE} lr{LR:g} r{RK} s{seed} order {ORD} steps {nstep} passes {passes} by stage " + " ".join(f"{s + 1}:{t([r for r in res if r[0] == s]):.3f}" for s in range(5)) + f" all {t(res):.4f} {time.time() - t0:.0f}s", flush=True)

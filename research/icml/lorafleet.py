@@ -9,7 +9,9 @@ COND=x uses the fleet that keeps its incumbents (fleet_stream.steady); STOP=0 is
 import collections, json, random, sys, time
 from common import *
 import torch.nn as nn, fleet_stream, dfl; from dfl import DF, fetch, micro
-arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK, STOP = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)), int(E("STOP", 10 ** 9)); OUT = out("steady" if E("COND") else "lorafleet"); COND = E("COND"); S, H, N, HR, AL, upd = fleet_stream.steady(seed, COND) if COND else fleet_stream.build(seed, 3600); S = S[:NR]; NR = len(S); t0 = time.time()
+arm, seed = sys.argv[1], int(sys.argv[2]); E = os.environ.get; K, NR, BS, LR, RK, STOP = 7, int(E("NR", 3600)), 32, float(E("LR", 1e-3)), int(E("RK", 32)), int(E("STOP", 10 ** 9)); ARRIVE = int(E("ARRIVE", 0));   # ARRIVE=n: adapt only during the n requests after each event (an adapter's first request or a new version), frozen otherwise
+OUT = out("steady" if E("COND") else "lorafleet"); COND = E("COND"); S, H, N, HR, AL, upd = fleet_stream.steady(seed, COND) if COND else fleet_stream.build(seed, 3600); S = S[:NR]; NR = len(S); t0 = time.time()
+if E("STOPF"): STOP = int(float(E("STOPF")) * NR) // 8 * 8   # STOPF=f: adapt on the first fraction f of the stream, then freeze
 for n in AL: dfl.load(n)
 CK = W + f"fleetx_hist_s{seed}.pt"
 while not os.path.exists(CK):
@@ -59,14 +61,16 @@ def train(rows):
 
 
 EVERY, BURST = int(E("EVERY", 1)), int(E("BURST", 8)); assert BURST % 8 == 0; wait, l = [], 0.; TAG = ("" if MAPS == "all" else f"_maps{MAPS}") + (f"_init{os.path.basename(INIT).removesuffix('.pt')}" if INIT else "") + (f"_u{COND}" if COND else "") + (f"_every{EVERY}" if EVERY > 1 else "") + (f"_burst{BURST}" if BURST > 8 else "")
-rows = collections.defaultdict(list); res = []; cur = {}
-for x in HR: rows[x[0]].append(x)
+rows = collections.defaultdict(list); res = []; cur = {}; seen = set(); last_ev = -10 ** 9; TAG += f"_arrive{ARRIVE}" if ARRIVE else ""
+for x in HR: rows[x[0]].append(x); seen.add(x[0])
 for i in range(0, NR, 8):
     new = []
     for t, a, p, j, c in S[i:i + 8]:
         if cur.get(t, t) != a: rows.pop(cur.get(t, t), None)        # a new version: the old adapter's rows leave replay
+        if a not in seen: seen.add(a); last_ev = i                     # an event: a new adapter or a new version of one
         cur[t] = a; use(a); res.append([t, a, i, c, *score_row(m, K, a, p, j)]); rows[a].append((a, p, j)); new.append((a, p, j))
     if i >= STOP: continue                                         # adapt, then freeze
+    if ARRIVE and i - last_ev >= ARRIVE: continue                   # adapt only after events
     ks = list(rows); wait.append(new + [tr.choice(rows[k]) for k in tr.choices(ks, k=BS - len(new))])
     if (i // 8) % EVERY: wait.pop()                                  # train on one batch in EVERY
     if i + 8 >= NR or (i + 8) % BURST == 0:                          # BURST=n: hold the same batches back and run them together every n requests

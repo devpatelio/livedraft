@@ -459,3 +459,36 @@ A rank-32 LoRA on the q and o maps only (and the MLP for qomlp) never changes th
 
 ## E22 update: per-adapter speed-ups, three runs each
 Public 1.36–2.42x (median 1.59x, 3 adapters below 1.5x); trained once 1.54–2.75x (median 1.77x); live 1.54–2.78x (median 1.78x). None slower than plain; live beats once on 7 of 11 adapters and public on 11 of 11.
+Unrounded live/once per adapter: 0.990, 0.975, 1.044, 1.020, 1.009, 1.0003 (Chinese, a tie at two decimals), 1.009, 0.979, 1.131, 0.958, 1.023, so the rounded table shows six wins, one tie and four losses.
+
+## E26. Per-adapter speed-ups over the whole WildChat trace A (ana_trace_adapters.py, existing replay logs)
+Seconds of decoding per output token, pooled over each adapter's requests, full 2.4 h trace, 24 adapters (10 present from the start, 14 arriving later). Live on the serving GPU vs trained once:
+- EAGLE-3: faster on 24 / 24 adapters; median live/once 1.257 (start) and 1.137 (late), minimum 1.06; trainer on its own GPU 1.427 and 1.248. Late arrivals vs plain decoding: once 1.89x, live 2.10x, own GPU 2.28x.
+- DFlash: faster on 24 / 24; median 1.096 (start) and 1.075 (late), minimum 1.05.
+- Lighter loads: EAGLE-3 0.8x 24 / 24 faster (1.30 / 1.12), 0.5x 16 / 24 (1.17 / 1.02); DFlash 0.8x 21 / 24 (about 1.02), 0.5x no gain (0.99-1.00).
+Per-token time includes queueing, so part of the ratio is the live server's shorter queue.
+
+## E27. SLO goodput at fixed GPU budgets (ana_goodput.py, existing replay logs; live/goodput.json)
+Requests per second meeting both a TTFT and a TPOT target, trace A. One GPU: live on the serving GPU vs trained once is 1.7-2.1x for EAGLE-3 (2.26 vs 1.08 req/s at 0.5 s / 10 ms) and 1.2-1.4x for DFlash (3.27 vs 2.40). Two GPUs: two live servers (each half the trace) beat two trained-once servers by 5-15 % for EAGLE-3 at the tighter targets and tie for DFlash; both beat one server plus a dedicated trainer GPU everywhere (EAGLE-3 at 0.5 s / 10 ms: 5.15, 4.49, 3.26). At loose targets every two-GPU setup meets 99.7 %.
+
+## E28. Q/O+MLP drafter LoRA served end to end (serve_live.py; plugin branch icml/lora-maps, commit b7e22c7: LIVEDRAFT_LORA_MAPS=qomlp, trainer logs peak memory)
+Trace A, first 600 s, DFlash k=7 from once_dflash_k7, trainer on the serving GPU (--every 160 --max-rows 10000 --lora-rank 32), three runs each, same commit for both arms:
+
+| arm | tau (runs) | tok/s | median / mean latency (s) | trainer peak allocated / reserved |
+|---|---|---|---|---|
+| trained once (sa_once) | 3.1315 / 3.1155 / 3.0967 (3.115) | 4,280 | 5.22 / 7.84 | - |
+| live, all maps (sq_all) | 3.1823 / 3.1753 / 3.1533 (3.170) | 4,270 | 4.77 / 7.19 | 10.45 / 10.78 GiB |
+| live, q,o + MLP (sq_qomlp) | 3.1809 / 3.1328 / 3.1555 (3.156) | 4,268 | 4.75 / 7.22 | 10.22 / 10.61 GiB |
+
+Q/O+MLP keeps 75 % of the all-map live tau gain end to end (90-95 % offline, E25) at the same throughput and latency; it saves 0.2 GiB of trainer memory; both publish the same merged weights, so publication cost is unchanged. Throughput is set by the arrival rate in these runs.
+
+## E29. Live per-adapter drafter LoRAs vs one live shared LoRA, end to end (plugin branch icml/lora-maps, commits e9118e6..99e1dba)
+New plugin mode: `livedraft train --bank 1` keeps one rank-32 LoRA (and optimizer) per adapter, trains each only on its own adapter's pieces (fresh + equal replay as usual, gradients averaged and clipped per adapter) and publishes all of them to <dir>/bank_<v>.pt; servers with LIVEDRAFT_DRAFT_LORA=32 and LIVEDRAFT_DRAFT_LORA_LIVE=<dir> copy each adapter's LoRA into vLLM's batched multi-LoRA drafter kernels (draft_lora.py, 32 slots), one adapter per engine step. Same trace, drafter, pace and runs as E28:
+
+| arm | tau (runs) | tok/s | median / mean latency (s) |
+|---|---|---|---|
+| live LoRA per adapter (sb_own_r*b) | 3.1893 / 3.1653 / 3.1617 (3.172) | 4,283 | 7.73 / 10.45 |
+| live shared LoRA, merged (sq_all) | 3.170 | 4,270 | 4.77 / 7.19 |
+| trained once | 3.115 | 4,280 | 5.22 / 7.84 |
+
+Per-adapter LoRAs match the shared LoRA's tau (+0.06 %) but the multi-LoRA kernels on every drafting step raise median latency by 62 % near saturation, so they end up slower than not training at all. Their trainer takes 1.4-2.9 s per step against 0.9-2.5 s shared (one backward per adapter in the batch), peak 9.8-10.6 GiB. (sb_own_r1-r3 crashed on an evicted piece; fixed in 99e1dba and rerun as r*b.)

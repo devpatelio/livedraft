@@ -1,0 +1,3 @@
+[live] tag=sq_all_r2 trace=A method=dflash args=['--every', '160', '--max-rows', '10000', '--lora-rank', '32'] n=3494 ok=3490 errors=0 tau=3.175 tokens=2654811 tok_s=4234.827 lat_p50=4.358 lat_mean=6.657 lat_p95=21.082 lat_p99=37.642 ttft_p50=0.084 ttft_p99=7.048 tpot_p50=9.681 tpot_mean=10.138 swaps=7 trainer=running gpu=5
+10:10:33 livedraft: step 32, version 4, loss 0.682, 5456 pieces from 10 adapters, 1.10 s/step, peak 10.48 GiB allocated, 10.81 GiB reserved
+10:13:10 livedraft: step 48, version 6, loss 0.719, 10944 pieces from 10 adapters, 2.46 s/step, peak 10.48 GiB allocated, 10.81 GiB reserved

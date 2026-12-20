@@ -1,0 +1,78 @@
+fz_qwen_stopf01_s0  STOPF=0.1 lorafleet.py shared 0
+fz_qwen_stopf05_s0  STOPF=0.5 lorafleet.py shared 0
+fz_qwen_arr100_s0  ARRIVE=100 lorafleet.py shared 0
+fz_qwen_arr300_s0  ARRIVE=300 lorafleet.py shared 0
+fz_llama_stopf01_s0 TARGET=llama STOPF=0.1 lorafleet.py shared 0
+fz_llama_stopf05_s0 TARGET=llama STOPF=0.5 lorafleet.py shared 0
+fz_llama_arr100_s0 TARGET=llama ARRIVE=100 lorafleet.py shared 0
+fz_llama_arr300_s0 TARGET=llama ARRIVE=300 lorafleet.py shared 0
+fz_gemma_stopf01_s0 TARGET=gemma STOPF=0.1 lorafleet.py shared 0
+fz_gemma_stopf05_s0 TARGET=gemma STOPF=0.5 lorafleet.py shared 0
+fz_gemma_arr100_s0 TARGET=gemma ARRIVE=100 lorafleet.py shared 0
+fz_shift_stopf01_s0 STOPF=0.1 shiftlora.py shared 0
+fz_shift_stopf05_s0 STOPF=0.5 shiftlora.py shared 0
+fz_shift_arr64_s0 ARRIVE=64 shiftlora.py shared 0
+fz_shift_arr192_s0 ARRIVE=192 shiftlora.py shared 0
+tpb_qwen_m1_s0  TPB=1 TAG=_tpb1 inherit.py all pooled 0
+tpb_qwen_m2_s0  TPB=2 TAG=_tpb2 inherit.py all pooled 0
+tpb_qwen_m5_s0  TPB=5 TAG=_tpb5 inherit.py all pooled 0
+tpb_qwen_m10_s0  TPB=10 TAG=_tpb10 inherit.py all pooled 0
+tpb_qwen_m20_s0  TPB=20 TAG=_tpb20 inherit.py all pooled 0
+tpb_llama_m1_s0 TARGET=llama TPB=1 TAG=_tpb1 inherit.py all pooled 0
+tpb_llama_m2_s0 TARGET=llama TPB=2 TAG=_tpb2 inherit.py all pooled 0
+tpb_llama_m5_s0 TARGET=llama TPB=5 TAG=_tpb5 inherit.py all pooled 0
+tpb_llama_m10_s0 TARGET=llama TPB=10 TAG=_tpb10 inherit.py all pooled 0
+tpb_llama_m20_s0 TARGET=llama TPB=20 TAG=_tpb20 inherit.py all pooled 0
+tpb_gemma_m1_s0 TARGET=gemma TPB=1 TAG=_tpb1 inherit.py all pooled 0
+tpb_gemma_m2_s0 TARGET=gemma TPB=2 TAG=_tpb2 inherit.py all pooled 0
+tpb_gemma_m5_s0 TARGET=gemma TPB=5 TAG=_tpb5 inherit.py all pooled 0
+tpb_gemma_m10_s0 TARGET=gemma TPB=10 TAG=_tpb10 inherit.py all pooled 0
+fz_qwen_stopf01_s1  STOPF=0.1 lorafleet.py shared 1
+fz_qwen_stopf05_s1  STOPF=0.5 lorafleet.py shared 1
+fz_qwen_arr100_s1  ARRIVE=100 lorafleet.py shared 1
+fz_llama_stopf01_s1 TARGET=llama STOPF=0.1 lorafleet.py shared 1
+fz_llama_stopf05_s1 TARGET=llama STOPF=0.5 lorafleet.py shared 1
+fz_llama_arr100_s1 TARGET=llama ARRIVE=100 lorafleet.py shared 1
+fz_gemma_stopf01_s1 TARGET=gemma STOPF=0.1 lorafleet.py shared 1
+fz_gemma_stopf05_s1 TARGET=gemma STOPF=0.5 lorafleet.py shared 1
+fz_gemma_arr100_s1 TARGET=gemma ARRIVE=100 lorafleet.py shared 1
+fz_shift_stopf01_s1 STOPF=0.1 shiftlora.py shared 1
+fz_shift_stopf05_s1 STOPF=0.5 shiftlora.py shared 1
+fz_shift_arr64_s1 ARRIVE=64 shiftlora.py shared 1
+fz_shift_arr192_s1 ARRIVE=192 shiftlora.py shared 1
+fz_qwen_stopf01_s2  STOPF=0.1 lorafleet.py shared 2
+fz_qwen_stopf05_s2  STOPF=0.5 lorafleet.py shared 2
+fz_qwen_arr100_s2  ARRIVE=100 lorafleet.py shared 2
+fz_llama_stopf01_s2 TARGET=llama STOPF=0.1 lorafleet.py shared 2
+fz_llama_stopf05_s2 TARGET=llama STOPF=0.5 lorafleet.py shared 2
+fz_llama_arr100_s2 TARGET=llama ARRIVE=100 lorafleet.py shared 2
+fz_gemma_stopf01_s2 TARGET=gemma STOPF=0.1 lorafleet.py shared 2
+fz_gemma_stopf05_s2 TARGET=gemma STOPF=0.5 lorafleet.py shared 2
+fz_gemma_arr100_s2 TARGET=gemma ARRIVE=100 lorafleet.py shared 2
+fz_shift_stopf01_s2 STOPF=0.1 shiftlora.py shared 2
+fz_shift_stopf05_s2 STOPF=0.5 shiftlora.py shared 2
+fz_shift_arr64_s2 ARRIVE=64 shiftlora.py shared 2
+fz_shift_arr192_s2 ARRIVE=192 shiftlora.py shared 2
+tpb_qwen_m1_s1  TPB=1 TAG=_tpb1 inherit.py all pooled 1
+tpb_qwen_m2_s1  TPB=2 TAG=_tpb2 inherit.py all pooled 1
+tpb_qwen_m5_s1  TPB=5 TAG=_tpb5 inherit.py all pooled 1
+tpb_qwen_m10_s1  TPB=10 TAG=_tpb10 inherit.py all pooled 1
+tpb_qwen_m20_s1  TPB=20 TAG=_tpb20 inherit.py all pooled 1
+tpb_qwen_rand_s1  TAG=_rand inherit.py all pooled 1
+tpb_llama_m1_s1 TARGET=llama TPB=1 TAG=_tpb1 inherit.py all pooled 1
+tpb_llama_m2_s1 TARGET=llama TPB=2 TAG=_tpb2 inherit.py all pooled 1
+tpb_llama_m5_s1 TARGET=llama TPB=5 TAG=_tpb5 inherit.py all pooled 1
+tpb_llama_m10_s1 TARGET=llama TPB=10 TAG=_tpb10 inherit.py all pooled 1
+tpb_llama_m20_s1 TARGET=llama TPB=20 TAG=_tpb20 inherit.py all pooled 1
+tpb_llama_rand_s1 TARGET=llama TAG=_rand inherit.py all pooled 1
+tpb_gemma_m1_s1 TARGET=gemma TPB=1 TAG=_tpb1 inherit.py all pooled 1
+tpb_gemma_m2_s1 TARGET=gemma TPB=2 TAG=_tpb2 inherit.py all pooled 1
+tpb_gemma_m5_s1 TARGET=gemma TPB=5 TAG=_tpb5 inherit.py all pooled 1
+tpb_gemma_m10_s1 TARGET=gemma TPB=10 TAG=_tpb10 inherit.py all pooled 1
+tpb_gemma_rand_s1 TARGET=gemma TAG=_rand inherit.py all pooled 1
+tpb_qwen_m2_s0b  TPB=2 TAG=_tpb2 inherit.py all pooled 0
+tpb_qwen_m5_s0b  TPB=5 TAG=_tpb5 inherit.py all pooled 0
+tpb_qwen_m10_s0b  TPB=10 TAG=_tpb10 inherit.py all pooled 0
+tpb_llama_m1_s0b TARGET=llama TPB=1 TAG=_tpb1 inherit.py all pooled 0
+tpb_llama_m2_s0b TARGET=llama TPB=2 TAG=_tpb2 inherit.py all pooled 0
+tpb_llama_m10_s0b TARGET=llama TPB=10 TAG=_tpb10 inherit.py all pooled 0

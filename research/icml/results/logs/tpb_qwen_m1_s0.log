@@ -1,0 +1,43 @@
+/mnt/work/dev_patel/lora_research/livedraft-icml/research/icml/inherit.py:73: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  l.backward(); n += c; tot += float(l)
+  step 0/741 adapters/batch 1 loss 1.7827 6s 19GiB
+  step 20/741 adapters/batch 1 loss 2.8641 18s 31GiB
+  step 40/741 adapters/batch 1 loss 2.8677 29s 32GiB
+  step 60/741 adapters/batch 1 loss 3.1823 41s 32GiB
+  step 80/741 adapters/batch 1 loss 0.6448 52s 32GiB
+  step 100/741 adapters/batch 1 loss 2.4162 64s 32GiB
+  step 120/741 adapters/batch 1 loss 2.4750 76s 32GiB
+  step 140/741 adapters/batch 1 loss 3.2803 88s 32GiB
+  step 160/741 adapters/batch 1 loss 1.4616 100s 32GiB
+  step 180/741 adapters/batch 1 loss 2.9286 112s 32GiB
+  step 200/741 adapters/batch 1 loss 1.6502 123s 32GiB
+  step 220/741 adapters/batch 1 loss 1.9378 135s 32GiB
+  step 240/741 adapters/batch 1 loss 0.9661 146s 32GiB
+  step 260/741 adapters/batch 1 loss 2.8271 158s 32GiB
+  step 280/741 adapters/batch 1 loss 3.0460 169s 32GiB
+  step 300/741 adapters/batch 1 loss 2.1944 181s 32GiB
+  step 320/741 adapters/batch 1 loss 0.4765 193s 32GiB
+  step 340/741 adapters/batch 1 loss 2.8187 204s 32GiB
+  step 360/741 adapters/batch 1 loss 2.8856 216s 32GiB
+  step 380/741 adapters/batch 1 loss 0.9068 228s 32GiB
+  step 400/741 adapters/batch 1 loss 1.6724 240s 32GiB
+  step 420/741 adapters/batch 1 loss 2.4601 252s 32GiB
+  step 440/741 adapters/batch 1 loss 2.9219 264s 32GiB
+  step 460/741 adapters/batch 1 loss 3.3669 275s 32GiB
+  step 480/741 adapters/batch 1 loss 2.6746 288s 32GiB
+  step 500/741 adapters/batch 1 loss 0.6438 300s 32GiB
+  step 520/741 adapters/batch 1 loss 1.8375 312s 32GiB
+  step 540/741 adapters/batch 1 loss 3.2088 324s 32GiB
+  step 560/741 adapters/batch 1 loss 1.7665 335s 32GiB
+  step 580/741 adapters/batch 1 loss 3.1587 347s 32GiB
+  step 600/741 adapters/batch 1 loss 0.8107 359s 32GiB
+  step 620/741 adapters/batch 1 loss 2.9552 371s 32GiB
+  step 640/741 adapters/batch 1 loss 2.1441 382s 32GiB
+  step 660/741 adapters/batch 1 loss 1.7145 394s 32GiB
+  step 680/741 adapters/batch 1 loss 2.0507 407s 32GiB
+  step 700/741 adapters/batch 1 loss 0.2618 424s 32GiB
+  step 720/741 adapters/batch 1 loss 2.6953 442s 32GiB
+  step 740/741 adapters/batch 1 loss 2.2647 460s 32GiB
+[inherit] all_pooled_tpb1_k7_s0 own: seen 3.0924 unseen-public nan style 2.2043 | remora=5.963 medical=2.596 esgpt=3.335 homeomix=3.416 homeopure=3.418 magicoder=3.892 worker=3.099 thinksafe=2.317 torch=2.905 threads=4.742 thinking=4.906 reasongen=3.679 inquirer=2.752 tmf=3.216 codegrpo=4.478 ifollow=2.292 json=2.518 chinese=1.866 french=2.246 pirate=2.217 terse=2.224
+[inherit] all_pooled_tpb1_k7_s0 done 677s
