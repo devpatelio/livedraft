@@ -229,6 +229,8 @@ Pre-warm only & 3.109 & 2.526\\
 
 \paragraph{Knowing the fleet in advance is worth more than live training.} On the changing fleet, a drafter trained offline on every adapter it will meet, including those that arrive later, beats live training from the history drafter by 1.4--5.5\% on held-out requests across our three targets, and live training on top of it changes $\tau$ by $-0.5$ to $+0.3\%$ (Appendix Table~\ref{tab:broad}). Live training pays for the data it collects on adapters and traffic not known in advance, not for continued optimization.
 
+\paragraph{Training once and freezing loses most of the gain.} A server cannot train on adapters it has not yet seen, so we stop live training partway and keep the last drafter (Appendix Table~\ref{tab:freeze}). On the changing fleets, freezing after 10\% of the stream keeps 7--45\% of the live gain over training once, and freezing at half keeps 68--79\%. Training only for the 300 requests after each new adapter or version keeps 92--97\%, but it trains 82\% of the time, because something new keeps arriving. On the shifting stream, where the last new kind of work arrives before the midpoint, freezing at half keeps 98\% while freezing after 10\% keeps none. The real server agrees: on the WildChat replay, EAGLE-3 frozen after 11\% of the trace keeps 52\% of the $\tau$ gain, with a median latency of 11.4\,s against 7.4\,s live and 24.4\,s trained once, and the 13 adapters that arrive after the freeze decode 8\% faster than with the drafter trained once, against 14\% live. Frozen at 57\%, when only three adapters are still to come, it matches live training (7.1\,s). Training pays while the fleet changes, and a server that cannot tell when the last adapter has arrived has to keep training, or at least resume when a new one appears.
+
 \subsection{Two more targets}
 \label{sec:targets}
 We repeat the central tests on Llama-3.1-8B-Instruct with 21 public adapters and on Gemma-4-12B-it, from another model family, with 13, each with its public DFlash drafter and prompts from the adapters' own domains (Appendix~\ref{app:targets}). \emph{Sharing costs little.} On the changing fleet, per-adapter live LoRAs lead a shared one by 0.2--0.7\% in $\tau$ on Llama and trail it by 0.2--0.3\% on Gemma, while live training adds 2.8--4.6\% and 5.3--6.2\% over training once. Offline, one Gemma drafter pooled over 13 adapters beats specialists trained with the same three passes by 5.8\% and trails them by 0.9\% when each specialist gets four times the passes. \emph{The adapter is in the features.} With base-model features in place of adapted ones, the pooled drafter loses 13.1\% of $\tau$ on Llama and 9.0\% on Gemma, more where the adapter moves the drafter's input further (Pearson $r{=}0.81$ and $0.65$). \emph{Trained drafters pay off in serving.} With 64 requests in flight on one H100, the public drafter speeds up plain decoding by $1.87\times$ on Llama and $1.49\times$ on Gemma, the drafter trained on the fleet's history by $1.98\times$ and $1.56\times$, and one pooled over every adapter by $2.15\times$ and $1.61\times$ (Appendix Table~\ref{tab:targets}).
@@ -344,7 +346,7 @@ The WildChat trace agrees that a second GPU is worth more as a server than as a 
 
 \paragraph{When training pays.} With arrivals fixed, faster decoding shortens the queue, and near saturation even a modest capacity gain cuts waiting sharply. At light load the queue is short, and training on the serving GPU can consume most of the time it saves. Given a second GPU, our results favor serving on it with its own trainer.
 
-\paragraph{Limitations.} Most experiments use Qwen3-8B; we repeat the central tests on Llama-3.1-8B and Gemma-4-12B, but serve live training only on Qwen3-8B. Apart from the WildChat trace, streams are replayed in prescribed orders. In that trace only the prompts and their timing are real. We have not tested much larger or mixture-of-experts targets, thousands of active adapters, or adapters that change the target far more than ours do. Most offline comparisons use one training seed, the long-answer study rests on 44 answers, and most measurements use greedy decoding. Rank-aware memory does not support adapters that change the embedding or output layers, and pooling traffic across tenants requires permission to use their data together. Apart from the comparison with Aurora's released system, which covers one model and one hardware setup, our comparisons with other online drafter trainers use our own implementations of their training rules.
+\paragraph{Limitations.} We repeat the central offline tests on Llama-3.1-8B and Gemma-4-12B but serve live training only on Qwen3-8B. Apart from the WildChat trace, whose prompts and timing are real, streams are replayed in prescribed orders. We have not tested much larger or mixture-of-experts targets, thousands of active adapters, or adapters that change the target far more than ours. Most offline comparisons use one training seed and greedy decoding. Rank-aware memory does not support adapters that change the embedding or output layers, and pooling traffic across tenants requires permission to use their data together. Apart from Aurora's released system, we compare with our own implementations of other online drafter trainers.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -1005,6 +1007,26 @@ Gemma-4-12B & 2.785/2.780/2.790 & 2.923/2.926/2.934 & 2.974/2.974/2.974 & 2.976/
 \bottomrule
 \end{tabular}
 \end{table}
+
+%FREEZETABLE-BEGIN
+\begin{table}[h]
+\centering\small
+\caption{\textbf{When to stop training.} Share of the continuous live drafter's $\tau$ gain over the drafter trained once that each stopping policy keeps (simulated, mean over three seeds unless the number of seeds is given in brackets; DFlash, rank-32 LoRA). The changing fleets (3{,}600 requests; about 2{,}000 for Gemma-4-12B) and the share of update steps each policy trains; on the shifting stream (1{,}651 requests) the per-arrival windows are 64 and 192 requests, and an event is a new stage or adapter.}
+\label{tab:freeze}
+\begin{tabular}{lccccc}
+\toprule
+Policy & Qwen & Llama & Gemma & Steps trained & Shifting stream\\
+\midrule
+Freeze after 10\% & 10\% & 7\% & 45\% & 10\% & 1\%\\
+Freeze after a third & 46\% & 43\% & -- & 33\% & --\\
+Freeze at half & 72\% & 68\% & 79\% & 50\% & 98\%\\
+Train 100 requests after each new adapter & 73\% & 72\% & 75\% & 34--42\% & 94\%\\
+Train 300 requests after each new adapter & 97\% (1) & 92\% (1) & -- & 82--83\% & 98\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+%FREEZETABLE-END
+
 
 \begin{table}[h]
 \centering\small

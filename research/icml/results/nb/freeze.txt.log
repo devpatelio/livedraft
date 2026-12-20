@@ -68,3 +68,33 @@
 11:01:21 done fz_shift_stopf05_s1 gpu 1 rc 0 1158s
 11:01:21 start fz_qwen_stopf01_s2 gpu 1
 11:01:56 done fz_shift_arr64_s1 gpu 1 rc 0 1127s
+11:02:26 start fz_qwen_stopf05_s2 gpu 1
+11:08:33 done fz_qwen_stopf01_s2 gpu 1 rc 0 432s
+11:08:33 start fz_qwen_arr100_s2 gpu 1
+11:12:19 done fz_shift_arr192_s1 gpu 1 rc 0 1225s
+11:12:19 start fz_llama_stopf01_s2 gpu 1
+11:12:25 done fz_qwen_stopf05_s2 gpu 1 rc 0 599s
+11:13:26 start fz_llama_stopf05_s2 gpu 1
+11:17:49 done fz_qwen_arr100_s2 gpu 1 rc 0 556s
+11:17:49 start fz_llama_arr100_s2 gpu 1
+11:19:33 done fz_llama_stopf01_s2 gpu 1 rc 0 434s
+11:19:33 start fz_gemma_stopf01_s2 gpu 1
+11:23:04 done fz_gemma_stopf01_s2 gpu 1 rc 0 210s
+11:23:04 start fz_gemma_stopf05_s2 gpu 1
+11:23:13 done fz_llama_stopf05_s2 gpu 1 rc 0 587s
+11:24:14 start fz_gemma_arr100_s2 gpu 1
+11:27:08 done fz_llama_arr100_s2 gpu 1 rc 0 559s
+11:27:08 start fz_shift_stopf01_s2 gpu 1
+11:27:35 done fz_gemma_stopf05_s2 gpu 1 rc 0 271s
+11:28:15 done fz_gemma_arr100_s2 gpu 1 rc 0 241s
+11:28:15 start fz_shift_stopf05_s2 gpu 1
+11:29:16 start fz_shift_arr64_s2 gpu 1
+11:38:15 done fz_shift_stopf01_s2 gpu 1 rc 0 667s
+11:38:15 start fz_shift_arr192_s2 gpu 1
+11:47:17 done fz_shift_stopf05_s2 gpu 1 rc 0 1143s
+11:47:17 start tpb_qwen_m2_s0b gpu 1
+11:47:45 done fz_shift_arr64_s2 gpu 1 rc 0 1109s
+11:57:25 done fz_shift_arr192_s2 gpu 1 rc 0 1150s
+11:57:25 start tpb_qwen_m5_s0b gpu 1
+11:58:12 done tpb_qwen_m2_s0b gpu 1 rc 0 654s
+11:58:32 start tpb_qwen_m10_s0b gpu 1
