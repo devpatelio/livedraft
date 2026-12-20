@@ -492,3 +492,33 @@ New plugin mode: `livedraft train --bank 1` keeps one rank-32 LoRA (and optimize
 | trained once | 3.115 | 4,280 | 5.22 / 7.84 |
 
 Per-adapter LoRAs match the shared LoRA's tau (+0.06 %) but the multi-LoRA kernels on every drafting step raise median latency by 62 % near saturation, so they end up slower than not training at all. Their trainer takes 1.4-2.9 s per step against 0.9-2.5 s shared (one backward per adapter in the batch), peak 9.8-10.6 GiB. (sb_own_r1-r3 crashed on an evicted piece; fixed in 99e1dba and rerun as r*b.)
+
+## E30. Fixed batch size, varying adapters per batch (inherit.py TPB=m, ana_tpb.py, tpb_table.py; live/tpb.json)
+Pooled DFlash drafter trained offline with batches of exactly 40 sequences holding m adapters (40/m rows each), same rows and steps; geometric-mean tau over adapters on held-out prompts vs default random batches (seed 0; seed-1 repeats queued):
+- Qwen3-8B: m=1 -0.36 %, m=20 +0.02 %. Llama-3.1-8B: m=5 -0.07 %, m=20 -0.17 %. Gemma-4-12B: m=1 -0.38 %, 2 -0.25 %, 5 -0.09 %, 10 -0.02 %; pooled / specialist (13 offline specialists) 1.054 at m=1 vs 1.058 default.
+- So at fixed batch size mixing moves tau by at most 0.4 %; the EAGLE-3 batch-40 vs batch-4 gap (1.005 vs 0.961 against specialists) is mostly batch size. Paper text changed accordingly ("Interference is mostly a batch-size effect").
+
+## E31. When to stop training: adapt-then-freeze and per-arrival training (lorafleet.py / shiftlora.py STOPF, ARRIVE; ana_policies.py, policy_table.py; live/policies.json)
+Share of the continuous live gain over trained once (all rows; mean of three seeds), and share of 8-request steps trained:
+
+| policy | Qwen fleet | Llama fleet | Gemma fleet | steps trained | Qwen shifting stream |
+|---|---|---|---|---|---|
+| freeze after 10 % | 10 % | 7 % | 45 % | 10 % | 1 % |
+| freeze after a third (E12) | 46 % | 43 % | - | 33 % | - |
+| freeze at half | 72 % | 68 % | 79 % | 50 % | 98 % |
+| train 100 requests after each new adapter/version (shift: 64) | 73 % | 72 % | 75 % | 34-42 % | 94 % |
+| train 300 after each (shift: 192) | 97 % (s0) | 92 % (s0) | queued | 82-83 % | 98 % |
+
+Broad offline (trained on every adapter in advance, future ones included) is 132-234 % of the live gain on held-out rows, and live on top of it changes little (E24). Held-out rows give the same picture (freeze 10 %: 16 / 8 / 53 %; freeze at half 67 / 68 / 81 %).
+
+## E32. Adapt-then-freeze on the real server, WildChat trace A (trace_run.git.sh 46ee710 --stop-after; ana_trace_freeze.py; live/trace_freeze.json)
+EAGLE-3, depth 3, trainer on the serving GPU (--every 40 --max-rows 10000 --lora-rank 32 --lora-lr 3e-4), full 2.4 h trace, one sample (continuous = A_share_lora_lr3e4, first sample):
+
+| arm | tau | median / mean / p99 latency (s) | TTFT p99 (s) |
+|---|---|---|---|
+| trained once | 2.046 | 24.4 / 51.4 / 207 | 197 |
+| freeze after 160 steps (966 s, 11 % of the trace) | 2.216 | 11.4 / 21.6 / 95 | 78 |
+| freeze after 1104 steps (4949 s, 57 %) | 2.360 | 7.1 / 12.5 / 69 | 51 |
+| continuous (1,488 steps) | 2.372 | 7.4 / 12.2 / 64 | 37 |
+
+The 13 adapters that first arrive after the 11 % freeze decode a median 8.4 % faster per token than with the drafter trained once (all 13 faster), against 14.2 % with continuous training. Freezing at 57 % (3 adapters still to come) matches continuous; its median is slightly lower because the trainer no longer takes GPU time. DFlash runs (stop after 80 / 512 of about 720 steps) are running.
