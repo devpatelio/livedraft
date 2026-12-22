@@ -522,3 +522,36 @@ EAGLE-3, depth 3, trainer on the serving GPU (--every 40 --max-rows 10000 --lora
 | continuous (1,488 steps) | 2.372 | 7.4 / 12.2 / 64 | 37 |
 
 The 13 adapters that first arrive after the 11 % freeze decode a median 8.4 % faster per token than with the drafter trained once (all 13 faster), against 14.2 % with continuous training. Freezing at 57 % (3 adapters still to come) matches continuous; its median is slightly lower because the trainer no longer takes GPU time. DFlash runs (stop after 80 / 512 of about 720 steps) are running.
+
+## E30–E32 completed (2026-12-20 evening; analyses re-run on the finished queue)
+- **E30, seed 1 done** (Δτ vs random batches, s0 / s1): Qwen m=1 −0.36 / −0.41 %, m=2 −0.07 / −0.15, m=5 −0.06 / +0.04, m=10 −0.09 / −0.15, m=20 −0.09 / +0.02; Llama m=1 −0.75 / −0.89, m=2 −0.57 / −0.40, m=5 −0.25 / −0.07, m=10 −0.30 / −0.22, m=20 −0.14 / −0.17; Gemma m=1 −0.70 / −0.38, m=2 −0.25 / −0.41, m=5 +0.06 / −0.09, m=10 −0.02 / +0.19 (random batches, seed 1: −0.02 / −0.04 / +0.15). One adapter per batch costs up to 0.9 % (Llama); from 5 adapters per batch up, at most 0.3 %. Still far below the batch-4 vs batch-40 gap.
+- **E31, all three seeds** (share of the continuous live gain, all rows): train 300 after each arrival 95 % Qwen (97 / 97 / 91), 94 % Llama (92 / 94 / 95), 91 % Gemma (96 / 92 / 87) at 84 / 82 / 77 % of steps. Gemma freeze after a third (new, STOP=671; 659 in seed 2, whose stream has 1,978 requests): 62 % (56 / 70 / 60), held-out 67 %. Seed-0 Gemma split: freezing at 10 % keeps 63 % of the gain on the six history adapters and 35 % on arrivals.
+- **E32, DFlash** (Ad3_fz_e80 / e512 vs Lt_once and Ad3_share_lora_e160; depth 3, trainer on the serving GPU, one sample):
+
+| arm | tau | median / mean / p99 latency (s) | TTFT p99 (s) |
+|---|---|---|---|
+| trained once | 2.502 | 7.2 / 11.2 / 62 | 31 |
+| freeze after 80 steps (1003 s, 12 %) | 2.598 | 4.9 / 7.8 / 53 | 12 |
+| freeze after 512 steps (4725 s, 55 %) | 2.627 | 4.5 / 7.4 / 51 | 11 |
+| continuous | 2.628 | 4.7 / 7.6 / 52 | 11 |
+
+  The 12 adapters first arriving after the 12 % freeze decode a median 9.3 % faster than trained once (12 / 12), vs 8.8 % with continuous training: DFlash gets most of its (smaller) live gain early.
+
+## E33. Live training served end to end on Llama-3.1-8B and Gemma-4-12B (xlive_trace.py, xlive.py, ana_xlive.py; live/xlive.json)
+vLLM 0.33 + livedraft plugin (copy of 99e1dba as site_git/99e1dbacec-x: the DFlash trainer falls back to model.language_model.embed_tokens.weight and rope_parameters, which Gemma 4 needs), one H100 per server, every adapter loaded, DFlash k=7 from the drafter trained once on the changing fleet's history (fleetx_hist_s0). Stream = fleet_stream.build(0) as a Poisson trace (Llama 3,600 requests, Gemma 2,013), prompts as token ids, greedy, <=384 new tokens. Live = trainer on the serving GPU, r32 LoRA, --every 20 or 160, --max-rows 10000. Three runs per cell (offline-on-every-adapter reference: one run). tau (change vs once) / median latency (change):
+
+| target, load | once | live, step/20 | live, step/160 | offline on every adapter | publishes (step/20) |
+|---|---|---|---|---|---|
+| Llama 4 req/s | 2.889 / 0.94 s | 3.036 (+5.1 %) / 1.05 s (+12 %) | 2.936 (+1.6 %) / 0.95 s (+1 %) | 3.361 (+16.3 %) / 0.82 s (-13 %) | 45 |
+| Llama 12 | 2.889 / 1.23 | 3.017 (+4.4 %) / 1.74 (+41 %) | 2.933 (+1.5 %) / 1.27 (+3 %) | 3.362 (+16.3 %) / 1.07 (-13 %) | 39 |
+| Llama 18 | 2.888 / 1.44 | 2.947 (+2.1 %) / 1.94 (+35 %) | 2.917 (+1.0 %) / 1.55 (+8 %) | 3.367 (+16.6 %) / 1.17 (-19 %) | 13 |
+| Llama 21 | 2.892 / 2.47 | 2.912 (+0.7 %) / 2.77 (+12 %) | - | - | 5 |
+| Gemma 3 | 2.724 / 1.66 | 2.807 (+3.0 %) / 1.82 (+10 %) | 2.723 (0.0 %) / 1.70 (+2 %) | 2.924 (+7.3 %) / 1.52 (-9 %) | 26 |
+| Gemma 8 | 2.722 / 2.05 | 2.801 (+2.9 %) / 2.70 (+32 %) | 2.722 (0.0 %) / 2.07 (+1 %) | 2.931 (+7.7 %) / 1.89 (-8 %) | 21 |
+| Gemma 10 | 2.724 / 2.99 | 2.781 (+2.1 %) / 3.73 (+25 %) | 2.732 (+0.3 %) / 3.01 (+1 %) | 2.921 (+7.2 %) / 2.00 (-33 %) | 10 |
+| Gemma 11 | 2.723 / 3.33 | 2.771 (+1.8 %) / 4.37 (+31 %) | - | - | 8 |
+
+- The tau gain carries over to serving (Llama +4.4-5.1 % at light/middle load vs +2.8-4.6 % simulated; Gemma +2.9-3.0 % vs +5.3-6.2 % simulated; plugin recipe and Gemma's unscaled served embeddings differ from the simulation, not separated).
+- On these steady Poisson streams the trainer on the serving GPU costs latency at every load: TPOT +6-38 %, median +10-41 % at step/20; +1-8 % at step/160 for tau +0-1.6 %. At the highest rates it is paused most of the time (5 / 8 publishes) and still costs 12 / 31 % median. The trained-once servers keep up even at 21 / 11 req/s (median 2.5 / 3.3 s), so there is no long queue for a tau gain to shorten, unlike WildChat trace A at 1x.
+- The drafter trained offline on every adapter (E24's reference) is best: +16 % / +7-8 % tau and 8-33 % lower median latency.
+- Practical: 11 runs first failed at server start because /dev/shm (922 GB, 695 GB of it dev_patel_pool) had no room for more capture rings (7-8 GB each); xlive.py now starts one live server at a time when >= 12 GB is free, and the failed runs were repeated. Three week-old orphaned rings (/dev/shm/dev_patel_ld_aurl_own40_r2, base70_own40, base70_share160, 16.5 GB, from 2026-12-13) were left in place.

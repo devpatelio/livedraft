@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import functools
 import logging
+import os
+import time
 
 import numpy as np
 import torch
@@ -96,15 +98,22 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0, file: str = "")
         banks.append(bank)
         return bank
 
-    wrap(model, "fc", (h,), lambda: now["context"])
+    named = {}  # the trainer's module name -> (bank, slice): where a published LoRA goes
+    named["fc"] = (wrap(model, "fc", (h,), lambda: now["context"]), 0)
     qkv = []
-    for layer in model.layers:
+    for i, layer in enumerate(model.layers):
         at, mlp = layer.self_attn, layer.mlp
         wide = mlp.down_proj.weight.shape[1]
         qkv.append(wrap(at, "qkv_proj", (at.q_size, at.kv_size, at.kv_size), query))
-        wrap(at, "o_proj", (h,), query)
-        wrap(mlp, "gate_up_proj", (wide, wide), query)
-        wrap(mlp, "down_proj", (h,), query)
+        o, gu, dn = wrap(at, "o_proj", (h,), query), wrap(mlp, "gate_up_proj", (wide, wide), query), wrap(mlp, "down_proj", (h,), query)
+        for j, x in enumerate("qkv"):
+            named[f"layers.{i}.self_attn.{x}_proj"] = (qkv[-1], j)
+        named[f"layers.{i}.self_attn.o_proj"], named[f"layers.{i}.mlp.gate_proj"], named[f"layers.{i}.mlp.up_proj"], named[f"layers.{i}.mlp.down_proj"] = (o, 0), (gu, 0), (gu, 1), (dn, 0)
+    live = os.environ.get("LIVEDRAFT_DRAFT_LORA_LIVE")  # a trainer's directory: its per-adapter LoRAs replace these, one adapter per engine step
+    if live:
+        for q in banks:  # start from the plain drafter: every B zero
+            for b in q.b:
+                b.zero_()
 
     names: list[str] = []
     if file:
@@ -146,8 +155,47 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0, file: str = "")
     model._project_context_kv = project
 
     store, prepare, propose, add_requests, remove_request = spec._store_hidden_states, spec._prepare_graph_forward, spec.propose, runner.add_requests, runner._remove_request
-    ids: dict[str, int] = {}
+    ids: dict[int, int] = {}
     mine: dict[str, int] = {}
+    pending: list = []
+    from .capture import adapter_key
+
+    if live:
+        import threading
+        from pathlib import Path
+
+        def watch():
+            seen = None
+            log.info("livedraft: watching %s for drafter LoRAs", live)
+            while True:
+                try:
+                    v = (Path(live) / "bank.version").read_text().strip()
+                except OSError:
+                    v = None
+                if v and v != seen and not pending:
+                    try:
+                        data = torch.load(Path(live) / f"bank_{v}.pt", map_location="cpu", weights_only=True)
+                        pending.extend((key, {n: (a.contiguous(), b.contiguous()) for n, (a, b) in mods.items()}) for key, mods in data.items())
+                    except Exception:  # the trainer may have replaced the file while we read it
+                        log.exception("livedraft: could not read drafter LoRAs version %s", v)
+                    else:
+                        seen = v
+                        log.info("livedraft: drafter LoRAs version %s for %d adapters", v, len(data))
+                time.sleep(1)
+
+        threading.Thread(target=watch, daemon=True, name="livedraft-draft-lora").start()
+
+    def install_one():
+        """Copy one adapter's published LoRAs into its rows, in place, between engine steps."""
+        key, mods = pending.pop(0)
+        row = ids.setdefault(key, len(ids) % adapters)
+        for n, (a, b) in mods.items():
+            bank, j = named[n]
+            r = a.shape[0]
+            bank.a[j][row, :r].copy_(a)
+            bank.b[j][row, :, :r].copy_(b)
+            if r < bank.a[j].shape[1]:
+                bank.b[j][row, :, r:].zero_()
 
     def store_hidden_states(num_tokens, last, aux, num_graph_tokens=0):
         who = now["who"] if len(now["who"]) == num_tokens else np.full(num_tokens, -1, np.int32)
@@ -170,7 +218,7 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0, file: str = "")
             if file:
                 mine[q.req_id] = names.index(name) if name in names else -1
             else:
-                mine[q.req_id] = -1 if name is None else ids.setdefault(name, len(ids) % adapters)
+                mine[q.req_id] = -1 if name is None else ids.setdefault(adapter_key(name), len(ids) % adapters)
 
     def remove(req_id):
         mine.pop(req_id, None)
@@ -179,6 +227,8 @@ def attach(runner, rank: int, adapters: int, noise: float = 0.0, file: str = "")
     @functools.wraps(propose)
     def banked_propose(*args, **kw):
         if args and not kw.get("dummy_run"):
+            if pending:
+                install_one()
             batch = args[0]
             who = np.array([mine[q] for q in batch.req_ids], np.int32)
             query.set(np.repeat(who, per))
