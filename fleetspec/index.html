@@ -209,14 +209,14 @@ footer{margin-top:3rem;font:13.5px/1.6 var(--sans);color:var(--muted)}
 </figure>
 
 <div class="stats">
-  <div><b>2.66×</b><span>throughput vs. multi-LoRA serving without speculation: live DFlash on our shifting workload, trainer on a second GPU (2.14× with EAGLE-3)</span></div>
+  <div><b>2.38×</b><span>throughput vs. plain multi-LoRA decoding on our shifting workload. Live DFlash trains and serves on one H100 (1.98× with EAGLE‑3)</span></div>
   <div><b>+16%</b><span>throughput over the same EAGLE-3 drafter trained once, with live learning and pre-warming (+8% with DFlash)</span></div>
   <div><b>2.5×</b><span>throughput vs. vLLM with the same live drafter, 256 mixed-rank adapters on one GPU</span></div>
   <div><b>−70%</b><span>median latency vs. the same drafter trained once: replayed WildChat traffic at 95% load, EAGLE-3 trained on the serving GPU (−33% with DFlash)</span></div>
 </div>
 
 <p>Many teams fine-tune a base model for their own tasks, and providers serve those fine-tunes cheaply by keeping one copy of the base model on each GPU and attaching a small LoRA adapter to each request. Speculative decoding, in which a small drafter model guesses several tokens ahead and the large model checks them all at once, is a common way to make such a server faster. The difficulty is that a drafter is trained to imitate one fixed model, while a multi-LoRA server effectively runs a different model for every adapter and sees its mix of adapters and tasks change over time.</p>
-<p>Below we explain why that hurts, how FleetSpec addresses it, and what we measured with Qwen3-8B on vLLM. Details are in our <a href="fleetspec_main.pdf">paper</a>, and the code is the <a href="https://github.com/devpatelio/livedraft">livedraft</a> plugin for vLLM.</p>
+<p>Below we explain why that hurts, how FleetSpec addresses it, and what we measured with Qwen3-8B, <a href="#models">Llama and Gemma</a> on vLLM. Details are in our <a href="fleetspec_main.pdf">paper</a>, and the code is the <a href="https://github.com/devpatelio/livedraft">livedraft</a> plugin for vLLM.</p>
 
 <h2 id="background">Background: speculative decoding with many LoRA adapters</h2>
 <h3>Serving many fine-tunes on one GPU</h3>
@@ -391,7 +391,7 @@ return loss</code></pre>
   <div class="plot" id="tau"></div>
   <div class="key"><span><i class="bar" style="background:var(--once)"></i>Trained once</span><span><i class="bar" style="background:var(--live)"></i>Live</span><span><i class="bar" style="background:var(--both)"></i>Live + pre-warm</span></div>
   <div class="read" id="tau-read"></div>
-  <figcaption>Measured output of Qwen3-8B in vLLM on one H100 with 16 requests in flight, averaged over three runs and replayed about 45 times faster. The lower chart shows τ over the stream.</figcaption>
+  <figcaption>Measured output of Qwen3-8B in vLLM with one H100 for serving and a separate GPU for live training, with 16 requests in flight, averaged over three runs and replayed about 45 times faster. The lower chart shows τ over the stream.</figcaption>
 </figure>
 
 <p>The three drafters start tied on chat. Once long math arrives, the live drafter pulls ahead and stays ahead on everything new to it, reaching 2.69× the throughput of serving without a drafter with DFlash and 2.21× with EAGLE-3. Over the whole stream, it beats the drafter trained once by 12% with EAGLE-3 and 7% with DFlash, and pre-warming lifts the dip at the four new adapters to raise this to 16% and 8%. When chat returns, the live drafter is about as good at it as the drafter that only ever saw chat, so learning new work did not erase the old.</p>
@@ -528,14 +528,15 @@ return loss</code></pre>
 <p><a href="https://arxiv.org/abs/2602.06932">Aurora</a> also trains a drafter while serving, for one model at a time. We ran its released code on its own SGLang build and FleetSpec (via the livedraft plugin) on vLLM, without adapters, from the same public EAGLE-3 drafter, and compared each with that drafter left frozen on the same engine. On 15,000 of Aurora’s own prompts with 8 requests in flight, both drafters learned about equally: τ rose by 7.7% with FleetSpec and by 6.9–7.9% with Aurora. FleetSpec turned that into 11.9% more tokens per second per request by Aurora’s own metric, which counts prompt tokens, and 7.2% more generated tokens per second overall. Aurora ended 8.4–11.1% and 6.6–15.0% below its frozen drafter on the same two measures. Its weight updates hold new requests until the running ones finish, typically for about 7 seconds here, and copying training data out of the server slows every step. A faster link between its server and trainer, or a longer stream, may narrow the gap.</p>
 
 <h2 id="cost">What the trainer costs</h2>
-<p>Except for the one-GPU runs on real traffic, the gains above give the trainer a GPU of its own and do not count it. One trainer can serve several servers at once, since every server sends it traffic and all of them receive the same drafter. As one trainer went from feeding one server to seven, each EAGLE-3 server kept most of its gain (10.2% falling to 8.9%), while the DFlash gain grew from 1.7% to 4.4%.</p>
+<p>On the shifting workload with 16 requests in flight, one H100 served 1,242 output tokens/s without speculation. With training and serving on that same GPU, live DFlash reached <strong>2,950 tokens/s</strong> and live EAGLE-3 reached <strong>2,458 tokens/s</strong>. These are the 2.38× and 1.98× speedups above. Training once on chat and then freezing the drafter gave 3,089 and 2,414 tokens/s, respectively. <a href="data/shared_gpu.csv">Data from three runs per setting</a>.</p>
+<p>The race and the 256-adapter tests above used a separate trainer GPU. How much of that cost can we spread across servers? One trainer can serve several servers at once, since every server sends it traffic and all of them receive the same drafter. As one trainer went from feeding one server to seven, each EAGLE-3 server kept most of its gain (10.2% falling to 8.9%), while the DFlash gain grew from 1.7% to 4.4%.</p>
 <figure>
   <h3>Gain per server over training once</h3>
   <div class="bars" id="scale"></div>
   <div class="key"><span><i style="background:var(--live)"></i>EAGLE-3</span><span><i style="background:var(--plain)"></i>DFlash</span></div>
   <figcaption>Throughput gain per server, with one trainer GPU shared by all servers.</figcaption>
 </figure>
-<p>Counting the trainer’s GPU changes the picture. Eight GPUs used as seven live servers and a dedicated trainer deliver 4.9% (EAGLE-3) and 8.8% (DFlash) less than eight servers with drafters trained once, because the eighth GPU is worth more as a server than as a trainer. When the trainer instead shares one of the eight servers’ GPUs, live EAGLE-3 delivers about 7% more than eight trained-once servers with our faster trainer (4.6% with the paper’s original trainer), while live DFlash matches them. On a single server that never has a quiet moment, a trainer on the same GPU has no time to train unless it slows the server down.</p>
+<p>Counting the trainer’s GPU changes the picture. Eight GPUs used as seven live servers and a dedicated trainer deliver 4.9% (EAGLE-3) and 8.8% (DFlash) less than eight servers with drafters trained once, because the eighth GPU is worth more as a server than as a trainer. When the trainer instead shares one of the eight servers’ GPUs, live EAGLE-3 delivers about 7% more than eight trained-once servers with our faster trainer (4.6% with the paper’s original trainer), while live DFlash is about even. Our fastest live DFlash run delivered 24,386 output tokens/s across eight H100s, compared with 24,246 for eight servers trained once. On a single server that never has a quiet moment, a trainer on the same GPU has no time to train unless it slows the server down.</p>
 <figure>
   <h3>Total throughput of eight GPUs, relative to eight servers trained once</h3>
   <div class="plot" id="eight"></div>
@@ -551,9 +552,25 @@ return loss</code></pre>
   <figcaption>The full WildChat trace with three guesses per step, averaged over two samples of it. Shorter is better; all bars share one scale.</figcaption>
 </figure>
 
-<h2 id="models">Two more models</h2>
-<p>We repeated the central tests on Llama-3.1-8B-Instruct with 21 public adapters and on Gemma-4-12B-it, from another model family, with 13, each with its public DFlash drafter. Sharing costs little on both: on a changing fleet, one LoRA per adapter leads a shared one by 0.2–0.7% in τ on Llama and trails it by 0.2–0.3% on Gemma, while live training adds 2.8–4.6% and 5.3–6.2% over training once. The adapter is again in the features: with base-model features the pooled drafter loses 13% of τ on Llama and 9% on Gemma. With 64 requests in flight, a drafter pooled over every adapter speeds up plain decoding by 2.15× on Llama and 1.61× on Gemma, against 1.87× and 1.49× for the public drafter.</p>
-<p>Served live with the trainer on the serving GPU, τ rises 4–5% on Llama and 3% on Gemma, but on steady traffic with no queue to cut, median latency rises too, by 10–41%. The latency gains on WildChat come from a server near saturation, where a small gain in capacity shortens a long queue; a lightly loaded server pays for the trainer’s time without that return.</p>
+<h2 id="models">Does sharing work on Llama and Gemma?</h2>
+<p>We repeated the changing-fleet experiment on Llama-3.1-8B-Instruct with 21 public adapters and Gemma-4-12B-it with 13. On each target we started with a DFlash drafter trained on six adapters. As the fleet changed, we either left that drafter frozen, trained one shared LoRA on it, or trained a separate LoRA for each adapter.</p>
+<p><strong>One shared LoRA improved on the frozen drafter in every run.</strong> In simulation it raised tokens per verification step (τ) by 3.1% on Qwen, 3.7% on Llama and 5.7% on Gemma, averaging the three rates for each model. Per-adapter LoRAs led slightly on Llama, and the shared LoRA led slightly on Gemma.</p>
+<figure id="target-learning">
+  <div class="row"><h3 style="margin:0">Gain in τ over the frozen drafter</h3><span class="seg push" id="target-tabs" role="group" aria-label="Fleet history"></span></div>
+  <div class="bars" id="target-gains" aria-live="polite"></div>
+  <div class="key"><span><i style="background:var(--live)"></i>One shared LoRA</span><span><i style="background:var(--once)"></i>One LoRA per adapter</span></div>
+  <figcaption>Simulated DFlash decoding with rank-32 updates. Each run uses a different initial fleet and request order. The mean gives each run equal weight. <a href="data/shared_targets.csv">Data</a></figcaption>
+</figure>
+<p>Better drafts don’t always mean a shorter wait. On steady traffic, training on the serving GPU raised median latency by 10–41% on Llama and Gemma at one update per 20 pieces of traffic. On the near-saturated WildChat replay, training on the serving GPU reduced latency by shortening the queue.</p>
+<h3>What if we know all the adapters in advance?</h3>
+<p>We trained one drafter offline on all the adapters for each model. With 64 requests in flight, it delivered 2.15× the throughput of plain decoding on Llama and 1.61× on Gemma. The public DFlash drafters gave 1.87× and 1.49×. Replacing the adapted model’s hidden states with the base model’s cost the pooled drafter 13% of τ on Llama and 9% on Gemma.</p>
+<p>Would the advantage hold on new prompts? We removed every prompt that matched the training data for any adapter, then replayed the remaining requests with each drafter frozen. Compared with training on the initial six adapters, pooling across the full fleet <strong>cut median latency at all six request rates</strong>, by 8.9% on Llama and 8.3% on Gemma, averaging the three rates for each model.</p>
+<figure id="target-serving">
+  <div class="row"><h3 style="margin:0">Request latency on held-out prompts</h3><span class="seg push" id="heldout-tabs" role="group" aria-label="Latency percentile"></span></div>
+  <div class="plot" id="heldout-plot" aria-live="polite"></div>
+  <div class="key"><span><i class="dot" style="background:var(--both)"></i>All adapters</span><span><i class="ring"></i>Initial six adapters</span></div>
+  <figcaption>One H100 per server, one replay per setting. Each rate reuses the same 852 Llama or 414 Gemma prompts. Both drafters saw the same requests at the same times. <a href="data/heldout_serving.csv">Data</a></figcaption>
+</figure>
 
 <h2 id="try">Using the livedraft plugin</h2>
 <p>We packaged FleetSpec as livedraft, a plugin for vLLM 0.33 that works with EAGLE-3 and DFlash drafters. A server needs one extra environment variable, and the trainer runs as a separate process, on another GPU or on the server’s own:</p>
@@ -599,7 +616,7 @@ livedraft export --dir /dev/shm/livedraft my-drafter</pre>
 <ul>
   <li><strong>Setup.</strong> Qwen3-8B in bf16 on H100 GPUs with vLLM 0.33 and LoRA kernel settings we tuned for both plain and speculative decoding. The shifting workload is 1,651 requests across 12 adapters.</li>
   <li><strong>Baseline.</strong> “Trained once” is the public drafter trained further on chat from the same adapters; every live drafter starts from exactly that drafter.</li>
-  <li><strong>The race.</strong> The race and the latency and sampling tests of the plugin train the whole drafter. The plugin now trains a rank-32 LoRA, which makes the trainer small enough to share a GPU; with the LoRA trainer, live learning on a second GPU serves the same stream at 2.66× (DFlash) and 2.14× (EAGLE-3) the throughput of no drafter, 7.1% and 10.0% above training once. Both live runs in the race use the same trainer, a faster one than in the paper’s first served runs, which gained 11.7% (EAGLE-3) and 5.7% (DFlash) without pre-warming. The four new adapters are registered when the stream starts, and their practice answers were written before it began.</li>
+  <li><strong>The race.</strong> The race and the latency and sampling tests of the plugin train the whole drafter. The single-GPU throughput figures at the top use a rank-32 LoRA on the drafter, with one training step per 160 pieces of traffic and 16 requests in flight. Both live runs in the race use the same trainer, a faster one than in the paper’s first served runs, which gained 11.7% (EAGLE-3) and 5.7% (DFlash) without pre-warming. The four new adapters are registered when the stream starts, and their practice answers were written before it began.</li>
   <li><strong>New adapters on a busy server.</strong> The drafter is trained once on one half of the 16 public adapters, and the stream then shifts to the other half. Draft depth is 3 at 64 requests in flight; at 16 it is 5 for EAGLE-3 and 7 for DFlash.</li>
   <li><strong>Timed on a real server:</strong> the request timeline, the step times, the race, the new-adapter speedups from pre-warming, the split streams, the draft depths, the 256-adapter test, the plugin’s latency and throughput, and everything about several servers.</li>
   <li><strong>Simulated:</strong> τ on new adapters, the comparison with other ways of training, the long answers, the specialist and teacher comparisons, and the shared and per-adapter live drafters. The simulator replays real model outputs and counts exactly which guesses would have been accepted; the guesses in Figure 2 come from it as well.</li>
@@ -1416,6 +1433,61 @@ $("scale").innerHTML = D.scaling["EAGLE-3"].map(([n, e], i) => label(n === 1 ? "
 
 $("many-bars").innerHTML = D.many.map(([q, before, after]) => label(`${q} req/s`, "") + `<div class="pair">`
   + bar("once", before, 24, (before < 1 ? before.toFixed(2) : before.toFixed(1)) + " s") + bar("live", after, 24, `<b>${after.toFixed(2)} s</b>`) + "</div>").join("");
+
+// ---- Shared live updates and held-out serving. Source CSVs linked below each plot.
+// gains = [shared, per-adapter] vs frozen (%). times = [rate, history median, pooled median, history p95, pooled p95] in seconds.
+const targets = [{"name":"Qwen3-8B","gains":[[2.515434,2.398256],[4.558104,4.428613],[2.169427,2.165026]],"times":[]},{"name":"Llama-3.1-8B","gains":[[4.58514,5.269322],[3.757232,3.982838],[2.848437,3.418685]],"times":[[4,0.6616076,0.5885626,2.1100881,1.8402974],[12,0.7659758,0.7313904,2.5569557,2.1878278],[18,0.9266625,0.8237654,3.2200805,2.5818474]]},{"name":"Gemma-4-12B","gains":[[5.256088,5.044856],[6.165509,5.844898],[5.709837,5.445515]],"times":[[3,1.232971,1.1533785,3.6612977,3.5151142],[8,1.5251863,1.4027131,4.3558419,4.1317673],[10,1.7172,1.539176,4.9312913,4.6081871]]}];
+function drawTargets(seed) {
+  $("target-gains").innerHTML = targets.map(({name, gains}) => {
+    const values = seed < 0 ? [0, 1].map(i => gains.reduce((sum, row) => sum + row[i], 0) / gains.length) : gains[seed];
+    return label(name, "") + '<div class="pair">' + values.map((v, i) =>
+      bar(i ? "once" : "live", v, 6.5, (i ? "" : "<b>") + "+" + v.toFixed(2) + "%" + (i ? "" : "</b>"), 72)).join("") + "</div>";
+  }).join("<hr>");
+}
+tabs("target-tabs", [[-1, "Mean"], [0, "Run 1"], [1, "Run 2"], [2, "Run 3"]], drawTargets);
+drawTargets(-1);
+
+let percentile = 1;
+function drawHeldout() {
+  const W = $("heldout-plot").clientWidth || 660, narrow = W < 500;
+  const L = narrow ? 36 : 72, R = narrow ? 98 : 99, top = 40, gap = 40, step = 34;
+  const H = top + 6 * step + gap + 24, max = percentile === 1 ? 2 : 5;
+  const x = seconds => L + seconds / max * (W - L - R);
+  const axis = percentile === 1 ? [0, .5, 1, 1.5, 2] : [0, 1, 2, 3, 4, 5];
+  const rows = targets.filter(d => d.times.length);
+  const metric = percentile === 1 ? "Median" : "95th percentile";
+  const desc = rows.map(d => d.name + ", " + d.times.map(r =>
+    r[0] + " req/s, " + r[percentile].toFixed(3) + " to " + r[percentile + 1].toFixed(3) + " s").join("; ")).join(". ");
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metric} latency in seconds, initial six to all adapters. ${desc}">
+    <text class="m" x="0" y="12">Req/s</text><text class="m" text-anchor="middle" x="${W/2 - 9}" y="12">${W < 360 ? 'Seconds' : 'Seconds · lower is better'}</text>
+    <text class="m" text-anchor="end" x="${W-2}" y="12">Change</text>`;
+  for (const tick of axis) {
+    s += `<text class="m" x="${x(tick)}" y="${H-4}" text-anchor="middle">${tick}</text>`;
+  }
+  rows.forEach(({name, times}, group) => {
+    const y0 = top + group * (3 * step + gap);
+    s += `<text class="s" x="0" y="${y0}">${name}</text>`;
+    for (const tick of axis) s += `<line x1="${x(tick)}" x2="${x(tick)}" y1="${y0+9}" y2="${y0+3*step+6}" stroke="var(--rule)"/>`;
+    times.forEach((r, i) => {
+      const y = y0 + 25 + step * i, a = r[percentile], b = r[percentile+1];
+      const diff = (100 * (b/a-1)).toFixed(1).replace("-", "−") + "%";
+      const dy = Math.sqrt(Math.max(0, 13 ** 2 - (x(a) - x(b)) ** 2)) / 2;
+      const tip = `${name}, ${r[0]} req/s · ${metric} latency falls from ${a.toFixed(3)} to ${b.toFixed(3)} seconds (${diff})`;
+      s += `<text x="${L - 14}" y="${y+4}" text-anchor="end">${r[0]}</text>
+        <line x1="${x(b)}" x2="${x(a)}" y1="${y+dy}" y2="${y-dy}" stroke="var(--line)" stroke-width="3"/>
+        <text class="m" text-anchor="end" x="${x(b)-10}" y="${y+4}">${b.toFixed(2)}</text>
+        <text class="m" x="${x(a)+10}" y="${y+4}">${a.toFixed(2)}</text>
+        <circle cx="${x(a)}" cy="${y-dy}" r="4.4" fill="var(--bg)" stroke="var(--once)" stroke-width="2"/>
+        <circle cx="${x(b)}" cy="${y+dy}" r="4.8" fill="var(--both)"/>
+        <text class="s" x="${W-2}" y="${y+4}" text-anchor="end">${diff}</text>
+        <rect class="hit" x="0" y="${y-15}" width="${W}" height="30" data-tip="${tip}"/>`;
+    });
+  });
+  $("heldout-plot").innerHTML = s + "</svg>";
+}
+tabs("heldout-tabs", [[1, "Median"], [3, "p95"]], k => { percentile = k; drawHeldout(); });
+drawHeldout();
+window.addEventListener("resize", drawHeldout);
 
 // ---- Contents
 const heads = [...document.querySelectorAll("article h2[id]")];
