@@ -1,0 +1,4 @@
+target,histories,scoring,frozen_tau,live_shared_tau,live_shared_gain_pct,live_per_adapter_tau,live_per_adapter_gain_pct
+Qwen3-8B,3,first_unseen_by_initial_drafter,2.9334598,3.0277221,3.2020508,3.028541,3.2301969
+Llama-3.1-8B,3,first_unseen_by_initial_drafter,2.9387776,3.0482609,3.7302698,3.0626441,4.2236148
+Gemma-4-12B,3,first_unseen_by_initial_drafter,2.7459753,2.9028406,5.710478,2.8955465,5.4450897

@@ -153,6 +153,31 @@ button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:va
 .key i.sq{border-radius:2px}.key i.sq.out{background:none;border:1.3px solid var(--live)}.key i.sq.x{background:var(--no);position:relative}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}.cols h4{font:600 14px/1.4 var(--sans);margin:0 0 10px}.cols h4 span{font-weight:400;color:var(--muted)}
 
+/* Shared drafter comparisons */
+table.effects{min-width:0}
+.effects th{color:var(--muted);font-size:13px}
+.effects td,.effects th{padding-block:12px}
+.effects tbody+tbody{border-top:1px solid var(--rule)}
+.effects td:last-child{width:43%}
+.serving td:nth-last-child(-n+2){width:32%}
+.effect{display:flex;align-items:center;gap:10px}
+.effect i{flex:1;height:12px;border-radius:2px;background:linear-gradient(to right,var(--tone) var(--length),var(--soft) var(--length))}
+.effect b{min-width:4.5em}
+.effect.blue{--tone:var(--live)}.effect.cost{--tone:var(--once)}.effect.saving{--tone:var(--both)}
+.serving td:nth-child(2),.serving th:nth-child(2){text-align:left}
+.effect.cost i,.effect.saving i{position:relative;background:var(--soft)}
+.effect.cost i::after,.effect.saving i::after{content:"";position:absolute;inset:0 auto 0 20%;width:var(--length);background:var(--tone)}
+.effect.saving i::after{left:calc(20% - var(--length))}
+.effect.cost i::before,.effect.saving i::before{content:"";position:absolute;inset:-2px auto -2px 20%;border-left:1px solid var(--muted);z-index:1}
+@media(max-width:600px){
+  .effects td,.effects th{font-size:12px;padding:9px 3px}
+  .effects td:first-child,.effects th:first-child{padding-left:0}
+  .effects td:last-child,.effects th:last-child{padding-right:0}
+  .effects td:last-child{width:29%}
+  .serving td:nth-last-child(-n+2){width:24%}
+  .effect{display:block}
+  .effect i{display:block;height:5px;margin-bottom:3px}
+}
 /* table, code */
 figure img.diagram{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
 
@@ -553,24 +578,40 @@ return loss</code></pre>
 </figure>
 
 <h2 id="models">Does sharing work on Llama and Gemma?</h2>
-<p>We repeated the changing-fleet experiment on Llama-3.1-8B-Instruct with 21 public adapters and Gemma-4-12B-it with 13. On each target we started with a DFlash drafter trained on six adapters. As the fleet changed, we either left that drafter frozen, trained one shared LoRA on it, or trained a separate LoRA for each adapter.</p>
-<p><strong>One shared LoRA improved on the frozen drafter in every run.</strong> In simulation it raised tokens per verification step (τ) by 3.1% on Qwen, 3.7% on Llama and 5.7% on Gemma, averaging the three rates for each model. Per-adapter LoRAs led slightly on Llama, and the shared LoRA led slightly on Gemma.</p>
+<p>We repeated the changing-fleet experiment with 21 adapters on Llama-3.1-8B-Instruct and 13 on Gemma-4-12B-it. For each model we trained one shared DFlash drafter on six adapters. We froze one copy and kept training the other with a single rank-32 LoRA as requests came in.</p>
+<p><strong>With live training, the shared drafter produced more tokens per verification step on all three models.</strong> Gemma gained the most, going from 2.75 to 2.90 tokens per step. A separate LoRA for each adapter did slightly better on Llama, slightly worse on Gemma and about the same on Qwen.</p>
 <figure id="target-learning">
-  <div class="row"><h3 style="margin:0">Gain in τ over the frozen drafter</h3><span class="seg push" id="target-tabs" role="group" aria-label="Fleet history"></span></div>
-  <div class="bars" id="target-gains" aria-live="polite"></div>
-  <div class="key"><span><i style="background:var(--live)"></i>One shared LoRA</span><span><i style="background:var(--once)"></i>One LoRA per adapter</span></div>
-  <figcaption>Simulated DFlash decoding with rank-32 updates. Each run uses a different initial fleet and request order. The mean gives each run equal weight. <a href="data/shared_targets.csv">Data</a></figcaption>
+  <h3 id="target-title">Tokens per verification step (τ) in simulation</h3>
+  <table class="effects" aria-labelledby="target-title">
+    <thead><tr><th>Target</th><th>Frozen</th><th>Live</th><th>Live gain</th></tr></thead>
+    <tbody>
+      <tr><td>Qwen3-8B</td><td>2.933</td><td><b>3.028</b></td><td><span class="effect blue"><i aria-hidden="true" style="--length:53.37%"></i><b>+3.20%</b></span></td></tr>
+      <tr><td>Llama-3.1-8B</td><td>2.939</td><td><b>3.048</b></td><td><span class="effect blue"><i aria-hidden="true" style="--length:62.17%"></i><b>+3.73%</b></span></td></tr>
+      <tr><td>Gemma-4-12B</td><td>2.746</td><td><b>2.903</b></td><td><span class="effect blue"><i aria-hidden="true" style="--length:95.17%"></i><b>+5.71%</b></span></td></tr>
+    </tbody>
+  </table>
+  <figcaption>We rescored the simulations using only the first occurrence of each prompt unseen in initial training. Each column averages three fleet histories. We calculated the gain within each history before averaging. <a href="data/shared_first.csv">Data</a></figcaption>
 </figure>
-<p>Better drafts don’t always mean a shorter wait. On steady traffic, training on the serving GPU raised median latency by 10–41% on Llama and Gemma at one update per 20 pieces of traffic. On the near-saturated WildChat replay, training on the serving GPU reduced latency by shortening the queue.</p>
-<h3>What if we know all the adapters in advance?</h3>
-<p>We trained one drafter offline on all the adapters for each model. With 64 requests in flight, it delivered 2.15× the throughput of plain decoding on Llama and 1.61× on Gemma. The public DFlash drafters gave 1.87× and 1.49×. Replacing the adapted model’s hidden states with the base model’s cost the pooled drafter 13% of τ on Llama and 9% on Gemma.</p>
-<p>Would the advantage hold on new prompts? We removed every prompt that matched the training data for any adapter, then replayed the remaining requests with each drafter frozen. Compared with training on the initial six adapters, pooling across the full fleet <strong>cut median latency at all six request rates</strong>, by 8.9% on Llama and 8.3% on Gemma, averaging the three rates for each model.</p>
+<h3>Do better drafts shorten the wait?</h3>
+<p>On a steady stream of held-out prompts, live training also raised τ. The trainer shared the server’s H100, and its extra work outweighed the gain. Median latency rose on both models. On the near-saturated WildChat replay above, live training shortened the queue enough to reduce latency.</p>
+<p>If we know the whole fleet in advance, we can train one drafter offline on all adapters and freeze it for serving. <strong>That cut median latency by 10.4% on Llama and 8.9% on Gemma</strong> on the same held-out requests.</p>
 <figure id="target-serving">
-  <div class="row"><h3 style="margin:0">Request latency on held-out prompts</h3><span class="seg push" id="heldout-tabs" role="group" aria-label="Latency percentile"></span></div>
-  <div class="plot" id="heldout-plot" aria-live="polite"></div>
-  <div class="key"><span><i class="dot" style="background:var(--both)"></i>All adapters</span><span><i class="ring"></i>Initial six adapters</span></div>
-  <figcaption>One H100 per server, one replay per setting. Each rate reuses the same 852 Llama or 414 Gemma prompts. Both drafters saw the same requests at the same times. <a href="data/heldout_serving.csv">Data</a></figcaption>
+  <h3 id="serving-title">Serving on new prompts vs. the frozen shared drafter</h3>
+  <table class="effects serving" aria-labelledby="serving-title">
+    <thead><tr><th>Target</th><th>Training</th><th>τ</th><th>Median latency</th></tr></thead>
+    <tbody>
+      <tr><td>Llama</td><td>Live</td><td><span class="effect blue"><i aria-hidden="true" style="--length:31.00%"></i><b>+2.79%</b></span></td><td><span class="effect cost"><i aria-hidden="true" style="--length:72.06%"></i><b>+46.84%</b></span></td></tr>
+      <tr><td></td><td>Offline</td><td><span class="effect blue"><i aria-hidden="true" style="--length:95.86%"></i><b>+8.63%</b></span></td><td><span class="effect saving"><i aria-hidden="true" style="--length:15.93%"></i><b>−10.35%</b></span></td></tr>
+    </tbody>
+    <tbody>
+      <tr><td>Gemma</td><td>Live</td><td><span class="effect blue"><i aria-hidden="true" style="--length:12.47%"></i><b>+1.12%</b></span></td><td><span class="effect cost"><i aria-hidden="true" style="--length:50.42%"></i><b>+32.77%</b></span></td></tr>
+      <tr><td></td><td>Offline</td><td><span class="effect blue"><i aria-hidden="true" style="--length:64.82%"></i><b>+5.83%</b></span></td><td><span class="effect saving"><i aria-hidden="true" style="--length:13.72%"></i><b>−8.92%</b></span></td></tr>
+    </tbody>
+  </table>
+  <figcaption>Live training starts with the six-adapter drafter. Offline training covers the full fleet. Both are compared with the frozen six-adapter drafter on identical requests, at 12 requests/s for Llama and 8 for Gemma. Values are mean percentage changes across three fleet histories. Higher τ and lower latency are better. <a href="data/shared_serving.csv">Data</a></figcaption>
 </figure>
+<p>In a <a href="data/heldout_serving.csv">separate check</a> across three request rates per model, the offline drafter lowered median latency at every rate, by an average of 8.9% on Llama and 8.3% on Gemma.</p>
+<p>In a throughput test with 64 requests in flight, the offline drafter delivered 2.15× the throughput of plain decoding on Llama and 1.61× on Gemma. The public DFlash drafters gave 1.87× and 1.49×. Replacing the adapted model’s hidden states with the base model’s cost the offline drafter 13% of τ on Llama and 9% on Gemma.</p>
 
 <h2 id="try">Using the livedraft plugin</h2>
 <p>We packaged FleetSpec as livedraft, a plugin for vLLM 0.33 that works with EAGLE-3 and DFlash drafters. A server needs one extra environment variable, and the trainer runs as a separate process, on another GPU or on the server’s own:</p>
@@ -1433,61 +1474,6 @@ $("scale").innerHTML = D.scaling["EAGLE-3"].map(([n, e], i) => label(n === 1 ? "
 
 $("many-bars").innerHTML = D.many.map(([q, before, after]) => label(`${q} req/s`, "") + `<div class="pair">`
   + bar("once", before, 24, (before < 1 ? before.toFixed(2) : before.toFixed(1)) + " s") + bar("live", after, 24, `<b>${after.toFixed(2)} s</b>`) + "</div>").join("");
-
-// ---- Shared live updates and held-out serving. Source CSVs linked below each plot.
-// gains = [shared, per-adapter] vs frozen (%). times = [rate, history median, pooled median, history p95, pooled p95] in seconds.
-const targets = [{"name":"Qwen3-8B","gains":[[2.515434,2.398256],[4.558104,4.428613],[2.169427,2.165026]],"times":[]},{"name":"Llama-3.1-8B","gains":[[4.58514,5.269322],[3.757232,3.982838],[2.848437,3.418685]],"times":[[4,0.6616076,0.5885626,2.1100881,1.8402974],[12,0.7659758,0.7313904,2.5569557,2.1878278],[18,0.9266625,0.8237654,3.2200805,2.5818474]]},{"name":"Gemma-4-12B","gains":[[5.256088,5.044856],[6.165509,5.844898],[5.709837,5.445515]],"times":[[3,1.232971,1.1533785,3.6612977,3.5151142],[8,1.5251863,1.4027131,4.3558419,4.1317673],[10,1.7172,1.539176,4.9312913,4.6081871]]}];
-function drawTargets(seed) {
-  $("target-gains").innerHTML = targets.map(({name, gains}) => {
-    const values = seed < 0 ? [0, 1].map(i => gains.reduce((sum, row) => sum + row[i], 0) / gains.length) : gains[seed];
-    return label(name, "") + '<div class="pair">' + values.map((v, i) =>
-      bar(i ? "once" : "live", v, 6.5, (i ? "" : "<b>") + "+" + v.toFixed(2) + "%" + (i ? "" : "</b>"), 72)).join("") + "</div>";
-  }).join("<hr>");
-}
-tabs("target-tabs", [[-1, "Mean"], [0, "Run 1"], [1, "Run 2"], [2, "Run 3"]], drawTargets);
-drawTargets(-1);
-
-let percentile = 1;
-function drawHeldout() {
-  const W = $("heldout-plot").clientWidth || 660, narrow = W < 500;
-  const L = narrow ? 36 : 72, R = narrow ? 98 : 99, top = 40, gap = 40, step = 34;
-  const H = top + 6 * step + gap + 24, max = percentile === 1 ? 2 : 5;
-  const x = seconds => L + seconds / max * (W - L - R);
-  const axis = percentile === 1 ? [0, .5, 1, 1.5, 2] : [0, 1, 2, 3, 4, 5];
-  const rows = targets.filter(d => d.times.length);
-  const metric = percentile === 1 ? "Median" : "95th percentile";
-  const desc = rows.map(d => d.name + ", " + d.times.map(r =>
-    r[0] + " req/s, " + r[percentile].toFixed(3) + " to " + r[percentile + 1].toFixed(3) + " s").join("; ")).join(". ");
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metric} latency in seconds, initial six to all adapters. ${desc}">
-    <text class="m" x="0" y="12">Req/s</text><text class="m" text-anchor="middle" x="${W/2 - 9}" y="12">${W < 360 ? 'Seconds' : 'Seconds · lower is better'}</text>
-    <text class="m" text-anchor="end" x="${W-2}" y="12">Change</text>`;
-  for (const tick of axis) {
-    s += `<text class="m" x="${x(tick)}" y="${H-4}" text-anchor="middle">${tick}</text>`;
-  }
-  rows.forEach(({name, times}, group) => {
-    const y0 = top + group * (3 * step + gap);
-    s += `<text class="s" x="0" y="${y0}">${name}</text>`;
-    for (const tick of axis) s += `<line x1="${x(tick)}" x2="${x(tick)}" y1="${y0+9}" y2="${y0+3*step+6}" stroke="var(--rule)"/>`;
-    times.forEach((r, i) => {
-      const y = y0 + 25 + step * i, a = r[percentile], b = r[percentile+1];
-      const diff = (100 * (b/a-1)).toFixed(1).replace("-", "−") + "%";
-      const dy = Math.sqrt(Math.max(0, 13 ** 2 - (x(a) - x(b)) ** 2)) / 2;
-      const tip = `${name}, ${r[0]} req/s · ${metric} latency falls from ${a.toFixed(3)} to ${b.toFixed(3)} seconds (${diff})`;
-      s += `<text x="${L - 14}" y="${y+4}" text-anchor="end">${r[0]}</text>
-        <line x1="${x(b)}" x2="${x(a)}" y1="${y+dy}" y2="${y-dy}" stroke="var(--line)" stroke-width="3"/>
-        <text class="m" text-anchor="end" x="${x(b)-10}" y="${y+4}">${b.toFixed(2)}</text>
-        <text class="m" x="${x(a)+10}" y="${y+4}">${a.toFixed(2)}</text>
-        <circle cx="${x(a)}" cy="${y-dy}" r="4.4" fill="var(--bg)" stroke="var(--once)" stroke-width="2"/>
-        <circle cx="${x(b)}" cy="${y+dy}" r="4.8" fill="var(--both)"/>
-        <text class="s" x="${W-2}" y="${y+4}" text-anchor="end">${diff}</text>
-        <rect class="hit" x="0" y="${y-15}" width="${W}" height="30" data-tip="${tip}"/>`;
-    });
-  });
-  $("heldout-plot").innerHTML = s + "</svg>";
-}
-tabs("heldout-tabs", [[1, "Median"], [3, "p95"]], k => { percentile = k; drawHeldout(); });
-drawHeldout();
-window.addEventListener("resize", drawHeldout);
 
 // ---- Contents
 const heads = [...document.querySelectorAll("article h2[id]")];
