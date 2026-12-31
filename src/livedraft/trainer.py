@@ -35,23 +35,21 @@ def option(default, help: str):
 class Options:
     fresh: int = option(16, "pieces of new traffic per training step")
     replay: int = option(16, "pieces of older traffic per training step, equally from every adapter seen")
-    every: int = option(16, "take a step for every so many new pieces")
-    publish: int = option(8, "publish new weights every so many steps")
+    every: int = option(16, "pieces of new traffic to wait for before each training step")
+    publish: int = option(8, "training steps between published versions of the weights")
     piece: int = option(128, "output tokens per piece")
-    lr: float = option(3e-5, "learning rate")
-    lora_rank: int = option(0, "train low-rank changes of this rank instead of the whole drafter, which takes less GPU memory; 0 trains it all")
-    lora_lr: float = option(1e-3, "learning rate of the low-rank changes")
-    words: int = option(8192, "EAGLE-3: words to swap into its vocabulary per update, at most; 0 leaves it as it is")
+    lr: float = option(3e-5, "learning rate for whole weights")
+    lora_rank: int = option(0, "train a LoRA of this rank on the drafter instead of the whole drafter, which takes less GPU memory; 0 trains the whole drafter")
+    lora_lr: float = option(1e-3, "learning rate of the LoRA")
+    words: int = option(8192, "EAGLE-3: most tokens to swap into its vocabulary per update; 0 keeps the vocabulary fixed")
     memory_gb: float = option(32.0, "CPU memory for captured traffic")
     max_rows: int = option(20000, "context tokens per backward pass; lower it if the trainer runs out of GPU memory")
     share: str = option("", "address of the server whose GPU the trainer shares; it then trains only while that server has room")
     seed: int = option(0, "random seed")
-    stop_after: int = option(0, "adapt, then freeze: after this many steps publish, stop capturing and quit; 0 never stops")
-    period: float = option(0.0, "train in bursts that start every so many seconds, and publish once at the end of each; 0 trains all the time")
-    burst: int = option(32, "steps per burst, if period is set")
-    words_only: int = option(0, "EAGLE-3: 1 swaps words into the vocabulary at the usual pace but trains nothing")
-    focus: str = option("uniform", "DFlash: where training blocks start; uniform, or rejected: at the drafts the target rejected, weighted by the tokens lost")
-    bank: int = option(0, "1: a LoRA per adapter instead of one shared, each trained on its own adapter's pieces and published as a file that servers with LIVEDRAFT_DRAFT_LORA_LIVE copy into batched per-adapter LoRAs (DFlash, with --lora-rank)")
+    stop_after: int = option(0, "publish the drafter and quit after this many steps; servers keep it and stop capturing; 0 never stops")
+    period: float = option(0.0, "seconds between bursts of training, each published once at its end; 0 trains continuously")
+    burst: int = option(32, "training steps per burst, when --period is set")
+    focus: str = option("uniform", "DFlash: where training blocks start: uniform (anywhere), or rejected (at drafts the target rejected, weighted by the tokens lost)")
 
 
 class Trainer:
@@ -63,12 +61,6 @@ class Trainer:
         self.published = self.params
         if opts.lora_rank:
             self.params, self.published = add_low_rank(model, opts.lora_rank)
-        self.banks, self.bank_opts, self.bank_version = {}, {}, 0
-        if opts.bank:
-            assert opts.lora_rank, "--bank needs --lora-rank"
-            from .drafters.low_rank import LowRankLinear
-
-            self.low_rank = {n: m for n, m in model.named_modules() if isinstance(m, LowRankLinear)}
         self.vocab = self._predict = None
         if slots.words is not None:
             model.set_vocab_map(slots.read_words())
@@ -157,13 +149,6 @@ class Trainer:
             return self._burst_step()
         if len(self.waiting) < self.opts.every:
             return None
-        if self.opts.words_only:
-            self.waiting = []
-            self.steps += 1
-            if self.steps % self.opts.publish == 0:
-                self._swap_words()  # nothing will train these rows, so publish them as predicted
-                self._publish()
-            return 0.0
         fresh = self.rng.sample(self.waiting, min(self.opts.fresh, len(self.waiting)))
         self.waiting = []
         loss = self.train(fresh + self.replay.sample(self.opts.replay))
@@ -175,8 +160,6 @@ class Trainer:
         return loss
 
     def _publish(self) -> None:
-        if self.opts.bank:
-            return self._publish_bank()
         self.slots.publish(self.published, None if self.vocab is None else self.vocab.words)
 
     def _burst_step(self) -> float | None:
@@ -199,7 +182,7 @@ class Trainer:
         return loss
 
     def done(self) -> bool:
-        """Whether an adapt-then-freeze trainer has finished. Publishes its last steps and tells the servers to stop capturing."""
+        """Whether the trainer has reached `stop_after`. Publishes its last steps and tells the servers to stop capturing."""
         if not self.opts.stop_after or self.steps < self.opts.stop_after:
             return False
         if self.steps % self.opts.publish:
@@ -219,71 +202,7 @@ class Trainer:
         while self.shared is not None and self.shared.crowded():
             time.sleep(0.05)
 
-    def _use(self, adapter: int) -> list:
-        """Put this adapter's LoRAs into the drafter, creating them (A random, B zero) the first time."""
-        import math
-
-        if adapter not in self.banks:
-            P = {}
-            for n, m in self.low_rank.items():
-                a = torch.empty_like(m.lora_A)
-                torch.nn.init.kaiming_uniform_(a, a=math.sqrt(5))
-                P[n] = (torch.nn.Parameter(a), torch.nn.Parameter(torch.zeros_like(m.lora_B)))
-            self.banks[adapter] = P
-            self.bank_opts[adapter] = torch.optim.AdamW([p for ab in P.values() for p in ab], lr=self.opts.lora_lr, betas=(0.9, 0.95), weight_decay=0, fused=self.device != "cpu")
-        for n, m in self.low_rank.items():
-            m.lora_A, m.lora_B = self.banks[adapter][n]
-        return [p for ab in self.banks[adapter].values() for p in ab]
-
-    def _train_bank(self, pieces: list[Piece]) -> float | None:
-        """Each adapter's pieces train only that adapter's LoRAs; gradients are averaged and clipped per adapter."""
-        total, count = 0.0, 0.0
-        with self.pool.using(pieces) as pieces:  # group what the pool still holds: it drops pieces whose rows are gone
-            by: dict[int, list] = {}
-            for p in pieces:
-                by.setdefault(p.req.adapter, []).append(p)
-            items = {a: [(p, *self._example(p)) for p in ps] for a, ps in by.items()}
-            for a, its in items.items():
-                params = self._use(a)
-                for q in params:
-                    q.grad = None
-                n_a = 0.0
-                for group in self._groups(its):
-                    self._wait_for_room()
-                    with torch.autocast(self.device, dtype=torch.bfloat16, enabled=self.device != "cpu"):
-                        loss, n = self.model.loss(self._batch(group))
-                    if n:
-                        loss.backward()
-                        total, count, n_a = total + loss.detach(), count + n, n_a + n
-                if n_a:
-                    grads = [q.grad for q in params if q.grad is not None]
-                    torch._foreach_div_(grads, n_a)
-                    torch.nn.utils.clip_grad_norm_(params, 1.0)
-                    self.bank_opts[a].step()
-            if not count:
-                return None
-            loss = float(total) / count
-        self.steps += 1
-        return loss
-
-    def _publish_bank(self) -> None:
-        """Every adapter's LoRAs, in bf16, to a numbered file in the shared directory; servers read the newest."""
-        import os
-
-        self.bank_version += 1
-        data = {a: {n: (A.detach().to(torch.bfloat16).cpu(), B.detach().to(torch.bfloat16).cpu()) for n, (A, B) in P.items()} for a, P in self.banks.items()}
-        tmp = self.root / f"bank_{self.bank_version}.tmp"
-        torch.save(data, tmp)
-        os.replace(tmp, self.root / f"bank_{self.bank_version}.pt")
-        (self.root / "bank.version.tmp").write_text(str(self.bank_version))
-        os.replace(self.root / "bank.version.tmp", self.root / "bank.version")
-        old = self.root / f"bank_{self.bank_version - 3}.pt"
-        if old.exists():
-            old.unlink()
-
     def train(self, pieces: list[Piece]) -> float | None:
-        if self.opts.bank:
-            return self._train_bank(pieces)
         self.opt.zero_grad(set_to_none=True)
         total, count = 0.0, 0.0
         with self.pool.using(pieces) as pieces:

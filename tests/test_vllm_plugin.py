@@ -1,4 +1,4 @@
-"""The glue that attaches to vLLM, on stand-ins for vLLM's objects. See tests/e2e for the real thing."""
+"""The glue that attaches to vLLM, on stand-ins for vLLM's objects."""
 
 from types import SimpleNamespace as NS
 

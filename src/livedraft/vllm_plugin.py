@@ -1,13 +1,12 @@
 """Attaches livedraft to a vLLM server. vLLM loads this through its plugin entry point; it does nothing unless
-LIVEDRAFT_DIR, LIVEDRAFT_LORA_PAGES or LIVEDRAFT_DRAFT_LORA is set.
+LIVEDRAFT_DIR or LIVEDRAFT_LORA_PAGES is set.
 
     LIVEDRAFT_DIR         directory in shared memory, e.g. /dev/shm/livedraft; the same for all servers and the trainer
     LIVEDRAFT_SAMPLE      capture one in this many requests (default 1 = all)
     LIVEDRAFT_RING_GB     shared memory for captured traffic the trainer has not read yet (default 4)
     LIVEDRAFT_LORA_PAGES  keep LoRA adapters in this many pages of 16 ranks (see lora/); works without LIVEDRAFT_DIR
-    LIVEDRAFT_DRAFT_LORA  rank of a LoRA per adapter on the drafter (see draft_lora.py; a measurement, DFlash only)
 
-Relies on vLLM internals, so it refuses to run with a version it has not been tested with.
+It relies on vLLM internals, so it refuses to run with a version it has not been tested with.
 """
 
 from __future__ import annotations
@@ -36,8 +35,7 @@ def check_version(version: str) -> None:
 
 def register() -> None:
     root, pages = os.environ.get("LIVEDRAFT_DIR"), int(os.environ.get("LIVEDRAFT_LORA_PAGES", "0"))
-    bank = int(os.environ.get("LIVEDRAFT_DRAFT_LORA", "0"))
-    if not root and not pages and not bank:
+    if not root and not pages:
         return
     import vllm
 
@@ -46,7 +44,7 @@ def register() -> None:
         from . import lora
 
         lora.register(pages)
-    if not root and not bank:
+    if not root:
         return
     from vllm.v1.worker.gpu_worker import Worker
 
@@ -57,15 +55,7 @@ def register() -> None:
     @functools.wraps(original)
     def load_model(self, *args, **kwargs):
         original(self, *args, **kwargs)
-        if bank:
-            from .draft_lora import attach as attach_bank
-
-            # vLLM keeps compiled models on disk; one compiled without these LoRAs would silently leave them out
-            if "draftlora" not in os.environ.get("VLLM_CACHE_ROOT", ""):
-                raise RuntimeError("LIVEDRAFT_DRAFT_LORA needs a VLLM_CACHE_ROOT of its own, with 'draftlora' in its name")
-            attach_bank(self.model_runner, bank, int(os.environ.get("LIVEDRAFT_DRAFT_LORA_ADAPTERS", "32")), float(os.environ.get("LIVEDRAFT_DRAFT_LORA_NOISE", "0")), os.environ.get("LIVEDRAFT_DRAFT_LORA_FILE", ""))
-        if root:
-            attach_to_worker(self, root)
+        attach_to_worker(self, root)
 
     load_model._livedraft = True
     Worker.load_model = load_model

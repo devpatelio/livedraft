@@ -161,16 +161,3 @@ def test_bursts_wait_for_their_time_and_publish_once(tmp_path, monkeypatch):
     assert tr.step() is None
     now[0] = 201.0
     assert tr.step() is not None
-
-
-def test_words_only_leaves_the_weights_alone(tmp_path):
-    m, width = make("eagle3")
-    slots = WeightSlots.create(tmp_path / "weights", m.trainable(), drafter="d")
-    tr = Trainer(tmp_path, m, slots, replace(OPTS, words_only=1), device="cpu")
-    before = {k: v.clone() for k, v in slots.read().items()}
-    _, cap = server(tmp_path, width=width)
-    for i in range(8):
-        feed(tr, cap, 1, width, i)
-        tr.step()
-    assert tr.steps >= 4 and slots.latest == tr.steps // OPTS.publish
-    assert all(torch.equal(before[k], v) for k, v in slots.read().items())

@@ -99,7 +99,7 @@ def results(c, theme):
     for s in ax.spines.values():
         s.set_visible(False)
     ax.axhline(0, color=c["gray"], lw=1, zorder=3)
-    ax.legend([plt.Rectangle((0, 0), 1, 1, color=c["gray"]), plt.Rectangle((0, 0), 1, 1, color=c["blue"])], ["Drafter trained once", "The same drafter with livedraft"],
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=c["gray"]), plt.Rectangle((0, 0), 1, 1, color=c["blue"])], ["Drafter trained once", "The same drafter with LiveDraft"],
               loc="lower left", bbox_to_anchor=(-.012, .99), ncol=2, columnspacing=1.6, frameon=False, fontsize=10.5, labelcolor=c["ink"], handlelength=1, handleheight=1)
     ax.set_title("Average time per request, by load", loc="left", size=12.5, weight="bold", color=c["ink"], pad=30)
     save(fig, f"results-{theme}")

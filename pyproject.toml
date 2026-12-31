@@ -5,11 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "livedraft"
 version = "0.1.0"
-description = "Keep a vLLM speculative-decoding drafter learning from the traffic it serves"
+description = "A vLLM plugin that keeps your speculative decoding drafter learning from live traffic"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 dependencies = ["numpy", "torch", "safetensors", "huggingface_hub"]
+
+[project.urls]
+Homepage = "https://devpatelio.github.io/livedraft/fleetspec/"
+Repository = "https://github.com/devpatelio/livedraft"
 
 [project.optional-dependencies]
 server = ["vllm==0.33.*"]
