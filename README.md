@@ -33,57 +33,30 @@ All LoRA adapters share one drafter. One trainer can train the drafter for many 
 
 ## Use
 
-Install LiveDraft:
-
 ```bash
+# Install LiveDraft.
 pip install "livedraft[server] @ git+https://github.com/devpatelio/livedraft"
-```
 
-Start your server. Set `LIVEDRAFT_DIR` to a directory in shared memory:
-
-```bash
+# Start the server. Use 3 draft tokens on a busy server, or 5 at low load.
+# If you have more than one server, use the same LIVEDRAFT_DIR for all of them.
 LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B \
     --speculative-config '{"model": "RedHatAI/Qwen3-8B-speculator.eagle3", "method": "eagle3", "num_speculative_tokens": 3}'
-```
 
-Start the trainer on a second GPU. For a DFlash drafter, use `--lora-lr 1e-3`:
-
-```bash
+# Start the trainer on a second GPU. For a DFlash drafter, use --lora-lr 1e-3.
 CUDA_VISIBLE_DEVICES=1 livedraft train --dir /dev/shm/livedraft --lora-rank 32 --lora-lr 3e-4 --every 40 --max-rows 10000
-```
 
-Save the trained drafter as a standard checkpoint. You can do this at any time:
+# If you have only one GPU, use this trainer command instead. It trains only when the server has capacity.
+# Start the server with --gpu-memory-utilization 0.8 to keep memory free for the trainer.
+livedraft train --dir /dev/shm/livedraft --share http://localhost:8000 --lora-rank 32 --lora-lr 3e-4 --every 40 --max-rows 10000
 
-```bash
+# Optional: train the drafter on new adapters before their first request. Use this only at low load.
+livedraft practice --only-new
+
+# Save the trained drafter as a standard checkpoint. You can do this at any time.
 livedraft export --dir /dev/shm/livedraft my-drafter
 ```
 
-### One GPU
-
-The trainer can use the same GPU as the server. Keep 20% of the GPU memory free for the trainer. The trainer runs only when the server
-has capacity.
-
-```bash
-LIVEDRAFT_DIR=/dev/shm/livedraft vllm serve Qwen/Qwen3-8B --gpu-memory-utilization 0.8 --speculative-config ...
-livedraft train --dir /dev/shm/livedraft --share http://localhost:8000 \
-    --lora-rank 32 --lora-lr 3e-4 --every 40 --max-rows 10000
-```
-
-### More than one server
-
-Use the same `LIVEDRAFT_DIR` for all servers. All servers then send traffic to the same trainer and use the same drafter. You can start
-and stop the servers and the trainer in any sequence. The newest weights stay in shared memory.
-
-### Number of draft tokens
-
-On a busy server, use three draft tokens. We tested five draft lengths with EAGLE-3, and three gave the best results. With five draft
-tokens, the median request time was almost five times as long. On a server with low load, five draft tokens are faster.
-
-### New adapters
-
-On a server with low load, run `livedraft practice --only-new` together with the server. Each new adapter then answers a set of
-generated questions. The drafter learns from these answers before the adapter receives its first real request. Do not use this command
-on a busy server, because it makes other requests slower.
+You can start and stop the servers and the trainer in any sequence. The newest weights stay in shared memory.
 
 ### Settings
 
