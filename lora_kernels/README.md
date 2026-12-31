@@ -21,7 +21,7 @@ Here is what you can expect, in tokens per second, for Qwen3-8B with 64 requests
 Use them when your batches mix about 8 adapters or more, where they are 6–18% faster than vLLM's fix alone. With fewer adapters, plain
 decoding can be up to 5% slower.
 
-**What is vLLM's fix?** It is [vLLM #61087](https://github.com/vllm-project/vllm/pull/61087), and most of the gain for plain decoding
+**vLLM's fix** is [vLLM #61087](https://github.com/vllm-project/vllm/pull/61087), and most of the gain for plain decoding
 comes from it. vLLM 0.33 splits small batches into more pieces than there is work for, so many of them are empty. The fix stops that. It
 is included from vLLM 0.35 on. For vLLM 0.33, the folder `vllm-61087` gives you the same settings for models the size of Qwen3-8B.
 
