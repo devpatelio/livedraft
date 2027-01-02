@@ -238,6 +238,30 @@ body:not(.dk) .pic img{mix-blend-mode:multiply}.dk .pic img{filter:invert(1) hue
 <tr><td></td><td>Best of each, all tuned</td><td>−0.7 / −0.3 / −0.3</td><td>−0.3 / −0.6 / −0.3</td></tr>
 </tbody></table></div><p class="cap">Shared drafter’s τ relative to per-adapter drafters, in %, one value per seed. Remora is left out on the changing fleet.</p></details>
 
+<h3 id="shared-serving">One shared live drafter or twelve specialists?</h3>
+<p>The replays above measure how many tokens the server produces per decode step. They leave open how long each step takes when requests in the same batch use different drafters. We ran the shifting workload in vLLM with one shared live drafter and again with a separate live drafter for each of the twelve adapters.</p>
+
+<p><b>Sharing increased throughput by 22.5% with EAGLE-3 and 20.7% with DFlash, even though mean τ differed by less than 0.5% in both comparisons.</b></p>
+
+<div class="scroll"><table aria-label="Serving throughput on the shifting workload">
+<thead><tr><th scope="col">Drafter</th><th scope="col">Configuration</th><th scope="col">τ</th><th scope="col">Output tokens/s</th><th scope="col">Throughput gain</th></tr></thead>
+<tbody>
+<tr><th scope="row">EAGLE-3</th><td>12 specialists</td><td>2.422</td><td>490.8</td><td>Baseline</td></tr>
+<tr><th scope="row">EAGLE-3</th><td>Shared</td><td>2.417</td><td><b>601.1</b></td><td><b>+22.5%</b></td></tr>
+<tr><th scope="row">DFlash</th><td>12 specialists</td><td>3.114</td><td>647.3</td><td>Baseline</td></tr>
+<tr><th scope="row">DFlash</th><td>Shared</td><td>3.129</td><td><b>781.5</b></td><td><b>+20.7%</b></td></tr>
+</tbody></table></div>
+<p class="cap">Mean output rates with 16 requests in flight, one H100 for serving and one for training. Each gain is relative to twelve specialists with the training updates split evenly among them.</p>
+
+<p>With twelve specialists, the server routes each request in a mixed batch to the corresponding drafter. The trainer also moves weights and optimizer state between host and GPU memory as it switches specialists. Our timings include both costs, but do not isolate their individual contributions.</p>
+
+<details><summary>How we matched the serving runs and why the gap in τ was smaller</summary>
+<p><b>Workload.</b> We served the same 1,651 requests in each run and fixed the number of output tokens per request, allowing the generated text to vary. We ran vLLM in eager mode with prefix caching disabled. We held draft depth fixed within each comparison at k = 5 for EAGLE-3 and k = 7 for DFlash.</p>
+<p><b>Training budget.</b> For each architecture, all drafters started from the same offline checkpoint. We applied 200 updates to the shared drafter or split them evenly across the specialists (16 or 17 each). When we instead allocated updates to EAGLE-3 specialists in proportion to traffic, sharing improved throughput by 23.2%.</p>
+<p><b>Timing.</b> Sharing improved throughput in all three paired EAGLE-3 runs and both paired DFlash runs. We timed each run through the last response, including feature capture and weight installation. All 200 updates completed, though some finished too late to affect serving.</p>
+<p><b>Comparison with replay.</b> The earlier simulation used larger training batches that mixed adapters. In the serving runs, each update used 256 supervised tokens from a single adapter. When we replayed identical EAGLE-3 responses with this training schedule, the shared drafter’s τ was only 0.6% higher than that of the evenly updated specialists.</p>
+</details>
+
 <h2 id="trainer">Design overview of FleetSpec</h2>
 
 <p>FleetSpec is a lightweight, asynchronous trainer that can run on a colocated inference-trainer setup or on a GPU of its own. The trainer receives both live responses and hidden states from the server during inference in chunks of 128 tokens. This allows long responses to feed the trainer while they're still being generated, keeping training active and reducing the staleness of any given drafter. To ensure fairness, each training batch mixes 16 recent pieces with 16 replayed ones (we use 8 and 24 in our simulations which also train the whole drafter) which allows the trainer to learn on new incoming traffic and prevent forgetting on older adapters. To give every adapter the same chance of training irrespective of traffic, the replay mechanism picks an adapter at random and then one of its pieces uniformly.</p>
@@ -326,10 +350,10 @@ body:not(.dk) .pic img{mix-blend-mode:multiply}.dk .pic img{filter:invert(1) hue
 <p>Multi-LoRA serving already incurs kernel overhead from running different adapters across requests, and introducing per-adapter LoRAs in the drafter adds similar overhead at every drafting step. <b>A key systems benefit of a shared LoRA drafter is that it can instead be merged directly into the drafter’s weights which eliminates any additional overhead while reducing memory and maintaining performance</b>: with 21 adapters trained offline, per-adapter LoRAs only had a 0.6% higher τ but 3.2% lower throughput with 16 requests in flight and 4.8% lower with 64. Trained live on the first 10 minutes of WildChat, both reached the same τ, but the shared LoRA cut median latency from 5.2 s to 4.8 s while per-adapter LoRAs raised it to 7.7 s (worse than not training live at all).</p>
 <figure><div class="pic"><img width="487" height="201" loading="lazy" class="w" src="page/perlora.svg?v=3d8c7889" alt="Left: over training once, a shared LoRA gains 3.9% and 5.5% throughput, per-adapter LoRAs 0.6% and 0.4%. Right: median latency is 5.2 s trained once, 4.8 s with one shared LoRA and 7.7 s with a LoRA per adapter."></div>
 <figcaption>One shared LoRA against one LoRA per adapter on the drafter. DFlash, mean of three runs.</figcaption></figure>
-<details><summary>More tests: what causes the slowdown, and full drafters per adapter</summary><ul>
+<details><summary>More tests on the overhead of per-adapter LoRAs</summary><ul>
 <li>With a copy of the shared LoRA in every slot, throughput at 64 in flight was 4,153 tok/s, about the same as per-adapter LoRAs (4,184). The cost comes from running the kernels and not from the weights.</li>
 <li>LoRAs that output zero (the kernels run, but the drafts don’t change) raised median latency on WildChat from 4.5 s to 6.8 s.</li>
-<li>Against twelve full live drafters on shifting work, one shared drafter had τ within 0.5% but 23% more throughput with EAGLE-3 and 21% more with DFlash.</li></ul></details>
+</ul></details>
 
 <h3>Updates that stop the server</h3>
 <p>In our comparison with Aurora - Together AI’s online drafter full-parameter training system for a single model - we found that similar improvements in τ can yield very different serving performance. We ran both systems on 15,000 of Aurora’s own prompts with one GPU for serving and one for training, and compared each to a frozen drafter on its respective engine (SGLang for Aurora and vLLM for FleetSpec). Both drafters learned about the same amount, with τ increasing by 7.7% for FleetSpec and 6.9–7.9% for Aurora. However, per-request decoding speed increased by 11.9% with FleetSpec and decreased by 8.4–11.1% with Aurora. This is because Aurora waits for running requests to finish and holds incoming requests until the new weights are loaded (median of 7 s per update). </p><figure><div class="pic"><img width="486" height="184" loading="lazy" class="w" src="page/aurora.svg?v=3a8eddd3" alt="Against a frozen drafter, tau rises 7.7% for FleetSpec and 7.9 and 6.9% for Aurora. The speed of each request rises 11.9% for FleetSpec and falls 11.1 and 8.4% for Aurora."></div>
